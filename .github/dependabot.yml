@@ -99,11 +99,12 @@ updates:
         applies-to: version-updates
         patterns: ["*"]
 
-  # ── Docker base images (apps/api + apps/cli) ───────────────────────────────
+  # ── Docker base images (apps/api + apps/cli + apps/web) ────────────────────
   - package-ecosystem: docker
     directories:
       - /apps/api
       - /apps/cli
+      - /apps/web
     schedule:
       interval: weekly
       day: monday
