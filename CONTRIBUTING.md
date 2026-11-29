@@ -60,9 +60,9 @@ task setup:maintainer   # setup:dev + terraform init
 Common workflows:
 
 ```bash
-task lint        # all three apps + shell scripts in parallel
-task format      # auto-format all three apps + shell scripts
-task test        # all three apps in parallel
+task lint        # all apps + shell scripts in parallel
+task format      # auto-format all apps + shell scripts
+task test        # all apps in parallel
 task gen:types   # regenerate api-types and Go client from the live OpenAPI spec
 task db:migrate  # apply pending Alembic migrations
 ```
@@ -72,7 +72,8 @@ A full task list: `task --list`.
 ## Testing
 
 `task test` runs every suite in parallel: `task test:api`, `task test:web`,
-`task test:cli`, and `task test:shell` are the individual tasks.
+`task test:mcp`, `task test:cli`, and `task test:shell` are the individual
+tasks.
 
 ### Shell scripts
 

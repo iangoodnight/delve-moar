@@ -32,6 +32,17 @@ published on `main`. Steps in order:
 The CD workflow requires one secret in the `production` GitHub environment:
 `FLY_API_TOKEN`.
 
+### MCP server (Fly.io)
+
+The read-only MCP server (`apps/mcp`) deploys to its own Fly app,
+`delvemoar-mcp`, built from `apps/mcp/Dockerfile` with a repo-root build context
+(it is a pnpm workspace member). Deploy it with `task fly:deploy:mcp`, which
+builds the current HEAD, pushes to the Fly registry, and runs
+`flyctl deploy --config apps/mcp/fly.toml`. It is a stateless wrapper over the
+public API, so it has no database and no migrations. Standing it up in
+production (creating the Fly app plus DNS and TLS for `mcp.delvemoar.com`) is
+tracked in issue #464.
+
 ## Release ritual
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md#cutting-a-release-manual) for the full
