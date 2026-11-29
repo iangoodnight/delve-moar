@@ -15,6 +15,8 @@ repos:
       - id: check-toml
         stages: [pre-commit]
       - id: check-added-large-files
+        # the vendored SRD snapshot is large on purpose (#354)
+        exclude: ^apps/api/data/srd/
         stages: [pre-commit]
 
   # ── Shell — lint (shellcheck-py manages its own binary) ───────────────────

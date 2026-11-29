@@ -98,25 +98,37 @@ logical backup before any release that runs a migration; the
 
 ## Seeding the database
 
-The SRD catalog (monsters, spells, items) is populated by
-`apps/api/scripts/seed_srd.py`, which pulls from the public
-[5e-bits/5e-database](https://github.com/5e-bits/5e-database) dataset over HTTP.
-The script ships in the deployed image, so seeding runs inside the container,
-with no local tunnel or working tree required. It is idempotent, so re-running
-it is safe.
+The SRD catalog (monsters, spells, items) is vendored in the repo as a JSON
+snapshot under `apps/api/data/srd/` and loaded by
+`apps/api/scripts/seed_srd.py`. The load is offline (no third-party API in the
+deploy path), idempotent (rows whose content is unchanged are left alone), and
+runs in a single transaction.
 
-Seed (or reseed) production over `fly ssh`:
+**Every deploy loads it.** The CD workflow runs the seed from the new image in
+an ephemeral machine right after migrations, so a release that changes the
+snapshot or the seed's content derivation applies on its own, with no manual
+reseed. A failed load rolls back and aborts the deploy, like a failed migration.
+
+To load by hand (first-deploy seeding, disaster-recovery reseeding, or a re-run
+outside a release), run it inside the deployed container over `fly ssh`:
 
 ```bash
-fly ssh console --app delvemoar-api \
-  -C "sh -c 'PYTHONPATH=. uv run python scripts/seed_srd.py all'"
+fly ssh console --app delvemoar-api -C "uv run python -m scripts.seed_srd all"
 ```
 
-`all` seeds monsters, spells, and items; pass `monsters`, `spells`, or `items`
-to seed a single resource. The container needs outbound internet (the default on
-Fly) and `DATABASE_URL` (the attached Postgres sets it). This is the supported
-path for both first-deploy seeding and disaster-recovery reseeding (see the
+`all` loads monsters, spells, and items; pass `monsters`, `spells`, or `items`
+for a single resource. It needs only `DATABASE_URL` (the attached Postgres sets
+it). This is also the disaster-recovery path (see the
 [backup and restore runbook](runbooks/postgres-backup-restore.md)).
+
+### Refreshing the SRD snapshot
+
+The snapshot only changes through a reviewed PR. To pull upstream changes from
+[5e-bits/5e-database](https://github.com/5e-bits/5e-database) (served by
+dnd5eapi.co), run `task srd:refresh` locally, review the diff under
+`apps/api/data/srd/`, and commit it. The API tests validate the vendored files
+offline (canonical format, unique entries, every record builds a row the API can
+serve), so a refresh that would break the seed fails in CI before it can ship.
 
 ## Infrastructure provisioning (first-time setup)
 

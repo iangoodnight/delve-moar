@@ -103,8 +103,10 @@ task seed:srd:spells        # just spells
 task seed:srd:items         # equipment + magic items
 ```
 
-Source: [dnd5eapi.co](https://www.dnd5eapi.co). Idempotent. Re-running skips
-records that already exist.
+Source: the vendored snapshot under `apps/api/data/srd/`, so seeding works
+offline. Idempotent: re-running leaves unchanged records alone. Maintainers
+refresh the snapshot from [dnd5eapi.co](https://www.dnd5eapi.co) with
+`task srd:refresh` (see [deploy.md](../deploy.md#refreshing-the-srd-snapshot)).
 
 ## OpenAPI types
 

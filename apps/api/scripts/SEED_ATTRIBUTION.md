@@ -28,6 +28,11 @@ at **dnd5eapi.co**, maintained by the [5e-bits](https://github.com/5e-bits)
 team. Their compilation work — parsing, structuring, and hosting the SRD data —
 represents a significant community contribution.
 
+A snapshot of that JSON is vendored in this repository under
+`apps/api/data/srd/` (refreshed by `scripts/refresh_srd.py`, loaded offline by
+`scripts/seed_srd.py`). The directory's `README.md` reproduces the 5e-database
+MIT License, as its terms require for redistributed copies.
+
 - Repository: <https://github.com/5e-bits/5e-database>
 - API: <https://www.dnd5eapi.co>
 - License: MIT (code) / CC BY 4.0 (data — inherits from SRD 5.1)

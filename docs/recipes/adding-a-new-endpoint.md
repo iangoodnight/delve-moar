@@ -426,8 +426,9 @@ address each:
 
 - **API tests.** A `tests/test_conditions.py` exercising the list and detail
   endpoints, with at least one fixture row.
-- **Seed script.** Most likely a new function in `apps/api/scripts/seed_srd.py`
-  to populate from [dnd5eapi.co](https://www.dnd5eapi.co), wired into
+- **Seed data.** Vendor the resource into the SRD snapshot (add it to
+  `RESOURCES` in `apps/api/scripts/srd_snapshot.py`, then `task srd:refresh`),
+  and add a row builder for it in `apps/api/scripts/seed_srd.py`, wired into
   `task seed:srd`.
 - **Web tests.** A `__tests__/conditions-list-page.test.tsx` using Testing
   Library.

@@ -15,6 +15,12 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Added
 
+- SRD snapshot (API): the SRD catalog is now vendored in the repo as JSON and
+  loaded offline, and every deploy loads it after migrations, so content changes
+  ship with a release instead of needing a manual reseed. The deploy no longer
+  depends on the upstream SRD API being up. `task srd:refresh` updates the
+  snapshot for review. (#354)
+
 - MCP server (`apps/mcp`): a read-only Model Context Protocol server over the
   public SRD catalog, so an assistant can look up monsters, spells, and items
   through tool calls (`search_monsters`/`get_monster` and the spell and item
