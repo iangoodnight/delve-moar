@@ -34,16 +34,42 @@ export interface ItemListParams extends ListParams {
 
 const DEFAULT_BASE_URL = 'https://api.delvemoar.com';
 const CACHE_TTL_MS = 60 * 60 * 1_000; // SRD content is static; an hour is plenty.
+export const CACHE_MAX_ENTRIES = 2_000; // hard cap so the cache can't grow forever.
 
 interface CacheEntry {
   at: number;
   body: unknown;
 }
 
-// Shields the upstream API: every MCP->API call comes from this server's single
-// IP, which the API rate-limits, so caching the static SRD lookups keeps the
-// server from becoming an amplifier.
+// The public SRD read endpoints are unauthenticated and not rate-limited, so
+// this just cuts redundant load on them (and the DB behind them). A bounded LRU:
+// an insertion-ordered Map, oldest evicted past CACHE_MAX_ENTRIES, entries also
+// expiring after the TTL. Without the cap an unbounded set of distinct search
+// queries would leak memory for the process lifetime.
 const cache = new Map<string, CacheEntry>();
+
+function cacheGet(key: string): unknown {
+  const hit = cache.get(key);
+  if (hit === undefined) return undefined;
+  if (Date.now() - hit.at >= CACHE_TTL_MS) {
+    cache.delete(key);
+    return undefined;
+  }
+  // Re-insert so this key becomes most-recently used.
+  cache.delete(key);
+  cache.set(key, hit);
+  return hit.body;
+}
+
+function cacheSet(key: string, body: unknown): void {
+  cache.delete(key);
+  cache.set(key, { at: Date.now(), body });
+  while (cache.size > CACHE_MAX_ENTRIES) {
+    const oldest = cache.keys().next().value;
+    if (oldest === undefined) break;
+    cache.delete(oldest);
+  }
+}
 
 function baseUrl(): string {
   return process.env['DELVE_MOAR_API_URL'] ?? DEFAULT_BASE_URL;
@@ -80,8 +106,8 @@ async function getJson<T>(
   query: Record<string, QueryValue>,
 ): Promise<T> {
   const key = buildUrl(path, query);
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.body as T;
+  const cached = cacheGet(key);
+  if (cached !== undefined) return cached as T;
 
   const response = await fetch(key, {
     headers: { Accept: 'application/json' },
@@ -89,7 +115,7 @@ async function getJson<T>(
   if (!response.ok) throw await errorFrom(response);
 
   const body: unknown = await response.json();
-  cache.set(key, { at: Date.now(), body });
+  cacheSet(key, body);
   return body as T;
 }
 
@@ -137,7 +163,11 @@ export function getItem(slug: string): Promise<ItemDetail> {
   return getJson(`/v1/items/${encodeURIComponent(slug)}`, {});
 }
 
-// Test seam.
+// Test seams.
 export function clearCache(): void {
   cache.clear();
+}
+
+export function cacheSize(): number {
+  return cache.size;
 }

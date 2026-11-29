@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clearCache, getMonster, listMonsters } from './api.js';
+import {
+  CACHE_MAX_ENTRIES,
+  cacheSize,
+  clearCache,
+  getMonster,
+  listMonsters,
+} from './api.js';
 
 interface FetchCall {
   url: string;
@@ -113,5 +119,17 @@ describe('getMonster', () => {
     stubFetch({ userMessage: 'Not found.' }, false, 404);
 
     await expect(getMonster('nope')).rejects.toThrow('API 404: Not found.');
+  });
+});
+
+describe('cache', () => {
+  it('stays bounded no matter how many distinct queries run', async () => {
+    stubFetch(emptyPage);
+
+    for (let i = 0; i < CACHE_MAX_ENTRIES + 200; i++) {
+      await listMonsters({ search: `q${String(i)}` });
+    }
+
+    expect(cacheSize()).toBe(CACHE_MAX_ENTRIES);
   });
 });
