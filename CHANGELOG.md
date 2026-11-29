@@ -15,6 +15,13 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Added
 
+- MCP server (`apps/mcp`): a read-only Model Context Protocol server over the
+  public SRD catalog, so an assistant can look up monsters, spells, and items
+  through tool calls (`search_monsters`/`get_monster` and the spell and item
+  equivalents). It ships a stdio transport for local clients and a Streamable
+  HTTP transport for the deployed endpoint, and is read-only and unauthenticated
+  by design. (#462)
+
 - Campaigns (API): create, list, update, and delete campaigns, and enable or
   disable the books a campaign shares with its members. Members gain read access
   to the content in a campaign's enabled books; writes are owner-only, and you

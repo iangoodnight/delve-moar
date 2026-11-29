@@ -1,5 +1,6 @@
 packages:
   - 'apps/web'
+  - 'apps/mcp'
   - 'packages/*'
 
 # The settings below moved out of package.json's `pnpm` field, which pnpm 11 no

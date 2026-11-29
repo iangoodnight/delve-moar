@@ -3,6 +3,7 @@ version: "3"
 vars:
   API_DIR: apps/api
   CLI_DIR: apps/cli
+  MCP_DIR: apps/mcp
   WEB_DIR: apps/web
 
 tasks:
@@ -30,6 +31,11 @@ tasks:
     dir: "{{.WEB_DIR}}"
     cmd: pnpm lint
 
+  lint:mcp:
+    desc: Lint the MCP server
+    dir: "{{.MCP_DIR}}"
+    cmd: pnpm lint
+
   lint:cli:
     desc: Lint the Go CLI
     dir: "{{.CLI_DIR}}"
@@ -47,7 +53,7 @@ tasks:
 
   lint:
     desc: Lint all services in parallel
-    deps: [lint:api, lint:web, lint:cli, lint:shell, lint:docs]
+    deps: [lint:api, lint:web, lint:mcp, lint:cli, lint:shell, lint:docs]
 
   # ── Formatting ─────────────────────────────────────────────────────────────
 
@@ -59,6 +65,11 @@ tasks:
   format:web:
     desc: Format the TypeScript web app (prettier)
     dir: "{{.WEB_DIR}}"
+    cmd: pnpm format
+
+  format:mcp:
+    desc: Format the MCP server (prettier)
+    dir: "{{.MCP_DIR}}"
     cmd: pnpm format
 
   format:cli:
@@ -76,7 +87,7 @@ tasks:
 
   format:
     desc: Format all services in parallel
-    deps: [format:api, format:web, format:cli, format:shell, format:docs]
+    deps: [format:api, format:web, format:mcp, format:cli, format:shell, format:docs]
 
   # ── Testing ────────────────────────────────────────────────────────────────
 
@@ -90,6 +101,11 @@ tasks:
     dir: "{{.WEB_DIR}}"
     cmd: pnpm test
 
+  test:mcp:
+    desc: Run MCP server tests
+    dir: "{{.MCP_DIR}}"
+    cmd: pnpm test
+
   test:cli:
     desc: Run Go CLI tests (with race detector)
     dir: "{{.CLI_DIR}}"
@@ -101,7 +117,7 @@ tasks:
 
   test:
     desc: Run all tests in parallel
-    deps: [test:api, test:web, test:cli, test:shell]
+    deps: [test:api, test:web, test:mcp, test:cli, test:shell]
 
   # ── Building ───────────────────────────────────────────────────────────────
 
@@ -114,6 +130,11 @@ tasks:
     dir: "{{.WEB_DIR}}"
     cmd: pnpm build
 
+  build:mcp:
+    desc: Build the MCP server (tsc)
+    dir: "{{.MCP_DIR}}"
+    cmd: pnpm build
+
   build:cli:
     desc: Build the CLI binary
     dir: "{{.CLI_DIR}}"
@@ -121,7 +142,7 @@ tasks:
 
   build:
     desc: Build all services in parallel
-    deps: [build:api, build:web, build:cli]
+    deps: [build:api, build:web, build:mcp, build:cli]
 
   # ── Code generation ────────────────────────────────────────────────────────
 
@@ -261,6 +282,22 @@ tasks:
       - flyctl auth docker
       - docker push registry.fly.io/delvemoar-api:{{.SHA}}
       - flyctl deploy --config apps/api/fly.toml --image registry.fly.io/delvemoar-api:{{.SHA}} --ha=false
+
+  fly:deploy:mcp:
+    desc: "Manual MCP deploy: build current HEAD, push, and deploy to Fly.io"
+    vars:
+      SHA:
+        sh: git rev-parse HEAD
+    cmds:
+      # Root build context (-f), since the MCP image is a workspace member.
+      - docker build --platform linux/amd64 -f apps/mcp/Dockerfile -t registry.fly.io/delvemoar-mcp:{{.SHA}} .
+      - flyctl auth docker
+      - docker push registry.fly.io/delvemoar-mcp:{{.SHA}}
+      - flyctl deploy --config apps/mcp/fly.toml --image registry.fly.io/delvemoar-mcp:{{.SHA}} --ha=false
+
+  fly:logs:mcp:
+    desc: Stream live logs from the production MCP server
+    cmd: fly logs -a delvemoar-mcp
 
   fly:migrate:
     desc: Run Alembic upgrade head on the production database via fly ssh
