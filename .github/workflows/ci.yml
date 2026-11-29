@@ -105,6 +105,41 @@ jobs:
       - name: Build Storybook
         run: pnpm build-storybook
 
+  # ── TypeScript MCP server ──────────────────────────────────────────────────
+  lint-and-test-mcp:
+    name: MCP — lint + test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mcp
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6.1.1
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: .
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: Prettier check
+        run: pnpm prettier --check .
+
+      - name: Vitest
+        run: pnpm test
+
+      - name: Build (tsc)
+        run: pnpm build
+
   # ── Go CLI ─────────────────────────────────────────────────────────────────
   lint-and-test-cli:
     name: CLI — lint + test
