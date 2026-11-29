@@ -21,7 +21,8 @@ class ArmorClassEntry(ContentBase):
 
     type: str
     value: int
-    condition: str | None = None
+    # set on type="condition" entries (Ankheg: AC 11 while prone)
+    condition: SrdReference | None = None
 
 
 class Speed(ContentBase):

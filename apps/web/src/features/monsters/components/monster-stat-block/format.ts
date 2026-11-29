@@ -25,11 +25,11 @@ export function formatXp(xp: number): string {
 export function formatArmorClass(entries: ArmorClassEntry[]): string {
   return entries
     .map((entry) => {
-      const annotations = [entry.type, entry.condition]
-        .filter((part): part is string => Boolean(part))
-        .join(', ');
       const valueStr = String(entry.value);
-      return annotations ? `${valueStr} (${annotations})` : valueStr;
+      if (entry.condition) {
+        return `${valueStr} (while ${entry.condition.name.toLowerCase()})`;
+      }
+      return entry.type ? `${valueStr} (${entry.type})` : valueStr;
     })
     .join(', ');
 }

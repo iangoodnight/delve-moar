@@ -61,6 +61,12 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Fixed
 
+- The Ankheg's monster page failed to load (HTTP 500): its "AC 11 while prone"
+  armor-class entry names the condition as an SRD reference, which the API
+  schema typed as a string. The schema now models it as a reference, and the
+  stat block reads "11 (while prone)". Caught by the new offline check that
+  every vendored SRD record builds a row the API can serve. (#354)
+
 ### Security
 
 - Tightened the API CORS policy now that requests carry credentials (session and
