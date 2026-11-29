@@ -1,16 +1,17 @@
 # Architecture overview
 
-DelveMoar is three apps in one monorepo, bound together by a single OpenAPI
+DelveMoar is four apps in one monorepo, bound together by a single OpenAPI
 contract. This document is the high-level map. Each section below links to a
 deeper doc.
 
-## The three apps
+## The apps
 
 ```mermaid
 graph TB
     subgraph Clients
         web["apps/web<br/>Vite + React 19<br/>TanStack Query"]
         cli["apps/cli<br/>Go + Cobra<br/>Bubble Tea TUI"]
+        mcp["apps/mcp<br/>MCP server<br/>TypeScript, read-only"]
     end
 
     subgraph Server
@@ -25,11 +26,13 @@ graph TB
 
     web -- HTTP --> api
     cli -- HTTP --> api
+    mcp -- HTTP --> api
     api --> db
 
     api ---> types["openapi.json"]
     api ---> goclient["openapi.json"]
     web --> types
+    mcp --> types
     cli --> goclient
 ```
 
@@ -38,6 +41,7 @@ graph TB
 | **api** | `apps/api/` | Python 3.12, FastAPI, SQLAlchemy 2 async, Alembic, asyncpg | All clients                |
 | **web** | `apps/web/` | TypeScript, Vite, React 19, TanStack Query, Radix Themes   | Browser users              |
 | **cli** | `apps/cli/` | Go 1.23, Cobra, Bubble Tea, lipgloss                       | Terminal-first power users |
+| **mcp** | `apps/mcp/` | TypeScript, Model Context Protocol SDK, Express            | AI assistants (read-only)  |
 
 Plus one shared package today:
 
@@ -51,8 +55,8 @@ a separate package, because it is consumed only by the CLI.
 ## How the apps stay in sync
 
 The API's `openapi.json` is the single source of truth for the contract. The web
-and CLI generate their client code from it, and CI fails any PR that lets the
-generated files drift from the schema.
+app and MCP server use the generated TypeScript types and the CLI generates a Go
+client, and CI fails any PR that lets the generated files drift from the schema.
 
 ```mermaid
 sequenceDiagram

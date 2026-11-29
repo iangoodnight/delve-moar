@@ -15,14 +15,16 @@ builder, and character tools, all self-hosted and SRD-powered.
 
 ## What this is
 
-A monorepo with three apps that share an OpenAPI contract:
+A monorepo with four apps that share an OpenAPI contract:
 
 - a Python FastAPI backend
 - a React web app
 - a Go CLI (`dm`) with a Bubble Tea TUI
+- a read-only MCP server for AI-assistant lookups
 
 The contract is generated, not hand-written: the API's `openapi.json` produces
-both the web's TypeScript types and the CLI's Go HTTP client.
+both the web's TypeScript types (also used by the MCP server) and the CLI's Go
+HTTP client.
 
 ## Quick start
 
@@ -68,6 +70,7 @@ delve-moar/
 ├── apps/
 │   ├── api/          # FastAPI (Python, uv)
 │   ├── cli/          # dm CLI (Go, Cobra, Bubble Tea)
+│   ├── mcp/          # read-only MCP server (TypeScript)
 │   └── web/          # React SPA (TypeScript, Vite)
 ├── packages/
 │   └── api-types/    # Generated OpenAPI TypeScript types (do not edit)
@@ -84,7 +87,7 @@ delve-moar/
 ## Documentation
 
 - [Roadmap](docs/roadmap.md), what is shipping by phase
-- [Architecture overview](docs/architecture/README.md), how the three apps fit
+- [Architecture overview](docs/architecture/README.md), how the apps fit
   together
 - [OpenAPI pipeline](docs/architecture/openapi-pipeline.md), the shared contract
   and codegen
