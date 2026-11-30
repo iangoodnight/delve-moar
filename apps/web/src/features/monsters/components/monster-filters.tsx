@@ -6,6 +6,11 @@ import { Column, Row } from '@/components/ui/layout';
 import { SearchField } from '@/components/ui/search-field';
 import { Select } from '@/components/ui/select';
 import { Label } from '@/components/ui/typography';
+import {
+  FILTER_GROUP_BASIS,
+  FILTER_ROW_WRAP,
+  SEARCH_GROUP_BASIS,
+} from '@/constants/filter-layout';
 import { MONSTER_TYPES } from '@/features/monsters/constants';
 import { useMonsterFilters } from '@/features/monsters/hooks';
 import { useRememberEdition } from '@/hooks/use-preferred-edition';
@@ -56,13 +61,8 @@ export function MonsterFilters() {
   }, [urlSearch, searchInput, setSearch]);
 
   return (
-    <Row
-      align="end"
-      gap="3"
-      pb="1"
-      wrap={{ initial: 'wrap-reverse', sm: 'nowrap' }}
-    >
-      <Row align="end" flexBasis={{ initial: '100%', sm: '50%' }} gap="3">
+    <Row align="end" gap="3" pb="1" wrap={FILTER_ROW_WRAP}>
+      <Row align="end" flexBasis={SEARCH_GROUP_BASIS} gap="3">
         <Column flexGrow="1">
           <SearchField
             aria-label="Search monsters"
@@ -84,7 +84,7 @@ export function MonsterFilters() {
           value={filters.edition}
         />
       </Row>
-      <Column flexBasis={{ initial: '100%', sm: 'calc(50% - var(--space-3))' }}>
+      <Column flexBasis={FILTER_GROUP_BASIS}>
         <Row
           gap={{ initial: '1', xs: '3' }}
           wrap={{ initial: 'wrap', xs: 'nowrap' }}

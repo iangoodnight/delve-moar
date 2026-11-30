@@ -6,6 +6,11 @@ import { SearchField } from '@/components/ui/search-field';
 import { Select } from '@/components/ui/select';
 import { Label } from '@/components/ui/typography';
 import {
+  FILTER_GROUP_BASIS,
+  FILTER_ROW_WRAP,
+  SEARCH_GROUP_BASIS,
+} from '@/constants/filter-layout';
+import {
   SPELL_LEVEL_OPTIONS,
   SPELL_SCHOOLS,
 } from '@/features/spells/constants';
@@ -47,13 +52,8 @@ export function SpellFilters() {
   }, [urlSearch, searchInput, setSearch]);
 
   return (
-    <Row
-      align="end"
-      gap="3"
-      pb="1"
-      wrap={{ initial: 'wrap-reverse', sm: 'nowrap' }}
-    >
-      <Row align="end" flexBasis={{ initial: '100%', sm: '40%' }} gap="3">
+    <Row align="end" gap="3" pb="1" wrap={FILTER_ROW_WRAP}>
+      <Row align="end" flexBasis={SEARCH_GROUP_BASIS} gap="3">
         <Column flexGrow="1">
           <SearchField
             aria-label="Search spells"
@@ -75,7 +75,7 @@ export function SpellFilters() {
           value={filters.edition}
         />
       </Row>
-      <Column flexBasis={{ initial: '100%', sm: 'calc(60% - var(--space-3))' }}>
+      <Column flexBasis={FILTER_GROUP_BASIS}>
         <Row
           gap={{ initial: '1', xs: '3' }}
           wrap={{ initial: 'wrap', xs: 'nowrap' }}

@@ -1,5 +1,5 @@
-/* the filter rows wrap tight below sm, so keep the name for assistive tech */
-@media (max-width: 767px) {
+/* the filter rows wrap tight below md, so keep the name for assistive tech */
+@media (max-width: 1023px) {
   .label {
     position: absolute;
     width: 1px;

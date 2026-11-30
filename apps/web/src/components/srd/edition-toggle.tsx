@@ -10,7 +10,7 @@ import styles from './edition-toggle.module.css';
 interface EditionToggleProps {
   readonly value: Edition;
   readonly onChange: (edition: Edition) => void;
-  // a visible label, as in a filter row; hidden below sm
+  // a visible label, as in a filter row; hidden below md
   readonly label?: string;
 }
 
