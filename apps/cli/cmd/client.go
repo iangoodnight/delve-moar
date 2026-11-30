@@ -24,6 +24,23 @@ func newClient() (*apiclient.ClientWithResponses, error) {
 func ptrStr(s string) *string { return &s }
 func ptrInt(i int) *int       { return &i }
 
+const (
+	editionFlagHelp   = "SRD edition: 2014 (SRD 5.1, the default) or 2024 (SRD 5.2)"
+	namespaceFlagHelp = "Source namespace for homebrew, e.g. 'user:<id>' (use --edition for SRD content)"
+)
+
+func errInvalidEdition(edition string) error {
+	return fmt.Errorf("invalid --edition %q: use 2014 or 2024", edition)
+}
+
+// editionLabel renders an entry's edition; homebrew entries have none.
+func editionLabel[E ~string](edition *E) string {
+	if edition == nil {
+		return "homebrew"
+	}
+	return string(*edition)
+}
+
 // tabW wraps a tabwriter.Writer and accumulates the first write error so that
 // individual printf/println calls do not need separate error checks. The
 // accumulated error (if any) is returned by flush().

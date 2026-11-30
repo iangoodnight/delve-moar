@@ -33,7 +33,7 @@ async def _reset_rate_limits() -> None:
 
 
 # Full SRD content_source shape, mirroring the seed pipeline's
-# SRD_CONTENT_SOURCE constant in scripts/seed_srd.py. Used as a default
+# SRD_CONTENT_SOURCES["2014"] value in scripts/seed_srd.py. Used as a default
 # in _make_X fixture helpers across the resource test modules so the
 # Pydantic ContentSource model validates without missing-field errors.
 SRD_CONTENT_SOURCE_FIXTURE: dict[str, Any] = {

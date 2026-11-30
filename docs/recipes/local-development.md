@@ -104,9 +104,11 @@ task seed:srd:items         # equipment + magic items
 ```
 
 Source: the vendored snapshot under `apps/api/data/srd/`, so seeding works
-offline. Idempotent: re-running leaves unchanged records alone. Maintainers
-refresh the snapshot from [dnd5eapi.co](https://www.dnd5eapi.co) with
-`task srd:refresh` (see [deploy.md](../deploy.md#refreshing-the-srd-snapshot)).
+offline. Both editions load: the 2014 rules (SRD 5.1) and the 2024 rules (SRD
+5.2); the API serves 2014 unless a request passes `edition=2024`. Idempotent:
+re-running leaves unchanged records alone. Maintainers refresh the snapshot from
+[dnd5eapi.co](https://www.dnd5eapi.co) with `task srd:refresh` (see
+[deploy.md](../deploy.md#refreshing-the-srd-snapshot)).
 
 ## OpenAPI types
 

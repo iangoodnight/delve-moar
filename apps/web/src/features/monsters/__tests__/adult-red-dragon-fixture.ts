@@ -7,6 +7,7 @@ export const adultRedDragonMonster: Monster = {
   id: '7c2ed6d9-fad8-45d1-b39c-840992fb36c3',
   slug: 'adult-red-dragon',
   name: 'Adult Red Dragon',
+  edition: '2014',
   monsterType: 'dragon',
   challengeRating: '17',
   content: {

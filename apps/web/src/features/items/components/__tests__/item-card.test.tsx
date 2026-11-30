@@ -14,6 +14,7 @@ const LONGSWORD: ItemSummary = {
   id: 'ea0afe28-bc4e-4cb5-970f-7cf7802590e9',
   slug: 'longsword',
   name: 'Longsword',
+  edition: '2014',
   itemCategory: 'weapon',
   rarity: null,
 };
@@ -22,6 +23,7 @@ const AMULET: ItemSummary = {
   id: '7c92eae3-6301-4775-b689-945bbbd65f41',
   slug: 'amulet-of-health',
   name: 'Amulet of Health',
+  edition: '2014',
   itemCategory: 'wondrous-items',
   rarity: 'rare',
 };
@@ -30,6 +32,7 @@ const UNCATEGORIZED: ItemSummary = {
   id: '3263ac39-797f-4d11-9346-553e750ed022',
   slug: 'mystery',
   name: 'Mystery',
+  edition: '2014',
   itemCategory: null,
   rarity: null,
 };

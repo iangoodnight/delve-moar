@@ -1,8 +1,9 @@
 """Refresh the vendored SRD snapshot from dnd5eapi.co.
 
 Usage (from apps/api/):
-    uv run python -m scripts.refresh_srd            # every resource
-    uv run python -m scripts.refresh_srd monsters   # one or more resources
+    uv run python -m scripts.refresh_srd                   # everything
+    uv run python -m scripts.refresh_srd monsters          # some resources
+    uv run python -m scripts.refresh_srd --edition 2024    # one edition
 
 This is the only half of the SRD pipeline that touches the network. A
 maintainer runs it occasionally, reviews the resulting diff under
@@ -11,7 +12,7 @@ into a database is ``seed_srd.py``, which is offline.
 
 Attribution
 -----------
-Content: Wizards of the Coast LLC -- SRD 5.1 (CC BY 4.0)
+Content: Wizards of the Coast LLC -- SRD 5.1 and SRD 5.2 (CC BY 4.0)
 Data:    5e-bits/5e-database -- https://github.com/5e-bits/5e-database
 See scripts/SEED_ATTRIBUTION.md for full details.
 """
@@ -24,10 +25,11 @@ from typing import TYPE_CHECKING, Any
 
 import httpx
 
+from app.editions import ALL_EDITIONS
 from scripts.srd_snapshot import (
-    EDITION,
     RESOURCES,
-    SNAPSHOT_DIR,
+    SNAPSHOT_ROOT,
+    snapshot_dir,
     write_snapshot,
 )
 
@@ -45,7 +47,7 @@ async def fetch_resource(
     client: httpx.AsyncClient,
     resource: str,
     *,
-    edition: str = EDITION,
+    edition: str,
     delay: float = REQUEST_DELAY,
 ) -> list[dict[str, Any]]:
     """Fetch every detail payload for one source resource.
@@ -89,7 +91,8 @@ async def fetch_resource(
 async def refresh(
     resources: Sequence[str],
     *,
-    directory: Path = SNAPSHOT_DIR,
+    editions: Sequence[str] = ALL_EDITIONS,
+    root: Path = SNAPSHOT_ROOT,
     transport: httpx.AsyncBaseTransport | None = None,
     delay: float = REQUEST_DELAY,
 ) -> None:
@@ -97,7 +100,8 @@ async def refresh(
 
     Args:
         resources: Source resource names to refresh.
-        directory: The edition snapshot directory to write.
+        editions: The SRD editions to refresh.
+        root: The snapshot root, holding one directory per edition.
         transport: The HTTP transport; defaults to one with connect retries.
         delay: Seconds to wait between detail requests.
     """
@@ -107,11 +111,15 @@ async def refresh(
         transport=transport
         or httpx.AsyncHTTPTransport(retries=TRANSPORT_RETRIES),
     ) as client:
-        for resource in resources:
-            print(f"-> Fetching {resource} ({EDITION})...")
-            records = await fetch_resource(client, resource, delay=delay)
-            path = write_snapshot(resource, records, directory)
-            print(f"   wrote {len(records)} records to {path}")
+        for edition in editions:
+            directory = snapshot_dir(edition, root)
+            for resource in resources:
+                print(f"-> Fetching {resource} ({edition})...")
+                records = await fetch_resource(
+                    client, resource, edition=edition, delay=delay
+                )
+                path = write_snapshot(resource, records, directory)
+                print(f"   wrote {len(records)} records to {path}")
 
 
 if __name__ == "__main__":
@@ -124,5 +132,15 @@ if __name__ == "__main__":
         choices=RESOURCES,
         help="Resources to refresh (default: all).",
     )
+    parser.add_argument(
+        "--edition",
+        choices=ALL_EDITIONS,
+        help="Refresh one edition only (default: every edition).",
+    )
     args = parser.parse_args()
-    asyncio.run(refresh(list(args.resources) or list(RESOURCES)))
+    asyncio.run(
+        refresh(
+            list(args.resources) or list(RESOURCES),
+            editions=[args.edition] if args.edition else ALL_EDITIONS,
+        )
+    )

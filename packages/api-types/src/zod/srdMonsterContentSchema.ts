@@ -61,5 +61,8 @@ get "reactions"(){
               },
 get "legendaryActions"(){
                 return z.array(actionEntrySchema.describe("An action-shaped entry (actions, special_abilities, reactions, etc.).\n\nWe render `name` + `desc`; everything else (damage, dc, usage,\nattack_bonus, ...) flows through via extra='allow'.")).nullish()
+              },
+get "bonusActions"(){
+                return z.array(actionEntrySchema.describe("An action-shaped entry (actions, special_abilities, reactions, etc.).\n\nWe render `name` + `desc`; everything else (damage, dc, usage,\nattack_bonus, ...) flows through via extra='allow'.")).nullish()
               }
     }).catchall(z.any()).describe("SRD monster content payload.")

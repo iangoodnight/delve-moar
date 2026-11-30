@@ -12,16 +12,18 @@ from app.authz import (
     attach_book_memberships,
     book_memberships_for,
 )
-from app.constants import SRD_NAMESPACE
 from app.db import DbSession
 from app.dependencies import (
     INCLUDE_BOOK_MEMBERSHIPS,
+    EditionQuery,
     Include,
     Pagination,
     SearchFilter,
+    SourceNamespace,
     ordering_dep,
     search_dep,
 )
+from app.editions import DEFAULT_EDITION, EDITIONS
 from app.exceptions import get_or_404
 from app.models import BookItem, Item
 from app.schemas.errors import ErrorResponse
@@ -64,6 +66,7 @@ async def list_items(
     ordering: ItemOrdering,
     search: ItemSearch,
     include: Include,
+    edition: EditionQuery = DEFAULT_EDITION,
     item_category: Annotated[
         str | None,
         Query(
@@ -91,8 +94,10 @@ async def list_items(
         ),
     ] = None,
 ) -> PaginatedResultset[ItemSummary]:
-    """List items with optional category, rarity, and book filters."""
-    stmt = select(Item).where(Item.source_namespace == SRD_NAMESPACE)
+    """List one SRD edition's items, with category, rarity, and book filters."""
+    stmt = select(Item).where(
+        Item.source_namespace == EDITIONS[edition].namespace
+    )
 
     if search.where is not None:
         stmt = stmt.where(search.where)
@@ -135,6 +140,10 @@ async def list_items(
     response_model=ItemDetail,
     summary="Get item details",
     responses={
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "model": ErrorResponse,
+            "description": "Validation error (e.g. both edition and namespace)",
+        },
         status.HTTP_404_NOT_FOUND: {
             "model": ErrorResponse,
             "description": "Item not found",
@@ -146,16 +155,9 @@ async def get_item(
     session: DbSession,
     user: OptionalCurrentUser,
     include: Include,
-    namespace: Annotated[
-        str,
-        Query(
-            description="The source namespace of the item, used to "
-            "disambiguate items with the same slug from different sources. "
-            "Known values: 'srd-5.1', 'srd-2024', 'user:{user_id}'.",
-        ),
-    ] = SRD_NAMESPACE,
+    namespace: SourceNamespace,
 ) -> ItemDetail:
-    """Get a single item by slug within a source namespace."""
+    """Get a single item by slug, from an SRD edition or homebrew."""
     result = await session.scalar(
         select(Item).where(
             Item.slug == slug,

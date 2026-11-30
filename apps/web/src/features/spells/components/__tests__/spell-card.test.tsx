@@ -14,6 +14,7 @@ const FIREBALL: SpellSummary = {
   id: 'aa8e3a8f-ecff-4bd8-8599-91be398c01a3',
   slug: 'fireball',
   name: 'Fireball',
+  edition: '2014',
   level: '3rd',
   school: 'evocation',
 };
@@ -22,6 +23,7 @@ const SCHOOLLESS: SpellSummary = {
   id: 'da9903eb-a661-4b1e-a571-9d6a426d8fd5',
   slug: 'some-spell',
   name: 'Some Spell',
+  edition: '2014',
   level: 'Cantrip',
   school: null,
 };

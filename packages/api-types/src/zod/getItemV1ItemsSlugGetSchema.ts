@@ -3,7 +3,6 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
 import { errorResponseSchema } from "./errorResponseSchema.ts";
 import { itemDetailSchema } from "./itemDetailSchema.ts";
 import { z } from "zod/v4";
@@ -13,9 +12,10 @@ export const getItemV1ItemsSlugGetPathParamsSchema = z.object({
     })
 
 export const getItemV1ItemsSlugGetQueryParamsSchema = z.object({
-    "namespace": z.string().default("srd-5.1").describe("The source namespace of the item, used to disambiguate items with the same slug from different sources. Known values: 'srd-5.1', 'srd-2024', 'user:{user_id}'."),
-"include": z.string().describe("Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.").nullish()
-    })
+    "include": z.string().describe("Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.").nullish(),
+"edition": z.enum(["2014", "2024"]).describe("SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.").nullish(),
+"namespace": z.string().describe("Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both.").nullish()
+    }).optional()
 
 /**
  * @description Successful Response
@@ -28,8 +28,8 @@ export const getItemV1ItemsSlugGet200Schema = z.lazy(() => itemDetailSchema).des
 export const getItemV1ItemsSlugGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
 
 /**
- * @description Validation Error
+ * @description Validation error (e.g. both edition and namespace)
  */
-export const getItemV1ItemsSlugGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const getItemV1ItemsSlugGet422Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
 
 export const getItemV1ItemsSlugGetQueryResponseSchema = z.lazy(() => getItemV1ItemsSlugGet200Schema)
