@@ -15,6 +15,14 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Added
 
+- Editions (web): the monster, spell, and item lists have a 2014/2024 toggle,
+  and every entry carries an edition badge on cards, book pages, and detail
+  pages. The toggle remembers your choice: on your account when signed in (also
+  editable under Account > Preferences), or in this browser otherwise. Links
+  keep the edition, so a shared `?edition=2024` link opens the same entries, and
+  a book holding both editions links each entry to the right one. 2024 stat
+  blocks show bonus actions, and 2024 weapons show their mastery. (#463)
+
 - Account preferences (API): `/v1/account/preferences` is a resource of its own.
   `GET` reads it and `PATCH` updates it with a JSON Merge Patch
   (`application/merge-patch+json`, RFC 7396): members left out stay unchanged

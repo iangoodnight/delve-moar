@@ -1,13 +1,18 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import type { Edition } from '@/constants/editions';
+import { parseEdition } from '@/constants/editions';
 import { isRarityCapable } from '@/constants/item-categories';
 import type { ItemFilters } from '@/features/items/api';
+import { usePreferredEdition } from '@/hooks/use-preferred-edition';
 
 export function useItemFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const preferredEdition = usePreferredEdition();
 
   const filters: ItemFilters = {
+    edition: parseEdition(searchParams.get('edition')) ?? preferredEdition,
     search: searchParams.get('search') ?? undefined,
     category: searchParams.get('item_category') ?? undefined,
     rarity: searchParams.get('rarity') ?? undefined,
@@ -72,8 +77,23 @@ export function useItemFilters() {
     [setSearchParams],
   );
 
+  const setEdition = useCallback(
+    (edition: Edition) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set('edition', edition);
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
+
   return {
     filters,
+    setEdition,
     setSearch,
     setCategory,
     setRarity,

@@ -76,8 +76,21 @@ const UNTYPED: MonsterSummary = {
   challengeRating: '5',
 };
 
+const GOBLIN_WARRIOR: MonsterSummary = {
+  id: '3f1b7c0e-6d1a-4c55-9b55-2f7a3c7e9a01',
+  slug: 'goblin-warrior',
+  name: 'Goblin Warrior',
+  edition: '2024',
+  monsterType: 'fey',
+  challengeRating: '1/4',
+};
+
 export const Default: Story = {
   args: { monster: ADULT_RED_DRAGON },
+};
+
+export const Edition2024: Story = {
+  args: { monster: GOBLIN_WARRIOR },
 };
 
 export const HighCR: Story = {
@@ -104,6 +117,7 @@ export const Grid: Story = {
       <MonsterCard monster={KOBOLD} />
       <MonsterCard monster={SWARM} />
       <MonsterCard monster={UNTYPED} />
+      <MonsterCard monster={GOBLIN_WARRIOR} />
     </>
   ),
 };

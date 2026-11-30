@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 
 import { Head } from '@/components/seo/head';
 import { SrdAttribution } from '@/components/srd';
@@ -6,6 +6,11 @@ import { Callout } from '@/components/ui/callout';
 import { Box, Column } from '@/components/ui/layout';
 import { ContentBackLink } from '@/components/ui/navigation';
 import { paths } from '@/config/paths';
+import {
+  DEFAULT_EDITION,
+  parseEdition,
+  withListEdition,
+} from '@/constants/editions';
 import { AddToBookControl } from '@/features/books';
 import { useMonster } from '@/features/monsters/api';
 import {
@@ -17,13 +22,16 @@ import { ApiError } from '@/lib/api-client';
 export default function MonsterDetail() {
   const { slug } = useParams<{ slug: string }>();
   const safeSlug = slug ?? '';
+  // a bare detail url is the API default edition, not the viewer's preference
+  const [searchParams] = useSearchParams();
+  const edition = parseEdition(searchParams.get('edition')) ?? DEFAULT_EDITION;
 
   const {
     data: monster,
     error,
     isLoading,
     isError,
-  } = useMonster({ slug: safeSlug });
+  } = useMonster({ slug: safeSlug, edition });
 
   const isNotFound = error instanceof ApiError && error.status === 404;
 
@@ -66,7 +74,7 @@ export default function MonsterDetail() {
       )}
       <Box py="4">
         <ContentBackLink
-          listHref={paths.monsters.path}
+          listHref={withListEdition(paths.monsters.path, edition)}
           listLabel="Back to Monsters"
         />
       </Box>

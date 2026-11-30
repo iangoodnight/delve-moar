@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import type { Edition } from '@/constants/editions';
+import { parseEdition } from '@/constants/editions';
 import type { SpellFilters } from '@/features/spells/api';
+import { usePreferredEdition } from '@/hooks/use-preferred-edition';
 
 function readNumber(value: string | null): number | undefined {
   if (value === null || value === '') return undefined;
@@ -11,8 +14,10 @@ function readNumber(value: string | null): number | undefined {
 
 export function useSpellFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const preferredEdition = usePreferredEdition();
 
   const filters: SpellFilters = {
+    edition: parseEdition(searchParams.get('edition')) ?? preferredEdition,
     search: searchParams.get('search') ?? undefined,
     school: searchParams.get('school') ?? undefined,
     levelMin: readNumber(searchParams.get('level_min')),
@@ -101,8 +106,23 @@ export function useSpellFilters() {
     [setSearchParams],
   );
 
+  const setEdition = useCallback(
+    (edition: Edition) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set('edition', edition);
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
+
   return {
     filters,
+    setEdition,
     setSearch,
     setSchool,
     setLevelMin,

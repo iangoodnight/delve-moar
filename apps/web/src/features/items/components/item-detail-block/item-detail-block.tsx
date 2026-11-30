@@ -2,6 +2,7 @@ import type { components } from '@delve-moar/api-types';
 import type { ReactNode } from 'react';
 
 import { Markdown } from '@/components/markdown';
+import { EditionBadge } from '@/components/srd';
 import { Badge } from '@/components/ui/badge';
 import { Box, Column, Flex, Grid, Row, Section } from '@/components/ui/layout';
 import { H1, H2, Paragraph, Strong, Text } from '@/components/ui/typography';
@@ -124,6 +125,9 @@ function buildStats(content: SrdItemContent): readonly ItemStatProps[] {
       value: content.properties.map((p) => p.name).join(', '),
     });
   }
+  if (content.mastery) {
+    stats.push({ label: 'Mastery', value: content.mastery.name });
+  }
   stats.push(...buildArmorStats(content));
   if (content.requiresAttunement) {
     stats.push({ label: 'Attunement', value: content.requiresAttunement });
@@ -158,6 +162,7 @@ export function ItemDetailBlock({
                 {rarity.label}
               </Badge>
             )}
+            <EditionBadge edition={item.edition} />
           </Row>
         </Column>
         {headerAction && (

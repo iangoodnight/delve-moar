@@ -93,7 +93,9 @@ describe('SpellCard', () => {
 
     await waitFor(() => {
       expect(prefetchSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ queryKey: ['spells', 'detail', 'fireball'] }),
+        expect.objectContaining({
+          queryKey: ['spells', 'detail', 'fireball', '2014'],
+        }),
       );
     });
   });

@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import type { Edition } from '@/constants/editions';
+import { parseEdition } from '@/constants/editions';
 import type { MonsterFilters } from '@/features/monsters/api';
+import { usePreferredEdition } from '@/hooks/use-preferred-edition';
 
 function readNumber(value: string | null): number | undefined {
   if (value === null || value === '') return undefined;
@@ -25,8 +28,10 @@ function withParam(
 
 export function useMonsterFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const preferredEdition = usePreferredEdition();
 
   const filters: MonsterFilters = {
+    edition: parseEdition(searchParams.get('edition')) ?? preferredEdition,
     search: searchParams.get('search') ?? undefined,
     type: searchParams.get('type') ?? undefined,
     crMin: readNumber(searchParams.get('cr_min')),
@@ -106,8 +111,18 @@ export function useMonsterFilters() {
     [setSearchParams],
   );
 
+  const setEdition = useCallback(
+    (edition: Edition) => {
+      setSearchParams((prev) => withParam(prev, 'edition', edition), {
+        replace: true,
+      });
+    },
+    [setSearchParams],
+  );
+
   return {
     filters,
+    setEdition,
     setSearch,
     setType,
     setCrMin,

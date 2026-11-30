@@ -2,6 +2,11 @@ import { capitalize } from '@goodnight-dev/string';
 import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { paths } from '@/config/paths';
+import {
+  type Edition,
+  getEditionOption,
+  withDetailEdition,
+} from '@/constants/editions';
 import { getItemCategoryLabel } from '@/constants/item-categories';
 import { getRarityOption } from '@/constants/item-rarities';
 import { notify } from '@/lib/notifications';
@@ -21,10 +26,16 @@ import {
 } from '../constants';
 import { useDebouncedValue } from '../hooks';
 
-import type { BookContentRowData } from './book-content-row';
+import type { BookContentBadge, BookContentRowData } from './book-content-row';
 import { BookContentSection } from './book-content-section';
 
 const SEARCH_DEBOUNCE_MS = 300;
+
+// a book can hold both editions, so every row says which it is
+function editionBadges(edition: Edition | null): BookContentBadge[] {
+  const option = getEditionOption(edition);
+  return option ? [{ label: option.label, color: option.badgeColor }] : [];
+}
 
 const REMOVE_ERROR_MESSAGE =
   'Could not remove that from the book. Please try again.';
@@ -61,13 +72,17 @@ export function BookMonstersSection({
   const rows: BookContentRowData[] = (
     query.data?.pages.flatMap((page) => page.data) ?? []
   ).map((monster) => ({
-    key: monster.slug,
+    key: monster.id,
     id: monster.id,
     name: monster.name,
-    href: `${paths.monsterDetail.getHref(monster.slug)}?fromBook=${bookId}`,
+    href: withDetailEdition(
+      `${paths.monsterDetail.getHref(monster.slug)}?fromBook=${bookId}`,
+      monster.edition,
+    ),
     badges: [
       { label: capitalize(monster.monsterType ?? 'Unknown') },
       { label: `CR ${monster.challengeRating}` },
+      ...editionBadges(monster.edition),
     ],
   }));
 
@@ -131,13 +146,17 @@ export function BookSpellsSection({
   const rows: BookContentRowData[] = (
     query.data?.pages.flatMap((page) => page.data) ?? []
   ).map((spell) => ({
-    key: spell.slug,
+    key: spell.id,
     id: spell.id,
     name: spell.name,
-    href: `${paths.spellDetail.getHref(spell.slug)}?fromBook=${bookId}`,
+    href: withDetailEdition(
+      `${paths.spellDetail.getHref(spell.slug)}?fromBook=${bookId}`,
+      spell.edition,
+    ),
     badges: [
       { label: capitalize(spell.school ?? 'Unknown') },
       { label: formatSpellLevel(spell.level) },
+      ...editionBadges(spell.edition),
     ],
   }));
 
@@ -203,13 +222,17 @@ export function BookItemsSection({
   ).map((item) => {
     const rarity = getRarityOption(item.rarity);
     return {
-      key: item.slug,
+      key: item.id,
       id: item.id,
       name: item.name,
-      href: `${paths.itemDetail.getHref(item.slug)}?fromBook=${bookId}`,
+      href: withDetailEdition(
+        `${paths.itemDetail.getHref(item.slug)}?fromBook=${bookId}`,
+        item.edition,
+      ),
       badges: [
         { label: getItemCategoryLabel(item.itemCategory) },
         ...(rarity ? [{ label: rarity.label, color: rarity.badgeColor }] : []),
+        ...editionBadges(item.edition),
       ],
     };
   });

@@ -2,8 +2,10 @@ import { Theme } from '@radix-ui/themes';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useSearchParams } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
+
+import { TestAuthProviders } from '@/testing/auth-providers';
 
 import { MonsterFilters } from '../monster-filters';
 
@@ -18,12 +20,14 @@ function SearchParamsProbe() {
 
 function renderFilters(initialEntry = '/monsters') {
   return render(
-    <Theme>
-      <MemoryRouter initialEntries={[initialEntry]}>
-        <MonsterFilters />
-        <SearchParamsProbe />
-      </MemoryRouter>
-    </Theme>,
+    <TestAuthProviders>
+      <Theme>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <MonsterFilters />
+          <SearchParamsProbe />
+        </MemoryRouter>
+      </Theme>
+    </TestAuthProviders>,
   );
 }
 
@@ -99,5 +103,29 @@ describe('MonsterFilters', () => {
   it('has no accessibility violations', async () => {
     const { container } = renderFilters();
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('MonsterFilters — edition', () => {
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('switches the edition in the URL and remembers it', async () => {
+    const user = userEvent.setup();
+    renderFilters();
+
+    await user.click(screen.getByRole('radio', { name: '2024' }));
+
+    expect(searchParamsNode()).toHaveTextContent('edition=2024');
+    expect(window.localStorage.getItem('delve-moar:edition')).toBe('"2024"');
+  });
+
+  it('reflects an edition from the URL', () => {
+    renderFilters('/monsters?edition=2024');
+    expect(screen.getByRole('radio', { name: '2024' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
   });
 });

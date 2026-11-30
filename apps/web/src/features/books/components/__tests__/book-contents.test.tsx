@@ -146,3 +146,42 @@ describe('BookContents', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe('BookContents — editions', () => {
+  it('badges and links each entry of a book that mixes editions', async () => {
+    mock.resetHandlers();
+    mock.onGet(`/v1/books/${BOOK_ID}/monsters`).reply(
+      200,
+      page([
+        {
+          id: 'a1a1a1a1-0000-4000-8000-000000002014',
+          slug: 'aboleth',
+          name: 'Aboleth',
+          edition: '2014',
+          monsterType: 'aberration',
+          challengeRating: '10',
+        },
+        {
+          id: 'a1a1a1a1-0000-4000-8000-000000002024',
+          slug: 'aboleth',
+          name: 'Aboleth',
+          edition: '2024',
+          monsterType: 'aberration',
+          challengeRating: '10',
+        },
+      ]),
+    );
+    mock.onGet(`/v1/books/${BOOK_ID}/spells`).reply(200, page([]));
+    mock.onGet(`/v1/books/${BOOK_ID}/items`).reply(200, page([]));
+
+    renderContents();
+
+    const links = await screen.findAllByRole('link', { name: 'Aboleth' });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      `/monsters/aboleth?fromBook=${BOOK_ID}`,
+      `/monsters/aboleth?fromBook=${BOOK_ID}&edition=2024`,
+    ]);
+    expect(screen.getByText('2014')).toBeInTheDocument();
+    expect(screen.getByText('2024')).toBeInTheDocument();
+  });
+});
