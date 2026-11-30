@@ -1,11 +1,12 @@
 """Invitations addressed to the current user (#176).
 
 The invitee's side of campaign membership: list the invites waiting for you,
-and accept or decline them. Owners manage invites from the campaign side (see
-``app.routers.campaigns``); these routes are self-scoped -- you can only see
-and act on invites addressed to *you*. Access goes through ``app.authz``
-(``get_own_invite``), so a stranger's, unknown, or expired invite is an
-indistinguishable 404 and no invite's existence leaks.
+and accept or decline them. Owners create and list invites from the campaign
+side (see ``app.routers.campaigns``). A single invite reads back at
+``/campaign-invites/{invite_id}``, its one canonical URI, for both its invitee
+and its campaign's owner. Access goes through ``app.authz``
+(``get_own_invite``, ``get_readable_invite``), so a stranger's, unknown, or
+expired invite is an indistinguishable 404 and no invite's existence leaks.
 
 The prefix is ``/campaign-invites`` rather than ``/campaigns/invites`` so the
 literal path is not captured by the ``/campaigns/{campaign_id}`` route.
@@ -19,11 +20,11 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy import select
 
 from app.auth.dependencies import CurrentUser, require_csrf
-from app.authz import get_own_invite
+from app.authz import get_own_invite, get_readable_invite
 from app.db import DbSession
 from app.models import Campaign, CampaignInvite, CampaignMember, User
 from app.schemas.auth import Author
-from app.schemas.campaigns import MyCampaignInvite
+from app.schemas.campaigns import CampaignInviteSummary, MyCampaignInvite
 from app.schemas.errors import ErrorResponse
 
 router = APIRouter(prefix="/campaign-invites", tags=["Campaign Invites"])
@@ -71,6 +72,38 @@ async def list_my_invites(
         )
         for invite, campaign_name, owner_handle in rows
     ]
+
+
+@router.get(
+    "/{invite_id}",
+    response_model=CampaignInviteSummary,
+    summary="Get an invite",
+    responses={
+        status.HTTP_404_NOT_FOUND: {
+            "model": ErrorResponse,
+            "description": "Invite not found, expired, or not yours to see",
+        },
+    },
+)
+async def get_invite(
+    invite_id: uuid.UUID, db: DbSession, user: CurrentUser
+) -> CampaignInviteSummary:
+    """Get a pending invite, as its invitee or its campaign's owner.
+
+    The same view the owner gets when creating the invite. Anyone else, or
+    an expired or unknown invite, is a 404.
+    """
+    invite = await get_readable_invite(db, invite_id, user)
+    handle = await db.scalar(
+        select(User.username).where(User.id == invite.invitee_user_id)
+    )
+    return CampaignInviteSummary(
+        id=invite.id,
+        campaign_id=invite.campaign_id,
+        invitee=Author(username=handle or ""),
+        expires_at=invite.expires_at,
+        created_at=invite.created_at,
+    )
 
 
 @router.post(

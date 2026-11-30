@@ -168,6 +168,8 @@ export interface paths {
         /**
          * Create an account
          * @description Create an account, start a session, and email a verification link.
+         *
+         *     `Location` points at `/v1/auth/me`, where the new account reads back.
          */
         post: operations["signup_v1_auth_signup_post"];
         delete?: never;
@@ -376,6 +378,8 @@ export interface paths {
         /**
          * Create a book
          * @description Create a new, empty book owned by the current user.
+         *
+         *     The new book's path is in `Location`.
          */
         post: operations["create_book_v1_books_post"];
         delete?: never;
@@ -563,6 +567,8 @@ export interface paths {
         /**
          * Create a campaign
          * @description Create a new campaign owned by the current user.
+         *
+         *     The new campaign's path is in `Location`.
          */
         post: operations["create_campaign_v1_campaigns_post"];
         delete?: never;
@@ -671,7 +677,8 @@ export interface paths {
          *     Invites go by handle, never email, so this never reveals which private
          *     addresses are registered. An unknown handle is 404; inviting yourself, an
          *     existing member, or an already-invited handle is rejected. The invite
-         *     grants nothing until the invitee accepts it.
+         *     grants nothing until the invitee accepts it. Its path, readable by the
+         *     owner and the invitee, is in `Location`.
          */
         post: operations["invite_member_v1_campaigns__campaign_id__invites_post"];
         delete?: never;
@@ -767,6 +774,29 @@ export interface paths {
          *     is exposed.
          */
         get: operations["list_my_invites_v1_campaign_invites_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/campaign-invites/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an invite
+         * @description Get a pending invite, as its invitee or its campaign's owner.
+         *
+         *     The same view the owner gets when creating the invite. Anyone else, or
+         *     an expired or unknown invite, is a 404.
+         */
+        get: operations["get_invite_v1_campaign_invites__invite_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2651,6 +2681,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2737,6 +2769,10 @@ export interface operations {
             /** @description Successful Response */
             201: {
                 headers: {
+                    /** @description Path of the resource this request created. */
+                    Location?: string;
+                    /** @description The same path: the body is that resource's representation. */
+                    "Content-Location"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3158,6 +3194,10 @@ export interface operations {
             /** @description Successful Response */
             201: {
                 headers: {
+                    /** @description Path of the resource this request created. */
+                    Location?: string;
+                    /** @description The same path: the body is that resource's representation. */
+                    "Content-Location"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3796,6 +3836,10 @@ export interface operations {
             /** @description Successful Response */
             201: {
                 headers: {
+                    /** @description Path of the resource this request created. */
+                    Location?: string;
+                    /** @description The same path: the body is that resource's representation. */
+                    "Content-Location"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4163,6 +4207,10 @@ export interface operations {
             /** @description Successful Response */
             201: {
                 headers: {
+                    /** @description Path of the resource this request created. */
+                    Location?: string;
+                    /** @description The same path: the body is that resource's representation. */
+                    "Content-Location"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4377,6 +4425,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyCampaignInvite"][];
+                };
+            };
+        };
+    };
+    get_invite_v1_campaign_invites__invite_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignInviteSummary"];
+                };
+            };
+            /** @description Invite not found, expired, or not yours to see */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from typing import Any
 from urllib.parse import urlencode
 
-from fastapi import Request
+from fastapi import Request, Response, status
 from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +20,51 @@ from app.schemas.pagination import (
 
 # Re-export so callers that use `from app.utils import cr_display` keep working.
 __all__ = ["cr_display"]
+
+# OpenAPI docs for the headers every 201 carries (RFC 9110 15.3.2, 8.7).
+CREATED_RESPONSE: dict[int | str, dict[str, Any]] = {
+    status.HTTP_201_CREATED: {
+        "headers": {
+            "Location": {
+                "description": "Path of the resource this request created.",
+                "schema": {"type": "string"},
+            },
+            "Content-Location": {
+                "description": (
+                    "The same path: the body is that resource's representation."
+                ),
+                "schema": {"type": "string"},
+            },
+        },
+    },
+}
+
+
+def set_created_location(
+    request: Request, response: Response, route_name: str, **params: Any
+) -> None:
+    """Point a 201's ``Location`` and ``Content-Location`` at the new resource.
+
+    RFC 9110 identifies the resource a 201 created by its ``Location``, or by
+    the target URI when there is none, so without it a create would claim to
+    have made the collection. ``Content-Location`` with the same value says
+    the body is that resource's representation, so a client can use it
+    without a second request. The path is built from the named GET route, so
+    it always resolves to a URI that answers GET.
+
+    Args:
+        request: The current request, used to resolve the route.
+        response: The response to set the headers on.
+        route_name: Name of the GET route for the new resource.
+        **params: That route's path parameters.
+    """
+    path = str(
+        request.app.url_path_for(
+            route_name, **{k: str(v) for k, v in params.items()}
+        )
+    )
+    response.headers["Location"] = path
+    response.headers["Content-Location"] = path
 
 
 def build_links(

@@ -56,6 +56,7 @@ from app.schemas.auth import (
     VerifyEmailRequest,
 )
 from app.schemas.errors import ErrorResponse
+from app.utils import CREATED_RESPONSE, set_created_location
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -179,6 +180,7 @@ async def _signup_conflict(
     summary="Create an account",
     dependencies=[Depends(enforce_signup_rate_limit)],
     responses={
+        **CREATED_RESPONSE,
         status.HTTP_409_CONFLICT: {
             "model": ErrorResponse,
             "description": "Username or email already registered",
@@ -191,11 +193,15 @@ async def _signup_conflict(
 )
 async def signup(
     payload: SignupRequest,
+    request: Request,
     response: Response,
     db: DbSession,
     background_tasks: BackgroundTasks,
 ) -> UserResponse:
-    """Create an account, start a session, and email a verification link."""
+    """Create an account, start a session, and email a verification link.
+
+    `Location` points at `/v1/auth/me`, where the new account reads back.
+    """
     user = User(
         username=payload.username,
         email=payload.email.lower(),
@@ -212,6 +218,7 @@ async def signup(
     await db.refresh(user)
     await _issue_and_send_verification(db, background_tasks, user)
     set_auth_cookies(response, session_token)
+    set_created_location(request, response, "me")
     return UserResponse.from_user(user)
 
 

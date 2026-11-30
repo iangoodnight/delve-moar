@@ -452,3 +452,20 @@ async def test_book_contents_search_and_order(
         "Monster 1",
         "Frost Worm",
     ]
+
+
+async def test_create_book_points_location_at_the_new_book(
+    db_client: AsyncClient,
+) -> None:
+    """A 201 identifies the new book, and the body is its representation."""
+    await _signup(db_client, "locator")
+    resp = await db_client.post(
+        BOOKS, json={"name": "Located"}, headers=_csrf_header(db_client)
+    )
+    assert resp.status_code == 201
+    path = f"{BOOKS}/{resp.json()['id']}"
+    assert resp.headers["Location"] == path
+    assert resp.headers["Content-Location"] == path
+    read = await db_client.get(path)
+    assert read.status_code == 200
+    assert read.json() == resp.json()
