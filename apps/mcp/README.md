@@ -22,9 +22,10 @@ slug.
   Point it at a local `task dev:api` (`http://localhost:8000`) to develop
   against your own data.
 - `PORT`: HTTP transport port. Defaults to `8080`.
-- `ALLOWED_HOSTS`: comma-separated host allowlist for the HTTP transport's
-  DNS-rebinding protection. Defaults to `localhost,127.0.0.1`; set it to the
-  public host in production.
+- `ALLOWED_HOSTS`: comma-separated hostname allowlist for the HTTP transport's
+  DNS-rebinding protection. Hostnames only, since the check ignores the port.
+  Defaults to `localhost,127.0.0.1,[::1]`, which covers local runs on any port;
+  set it to the public host in production.
 
 ## Running
 
