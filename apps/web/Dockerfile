@@ -17,7 +17,8 @@ FROM node:26-bookworm-slim AS base
 WORKDIR /repo
 
 # pnpm via corepack, pinned by the root package.json "packageManager" field.
-RUN corepack enable
+# Node 25+ no longer bundles corepack, so install it from npm first.
+RUN npm install --global corepack@0.36.0 && corepack enable
 ENV CI=1
 
 # ---------------------------------------------------------------------------

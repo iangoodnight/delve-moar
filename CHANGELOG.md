@@ -61,6 +61,11 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Fixed
 
+- The web and MCP images failed to build: Node 26 no longer bundles corepack, so
+  `task dev` could not start the web service, and the MCP image also left out
+  the root `tsconfig.base.json` its build extends. Both images now install
+  corepack before enabling it, and the MCP image copies the base config. (#468)
+
 - The Ankheg's monster page failed to load (HTTP 500): its "AC 11 while prone"
   armor-class entry names the condition as an SRD reference, which the API
   schema typed as a string. The schema now models it as a reference, and the
