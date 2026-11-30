@@ -61,6 +61,13 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Fixed
 
+- The API image ran on dependency versions resolved at startup instead of the
+  lockfile: the image has no `uv.lock`, so each `uv run` (the server, and the
+  deploy's migration and seed steps) re-resolved from `pyproject.toml` and
+  installed the newest allowed versions plus the dev tools, on every new
+  container. It now runs on the locked environment it was built with, so
+  production runs the versions CI tests and starts without a download. (#468)
+
 - The web and MCP images failed to build: Node 26 no longer bundles corepack, so
   `task dev` could not start the web service, and the MCP image also left out
   the root `tsconfig.base.json` its build extends. Both images now install
