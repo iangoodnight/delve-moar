@@ -24,6 +24,7 @@ const USER: User = {
   username: 'mara',
   email: 'mara@example.com',
   emailVerified: false,
+  preferredEdition: null,
   createdAt: '2026-01-01T00:00:00Z',
 };
 

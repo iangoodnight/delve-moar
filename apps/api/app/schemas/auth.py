@@ -2,10 +2,11 @@
 
 import uuid
 from datetime import datetime
-from typing import TYPE_CHECKING, Annotated, Self
+from typing import TYPE_CHECKING, Annotated, Self, cast
 
 from pydantic import AfterValidator, EmailStr, Field
 
+from app.editions import Edition
 from app.schemas.base import AppSchema
 
 if TYPE_CHECKING:
@@ -178,6 +179,12 @@ class UserResponse(AppSchema):
     email_verified: bool = Field(
         description="Whether the email has been verified."
     )
+    preferred_edition: Edition | None = Field(
+        description=(
+            "The SRD edition the account prefers to browse by default, or "
+            "null if none was chosen (clients then use 2014). Owner-only."
+        ),
+    )
     created_at: datetime = Field(description="When the account was created.")
 
     @classmethod
@@ -197,6 +204,7 @@ class UserResponse(AppSchema):
             email=user.email,
             pending_email=user.pending_email,
             email_verified=user.email_verified_at is not None,
+            preferred_edition=cast("Edition | None", user.preferred_edition),
             created_at=user.created_at,
         )
 

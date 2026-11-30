@@ -124,6 +124,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/account/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace the current account's preferences
+         * @description Replace the account's preferences and return the updated account.
+         *
+         *     The preferred edition is the one clients show by default for this
+         *     account; it does not change what the API serves when a request names no
+         *     edition. Send null to clear it.
+         */
+        put: operations["update_preferences_v1_account_preferences_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/signup": {
         parameters: {
             query?: never;
@@ -1014,6 +1038,21 @@ export interface components {
              * @description Ids of the items collected in this book.
              */
             itemIds: string[];
+        };
+        /**
+         * AccountPreferencesRequest
+         * @description Payload to replace the current account's preferences.
+         *
+         *     Every preference is required, so a request states the full set: send
+         *     null to clear one rather than leaving it out.
+         */
+        AccountPreferencesRequest: {
+            /**
+             * Preferrededition
+             * @description The SRD edition to browse by default: '2014' or '2024', or null to clear the choice.
+             * @enum {string|null}
+             */
+            preferredEdition: "2014" | "2024" | null;
         };
         /**
          * ActionEntry
@@ -2305,6 +2344,12 @@ export interface components {
              */
             emailVerified: boolean;
             /**
+             * Preferrededition
+             * @description The SRD edition the account prefers to browse by default, or null if none was chosen (clients then use 2014). Owner-only.
+             * @enum {string|null}
+             */
+            preferredEdition: "2014" | "2024" | null;
+            /**
              * Createdat
              * Format: date-time
              * @description When the account was created.
@@ -2551,6 +2596,57 @@ export interface operations {
             };
             /** @description Too many change-email requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_preferences_v1_account_preferences_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountPreferencesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description CSRF token invalid */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
