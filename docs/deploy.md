@@ -98,8 +98,8 @@ logical backup before any release that runs a migration; the
 
 ## Seeding the database
 
-The SRD catalog (monsters, spells, items) is vendored in the repo as a JSON
-snapshot under `apps/api/data/srd/` and loaded by
+The SRD catalog (monsters, spells, items, in both the 2014 and 2024 editions) is
+vendored in the repo as a JSON snapshot under `apps/api/data/srd/` and loaded by
 `apps/api/scripts/seed_srd.py`. The load is offline (no third-party API in the
 deploy path), idempotent (rows whose content is unchanged are left alone), and
 runs in a single transaction.
@@ -117,18 +117,20 @@ fly ssh console --app delvemoar-api -C "uv run python -m scripts.seed_srd all"
 ```
 
 `all` loads monsters, spells, and items; pass `monsters`, `spells`, or `items`
-for a single resource. It needs only `DATABASE_URL` (the attached Postgres sets
-it). This is also the disaster-recovery path (see the
+for a single resource. Every edition loads unless `--edition 2014` or
+`--edition 2024` picks one. It needs only `DATABASE_URL` (the attached Postgres
+sets it). This is also the disaster-recovery path (see the
 [backup and restore runbook](runbooks/postgres-backup-restore.md)).
 
 ### Refreshing the SRD snapshot
 
 The snapshot only changes through a reviewed PR. To pull upstream changes from
 [5e-bits/5e-database](https://github.com/5e-bits/5e-database) (served by
-dnd5eapi.co), run `task srd:refresh` locally, review the diff under
-`apps/api/data/srd/`, and commit it. The API tests validate the vendored files
-offline (canonical format, unique entries, every record builds a row the API can
-serve), so a refresh that would break the seed fails in CI before it can ship.
+dnd5eapi.co), run `task srd:refresh` locally (both editions; add
+`-- --edition 2024` for one), review the diff under `apps/api/data/srd/`, and
+commit it. The API tests validate the vendored files offline (canonical format,
+unique entries, every record converts and builds a row the API can serve), so a
+refresh that would break the seed fails in CI before it can ship.
 
 ## Infrastructure provisioning (first-time setup)
 

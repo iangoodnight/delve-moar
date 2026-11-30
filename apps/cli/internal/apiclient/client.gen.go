@@ -54,6 +54,114 @@ func (e CampaignSummaryRole) Valid() bool {
 	}
 }
 
+// Defines values for ItemDetailEdition.
+const (
+	ItemDetailEditionN2014 ItemDetailEdition = "2014"
+	ItemDetailEditionN2024 ItemDetailEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the ItemDetailEdition enum.
+func (e ItemDetailEdition) Valid() bool {
+	switch e {
+	case ItemDetailEditionN2014:
+		return true
+	case ItemDetailEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ItemSummaryEdition.
+const (
+	ItemSummaryEditionN2014 ItemSummaryEdition = "2014"
+	ItemSummaryEditionN2024 ItemSummaryEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the ItemSummaryEdition enum.
+func (e ItemSummaryEdition) Valid() bool {
+	switch e {
+	case ItemSummaryEditionN2014:
+		return true
+	case ItemSummaryEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MonsterDetailEdition.
+const (
+	MonsterDetailEditionN2014 MonsterDetailEdition = "2014"
+	MonsterDetailEditionN2024 MonsterDetailEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the MonsterDetailEdition enum.
+func (e MonsterDetailEdition) Valid() bool {
+	switch e {
+	case MonsterDetailEditionN2014:
+		return true
+	case MonsterDetailEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MonsterSummaryEdition.
+const (
+	MonsterSummaryEditionN2014 MonsterSummaryEdition = "2014"
+	MonsterSummaryEditionN2024 MonsterSummaryEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the MonsterSummaryEdition enum.
+func (e MonsterSummaryEdition) Valid() bool {
+	switch e {
+	case MonsterSummaryEditionN2014:
+		return true
+	case MonsterSummaryEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SpellDetailEdition.
+const (
+	SpellDetailEditionN2014 SpellDetailEdition = "2014"
+	SpellDetailEditionN2024 SpellDetailEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the SpellDetailEdition enum.
+func (e SpellDetailEdition) Valid() bool {
+	switch e {
+	case SpellDetailEditionN2014:
+		return true
+	case SpellDetailEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SpellSummaryEdition.
+const (
+	SpellSummaryEditionN2014 SpellSummaryEdition = "2014"
+	SpellSummaryEditionN2024 SpellSummaryEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the SpellSummaryEdition enum.
+func (e SpellSummaryEdition) Valid() bool {
+	switch e {
+	case SpellSummaryEditionN2014:
+		return true
+	case SpellSummaryEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListBooksV1BooksGetParamsScope.
 const (
 	All   ListBooksV1BooksGetParamsScope = "all"
@@ -66,6 +174,114 @@ func (e ListBooksV1BooksGetParamsScope) Valid() bool {
 	case All:
 		return true
 	case Owned:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListItemsV1ItemsGetParamsEdition.
+const (
+	ListItemsV1ItemsGetParamsEditionN2014 ListItemsV1ItemsGetParamsEdition = "2014"
+	ListItemsV1ItemsGetParamsEditionN2024 ListItemsV1ItemsGetParamsEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the ListItemsV1ItemsGetParamsEdition enum.
+func (e ListItemsV1ItemsGetParamsEdition) Valid() bool {
+	switch e {
+	case ListItemsV1ItemsGetParamsEditionN2014:
+		return true
+	case ListItemsV1ItemsGetParamsEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetItemV1ItemsSlugGetParamsEdition.
+const (
+	GetItemV1ItemsSlugGetParamsEditionN2014 GetItemV1ItemsSlugGetParamsEdition = "2014"
+	GetItemV1ItemsSlugGetParamsEditionN2024 GetItemV1ItemsSlugGetParamsEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the GetItemV1ItemsSlugGetParamsEdition enum.
+func (e GetItemV1ItemsSlugGetParamsEdition) Valid() bool {
+	switch e {
+	case GetItemV1ItemsSlugGetParamsEditionN2014:
+		return true
+	case GetItemV1ItemsSlugGetParamsEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListMonstersV1MonstersGetParamsEdition.
+const (
+	ListMonstersV1MonstersGetParamsEditionN2014 ListMonstersV1MonstersGetParamsEdition = "2014"
+	ListMonstersV1MonstersGetParamsEditionN2024 ListMonstersV1MonstersGetParamsEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the ListMonstersV1MonstersGetParamsEdition enum.
+func (e ListMonstersV1MonstersGetParamsEdition) Valid() bool {
+	switch e {
+	case ListMonstersV1MonstersGetParamsEditionN2014:
+		return true
+	case ListMonstersV1MonstersGetParamsEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetMonsterV1MonstersSlugGetParamsEdition.
+const (
+	GetMonsterV1MonstersSlugGetParamsEditionN2014 GetMonsterV1MonstersSlugGetParamsEdition = "2014"
+	GetMonsterV1MonstersSlugGetParamsEditionN2024 GetMonsterV1MonstersSlugGetParamsEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the GetMonsterV1MonstersSlugGetParamsEdition enum.
+func (e GetMonsterV1MonstersSlugGetParamsEdition) Valid() bool {
+	switch e {
+	case GetMonsterV1MonstersSlugGetParamsEditionN2014:
+		return true
+	case GetMonsterV1MonstersSlugGetParamsEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListSpellsV1SpellsGetParamsEdition.
+const (
+	ListSpellsV1SpellsGetParamsEditionN2014 ListSpellsV1SpellsGetParamsEdition = "2014"
+	ListSpellsV1SpellsGetParamsEditionN2024 ListSpellsV1SpellsGetParamsEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the ListSpellsV1SpellsGetParamsEdition enum.
+func (e ListSpellsV1SpellsGetParamsEdition) Valid() bool {
+	switch e {
+	case ListSpellsV1SpellsGetParamsEditionN2014:
+		return true
+	case ListSpellsV1SpellsGetParamsEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetSpellV1SpellsSlugGetParamsEdition.
+const (
+	GetSpellV1SpellsSlugGetParamsEditionN2014 GetSpellV1SpellsSlugGetParamsEdition = "2014"
+	GetSpellV1SpellsSlugGetParamsEditionN2024 GetSpellV1SpellsSlugGetParamsEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the GetSpellV1SpellsSlugGetParamsEdition enum.
+func (e GetSpellV1SpellsSlugGetParamsEdition) Valid() bool {
+	switch e {
+	case GetSpellV1SpellsSlugGetParamsEditionN2014:
+		return true
+	case GetSpellV1SpellsSlugGetParamsEditionN2024:
 		return true
 	default:
 		return false
@@ -541,6 +757,9 @@ type ItemDetail struct {
 	//     data_provider_url: URL to the data provider's source repo.
 	ContentSource ContentSource `json:"contentSource"`
 
+	// Edition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+	Edition *ItemDetailEdition `json:"edition"`
+
 	// Id Unique identifier for the item.
 	Id openapi_types.UUID `json:"id"`
 
@@ -556,12 +775,18 @@ type ItemDetail struct {
 	// Slug URL-safe unique identifier.
 	Slug string `json:"slug"`
 }
+
+// ItemDetailEdition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+type ItemDetailEdition string
 
 // ItemSummary Summary info for an item, used in list endpoints.
 type ItemSummary struct {
 	// BookMemberships The signed-in user's own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.
 	BookMemberships *[]BookMembership `json:"bookMemberships,omitempty"`
 
+	// Edition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+	Edition *ItemSummaryEdition `json:"edition"`
+
 	// Id Unique identifier for the item.
 	Id openapi_types.UUID `json:"id"`
 
@@ -577,6 +802,9 @@ type ItemSummary struct {
 	// Slug URL-safe unique identifier.
 	Slug string `json:"slug"`
 }
+
+// ItemSummaryEdition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+type ItemSummaryEdition string
 
 // Links Prev/next navigation links for a paginated resultset.
 type Links struct {
@@ -636,6 +864,9 @@ type MonsterDetail struct {
 	//     data_provider_url: URL to the data provider's source repo.
 	ContentSource ContentSource `json:"contentSource"`
 
+	// Edition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+	Edition *MonsterDetailEdition `json:"edition"`
+
 	// Id Unique identifier for the monster.
 	Id openapi_types.UUID `json:"id"`
 
@@ -648,6 +879,9 @@ type MonsterDetail struct {
 	// Slug URL-safe unique identifier.
 	Slug string `json:"slug"`
 }
+
+// MonsterDetailEdition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+type MonsterDetailEdition string
 
 // MonsterSummary Summary info for a monster, used in list endpoints.
 type MonsterSummary struct {
@@ -657,6 +891,9 @@ type MonsterSummary struct {
 	// ChallengeRating Challenge rating as a display string (e.g. '1/2', '5').
 	ChallengeRating string `json:"challengeRating"`
 
+	// Edition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+	Edition *MonsterSummaryEdition `json:"edition"`
+
 	// Id Unique identifier for the monster.
 	Id openapi_types.UUID `json:"id"`
 
@@ -669,6 +906,9 @@ type MonsterSummary struct {
 	// Slug URL-safe unique identifier.
 	Slug string `json:"slug"`
 }
+
+// MonsterSummaryEdition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+type MonsterSummaryEdition string
 
 // MyCampaignInvite A pending invite addressed to the current user.
 //
@@ -844,6 +1084,9 @@ type SpellDetail struct {
 	//     data_provider_url: URL to the data provider's source repo.
 	ContentSource ContentSource `json:"contentSource"`
 
+	// Edition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+	Edition *SpellDetailEdition `json:"edition"`
+
 	// Id Unique identifier for the spell.
 	Id openapi_types.UUID `json:"id"`
 
@@ -859,12 +1102,18 @@ type SpellDetail struct {
 	// Slug URL-safe unique identifier.
 	Slug string `json:"slug"`
 }
+
+// SpellDetailEdition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+type SpellDetailEdition string
 
 // SpellSummary Summary info for a spell, used in list endpoints.
 type SpellSummary struct {
 	// BookMemberships The signed-in user's own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.
 	BookMemberships *[]BookMembership `json:"bookMemberships,omitempty"`
 
+	// Edition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+	Edition *SpellSummaryEdition `json:"edition"`
+
 	// Id Unique identifier for the spell.
 	Id openapi_types.UUID `json:"id"`
 
@@ -880,6 +1129,9 @@ type SpellSummary struct {
 	// Slug URL-safe unique identifier.
 	Slug string `json:"slug"`
 }
+
+// SpellSummaryEdition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+type SpellSummaryEdition string
 
 // SrdItemContent SRD item content payload.
 type SrdItemContent struct {
@@ -892,8 +1144,11 @@ type SrdItemContent struct {
 	Cost *Cost `json:"cost,omitempty"`
 
 	// Damage Weapon damage roll (dice + optional flat bonus + damage type).
-	Damage     *Damage         `json:"damage,omitempty"`
-	Desc       *[]string       `json:"desc,omitempty"`
+	Damage *Damage   `json:"damage,omitempty"`
+	Desc   *[]string `json:"desc,omitempty"`
+
+	// Mastery An SRD reference link.
+	Mastery    *SrdReference   `json:"mastery,omitempty"`
 	Name       string          `json:"name"`
 	Properties *[]SrdReference `json:"properties,omitempty"`
 
@@ -916,6 +1171,7 @@ type SrdMonsterContent struct {
 	Actions               []ActionEntry     `json:"actions"`
 	Alignment             string            `json:"alignment"`
 	ArmorClass            []ArmorClassEntry `json:"armorClass"`
+	BonusActions          *[]ActionEntry    `json:"bonusActions,omitempty"`
 	ChallengeRating       float32           `json:"challengeRating"`
 	Charisma              int               `json:"charisma"`
 	ConditionImmunities   []SrdReference    `json:"conditionImmunities"`
@@ -1113,6 +1369,9 @@ type ListCampaignBooksV1CampaignsCampaignIdBooksGetParams struct {
 
 // ListItemsV1ItemsGetParams defines parameters for ListItemsV1ItemsGet.
 type ListItemsV1ItemsGetParams struct {
+	// Edition SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.
+	Edition *ListItemsV1ItemsGetParamsEdition `form:"edition,omitempty" json:"edition,omitempty"`
+
 	// ItemCategory Exact match on item category (e.g. 'weapon'). This is not guaranteed to be present for all items, as it depends on the source data.
 	ItemCategory *string `form:"item_category,omitempty" json:"item_category,omitempty"`
 
@@ -1134,17 +1393,29 @@ type ListItemsV1ItemsGetParams struct {
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
 }
 
+// ListItemsV1ItemsGetParamsEdition defines parameters for ListItemsV1ItemsGet.
+type ListItemsV1ItemsGetParamsEdition string
+
 // GetItemV1ItemsSlugGetParams defines parameters for GetItemV1ItemsSlugGet.
 type GetItemV1ItemsSlugGetParams struct {
-	// Namespace The source namespace of the item, used to disambiguate items with the same slug from different sources. Known values: 'srd-5.1', 'srd-2024', 'user:{user_id}'.
-	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
-
 	// Include Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
+
+	// Edition SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.
+	Edition *GetItemV1ItemsSlugGetParamsEdition `form:"edition,omitempty" json:"edition,omitempty"`
+
+	// Namespace Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
 }
+
+// GetItemV1ItemsSlugGetParamsEdition defines parameters for GetItemV1ItemsSlugGet.
+type GetItemV1ItemsSlugGetParamsEdition string
 
 // ListMonstersV1MonstersGetParams defines parameters for ListMonstersV1MonstersGet.
 type ListMonstersV1MonstersGetParams struct {
+	// Edition SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.
+	Edition *ListMonstersV1MonstersGetParamsEdition `form:"edition,omitempty" json:"edition,omitempty"`
+
 	// Type Exact match on monster type (e.g. 'undead').
 	Type *string `form:"type,omitempty" json:"type,omitempty"`
 
@@ -1173,6 +1444,9 @@ type ListMonstersV1MonstersGetParams struct {
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
 }
 
+// ListMonstersV1MonstersGetParamsEdition defines parameters for ListMonstersV1MonstersGet.
+type ListMonstersV1MonstersGetParamsEdition string
+
 // ListMonstersV1MonstersGetParamsCrMin0 defines parameters for ListMonstersV1MonstersGet.
 type ListMonstersV1MonstersGetParamsCrMin0 = float32
 
@@ -1187,15 +1461,24 @@ type ListMonstersV1MonstersGetParamsCrMax1 = string
 
 // GetMonsterV1MonstersSlugGetParams defines parameters for GetMonsterV1MonstersSlugGet.
 type GetMonsterV1MonstersSlugGetParams struct {
-	// Namespace Source namespace to search in. Defaults to the SRD 5.1 namespace. Use 'user:{user_id}' for homebrew content.
-	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
-
 	// Include Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
+
+	// Edition SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.
+	Edition *GetMonsterV1MonstersSlugGetParamsEdition `form:"edition,omitempty" json:"edition,omitempty"`
+
+	// Namespace Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
 }
+
+// GetMonsterV1MonstersSlugGetParamsEdition defines parameters for GetMonsterV1MonstersSlugGet.
+type GetMonsterV1MonstersSlugGetParamsEdition string
 
 // ListSpellsV1SpellsGetParams defines parameters for ListSpellsV1SpellsGet.
 type ListSpellsV1SpellsGetParams struct {
+	// Edition SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.
+	Edition *ListSpellsV1SpellsGetParamsEdition `form:"edition,omitempty" json:"edition,omitempty"`
+
 	// School Exact match on spell school (e.g. 'evocation').
 	School *string `form:"school,omitempty" json:"school,omitempty"`
 
@@ -1220,14 +1503,23 @@ type ListSpellsV1SpellsGetParams struct {
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
 }
 
+// ListSpellsV1SpellsGetParamsEdition defines parameters for ListSpellsV1SpellsGet.
+type ListSpellsV1SpellsGetParamsEdition string
+
 // GetSpellV1SpellsSlugGetParams defines parameters for GetSpellV1SpellsSlugGet.
 type GetSpellV1SpellsSlugGetParams struct {
-	// Namespace Source namespace to search in. Defaults to the SRD 5.1 namespace. Use 'user:{user_id}' for homebrew content.
-	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
-
 	// Include Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
+
+	// Edition SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.
+	Edition *GetSpellV1SpellsSlugGetParamsEdition `form:"edition,omitempty" json:"edition,omitempty"`
+
+	// Namespace Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
 }
+
+// GetSpellV1SpellsSlugGetParamsEdition defines parameters for GetSpellV1SpellsSlugGet.
+type GetSpellV1SpellsSlugGetParamsEdition string
 
 // DeleteAccountV1AccountDeleteJSONRequestBody defines body for DeleteAccountV1AccountDelete for application/json ContentType.
 type DeleteAccountV1AccountDeleteJSONRequestBody = AccountDeleteRequest
@@ -2336,6 +2628,14 @@ func (a *SrdItemContent) UnmarshalJSON(b []byte) error {
 		delete(object, "desc")
 	}
 
+	if raw, found := object["mastery"]; found {
+		err = json.Unmarshal(raw, &a.Mastery)
+		if err != nil {
+			return fmt.Errorf("error reading 'mastery': %w", err)
+		}
+		delete(object, "mastery")
+	}
+
 	if raw, found := object["name"]; found {
 		err = json.Unmarshal(raw, &a.Name)
 		if err != nil {
@@ -2470,6 +2770,13 @@ func (a SrdItemContent) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if a.Mastery != nil {
+		object["mastery"], err = json.Marshal(a.Mastery)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'mastery': %w", err)
+		}
+	}
+
 	object["name"], err = json.Marshal(a.Name)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
@@ -2594,6 +2901,14 @@ func (a *SrdMonsterContent) UnmarshalJSON(b []byte) error {
 			return fmt.Errorf("error reading 'armorClass': %w", err)
 		}
 		delete(object, "armorClass")
+	}
+
+	if raw, found := object["bonusActions"]; found {
+		err = json.Unmarshal(raw, &a.BonusActions)
+		if err != nil {
+			return fmt.Errorf("error reading 'bonusActions': %w", err)
+		}
+		delete(object, "bonusActions")
 	}
 
 	if raw, found := object["challengeRating"]; found {
@@ -2839,6 +3154,13 @@ func (a SrdMonsterContent) MarshalJSON() ([]byte, error) {
 		object["armorClass"], err = json.Marshal(a.ArmorClass)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'armorClass': %w", err)
+		}
+	}
+
+	if a.BonusActions != nil {
+		object["bonusActions"], err = json.Marshal(a.BonusActions)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'bonusActions': %w", err)
 		}
 	}
 
@@ -6506,6 +6828,22 @@ func NewListItemsV1ItemsGetRequest(server string, params *ListItemsV1ItemsGetPar
 	if params != nil {
 		queryValues := queryURL.Query()
 
+		if params.Edition != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "edition", *params.Edition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		if params.ItemCategory != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "item_category", *params.ItemCategory, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
@@ -6674,9 +7012,9 @@ func NewGetItemV1ItemsSlugGetRequest(server string, slug string, params *GetItem
 	if params != nil {
 		queryValues := queryURL.Query()
 
-		if params.Namespace != nil {
+		if params.Include != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -6690,9 +7028,25 @@ func NewGetItemV1ItemsSlugGetRequest(server string, slug string, params *GetItem
 
 		}
 
-		if params.Include != nil {
+		if params.Edition != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "edition", *params.Edition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -6738,6 +7092,22 @@ func NewListMonstersV1MonstersGetRequest(server string, params *ListMonstersV1Mo
 
 	if params != nil {
 		queryValues := queryURL.Query()
+
+		if params.Edition != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "edition", *params.Edition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
 
 		if params.Type != nil {
 
@@ -6923,9 +7293,9 @@ func NewGetMonsterV1MonstersSlugGetRequest(server string, slug string, params *G
 	if params != nil {
 		queryValues := queryURL.Query()
 
-		if params.Namespace != nil {
+		if params.Include != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -6939,9 +7309,25 @@ func NewGetMonsterV1MonstersSlugGetRequest(server string, slug string, params *G
 
 		}
 
-		if params.Include != nil {
+		if params.Edition != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "edition", *params.Edition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -6987,6 +7373,22 @@ func NewListSpellsV1SpellsGetRequest(server string, params *ListSpellsV1SpellsGe
 
 	if params != nil {
 		queryValues := queryURL.Query()
+
+		if params.Edition != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "edition", *params.Edition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
 
 		if params.School != nil {
 
@@ -7172,9 +7574,9 @@ func NewGetSpellV1SpellsSlugGetRequest(server string, slug string, params *GetSp
 	if params != nil {
 		queryValues := queryURL.Query()
 
-		if params.Namespace != nil {
+		if params.Include != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -7188,9 +7590,25 @@ func NewGetSpellV1SpellsSlugGetRequest(server string, slug string, params *GetSp
 
 		}
 
-		if params.Include != nil {
+		if params.Edition != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "edition", *params.Edition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -8517,7 +8935,7 @@ type GetItemV1ItemsSlugGetResponse struct {
 	HTTPResponse *http.Response
 	JSON200      *ItemDetail
 	JSON404      *ErrorResponse
-	JSON422      *HTTPValidationError
+	JSON422      *ErrorResponse
 }
 
 // Status returns HTTPResponse.Status
@@ -8564,7 +8982,7 @@ type GetMonsterV1MonstersSlugGetResponse struct {
 	HTTPResponse *http.Response
 	JSON200      *MonsterDetail
 	JSON404      *ErrorResponse
-	JSON422      *HTTPValidationError
+	JSON422      *ErrorResponse
 }
 
 // Status returns HTTPResponse.Status
@@ -8611,7 +9029,7 @@ type GetSpellV1SpellsSlugGetResponse struct {
 	HTTPResponse *http.Response
 	JSON200      *SpellDetail
 	JSON404      *ErrorResponse
-	JSON422      *HTTPValidationError
+	JSON422      *ErrorResponse
 }
 
 // Status returns HTTPResponse.Status
@@ -10986,7 +11404,7 @@ func ParseGetItemV1ItemsSlugGetResponse(rsp *http.Response) (*GetItemV1ItemsSlug
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
+		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -11059,7 +11477,7 @@ func ParseGetMonsterV1MonstersSlugGetResponse(rsp *http.Response) (*GetMonsterV1
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
+		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -11132,7 +11550,7 @@ func ParseGetSpellV1SpellsSlugGetResponse(rsp *http.Response) (*GetSpellV1Spells
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
+		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

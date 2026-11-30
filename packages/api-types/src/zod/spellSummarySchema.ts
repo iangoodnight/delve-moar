@@ -13,6 +13,7 @@ export const spellSummarySchema = z.object({
     "id": z.uuid().describe("Unique identifier for the spell."),
 "slug": z.string().describe("URL-safe unique identifier."),
 "name": z.string().describe("The spell's name."),
+"edition": z.nullable(z.enum(["2014", "2024"]).describe("SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.")),
 "level": z.string().describe("Level as a display string (e.g. 'Cantrip', '1st')."),
 "school": z.nullable(z.string().describe("School of magic (e.g. 'evocation').")),
 get "bookMemberships"(){

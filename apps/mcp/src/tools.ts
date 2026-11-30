@@ -43,6 +43,12 @@ const offset = z
   .min(0)
   .optional()
   .describe('Number of results to skip, for paging.');
+const edition = z
+  .enum(['2014', '2024'])
+  .optional()
+  .describe(
+    "SRD edition: '2014' (SRD 5.1, the default) or '2024' (SRD 5.2). The same slug can exist in both with different rules.",
+  );
 
 // Each tool maps onto one public SRD endpoint. Searches return summaries; the
 // matching get_* tool returns the full entry by slug.
@@ -52,7 +58,7 @@ export function registerTools(server: McpServer): void {
     {
       title: 'Search monsters',
       description:
-        'Search the D&D 5e SRD monsters by name or type, with an optional challenge-rating range. Returns summaries (name, slug, type, CR). Call get_monster with a slug for the full stat block.',
+        'Search the D&D 5e SRD monsters of one edition (2014 by default) by name or type, with an optional challenge-rating range. Returns summaries (name, slug, edition, type, CR). Call get_monster with a slug and the same edition for the full stat block.',
       inputSchema: {
         query: z
           .string()
@@ -72,6 +78,7 @@ export function registerTools(server: McpServer): void {
           .min(0)
           .optional()
           .describe('Inclusive maximum challenge rating.'),
+        edition,
         limit,
         offset,
       },
@@ -83,6 +90,7 @@ export function registerTools(server: McpServer): void {
           type: args.type,
           crMin: args.crMin,
           crMax: args.crMax,
+          edition: args.edition,
           limit: args.limit,
           offset: args.offset,
         }),
@@ -97,9 +105,10 @@ export function registerTools(server: McpServer): void {
         'Fetch a single SRD monster by its slug (e.g. "goblin"), including the full stat block.',
       inputSchema: {
         slug: z.string().describe('The monster slug, e.g. "goblin".'),
+        edition,
       },
     },
-    async (args) => jsonResult(await getMonster(args.slug)),
+    async (args) => jsonResult(await getMonster(args.slug, args.edition)),
   );
 
   server.registerTool(
@@ -107,7 +116,7 @@ export function registerTools(server: McpServer): void {
     {
       title: 'Search spells',
       description:
-        'Search the D&D 5e SRD spells by name, with optional school and level range. Returns summaries (name, slug, level, school). Call get_spell with a slug for the full description.',
+        'Search the D&D 5e SRD spells of one edition (2014 by default) by name, with optional school and level range. Returns summaries (name, slug, edition, level, school). Call get_spell with a slug and the same edition for the full description.',
       inputSchema: {
         query: z.string().optional().describe('Substring match on spell name.'),
         school: z
@@ -128,6 +137,7 @@ export function registerTools(server: McpServer): void {
           .max(9)
           .optional()
           .describe('Inclusive maximum spell level, 0-9.'),
+        edition,
         limit,
         offset,
       },
@@ -139,6 +149,7 @@ export function registerTools(server: McpServer): void {
           school: args.school,
           levelMin: args.levelMin,
           levelMax: args.levelMax,
+          edition: args.edition,
           limit: args.limit,
           offset: args.offset,
         }),
@@ -153,9 +164,10 @@ export function registerTools(server: McpServer): void {
         'Fetch a single SRD spell by its slug (e.g. "fireball"), including the full description.',
       inputSchema: {
         slug: z.string().describe('The spell slug, e.g. "fireball".'),
+        edition,
       },
     },
-    async (args) => jsonResult(await getSpell(args.slug)),
+    async (args) => jsonResult(await getSpell(args.slug, args.edition)),
   );
 
   server.registerTool(
@@ -163,7 +175,7 @@ export function registerTools(server: McpServer): void {
     {
       title: 'Search items',
       description:
-        'Search the D&D 5e SRD items and equipment by name, with optional category and rarity. Returns summaries (name, slug, category, rarity). Call get_item with a slug for the full entry.',
+        'Search the D&D 5e SRD items and equipment of one edition (2014 by default) by name, with optional category and rarity. Returns summaries (name, slug, edition, category, rarity). Call get_item with a slug and the same edition for the full entry.',
       inputSchema: {
         query: z.string().optional().describe('Substring match on item name.'),
         category: z
@@ -176,6 +188,7 @@ export function registerTools(server: McpServer): void {
           .describe(
             "Exact rarity, e.g. 'rare'. Use 'none' for mundane items with no rarity.",
           ),
+        edition,
         limit,
         offset,
       },
@@ -186,6 +199,7 @@ export function registerTools(server: McpServer): void {
           search: args.query,
           category: args.category,
           rarity: args.rarity,
+          edition: args.edition,
           limit: args.limit,
           offset: args.offset,
         }),
@@ -200,8 +214,9 @@ export function registerTools(server: McpServer): void {
         'Fetch a single SRD item by its slug (e.g. "longsword"), including the full entry.',
       inputSchema: {
         slug: z.string().describe('The item slug, e.g. "longsword".'),
+        edition,
       },
     },
-    async (args) => jsonResult(await getItem(args.slug)),
+    async (args) => jsonResult(await getItem(args.slug, args.edition)),
   );
 }

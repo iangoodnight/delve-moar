@@ -13,16 +13,18 @@ from app.authz import (
     attach_book_memberships,
     book_memberships_for,
 )
-from app.constants import SRD_NAMESPACE
 from app.db import DbSession
 from app.dependencies import (
     INCLUDE_BOOK_MEMBERSHIPS,
+    EditionQuery,
     Include,
     Pagination,
     SearchFilter,
+    SourceNamespace,
     ordering_dep,
     search_dep,
 )
+from app.editions import DEFAULT_EDITION, EDITIONS
 from app.exceptions import get_or_404
 from app.models import BookMonster, Monster
 from app.schemas.errors import ErrorResponse
@@ -65,6 +67,7 @@ async def list_monsters(
     ordering: MonsterOrdering,
     search: MonsterSearch,
     include: Include,
+    edition: EditionQuery = DEFAULT_EDITION,
     monster_type: Annotated[
         str | None,
         Query(
@@ -90,8 +93,10 @@ async def list_monsters(
         ),
     ] = None,
 ) -> PaginatedResultset[MonsterSummary]:
-    """List monsters with optional type, challenge-rating, and book filters."""
-    stmt = select(Monster).where(Monster.source_namespace == SRD_NAMESPACE)
+    """List one SRD edition's monsters, with type, CR, and book filters."""
+    stmt = select(Monster).where(
+        Monster.source_namespace == EDITIONS[edition].namespace
+    )
 
     if search.where is not None:
         stmt = stmt.where(search.where)
@@ -135,6 +140,10 @@ async def list_monsters(
     response_model=MonsterDetail,
     summary="Get monster",
     responses={
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "model": ErrorResponse,
+            "description": "Validation error (e.g. both edition and namespace)",
+        },
         status.HTTP_404_NOT_FOUND: {
             "model": ErrorResponse,
             "description": "Monster not found",
@@ -146,17 +155,9 @@ async def get_monster(
     session: DbSession,
     user: OptionalCurrentUser,
     include: Include,
-    namespace: Annotated[
-        str,
-        Query(
-            description=(
-                "Source namespace to search in. Defaults to the SRD 5.1 "
-                "namespace. Use 'user:{user_id}' for homebrew content."
-            ),
-        ),
-    ] = SRD_NAMESPACE,
+    namespace: SourceNamespace,
 ) -> MonsterDetail:
-    """Get a single monster by slug within a source namespace."""
+    """Get a single monster by slug, from an SRD edition or homebrew."""
     result = await session.scalar(
         select(Monster).where(
             Monster.slug == slug,

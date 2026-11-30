@@ -7,6 +7,7 @@ export const fireballSpell: Spell = {
   id: '979283ce-bda8-43f4-983e-91c588a987c9',
   slug: 'fireball',
   name: 'Fireball',
+  edition: '2014',
   level: '3rd',
   school: 'evocation',
   content: {

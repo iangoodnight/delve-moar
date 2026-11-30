@@ -96,3 +96,4 @@ updates as part of the lifecycle above).
 | [0013](0013-stateful-side-effecting-hooks.md) | Stateful, side-effecting hooks are single-consumer; URL filters are pure adapters             | accepted |
 | [0014](0014-book-model.md)                    | Book model: content collections, SRD as a system book                                         | accepted |
 | [0015](0015-staging-environment.md)           | Staging environment: a parallel Fly + Vercel stack deployed from `dev`                        | accepted |
+| [0016](0016-srd-editions.md)                  | SRD editions: `edition` is the public axis, namespaces stay internal                          | accepted |

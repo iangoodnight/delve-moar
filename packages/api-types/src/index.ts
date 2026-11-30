@@ -799,7 +799,7 @@ export interface paths {
         };
         /**
          * List items
-         * @description List items with optional category, rarity, and book filters.
+         * @description List one SRD edition's items, with category, rarity, and book filters.
          */
         get: operations["list_items_v1_items_get"];
         put?: never;
@@ -819,7 +819,7 @@ export interface paths {
         };
         /**
          * Get item details
-         * @description Get a single item by slug within a source namespace.
+         * @description Get a single item by slug, from an SRD edition or homebrew.
          */
         get: operations["get_item_v1_items__slug__get"];
         put?: never;
@@ -839,7 +839,7 @@ export interface paths {
         };
         /**
          * List monsters
-         * @description List monsters with optional type, challenge-rating, and book filters.
+         * @description List one SRD edition's monsters, with type, CR, and book filters.
          */
         get: operations["list_monsters_v1_monsters_get"];
         put?: never;
@@ -859,7 +859,7 @@ export interface paths {
         };
         /**
          * Get monster
-         * @description Get a single monster by slug within a source namespace.
+         * @description Get a single monster by slug, from an SRD edition or homebrew.
          */
         get: operations["get_monster_v1_monsters__slug__get"];
         put?: never;
@@ -879,7 +879,7 @@ export interface paths {
         };
         /**
          * List spells
-         * @description List spells with optional school, level-range, and book filters.
+         * @description List one SRD edition's spells, with school, level, and book filters.
          */
         get: operations["list_spells_v1_spells_get"];
         put?: never;
@@ -899,7 +899,7 @@ export interface paths {
         };
         /**
          * Get spell
-         * @description Get a single spell by slug within a source namespace.
+         * @description Get a single spell by slug, from an SRD edition or homebrew.
          */
         get: operations["get_spell_v1_spells__slug__get"];
         put?: never;
@@ -1591,6 +1591,12 @@ export interface components {
              */
             name: string;
             /**
+             * Edition
+             * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+             * @enum {string|null}
+             */
+            edition: "2014" | "2024" | null;
+            /**
              * Itemcategory
              * @description Category (e.g. 'weapon', 'potion'), if available.
              */
@@ -1631,6 +1637,12 @@ export interface components {
              * @description The item's name.
              */
             name: string;
+            /**
+             * Edition
+             * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+             * @enum {string|null}
+             */
+            edition: "2014" | "2024" | null;
             /**
              * Itemcategory
              * @description Category (e.g. 'weapon', 'potion'), if available.
@@ -1725,6 +1737,12 @@ export interface components {
              */
             name: string;
             /**
+             * Edition
+             * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+             * @enum {string|null}
+             */
+            edition: "2014" | "2024" | null;
+            /**
              * Monstertype
              * @description Type or category (e.g. 'dragon').
              */
@@ -1765,6 +1783,12 @@ export interface components {
              * @description The monster's name.
              */
             name: string;
+            /**
+             * Edition
+             * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+             * @enum {string|null}
+             */
+            edition: "2014" | "2024" | null;
             /**
              * Monstertype
              * @description Type or category (e.g. 'dragon').
@@ -2028,6 +2052,12 @@ export interface components {
              */
             name: string;
             /**
+             * Edition
+             * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+             * @enum {string|null}
+             */
+            edition: "2014" | "2024" | null;
+            /**
              * Level
              * @description Level as a display string (e.g. 'Cantrip', '1st').
              */
@@ -2069,6 +2099,12 @@ export interface components {
              */
             name: string;
             /**
+             * Edition
+             * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+             * @enum {string|null}
+             */
+            edition: "2014" | "2024" | null;
+            /**
              * Level
              * @description Level as a display string (e.g. 'Cantrip', '1st').
              */
@@ -2105,6 +2141,7 @@ export interface components {
             /** Properties */
             properties?: components["schemas"]["SrdReference"][] | null;
             range?: components["schemas"]["Range"];
+            mastery?: components["schemas"]["SrdReference"];
             /** Armorcategory */
             armorCategory?: string | null;
             armorClass?: components["schemas"]["ArmorClass"];
@@ -2178,6 +2215,8 @@ export interface components {
             reactions?: components["schemas"]["ActionEntry"][] | null;
             /** Legendaryactions */
             legendaryActions?: components["schemas"]["ActionEntry"][] | null;
+            /** Bonusactions */
+            bonusActions?: components["schemas"]["ActionEntry"][] | null;
         } & {
             [key: string]: unknown;
         };
@@ -4254,6 +4293,8 @@ export interface operations {
     list_items_v1_items_get: {
         parameters: {
             query?: {
+                /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
+                edition?: "2014" | "2024";
                 /** @description Exact match on item category (e.g. 'weapon'). This is not guaranteed to be present for all items, as it depends on the source data. */
                 item_category?: string | null;
                 /** @description Exact match on item rarity (e.g. 'common'). This is not guaranteed to be present for all items, as it depends on the source data. Set to 'none' to filter for items with no rarity (equipment). */
@@ -4298,10 +4339,12 @@ export interface operations {
     get_item_v1_items__slug__get: {
         parameters: {
             query?: {
-                /** @description The source namespace of the item, used to disambiguate items with the same slug from different sources. Known values: 'srd-5.1', 'srd-2024', 'user:{user_id}'. */
-                namespace?: string;
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
                 include?: string | null;
+                /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
+                edition?: "2014" | "2024" | null;
+                /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
+                namespace?: string | null;
             };
             header?: never;
             path: {
@@ -4329,13 +4372,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Validation error (e.g. both edition and namespace) */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4343,6 +4386,8 @@ export interface operations {
     list_monsters_v1_monsters_get: {
         parameters: {
             query?: {
+                /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
+                edition?: "2014" | "2024";
                 /** @description Exact match on monster type (e.g. 'undead'). */
                 type?: string | null;
                 /** @description Inclusive minimum challenge rating. */
@@ -4389,10 +4434,12 @@ export interface operations {
     get_monster_v1_monsters__slug__get: {
         parameters: {
             query?: {
-                /** @description Source namespace to search in. Defaults to the SRD 5.1 namespace. Use 'user:{user_id}' for homebrew content. */
-                namespace?: string;
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
                 include?: string | null;
+                /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
+                edition?: "2014" | "2024" | null;
+                /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
+                namespace?: string | null;
             };
             header?: never;
             path: {
@@ -4420,13 +4467,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Validation error (e.g. both edition and namespace) */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4434,6 +4481,8 @@ export interface operations {
     list_spells_v1_spells_get: {
         parameters: {
             query?: {
+                /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
+                edition?: "2014" | "2024";
                 /** @description Exact match on spell school (e.g. 'evocation'). */
                 school?: string | null;
                 /** @description Inclusive minimum spell level (0-9). */
@@ -4480,10 +4529,12 @@ export interface operations {
     get_spell_v1_spells__slug__get: {
         parameters: {
             query?: {
-                /** @description Source namespace to search in. Defaults to the SRD 5.1 namespace. Use 'user:{user_id}' for homebrew content. */
-                namespace?: string;
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
                 include?: string | null;
+                /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
+                edition?: "2014" | "2024" | null;
+                /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
+                namespace?: string | null;
             };
             header?: never;
             path: {
@@ -4511,13 +4562,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Validation error (e.g. both edition and namespace) */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

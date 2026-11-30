@@ -14,6 +14,7 @@ const ADULT_RED_DRAGON: MonsterSummary = {
   id: 'c334f14c-dd9e-409a-b05a-aee853f6f6a5',
   slug: 'adult-red-dragon',
   name: 'Adult Red Dragon',
+  edition: '2014',
   monsterType: 'dragon',
   challengeRating: '17',
 };
@@ -22,6 +23,7 @@ const UNTYPED: MonsterSummary = {
   id: 'fec25bca-53fa-48d1-9259-972717c84052',
   slug: 'something-strange',
   name: 'Something Strange',
+  edition: '2014',
   monsterType: null,
   challengeRating: '5',
 };

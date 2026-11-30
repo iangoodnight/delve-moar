@@ -14,7 +14,9 @@ public API: read-only, public SRD only, no auth.
 Searches take an optional name query plus the filters the API already exposes
 (monster type and CR range, spell school and level range, item category and
 rarity) and return summaries. The matching `get_*` tool returns a full entry by
-slug.
+slug. Every tool takes an optional `edition`: `2014` (SRD 5.1, the default) or
+`2024` (SRD 5.2). The same slug can exist in both with different rules, and each
+result says which edition it is from.
 
 ## Configuration
 

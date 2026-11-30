@@ -9,6 +9,7 @@ from sqlalchemy import case, or_
 from sqlalchemy.orm import InstrumentedAttribute
 
 from app.config import settings
+from app.editions import DEFAULT_EDITION, EDITIONS, Edition
 
 
 @dataclass
@@ -80,6 +81,54 @@ def _include(
 
 
 Include = Annotated[set[str], Depends(_include)]
+
+
+_EDITION_DESCRIPTION = (
+    "SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'."
+)
+
+# list endpoints: which edition's catalog to page through
+EditionQuery = Annotated[Edition, Query(description=_EDITION_DESCRIPTION)]
+
+
+def _source_namespace(
+    edition: Annotated[
+        Edition | None, Query(description=_EDITION_DESCRIPTION)
+    ] = None,
+    namespace: Annotated[
+        str | None,
+        Query(
+            description=(
+                "Source namespace, for homebrew content: 'user:{user_id}'. "
+                "Use edition for SRD content; send one or the other, not both."
+            ),
+        ),
+    ] = None,
+) -> str:
+    """Resolve a detail lookup's source namespace from edition or namespace.
+
+    Raises:
+        AppError: With status 422 if both are given.
+    """
+    if namespace is None:
+        return EDITIONS[edition or DEFAULT_EDITION].namespace
+    if edition is not None:
+        from app.exceptions import AppError
+
+        raise AppError(
+            status=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            error_code="VALIDATION_ERROR",
+            developer_message=(
+                "Send either edition or namespace, not both: edition selects "
+                "SRD content, namespace selects homebrew."
+            ),
+            user_message="Invalid content source.",
+            more_info=f"{settings.public_url}/docs",
+        )
+    return namespace
+
+
+SourceNamespace = Annotated[str, Depends(_source_namespace)]
 
 
 def ordering_dep(

@@ -8,7 +8,8 @@ import { paginatedResultsetItemSummarySchema } from "./paginatedResultsetItemSum
 import { z } from "zod/v4";
 
 export const listItemsV1ItemsGetQueryParamsSchema = z.object({
-    "item_category": z.string().describe("Exact match on item category (e.g. 'weapon'). This is not guaranteed to be present for all items, as it depends on the source data.").nullish(),
+    "edition": z.enum(["2014", "2024"]).default("2014").describe("SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'."),
+"item_category": z.string().describe("Exact match on item category (e.g. 'weapon'). This is not guaranteed to be present for all items, as it depends on the source data.").nullish(),
 "rarity": z.string().describe("Exact match on item rarity (e.g. 'common'). This is not guaranteed to be present for all items, as it depends on the source data. Set to 'none' to filter for items with no rarity (equipment).").nullish(),
 "book": z.array(z.uuid()).describe("Filter to items in any of these books (repeat for multiple). Each must be a book you can read, else 404.").nullish(),
 "limit": z.coerce.number().int().min(1).max(100).default(20),

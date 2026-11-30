@@ -15,6 +15,7 @@ import (
 // ---------------------------------------------------------------------------
 
 var itemListOpts struct {
+	edition  string
 	category string
 	rarity   string
 	search   string
@@ -24,6 +25,7 @@ var itemListOpts struct {
 }
 
 var itemGetOpts struct {
+	edition   string
 	namespace string
 }
 
@@ -57,7 +59,10 @@ func init() {
 	itemListCmd.Flags().IntVar(&itemListOpts.limit, "limit", 20, "Maximum number of results to return")
 	itemListCmd.Flags().IntVar(&itemListOpts.offset, "offset", 0, "Number of results to skip")
 
-	itemGetCmd.Flags().StringVar(&itemGetOpts.namespace, "namespace", "", "Source namespace (default: srd-5.1)")
+	itemListCmd.Flags().StringVar(&itemListOpts.edition, "edition", "", editionFlagHelp)
+
+	itemGetCmd.Flags().StringVar(&itemGetOpts.edition, "edition", "", editionFlagHelp)
+	itemGetCmd.Flags().StringVar(&itemGetOpts.namespace, "namespace", "", namespaceFlagHelp)
 
 	itemCmd.AddCommand(itemListCmd, itemGetCmd)
 	rootCmd.AddCommand(itemCmd)
@@ -76,6 +81,13 @@ func runItemList(cmd *cobra.Command, _ []string) error {
 	params := &apiclient.ListItemsV1ItemsGetParams{
 		Limit:  ptrInt(itemListOpts.limit),
 		Offset: ptrInt(itemListOpts.offset),
+	}
+	if itemListOpts.edition != "" {
+		e := apiclient.ListItemsV1ItemsGetParamsEdition(itemListOpts.edition)
+		if !e.Valid() {
+			return errInvalidEdition(itemListOpts.edition)
+		}
+		params.Edition = &e
 	}
 	if cmd.Flags().Changed("category") {
 		params.ItemCategory = ptrStr(itemListOpts.category)
@@ -140,6 +152,13 @@ func runItemGet(_ *cobra.Command, args []string) error {
 
 	slug := args[0]
 	params := &apiclient.GetItemV1ItemsSlugGetParams{}
+	if itemGetOpts.edition != "" {
+		e := apiclient.GetItemV1ItemsSlugGetParamsEdition(itemGetOpts.edition)
+		if !e.Valid() {
+			return errInvalidEdition(itemGetOpts.edition)
+		}
+		params.Edition = &e
+	}
 	if itemGetOpts.namespace != "" {
 		params.Namespace = ptrStr(itemGetOpts.namespace)
 	}
@@ -151,6 +170,9 @@ func runItemGet(_ *cobra.Command, args []string) error {
 	if resp.JSON404 != nil {
 		fmt.Fprintf(os.Stderr, "error: %s\n", resp.JSON404.UserMessage)
 		os.Exit(1)
+	}
+	if resp.JSON422 != nil {
+		return fmt.Errorf("validation error: %s", resp.JSON422.UserMessage)
 	}
 	if resp.JSON200 == nil {
 		return fmt.Errorf("unexpected status %s", resp.Status())
@@ -169,6 +191,7 @@ func runItemGet(_ *cobra.Command, args []string) error {
 	w := newTabW(os.Stdout)
 	w.printf("%s\n", it.Name)
 	w.printf("Slug:\t%s\n", it.Slug)
+	w.printf("Edition:\t%s\n", editionLabel(it.Edition))
 	w.printf("Category:\t%s\n", cat)
 	w.printf("Rarity:\t%s\n", rarity)
 	if err := w.flush(); err != nil {

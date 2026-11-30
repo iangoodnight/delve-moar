@@ -18,7 +18,7 @@ class Spell(Base):
     ("cantrip", "1st", "2nd", ...) are produced at the API layer.
 
     ``slug`` uniqueness is composite with ``source_namespace``, enforced
-    at the DB level. Known namespace values: ``"srd-5.1"``, ``"srd-2024"``,
+    at the DB level. Known namespace values: ``"srd-5.1"``, ``"srd-5.2"``,
     ``"user:{user_id}"``.
     """
 

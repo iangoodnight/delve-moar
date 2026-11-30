@@ -111,3 +111,5 @@ class SrdMonsterContent(ContentBase):
     # Optional blocks (omitted when the monster has none)
     reactions: list[ActionEntry] | None = None
     legendary_actions: list[ActionEntry] | None = None
+    # 2024 stat blocks list bonus actions on their own
+    bonus_actions: list[ActionEntry] | None = None

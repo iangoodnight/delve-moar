@@ -1,8 +1,8 @@
 """Pydantic model for the SRD `contentSource` payload.
 
 Shared by every resource (monsters, spells, items): the seed pipeline writes
-the same SRD_CONTENT_SOURCE constant to the `content_source` JSONB column,
-and detail responses surface it as the attribution footer for the FE.
+one SRD_CONTENT_SOURCES entry per edition to the `content_source` JSONB
+column, and detail responses surface it as the attribution footer for the FE.
 
 Typed fields are strict; `extra='allow'` (via ContentBase) preserves any
 future seed pipeline additions on intake without rejecting the row.

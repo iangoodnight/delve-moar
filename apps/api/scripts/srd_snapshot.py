@@ -8,8 +8,9 @@ the file format in one place means the two halves cannot drift.
 Files hold the raw API detail payloads, sorted by ``index`` and serialized
 with sorted keys so a refresh diff shows only real content changes. Volatile
 bookkeeping fields (``updated_at``) are stripped on write for the same
-reason. All content derivation (e.g. the magic-item attunement parse) lives
-in the seed script, not here.
+reason. All content derivation (e.g. the magic-item attunement parse, or
+converting 2024 payloads to the shared content shape) lives in the seed
+script, not here.
 """
 
 from __future__ import annotations
@@ -19,11 +20,10 @@ import os
 from pathlib import Path
 from typing import Any
 
-# The SRD 5.1 (2014 rules) catalog. A second edition gets its own directory.
-EDITION = "2014"
+from app.editions import ALL_EDITIONS
 
+# One subdirectory per edition, named after its dnd5eapi.co path segment.
 SNAPSHOT_ROOT = Path(__file__).resolve().parents[1] / "data" / "srd"
-SNAPSHOT_DIR = SNAPSHOT_ROOT / EDITION
 
 # Source resources, named after their dnd5eapi.co path segments. Equipment and
 # magic items both land in the ``items`` table but are vendored separately.
@@ -33,7 +33,26 @@ RESOURCES: tuple[str, ...] = ("monsters", "spells", "equipment", "magic-items")
 VOLATILE_FIELDS: frozenset[str] = frozenset({"updated_at"})
 
 
-def snapshot_path(resource: str, directory: Path = SNAPSHOT_DIR) -> Path:
+def snapshot_dir(edition: str, root: Path = SNAPSHOT_ROOT) -> Path:
+    """Return the snapshot directory for an edition.
+
+    Args:
+        edition: An SRD edition (e.g. ``"2024"``).
+        root: The snapshot root holding one directory per edition.
+
+    Returns:
+        The edition's snapshot directory.
+
+    Raises:
+        ValueError: If ``edition`` is not a known SRD edition.
+    """
+    if edition not in ALL_EDITIONS:
+        msg = f"Unknown SRD edition: {edition!r}"
+        raise ValueError(msg)
+    return root / edition
+
+
+def snapshot_path(resource: str, directory: Path) -> Path:
     """Return the snapshot file path for a source resource.
 
     Args:
@@ -85,7 +104,7 @@ def serialize_records(records: list[dict[str, Any]]) -> str:
 def write_snapshot(
     resource: str,
     records: list[dict[str, Any]],
-    directory: Path = SNAPSHOT_DIR,
+    directory: Path,
 ) -> Path:
     """Normalize and atomically write a resource's snapshot file.
 
@@ -110,9 +129,7 @@ def write_snapshot(
     return path
 
 
-def read_snapshot(
-    resource: str, directory: Path = SNAPSHOT_DIR
-) -> list[dict[str, Any]]:
+def read_snapshot(resource: str, directory: Path) -> list[dict[str, Any]]:
     """Read a resource's vendored snapshot.
 
     Args:
