@@ -341,3 +341,92 @@ async def test_change_password_rejects_short_password(
         headers=_csrf_header(db_client),
     )
     assert resp.status_code == 422
+
+
+async def test_new_accounts_have_no_preferred_edition(
+    db_client: AsyncClient,
+) -> None:
+    """Nothing is chosen at signup; null means clients use the 2014 default."""
+    account = await _signup(db_client, "freshprefs")
+    assert account["preferredEdition"] is None
+    me = await db_client.get("/v1/auth/me")
+    assert me.json()["preferredEdition"] is None
+
+
+async def test_preferences_set_and_clear_the_preferred_edition(
+    db_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    """The choice persists on the account and shows on /me and the export."""
+    await _signup(db_client, "prefsetter")
+    resp = await db_client.put(
+        f"{ACCOUNT}/preferences",
+        json={"preferredEdition": "2024"},
+        headers=_csrf_header(db_client),
+    )
+    assert resp.status_code == 200
+    assert resp.json()["preferredEdition"] == "2024"
+    stored = await db_session.scalar(
+        select(User.preferred_edition).where(User.username == "prefsetter")
+    )
+    assert stored == "2024"
+    me = await db_client.get("/v1/auth/me")
+    assert me.json()["preferredEdition"] == "2024"
+    export = await db_client.get(f"{ACCOUNT}/export")
+    assert export.json()["account"]["preferredEdition"] == "2024"
+
+    cleared = await db_client.put(
+        f"{ACCOUNT}/preferences",
+        json={"preferredEdition": None},
+        headers=_csrf_header(db_client),
+    )
+    assert cleared.status_code == 200
+    assert cleared.json()["preferredEdition"] is None
+
+
+async def test_preferences_require_every_field(db_client: AsyncClient) -> None:
+    """A full replace: leaving the edition out is a 422, not a silent clear."""
+    await _signup(db_client, "prefpartial")
+    resp = await db_client.put(
+        f"{ACCOUNT}/preferences", json={}, headers=_csrf_header(db_client)
+    )
+    assert resp.status_code == 422
+
+
+async def test_preferences_reject_an_unknown_edition(
+    db_client: AsyncClient,
+) -> None:
+    await _signup(db_client, "prefbogus")
+    resp = await db_client.put(
+        f"{ACCOUNT}/preferences",
+        json={"preferredEdition": "2030"},
+        headers=_csrf_header(db_client),
+    )
+    assert resp.status_code == 422
+
+
+async def test_preferences_require_csrf(db_client: AsyncClient) -> None:
+    await _signup(db_client, "prefcsrf")
+    resp = await db_client.put(
+        f"{ACCOUNT}/preferences", json={"preferredEdition": "2024"}
+    )
+    assert resp.status_code == 403
+
+
+async def test_preferences_require_authentication(
+    db_client: AsyncClient,
+) -> None:
+    """With CSRF satisfied but no session, the change is unauthenticated."""
+    db_client.cookies.set(settings.csrf_cookie_name, "anon-token")
+    resp = await db_client.put(
+        f"{ACCOUNT}/preferences",
+        json={"preferredEdition": "2024"},
+        headers={"X-CSRF-Token": "anon-token"},
+    )
+    assert resp.status_code == 401
+
+
+def test_the_public_author_projection_never_carries_preferences() -> None:
+    # other users only ever see the Author projection
+    from app.schemas.auth import Author
+
+    assert set(Author.model_fields) == {"username"}

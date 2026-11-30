@@ -5,6 +5,7 @@ from datetime import datetime
 
 from pydantic import EmailStr, Field
 
+from app.editions import Edition
 from app.schemas.auth import Password, UserResponse
 from app.schemas.base import AppSchema
 
@@ -54,6 +55,21 @@ class ChangeEmailRequest(AppSchema):
         min_length=1,
         max_length=128,
         description="The account's current password, for re-authentication.",
+    )
+
+
+class AccountPreferencesRequest(AppSchema):
+    """Payload to replace the current account's preferences.
+
+    Every preference is required, so a request states the full set: send
+    null to clear one rather than leaving it out.
+    """
+
+    preferred_edition: Edition | None = Field(
+        description=(
+            "The SRD edition to browse by default: '2014' or '2024', or null "
+            "to clear the choice."
+        ),
     )
 
 

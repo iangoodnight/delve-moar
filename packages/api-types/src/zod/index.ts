@@ -3,6 +3,7 @@ export { acceptInviteV1CampaignInvitesInviteIdAcceptPost204Schema, acceptInviteV
 export { accountDeleteRequestSchema } from "./accountDeleteRequestSchema.ts";
 export { accountExportBookSchema } from "./accountExportBookSchema.ts";
 export { accountExportSchema } from "./accountExportSchema.ts";
+export { accountPreferencesRequestSchema } from "./accountPreferencesRequestSchema.ts";
 export { actionEntrySchema } from "./actionEntrySchema.ts";
 export { addBookItemV1BooksBookIdItemsItemIdPut204Schema, addBookItemV1BooksBookIdItemsItemIdPut403Schema, addBookItemV1BooksBookIdItemsItemIdPut404Schema, addBookItemV1BooksBookIdItemsItemIdPut422Schema, addBookItemV1BooksBookIdItemsItemIdPutMutationResponseSchema, addBookItemV1BooksBookIdItemsItemIdPutPathParamsSchema } from "./addBookItemV1BooksBookIdItemsItemIdPutSchema.ts";
 export { addBookMonsterV1BooksBookIdMonstersMonsterIdPut204Schema, addBookMonsterV1BooksBookIdMonstersMonsterIdPut403Schema, addBookMonsterV1BooksBookIdMonstersMonsterIdPut404Schema, addBookMonsterV1BooksBookIdMonstersMonsterIdPut422Schema, addBookMonsterV1BooksBookIdMonstersMonsterIdPutMutationResponseSchema, addBookMonsterV1BooksBookIdMonstersMonsterIdPutPathParamsSchema } from "./addBookMonsterV1BooksBookIdMonstersMonsterIdPutSchema.ts";
@@ -103,6 +104,7 @@ export { srdReferenceSchema } from "./srdReferenceSchema.ts";
 export { srdSpellContentSchema } from "./srdSpellContentSchema.ts";
 export { updateBookV1BooksBookIdPatch200Schema, updateBookV1BooksBookIdPatch403Schema, updateBookV1BooksBookIdPatch404Schema, updateBookV1BooksBookIdPatch422Schema, updateBookV1BooksBookIdPatchMutationRequestSchema, updateBookV1BooksBookIdPatchMutationResponseSchema, updateBookV1BooksBookIdPatchPathParamsSchema } from "./updateBookV1BooksBookIdPatchSchema.ts";
 export { updateCampaignV1CampaignsCampaignIdPatch200Schema, updateCampaignV1CampaignsCampaignIdPatch403Schema, updateCampaignV1CampaignsCampaignIdPatch404Schema, updateCampaignV1CampaignsCampaignIdPatch422Schema, updateCampaignV1CampaignsCampaignIdPatchMutationRequestSchema, updateCampaignV1CampaignsCampaignIdPatchMutationResponseSchema, updateCampaignV1CampaignsCampaignIdPatchPathParamsSchema } from "./updateCampaignV1CampaignsCampaignIdPatchSchema.ts";
+export { updatePreferencesV1AccountPreferencesPut200Schema, updatePreferencesV1AccountPreferencesPut401Schema, updatePreferencesV1AccountPreferencesPut403Schema, updatePreferencesV1AccountPreferencesPut422Schema, updatePreferencesV1AccountPreferencesPutMutationRequestSchema, updatePreferencesV1AccountPreferencesPutMutationResponseSchema } from "./updatePreferencesV1AccountPreferencesPutSchema.ts";
 export { userResponseSchema } from "./userResponseSchema.ts";
 export { validationErrorSchema } from "./validationErrorSchema.ts";
 export { verifyEmailRequestSchema } from "./verifyEmailRequestSchema.ts";

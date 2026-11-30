@@ -42,7 +42,10 @@ self-hosting, is in the [analytics doc](analytics.md).
 ## User content and accounts
 
 A user owns their account and the content they create: books and the monsters,
-spells, and items curated into them, plus any campaigns they run.
+spells, and items curated into them, plus any campaigns they run. The account
+also holds its preferences (today, the SRD edition to browse by default). They
+are visible only to the account holder, stay empty until the user chooses, and
+are stored on the user row, so deleting the account deletes them too.
 
 Deleting an account is immediate, irreversible, and requires the user to
 re-enter their password. It removes the user row and cascades to every record
@@ -73,8 +76,9 @@ what happens to shared content depends on who leaves:
 ## Getting your data out
 
 The account export endpoint (`GET /v1/account/export`) returns the account's
-profile and its books with their contents, so a user can take their data before
-deleting the account. It is the "get my data" path that complements deletion.
+profile (preferences included) and its books with their contents, so a user can
+take their data before deleting the account. It is the "get my data" path that
+complements deletion.
 
 ## Self-hosting
 
