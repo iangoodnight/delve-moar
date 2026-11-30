@@ -10,6 +10,7 @@ carry into later requests. Multi-user cases use a second client (its own cookie
 jar) against the same app and shared test transaction.
 """
 
+import uuid
 from datetime import UTC, datetime, timedelta
 
 from httpx import ASGITransport, AsyncClient, Response
@@ -18,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.main import app
-from app.models import CampaignInvite
+from app.models import CampaignInvite, CampaignMember, User
 
 CAMPAIGNS = "/v1/campaigns"
 BOOKS = "/v1/books"
@@ -67,16 +68,20 @@ async def _invite(
     )
 
 
-async def _accept(client: AsyncClient, invite_id: str) -> Response:
+async def _accept(
+    client: AsyncClient, campaign_id: str, invite_id: str
+) -> Response:
+    """Accept an invite by joining the campaign's member collection."""
     return await client.post(
-        f"{INVITES}/{invite_id}/accept", headers=_csrf(client)
+        f"{CAMPAIGNS}/{campaign_id}/members",
+        json={"inviteId": invite_id},
+        headers=_csrf(client),
     )
 
 
 async def _decline(client: AsyncClient, invite_id: str) -> Response:
-    return await client.post(
-        f"{INVITES}/{invite_id}/decline", headers=_csrf(client)
-    )
+    """Delete an invite: a decline by the invitee, a revoke by the owner."""
+    return await client.delete(f"{INVITES}/{invite_id}", headers=_csrf(client))
 
 
 def _second_client() -> AsyncClient:
@@ -124,8 +129,15 @@ async def test_invite_accept_makes_member_and_grants_book_read(
         assert rows[0]["owner"] == {"username": "thedm"}
         invite_id = rows[0]["id"]
 
-        accepted = await _accept(player, invite_id)
-        assert accepted.status_code == 204
+        accepted = await _accept(player, campaign_id, invite_id)
+        assert accepted.status_code == 201
+        member_path = f"{CAMPAIGNS}/{campaign_id}/members/player"
+        assert accepted.headers["Location"] == member_path
+        assert accepted.headers["Content-Location"] == member_path
+        assert accepted.json()["user"] == {"username": "player"}
+        # the membership reads back for the member and the owner
+        assert (await player.get(member_path)).json() == accepted.json()
+        assert (await db_client.get(member_path)).json() == accepted.json()
 
         # now a member: reads the campaign as a member and the enabled book
         got = await player.get(f"{CAMPAIGNS}/{campaign_id}")
@@ -170,10 +182,8 @@ async def test_owner_lists_and_revokes_invite(db_client: AsyncClient) -> None:
         assert pending.status_code == 200
         assert [i["invitee"] for i in pending.json()] == [{"username": "guest"}]
 
-        revoked = await db_client.delete(
-            f"{CAMPAIGNS}/{campaign_id}/invites/{invite_id}",
-            headers=_csrf(db_client),
-        )
+        # the owner revokes at the invite's own URI
+        revoked = await _decline(db_client, invite_id)
         assert revoked.status_code == 204
         assert (
             await db_client.get(f"{CAMPAIGNS}/{campaign_id}/invites")
@@ -190,7 +200,7 @@ async def test_roster_lists_members_by_handle(db_client: AsyncClient) -> None:
         invite_id = (await _invite(db_client, campaign_id, "rogue")).json()[
             "id"
         ]
-        await _accept(player, invite_id)
+        await _accept(player, campaign_id, invite_id)
 
         roster = await db_client.get(f"{CAMPAIGNS}/{campaign_id}/members")
         assert roster.status_code == 200
@@ -217,7 +227,7 @@ async def test_owner_removes_member_revokes_access(
         invite_id = (await _invite(db_client, campaign_id, "fired")).json()[
             "id"
         ]
-        await _accept(player, invite_id)
+        await _accept(player, campaign_id, invite_id)
         assert (await player.get(f"{BOOKS}/{book_id}")).status_code == 200
 
         removed = await db_client.delete(
@@ -246,7 +256,7 @@ async def test_member_can_leave_campaign(db_client: AsyncClient) -> None:
         invite_id = (await _invite(db_client, campaign_id, "leaver")).json()[
             "id"
         ]
-        await _accept(player, invite_id)
+        await _accept(player, campaign_id, invite_id)
         # the member removes themselves by their own handle
         left = await player.delete(
             f"{CAMPAIGNS}/{campaign_id}/members/leaver", headers=_csrf(player)
@@ -276,7 +286,7 @@ async def test_cannot_invite_existing_member(db_client: AsyncClient) -> None:
         invite_id = (await _invite(db_client, campaign_id, "already")).json()[
             "id"
         ]
-        await _accept(player, invite_id)
+        await _accept(player, campaign_id, invite_id)
         resp = await _invite(db_client, campaign_id, "already")
         assert resp.status_code == 409
         assert resp.json()["errorCode"] == "ALREADY_MEMBER"
@@ -322,7 +332,7 @@ async def test_member_cannot_invite_or_remove_others(
         invite_id = (await _invite(db_client, campaign_id, "crewmate")).json()[
             "id"
         ]
-        await _accept(member, invite_id)
+        await _accept(member, campaign_id, invite_id)
         # a member is readable but not the owner -> owner-only invite is 403
         assert (await _invite(member, campaign_id, "victim")).status_code == 403
         # a member cannot remove another handle (only themselves) -> 403
@@ -349,7 +359,9 @@ async def test_cannot_act_on_another_users_invite(
             "id"
         ]
         # someone else's invite id is an indistinguishable 404
-        assert (await _accept(attacker, invite_id)).status_code == 404
+        assert (
+            await _accept(attacker, campaign_id, invite_id)
+        ).status_code == 404
         assert (await _decline(attacker, invite_id)).status_code == 404
         # the real invitee's invite still stands
         assert len((await invitee.get(INVITES)).json()) == 1
@@ -408,7 +420,9 @@ async def test_expired_invite_is_hidden_and_unacceptable(
 
         # gone from the invitee's list and unacceptable
         assert (await player.get(INVITES)).json() == []
-        assert (await _accept(player, invite_id)).status_code == 404
+        assert (
+            await _accept(player, campaign_id, invite_id)
+        ).status_code == 404
         # re-inviting the same user refreshes the lapsed invite (201, not 409)
         again = await _invite(db_client, campaign_id, "latecomer")
         assert again.status_code == 201
@@ -476,3 +490,85 @@ async def test_expired_invite_does_not_read_back(
         path = f"{INVITES}/{invite_id}"
         assert (await db_client.get(path)).status_code == 404
         assert (await player.get(path)).status_code == 404
+
+
+# ── joining and the invite's URI ─────────────────────────────────────────────
+
+
+async def test_invite_for_another_campaign_cannot_join_this_one(
+    db_client: AsyncClient,
+) -> None:
+    await _signup(db_client, "twotables")
+    first = await _create_campaign(db_client, "First Table")
+    second = await _create_campaign(db_client, "Second Table")
+    async with _second_client() as player:
+        await _signup(player, "wanderer")
+        invite_id = (await _invite(db_client, first, "wanderer")).json()["id"]
+        # an invite to one campaign is a 404 against another's members
+        assert (await _accept(player, second, invite_id)).status_code == 404
+        # and still works where it belongs
+        assert (await _accept(player, first, invite_id)).status_code == 201
+
+
+async def test_joining_as_an_existing_member_is_200(
+    db_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    await _signup(db_client, "rejoin")
+    campaign_id = await _create_campaign(db_client, "Again")
+    async with _second_client() as player:
+        await _signup(player, "returner")
+        invite_id = (await _invite(db_client, campaign_id, "returner")).json()[
+            "id"
+        ]
+        # a membership that appeared after the invite was sent
+        user = await db_session.scalar(
+            select(User).where(User.username == "returner")
+        )
+        assert user is not None
+        db_session.add(
+            CampaignMember(campaign_id=uuid.UUID(campaign_id), user_id=user.id)
+        )
+        await db_session.flush()
+
+        resp = await _accept(player, campaign_id, invite_id)
+        assert resp.status_code == 200
+        assert "Location" not in resp.headers
+        assert resp.headers["Content-Location"] == (
+            f"{CAMPAIGNS}/{campaign_id}/members/returner"
+        )
+        # the invite is spent either way
+        assert (await player.get(INVITES)).json() == []
+
+
+async def test_member_reads_are_scoped_to_the_campaign(
+    db_client: AsyncClient,
+) -> None:
+    await _signup(db_client, "rostered")
+    campaign_id = await _create_campaign(db_client, "Scoped")
+    async with _second_client() as stranger:
+        await _signup(stranger, "outsider")
+        # not a member, so the handle is a 404
+        path = f"{CAMPAIGNS}/{campaign_id}/members/outsider"
+        assert (await db_client.get(path)).status_code == 404
+        # and the campaign is unreadable to a stranger
+        assert (await stranger.get(path)).status_code == 404
+
+
+async def test_verb_routes_are_gone(db_client: AsyncClient) -> None:
+    await _signup(db_client, "oldroutes")
+    campaign_id = await _create_campaign(db_client, "Old Routes")
+    async with _second_client() as player:
+        await _signup(player, "oldplayer")
+        invite_id = (await _invite(db_client, campaign_id, "oldplayer")).json()[
+            "id"
+        ]
+        for action in ("accept", "decline"):
+            resp = await player.post(
+                f"{INVITES}/{invite_id}/{action}", headers=_csrf(player)
+            )
+            assert resp.status_code == 404, action
+        old_revoke = await db_client.delete(
+            f"{CAMPAIGNS}/{campaign_id}/invites/{invite_id}",
+            headers=_csrf(db_client),
+        )
+        assert old_revoke.status_code == 404

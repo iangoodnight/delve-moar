@@ -410,7 +410,6 @@ have shipped change through the [deprecation process](../api-stability.md).
 | `ETag`, conditional GET, `Cache-Control`, and `Vary`         | [#476](https://github.com/iangoodnight/delve-moar/issues/476)                                                                |
 | Writes evaluate `If-Match` and `If-None-Match`               | [#477](https://github.com/iangoodnight/delve-moar/issues/477)                                                                |
 | Link PUTs answer 201 on create; links answer GET             | [#478](https://github.com/iangoodnight/delve-moar/issues/478)                                                                |
-| Invite routes are nouns; accepting answers 201               | [#479](https://github.com/iangoodnight/delve-moar/issues/479)                                                                |
 | Account email and password changes are POST actions, not PUT | [#480](https://github.com/iangoodnight/delve-moar/issues/480), [#481](https://github.com/iangoodnight/delve-moar/issues/481) |
 | Account deletion takes no DELETE content                     | [#482](https://github.com/iangoodnight/delve-moar/issues/482)                                                                |
 | Unsupported request media types are 415                      | [#483](https://github.com/iangoodnight/delve-moar/issues/483)                                                                |

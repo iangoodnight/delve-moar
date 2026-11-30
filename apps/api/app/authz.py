@@ -193,7 +193,8 @@ async def get_own_invite(
 
     An invite that is unknown, addressed to someone else, or expired is
     indistinguishable from a missing one (all 404), so an invite's existence
-    is never revealed to anyone but its own invitee. Backs accept and decline.
+    is never revealed to anyone but its own invitee. Backs joining a
+    campaign with an invite.
     """
     invite = await db.scalar(
         select(CampaignInvite).where(
