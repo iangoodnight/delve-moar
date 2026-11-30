@@ -18,18 +18,36 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
-// Defines values for AccountPreferencesRequestPreferredEdition.
+// Defines values for AccountPreferencesPreferredEdition.
 const (
-	AccountPreferencesRequestPreferredEditionN2014 AccountPreferencesRequestPreferredEdition = "2014"
-	AccountPreferencesRequestPreferredEditionN2024 AccountPreferencesRequestPreferredEdition = "2024"
+	AccountPreferencesPreferredEditionN2014 AccountPreferencesPreferredEdition = "2014"
+	AccountPreferencesPreferredEditionN2024 AccountPreferencesPreferredEdition = "2024"
 )
 
-// Valid indicates whether the value is a known member of the AccountPreferencesRequestPreferredEdition enum.
-func (e AccountPreferencesRequestPreferredEdition) Valid() bool {
+// Valid indicates whether the value is a known member of the AccountPreferencesPreferredEdition enum.
+func (e AccountPreferencesPreferredEdition) Valid() bool {
 	switch e {
-	case AccountPreferencesRequestPreferredEditionN2014:
+	case AccountPreferencesPreferredEditionN2014:
 		return true
-	case AccountPreferencesRequestPreferredEditionN2024:
+	case AccountPreferencesPreferredEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AccountPreferencesPatchPreferredEdition.
+const (
+	AccountPreferencesPatchPreferredEditionN2014 AccountPreferencesPatchPreferredEdition = "2014"
+	AccountPreferencesPatchPreferredEditionN2024 AccountPreferencesPatchPreferredEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the AccountPreferencesPatchPreferredEdition enum.
+func (e AccountPreferencesPatchPreferredEdition) Valid() bool {
+	switch e {
+	case AccountPreferencesPatchPreferredEditionN2014:
+		return true
+	case AccountPreferencesPatchPreferredEditionN2024:
 		return true
 	default:
 		return false
@@ -174,24 +192,6 @@ func (e SpellSummaryEdition) Valid() bool {
 	case SpellSummaryEditionN2014:
 		return true
 	case SpellSummaryEditionN2024:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for UserResponsePreferredEdition.
-const (
-	UserResponsePreferredEditionN2014 UserResponsePreferredEdition = "2014"
-	UserResponsePreferredEditionN2024 UserResponsePreferredEdition = "2024"
-)
-
-// Valid indicates whether the value is a known member of the UserResponsePreferredEdition enum.
-func (e UserResponsePreferredEdition) Valid() bool {
-	switch e {
-	case UserResponsePreferredEditionN2014:
-		return true
-	case UserResponsePreferredEditionN2024:
 		return true
 	default:
 		return false
@@ -389,17 +389,27 @@ type AccountExportBook struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
-// AccountPreferencesRequest Payload to replace the current account's preferences.
-//
-// Every preference is required, so a request states the full set: send
-// null to clear one rather than leaving it out.
-type AccountPreferencesRequest struct {
-	// PreferredEdition The SRD edition to browse by default: '2014' or '2024', or null to clear the choice.
-	PreferredEdition *AccountPreferencesRequestPreferredEdition `json:"preferredEdition"`
+// AccountPreferences The account's preferences. Owner-only.
+type AccountPreferences struct {
+	// PreferredEdition The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
+	PreferredEdition *AccountPreferencesPreferredEdition `json:"preferredEdition"`
 }
 
-// AccountPreferencesRequestPreferredEdition The SRD edition to browse by default: '2014' or '2024', or null to clear the choice.
-type AccountPreferencesRequestPreferredEdition string
+// AccountPreferencesPreferredEdition The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
+type AccountPreferencesPreferredEdition string
+
+// AccountPreferencesPatch A JSON Merge Patch (RFC 7396) for the account's preferences.
+//
+// Members left out stay unchanged and a member set to null is cleared to
+// its default. Unknown members are rejected rather than ignored, so a
+// typo cannot silently do nothing.
+type AccountPreferencesPatch struct {
+	// PreferredEdition The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
+	PreferredEdition *AccountPreferencesPatchPreferredEdition `json:"preferredEdition,omitempty"`
+}
+
+// AccountPreferencesPatchPreferredEdition The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
+type AccountPreferencesPatchPreferredEdition string
 
 // ActionEntry An action-shaped entry (actions, special_abilities, reactions, etc.).
 //
@@ -1302,15 +1312,12 @@ type UserResponse struct {
 	// PendingEmail A requested new address awaiting confirmation, if any. Owner-only, like ``email``.
 	PendingEmail *openapi_types.Email `json:"pendingEmail,omitempty"`
 
-	// PreferredEdition The SRD edition the account prefers to browse by default, or null if none was chosen (clients then use 2014). Owner-only.
-	PreferredEdition *UserResponsePreferredEdition `json:"preferredEdition"`
+	// Preferences The account's preferences. Owner-only.
+	Preferences AccountPreferences `json:"preferences"`
 
 	// Username The account's public handle.
 	Username string `json:"username"`
 }
-
-// UserResponsePreferredEdition The SRD edition the account prefers to browse by default, or null if none was chosen (clients then use 2014). Owner-only.
-type UserResponsePreferredEdition string
 
 // ValidationError defines model for ValidationError.
 type ValidationError struct {
@@ -1584,8 +1591,8 @@ type ChangeEmailV1AccountEmailPutJSONRequestBody = ChangeEmailRequest
 // ChangePasswordV1AccountPasswordPutJSONRequestBody defines body for ChangePasswordV1AccountPasswordPut for application/json ContentType.
 type ChangePasswordV1AccountPasswordPutJSONRequestBody = ChangePasswordRequest
 
-// UpdatePreferencesV1AccountPreferencesPutJSONRequestBody defines body for UpdatePreferencesV1AccountPreferencesPut for application/json ContentType.
-type UpdatePreferencesV1AccountPreferencesPutJSONRequestBody = AccountPreferencesRequest
+// UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody defines body for UpdatePreferencesV1AccountPreferencesPatch for application/merge-patch+json ContentType.
+type UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody = AccountPreferencesPatch
 
 // ConfirmEmailChangeV1AuthEmailChangeConfirmPostJSONRequestBody defines body for ConfirmEmailChangeV1AuthEmailChangeConfirmPost for application/json ContentType.
 type ConfirmEmailChangeV1AuthEmailChangeConfirmPostJSONRequestBody = EmailChangeConfirmRequest
@@ -3864,10 +3871,13 @@ type ClientInterface interface {
 
 	ChangePasswordV1AccountPasswordPut(ctx context.Context, body ChangePasswordV1AccountPasswordPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdatePreferencesV1AccountPreferencesPutWithBody request with any body
-	UpdatePreferencesV1AccountPreferencesPutWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// GetPreferencesV1AccountPreferencesGet request
+	GetPreferencesV1AccountPreferencesGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	UpdatePreferencesV1AccountPreferencesPut(ctx context.Context, body UpdatePreferencesV1AccountPreferencesPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// UpdatePreferencesV1AccountPreferencesPatchWithBody request with any body
+	UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBody request with any body
 	ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4123,8 +4133,8 @@ func (c *Client) ChangePasswordV1AccountPasswordPut(ctx context.Context, body Ch
 	return c.Client.Do(req)
 }
 
-func (c *Client) UpdatePreferencesV1AccountPreferencesPutWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdatePreferencesV1AccountPreferencesPutRequestWithBody(c.Server, contentType, body)
+func (c *Client) GetPreferencesV1AccountPreferencesGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPreferencesV1AccountPreferencesGetRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -4135,8 +4145,20 @@ func (c *Client) UpdatePreferencesV1AccountPreferencesPutWithBody(ctx context.Co
 	return c.Client.Do(req)
 }
 
-func (c *Client) UpdatePreferencesV1AccountPreferencesPut(ctx context.Context, body UpdatePreferencesV1AccountPreferencesPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdatePreferencesV1AccountPreferencesPutRequest(c.Server, body)
+func (c *Client) UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdatePreferencesV1AccountPreferencesPatchRequestWithApplicationMergePatchPlusJSONBody(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4993,19 +5015,8 @@ func NewChangePasswordV1AccountPasswordPutRequestWithBody(server string, content
 	return req, nil
 }
 
-// NewUpdatePreferencesV1AccountPreferencesPutRequest calls the generic UpdatePreferencesV1AccountPreferencesPut builder with application/json body
-func NewUpdatePreferencesV1AccountPreferencesPutRequest(server string, body UpdatePreferencesV1AccountPreferencesPutJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdatePreferencesV1AccountPreferencesPutRequestWithBody(server, "application/json", bodyReader)
-}
-
-// NewUpdatePreferencesV1AccountPreferencesPutRequestWithBody generates requests for UpdatePreferencesV1AccountPreferencesPut with any type of body
-func NewUpdatePreferencesV1AccountPreferencesPutRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+// NewGetPreferencesV1AccountPreferencesGetRequest generates requests for GetPreferencesV1AccountPreferencesGet
+func NewGetPreferencesV1AccountPreferencesGetRequest(server string) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -5023,7 +5034,45 @@ func NewUpdatePreferencesV1AccountPreferencesPutRequestWithBody(server string, c
 		return nil, err
 	}
 
-	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdatePreferencesV1AccountPreferencesPatchRequestWithApplicationMergePatchPlusJSONBody calls the generic UpdatePreferencesV1AccountPreferencesPatch builder with application/merge-patch+json body
+func NewUpdatePreferencesV1AccountPreferencesPatchRequestWithApplicationMergePatchPlusJSONBody(server string, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(server, "application/merge-patch+json", bodyReader)
+}
+
+// NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody generates requests for UpdatePreferencesV1AccountPreferencesPatch with any type of body
+func NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/account/preferences")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -7823,10 +7872,13 @@ type ClientWithResponsesInterface interface {
 
 	ChangePasswordV1AccountPasswordPutWithResponse(ctx context.Context, body ChangePasswordV1AccountPasswordPutJSONRequestBody, reqEditors ...RequestEditorFn) (*ChangePasswordV1AccountPasswordPutResponse, error)
 
-	// UpdatePreferencesV1AccountPreferencesPutWithBodyWithResponse request with any body
-	UpdatePreferencesV1AccountPreferencesPutWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPutResponse, error)
+	// GetPreferencesV1AccountPreferencesGetWithResponse request
+	GetPreferencesV1AccountPreferencesGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetPreferencesV1AccountPreferencesGetResponse, error)
 
-	UpdatePreferencesV1AccountPreferencesPutWithResponse(ctx context.Context, body UpdatePreferencesV1AccountPreferencesPutJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPutResponse, error)
+	// UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse request with any body
+	UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error)
+
+	UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error)
 
 	// ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBodyWithResponse request with any body
 	ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmEmailChangeV1AuthEmailChangeConfirmPostResponse, error)
@@ -8106,17 +8158,15 @@ func (r ChangePasswordV1AccountPasswordPutResponse) StatusCode() int {
 	return 0
 }
 
-type UpdatePreferencesV1AccountPreferencesPutResponse struct {
+type GetPreferencesV1AccountPreferencesGetResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
-	JSON200      *UserResponse
+	JSON200      *AccountPreferences
 	JSON401      *ErrorResponse
-	JSON403      *ErrorResponse
-	JSON422      *ErrorResponse
 }
 
 // Status returns HTTPResponse.Status
-func (r UpdatePreferencesV1AccountPreferencesPutResponse) Status() string {
+func (r GetPreferencesV1AccountPreferencesGetResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -8124,7 +8174,33 @@ func (r UpdatePreferencesV1AccountPreferencesPutResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r UpdatePreferencesV1AccountPreferencesPutResponse) StatusCode() int {
+func (r GetPreferencesV1AccountPreferencesGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type UpdatePreferencesV1AccountPreferencesPatchResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AccountPreferences
+	JSON401      *ErrorResponse
+	JSON403      *ErrorResponse
+	JSON415      *ErrorResponse
+	JSON422      *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdatePreferencesV1AccountPreferencesPatchResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdatePreferencesV1AccountPreferencesPatchResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -9273,21 +9349,30 @@ func (c *ClientWithResponses) ChangePasswordV1AccountPasswordPutWithResponse(ctx
 	return ParseChangePasswordV1AccountPasswordPutResponse(rsp)
 }
 
-// UpdatePreferencesV1AccountPreferencesPutWithBodyWithResponse request with arbitrary body returning *UpdatePreferencesV1AccountPreferencesPutResponse
-func (c *ClientWithResponses) UpdatePreferencesV1AccountPreferencesPutWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPutResponse, error) {
-	rsp, err := c.UpdatePreferencesV1AccountPreferencesPutWithBody(ctx, contentType, body, reqEditors...)
+// GetPreferencesV1AccountPreferencesGetWithResponse request returning *GetPreferencesV1AccountPreferencesGetResponse
+func (c *ClientWithResponses) GetPreferencesV1AccountPreferencesGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetPreferencesV1AccountPreferencesGetResponse, error) {
+	rsp, err := c.GetPreferencesV1AccountPreferencesGet(ctx, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseUpdatePreferencesV1AccountPreferencesPutResponse(rsp)
+	return ParseGetPreferencesV1AccountPreferencesGetResponse(rsp)
 }
 
-func (c *ClientWithResponses) UpdatePreferencesV1AccountPreferencesPutWithResponse(ctx context.Context, body UpdatePreferencesV1AccountPreferencesPutJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPutResponse, error) {
-	rsp, err := c.UpdatePreferencesV1AccountPreferencesPut(ctx, body, reqEditors...)
+// UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse request with arbitrary body returning *UpdatePreferencesV1AccountPreferencesPatchResponse
+func (c *ClientWithResponses) UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error) {
+	rsp, err := c.UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseUpdatePreferencesV1AccountPreferencesPutResponse(rsp)
+	return ParseUpdatePreferencesV1AccountPreferencesPatchResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error) {
+	rsp, err := c.UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBody(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdatePreferencesV1AccountPreferencesPatchResponse(rsp)
 }
 
 // ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBodyWithResponse request with arbitrary body returning *ConfirmEmailChangeV1AuthEmailChangeConfirmPostResponse
@@ -9983,22 +10068,55 @@ func ParseChangePasswordV1AccountPasswordPutResponse(rsp *http.Response) (*Chang
 	return response, nil
 }
 
-// ParseUpdatePreferencesV1AccountPreferencesPutResponse parses an HTTP response from a UpdatePreferencesV1AccountPreferencesPutWithResponse call
-func ParseUpdatePreferencesV1AccountPreferencesPutResponse(rsp *http.Response) (*UpdatePreferencesV1AccountPreferencesPutResponse, error) {
+// ParseGetPreferencesV1AccountPreferencesGetResponse parses an HTTP response from a GetPreferencesV1AccountPreferencesGetWithResponse call
+func ParseGetPreferencesV1AccountPreferencesGetResponse(rsp *http.Response) (*GetPreferencesV1AccountPreferencesGetResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &UpdatePreferencesV1AccountPreferencesPutResponse{
+	response := &GetPreferencesV1AccountPreferencesGetResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest UserResponse
+		var dest AccountPreferences
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdatePreferencesV1AccountPreferencesPatchResponse parses an HTTP response from a UpdatePreferencesV1AccountPreferencesPatchWithResponse call
+func ParseUpdatePreferencesV1AccountPreferencesPatchResponse(rsp *http.Response) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdatePreferencesV1AccountPreferencesPatchResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AccountPreferences
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -10017,6 +10135,13 @@ func ParseUpdatePreferencesV1AccountPreferencesPutResponse(rsp *http.Response) (
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON415 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest ErrorResponse

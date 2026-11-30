@@ -3,7 +3,8 @@ export { acceptInviteV1CampaignInvitesInviteIdAcceptPost204Schema, acceptInviteV
 export { accountDeleteRequestSchema } from "./accountDeleteRequestSchema.ts";
 export { accountExportBookSchema } from "./accountExportBookSchema.ts";
 export { accountExportSchema } from "./accountExportSchema.ts";
-export { accountPreferencesRequestSchema } from "./accountPreferencesRequestSchema.ts";
+export { accountPreferencesPatchSchema } from "./accountPreferencesPatchSchema.ts";
+export { accountPreferencesSchema } from "./accountPreferencesSchema.ts";
 export { actionEntrySchema } from "./actionEntrySchema.ts";
 export { addBookItemV1BooksBookIdItemsItemIdPut204Schema, addBookItemV1BooksBookIdItemsItemIdPut403Schema, addBookItemV1BooksBookIdItemsItemIdPut404Schema, addBookItemV1BooksBookIdItemsItemIdPut422Schema, addBookItemV1BooksBookIdItemsItemIdPutMutationResponseSchema, addBookItemV1BooksBookIdItemsItemIdPutPathParamsSchema } from "./addBookItemV1BooksBookIdItemsItemIdPutSchema.ts";
 export { addBookMonsterV1BooksBookIdMonstersMonsterIdPut204Schema, addBookMonsterV1BooksBookIdMonstersMonsterIdPut403Schema, addBookMonsterV1BooksBookIdMonstersMonsterIdPut404Schema, addBookMonsterV1BooksBookIdMonstersMonsterIdPut422Schema, addBookMonsterV1BooksBookIdMonstersMonsterIdPutMutationResponseSchema, addBookMonsterV1BooksBookIdMonstersMonsterIdPutPathParamsSchema } from "./addBookMonsterV1BooksBookIdMonstersMonsterIdPutSchema.ts";
@@ -47,6 +48,7 @@ export { getBookV1BooksBookIdGet200Schema, getBookV1BooksBookIdGet404Schema, get
 export { getCampaignV1CampaignsCampaignIdGet200Schema, getCampaignV1CampaignsCampaignIdGet404Schema, getCampaignV1CampaignsCampaignIdGet422Schema, getCampaignV1CampaignsCampaignIdGetPathParamsSchema, getCampaignV1CampaignsCampaignIdGetQueryResponseSchema } from "./getCampaignV1CampaignsCampaignIdGetSchema.ts";
 export { getItemV1ItemsSlugGet200Schema, getItemV1ItemsSlugGet404Schema, getItemV1ItemsSlugGet422Schema, getItemV1ItemsSlugGetPathParamsSchema, getItemV1ItemsSlugGetQueryParamsSchema, getItemV1ItemsSlugGetQueryResponseSchema } from "./getItemV1ItemsSlugGetSchema.ts";
 export { getMonsterV1MonstersSlugGet200Schema, getMonsterV1MonstersSlugGet404Schema, getMonsterV1MonstersSlugGet422Schema, getMonsterV1MonstersSlugGetPathParamsSchema, getMonsterV1MonstersSlugGetQueryParamsSchema, getMonsterV1MonstersSlugGetQueryResponseSchema } from "./getMonsterV1MonstersSlugGetSchema.ts";
+export { getPreferencesV1AccountPreferencesGet200Schema, getPreferencesV1AccountPreferencesGet401Schema, getPreferencesV1AccountPreferencesGetQueryResponseSchema } from "./getPreferencesV1AccountPreferencesGetSchema.ts";
 export { getSpellV1SpellsSlugGet200Schema, getSpellV1SpellsSlugGet404Schema, getSpellV1SpellsSlugGet422Schema, getSpellV1SpellsSlugGetPathParamsSchema, getSpellV1SpellsSlugGetQueryParamsSchema, getSpellV1SpellsSlugGetQueryResponseSchema } from "./getSpellV1SpellsSlugGetSchema.ts";
 export { healthCheckHealthGet200Schema, healthCheckHealthGetQueryResponseSchema } from "./healthCheckHealthGetSchema.ts";
 export { healthResponseSchema } from "./healthResponseSchema.ts";
@@ -104,7 +106,7 @@ export { srdReferenceSchema } from "./srdReferenceSchema.ts";
 export { srdSpellContentSchema } from "./srdSpellContentSchema.ts";
 export { updateBookV1BooksBookIdPatch200Schema, updateBookV1BooksBookIdPatch403Schema, updateBookV1BooksBookIdPatch404Schema, updateBookV1BooksBookIdPatch422Schema, updateBookV1BooksBookIdPatchMutationRequestSchema, updateBookV1BooksBookIdPatchMutationResponseSchema, updateBookV1BooksBookIdPatchPathParamsSchema } from "./updateBookV1BooksBookIdPatchSchema.ts";
 export { updateCampaignV1CampaignsCampaignIdPatch200Schema, updateCampaignV1CampaignsCampaignIdPatch403Schema, updateCampaignV1CampaignsCampaignIdPatch404Schema, updateCampaignV1CampaignsCampaignIdPatch422Schema, updateCampaignV1CampaignsCampaignIdPatchMutationRequestSchema, updateCampaignV1CampaignsCampaignIdPatchMutationResponseSchema, updateCampaignV1CampaignsCampaignIdPatchPathParamsSchema } from "./updateCampaignV1CampaignsCampaignIdPatchSchema.ts";
-export { updatePreferencesV1AccountPreferencesPut200Schema, updatePreferencesV1AccountPreferencesPut401Schema, updatePreferencesV1AccountPreferencesPut403Schema, updatePreferencesV1AccountPreferencesPut422Schema, updatePreferencesV1AccountPreferencesPutMutationRequestSchema, updatePreferencesV1AccountPreferencesPutMutationResponseSchema } from "./updatePreferencesV1AccountPreferencesPutSchema.ts";
+export { updatePreferencesV1AccountPreferencesPatch200Schema, updatePreferencesV1AccountPreferencesPatch401Schema, updatePreferencesV1AccountPreferencesPatch403Schema, updatePreferencesV1AccountPreferencesPatch415Schema, updatePreferencesV1AccountPreferencesPatch422Schema, updatePreferencesV1AccountPreferencesPatchMutationRequestSchema, updatePreferencesV1AccountPreferencesPatchMutationResponseSchema } from "./updatePreferencesV1AccountPreferencesPatchSchema.ts";
 export { userResponseSchema } from "./userResponseSchema.ts";
 export { validationErrorSchema } from "./validationErrorSchema.ts";
 export { verifyEmailRequestSchema } from "./verifyEmailRequestSchema.ts";

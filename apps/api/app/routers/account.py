@@ -4,13 +4,24 @@ The signed-in user is the only actor here: every endpoint operates on their
 own account, resolved through the ``get_current_user`` identity seam.
 Deletion and credential changes additionally re-authenticate with the
 current password, so a stolen session cannot by itself destroy or capture
-the account. Preferences are low-stakes and need only the session and CSRF.
+the account. Preferences are low-stakes and need only the session and CSRF;
+they are a resource of their own, read with GET and changed with a JSON
+Merge Patch.
 """
 
 import uuid
 from datetime import UTC, datetime
+from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Body,
+    Depends,
+    Request,
+    Response,
+    status,
+)
 from sqlalchemy import select
 
 from app import mailer
@@ -35,12 +46,16 @@ from app.schemas.account import (
     AccountDeleteRequest,
     AccountExport,
     AccountExportBook,
-    AccountPreferencesRequest,
     ChangeEmailRequest,
     ChangePasswordRequest,
 )
 from app.schemas.auth import UserResponse
 from app.schemas.errors import ErrorResponse
+from app.schemas.preferences import (
+    MERGE_PATCH_MEDIA_TYPE,
+    AccountPreferences,
+    AccountPreferencesPatch,
+)
 
 router = APIRouter(prefix="/account", tags=["Account"])
 
@@ -294,11 +309,63 @@ async def change_email(
     return UserResponse.from_user(user)
 
 
-@router.put(
+def _require_merge_patch(request: Request) -> None:
+    """Reject a PATCH whose body is not a JSON Merge Patch (RFC 5789 §2.2).
+
+    Raises:
+        AppError: With status 415 and an ``Accept-Patch`` header naming the
+            supported patch format.
+    """
+    media_type = request.headers.get("content-type", "").split(";")[0]
+    if media_type.strip().lower() != MERGE_PATCH_MEDIA_TYPE:
+        raise AppError(
+            status=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            error_code="UNSUPPORTED_MEDIA_TYPE",
+            developer_message=(
+                f"PATCH takes {MERGE_PATCH_MEDIA_TYPE} (RFC 7396); got "
+                f"{media_type.strip() or 'no Content-Type'}."
+            ),
+            user_message="Unsupported request format.",
+            more_info=f"{settings.public_url}/docs",
+            headers=_ACCEPT_PATCH,
+        )
+
+
+_ACCEPT_PATCH = {"Accept-Patch": MERGE_PATCH_MEDIA_TYPE}
+
+
+def _preferences(user: User) -> AccountPreferences:
+    return UserResponse.from_user(user).preferences
+
+
+@router.get(
     "/preferences",
-    response_model=UserResponse,
-    summary="Replace the current account's preferences",
-    dependencies=[Depends(require_csrf)],
+    response_model=AccountPreferences,
+    summary="Get the current account's preferences",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "model": ErrorResponse,
+            "description": "Not authenticated",
+        },
+    },
+)
+async def get_preferences(
+    user: CurrentUser, response: Response
+) -> AccountPreferences:
+    """Return the account's preferences.
+
+    The response advertises the patch format PATCH accepts in
+    ``Accept-Patch``.
+    """
+    response.headers.update(_ACCEPT_PATCH)
+    return _preferences(user)
+
+
+@router.patch(
+    "/preferences",
+    response_model=AccountPreferences,
+    summary="Update the current account's preferences",
+    dependencies=[Depends(require_csrf), Depends(_require_merge_patch)],
     responses={
         status.HTTP_401_UNAUTHORIZED: {
             "model": ErrorResponse,
@@ -308,6 +375,10 @@ async def change_email(
             "model": ErrorResponse,
             "description": "CSRF token invalid",
         },
+        status.HTTP_415_UNSUPPORTED_MEDIA_TYPE: {
+            "model": ErrorResponse,
+            "description": "Body is not application/merge-patch+json",
+        },
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "model": ErrorResponse,
             "description": "Validation error",
@@ -315,17 +386,24 @@ async def change_email(
     },
 )
 async def update_preferences(
-    payload: AccountPreferencesRequest,
+    payload: Annotated[
+        AccountPreferencesPatch, Body(media_type=MERGE_PATCH_MEDIA_TYPE)
+    ],
+    request: Request,
+    response: Response,
     db: DbSession,
     user: CurrentUser,
-) -> UserResponse:
-    """Replace the account's preferences and return the updated account.
+) -> AccountPreferences:
+    """Apply a JSON Merge Patch (RFC 7396) and return the updated preferences.
 
-    The preferred edition is the one clients show by default for this
-    account; it does not change what the API serves when a request names no
-    edition. Send null to clear it.
+    Send only the preferences to change: members left out stay as they are,
+    and null clears one. The preferred edition is the one clients show by
+    default; it does not change what the API serves to a request that names
+    no edition.
     """
-    user.preferred_edition = payload.preferred_edition
-    await db.flush()
+    for field in payload.model_fields_set:
+        setattr(user, field, getattr(payload, field))
+    await db.commit()
     await db.refresh(user)
-    return UserResponse.from_user(user)
+    response.headers["Content-Location"] = request.url.path
+    return _preferences(user)

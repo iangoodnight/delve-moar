@@ -6,10 +6,11 @@ from typing import TYPE_CHECKING, Annotated, Self, cast
 
 from pydantic import AfterValidator, EmailStr, Field
 
-from app.editions import Edition
 from app.schemas.base import AppSchema
+from app.schemas.preferences import AccountPreferences
 
 if TYPE_CHECKING:
+    from app.editions import Edition
     from app.models import User
 
 # Public-handle rules (#185). Lowercase-only is deliberate: allowing mixed
@@ -179,11 +180,8 @@ class UserResponse(AppSchema):
     email_verified: bool = Field(
         description="Whether the email has been verified."
     )
-    preferred_edition: Edition | None = Field(
-        description=(
-            "The SRD edition the account prefers to browse by default, or "
-            "null if none was chosen (clients then use 2014). Owner-only."
-        ),
+    preferences: AccountPreferences = Field(
+        description="The account's preferences. Owner-only, like ``email``."
     )
     created_at: datetime = Field(description="When the account was created.")
 
@@ -204,7 +202,9 @@ class UserResponse(AppSchema):
             email=user.email,
             pending_email=user.pending_email,
             email_verified=user.email_verified_at is not None,
-            preferred_edition=cast("Edition | None", user.preferred_edition),
+            preferences=AccountPreferences(
+                preferred_edition=cast("Edition | None", user.preferred_edition)
+            ),
             created_at=user.created_at,
         )
 

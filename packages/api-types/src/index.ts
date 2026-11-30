@@ -131,21 +131,29 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
         /**
-         * Replace the current account's preferences
-         * @description Replace the account's preferences and return the updated account.
+         * Get the current account's preferences
+         * @description Return the account's preferences.
          *
-         *     The preferred edition is the one clients show by default for this
-         *     account; it does not change what the API serves when a request names no
-         *     edition. Send null to clear it.
+         *     The response advertises the patch format PATCH accepts in
+         *     ``Accept-Patch``.
          */
-        put: operations["update_preferences_v1_account_preferences_put"];
+        get: operations["get_preferences_v1_account_preferences_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update the current account's preferences
+         * @description Apply a JSON Merge Patch (RFC 7396) and return the updated preferences.
+         *
+         *     Send only the preferences to change: members left out stay as they are,
+         *     and null clears one. The preferred edition is the one clients show by
+         *     default; it does not change what the API serves to a request that names
+         *     no edition.
+         */
+        patch: operations["update_preferences_v1_account_preferences_patch"];
         trace?: never;
     };
     "/v1/auth/signup": {
@@ -1040,19 +1048,32 @@ export interface components {
             itemIds: string[];
         };
         /**
-         * AccountPreferencesRequest
-         * @description Payload to replace the current account's preferences.
-         *
-         *     Every preference is required, so a request states the full set: send
-         *     null to clear one rather than leaving it out.
+         * AccountPreferences
+         * @description The account's preferences. Owner-only.
          */
-        AccountPreferencesRequest: {
+        AccountPreferences: {
             /**
              * Preferrededition
-             * @description The SRD edition to browse by default: '2014' or '2024', or null to clear the choice.
+             * @description The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
              * @enum {string|null}
              */
             preferredEdition: "2014" | "2024" | null;
+        };
+        /**
+         * AccountPreferencesPatch
+         * @description A JSON Merge Patch (RFC 7396) for the account's preferences.
+         *
+         *     Members left out stay unchanged and a member set to null is cleared to
+         *     its default. Unknown members are rejected rather than ignored, so a
+         *     typo cannot silently do nothing.
+         */
+        AccountPreferencesPatch: {
+            /**
+             * Preferrededition
+             * @description The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
+             * @enum {string|null}
+             */
+            preferredEdition?: "2014" | "2024" | null;
         };
         /**
          * ActionEntry
@@ -2343,12 +2364,8 @@ export interface components {
              * @description Whether the email has been verified.
              */
             emailVerified: boolean;
-            /**
-             * Preferrededition
-             * @description The SRD edition the account prefers to browse by default, or null if none was chosen (clients then use 2014). Owner-only.
-             * @enum {string|null}
-             */
-            preferredEdition: "2014" | "2024" | null;
+            /** @description The account's preferences. Owner-only, like ``email``. */
+            preferences: components["schemas"]["AccountPreferences"];
             /**
              * Createdat
              * Format: date-time
@@ -2605,7 +2622,36 @@ export interface operations {
             };
         };
     };
-    update_preferences_v1_account_preferences_put: {
+    get_preferences_v1_account_preferences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountPreferences"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_preferences_v1_account_preferences_patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -2614,7 +2660,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AccountPreferencesRequest"];
+                "application/merge-patch+json": components["schemas"]["AccountPreferencesPatch"];
             };
         };
         responses: {
@@ -2624,7 +2670,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponse"];
+                    "application/json": components["schemas"]["AccountPreferences"];
                 };
             };
             /** @description Not authenticated */
@@ -2638,6 +2684,15 @@ export interface operations {
             };
             /** @description CSRF token invalid */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Body is not application/merge-patch+json */
+            415: {
                 headers: {
                     [name: string]: unknown;
                 };
