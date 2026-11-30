@@ -9,6 +9,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth.dependencies import CSRF_HEADER_NAME
+from app.caching import ValidatorMiddleware
 from app.config import settings
 from app.db import init_db
 from app.exceptions import register_exception_handlers
@@ -96,6 +97,11 @@ async def _add_x_robots_tag(
     return response
 
 
+# ETags, conditional GETs, Cache-Control, and Vary on /v1 (ADR 0017). It must
+# stay inside the middleware that serves HEAD from GET, so it hashes full
+# bodies: register it before that one.
+app.add_middleware(ValidatorMiddleware)
+
 # HEAD, OPTIONS, and complete Allow headers for every route (RFC 9110 9.1,
 # 15.5.6). Added before CORS so CORS wraps it and answers preflights first.
 app.add_middleware(MethodSemanticsMiddleware, routes=app.router.routes)
@@ -111,6 +117,8 @@ app.add_middleware(
     # rather than "*".
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", CSRF_HEADER_NAME],
+    # let browser clients read validators and the 201 Location
+    expose_headers=["ETag", "Location"],
 )
 
 register_exception_handlers(app)
