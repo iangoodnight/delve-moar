@@ -22,7 +22,10 @@ class User(Base):
     (#171); the auth core does not yet gate login on it. ``pending_email``
     stages a requested new address during a change-email flow (#175); the
     live ``email`` swaps to it only after the new address is verified, so a
-    mistyped address cannot capture the account.
+    mistyped address cannot capture the account. ``preferred_edition`` is the
+    SRD edition the user chose to browse by default (#463): owner-only, null
+    until they choose, and a client-side default only (the API's own default
+    edition does not follow it).
     """
 
     __tablename__ = "users"
@@ -42,6 +45,9 @@ class User(Base):
     # non-unique -- uniqueness is enforced on ``email`` when the change is
     # confirmed and the two addresses swap.
     pending_email: Mapped[str | None] = mapped_column(sa.String(255))
+    # An app.editions edition, or null for no choice; a plain String (not a
+    # Postgres enum) so adding an edition needs no migration.
+    preferred_edition: Mapped[str | None] = mapped_column(sa.String(10))
     created_at: Mapped[datetime] = mapped_column(
         sa.TIMESTAMP(timezone=True),
         server_default=sa.text("NOW()"),

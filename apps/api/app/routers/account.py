@@ -1,9 +1,10 @@
-"""Account self-service endpoints: data export and account deletion (#280).
+"""Account self-service endpoints: export, deletion, credentials, preferences.
 
-The signed-in user is the only actor here: both endpoints operate on their
+The signed-in user is the only actor here: every endpoint operates on their
 own account, resolved through the ``get_current_user`` identity seam.
-Deletion additionally re-authenticates with the current password, so a
-stolen session cannot by itself destroy the account.
+Deletion and credential changes additionally re-authenticate with the
+current password, so a stolen session cannot by itself destroy or capture
+the account. Preferences are low-stakes and need only the session and CSRF.
 """
 
 import uuid
@@ -34,6 +35,7 @@ from app.schemas.account import (
     AccountDeleteRequest,
     AccountExport,
     AccountExportBook,
+    AccountPreferencesRequest,
     ChangeEmailRequest,
     ChangePasswordRequest,
 )
@@ -288,5 +290,42 @@ async def change_email(
         settings.email_change_ttl_seconds,
     )
     background_tasks.add_task(mailer.send_email_change_email, new_email, token)
+    await db.refresh(user)
+    return UserResponse.from_user(user)
+
+
+@router.put(
+    "/preferences",
+    response_model=UserResponse,
+    summary="Replace the current account's preferences",
+    dependencies=[Depends(require_csrf)],
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "model": ErrorResponse,
+            "description": "Not authenticated",
+        },
+        status.HTTP_403_FORBIDDEN: {
+            "model": ErrorResponse,
+            "description": "CSRF token invalid",
+        },
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "model": ErrorResponse,
+            "description": "Validation error",
+        },
+    },
+)
+async def update_preferences(
+    payload: AccountPreferencesRequest,
+    db: DbSession,
+    user: CurrentUser,
+) -> UserResponse:
+    """Replace the account's preferences and return the updated account.
+
+    The preferred edition is the one clients show by default for this
+    account; it does not change what the API serves when a request names no
+    edition. Send null to clear it.
+    """
+    user.preferred_edition = payload.preferred_edition
+    await db.flush()
     await db.refresh(user)
     return UserResponse.from_user(user)

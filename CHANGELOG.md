@@ -15,6 +15,12 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Added
 
+- Preferred edition (API): a signed-in user can save the SRD edition they browse
+  by default with `PUT /v1/account/preferences`. It comes back as
+  `preferredEdition` on the account holder's own view (`/v1/auth/me`, the
+  account export) and is never shown to other users. It does not change what the
+  API serves to a request that names no edition. The web control follows. (#463)
+
 - 2024 SRD (API, MCP, CLI): the catalog now includes the 2024 rules (SRD 5.2)
   alongside the 2014 rules (SRD 5.1). The monster, spell, and item endpoints
   take an optional `edition` (`2014` or `2024`, default `2014`, so existing

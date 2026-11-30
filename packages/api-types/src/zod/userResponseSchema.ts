@@ -14,5 +14,6 @@ export const userResponseSchema = z.object({
 "email": z.email().describe("The account's private email address."),
 "pendingEmail": z.email().describe("A requested new address awaiting confirmation, if any. Owner-only, like ``email``.").nullish(),
 "emailVerified": z.boolean().describe("Whether the email has been verified."),
+"preferredEdition": z.nullable(z.enum(["2014", "2024"]).describe("The SRD edition the account prefers to browse by default, or null if none was chosen (clients then use 2014). Owner-only.")),
 "createdAt": z.iso.datetime().describe("When the account was created.")
     }).describe("The owner's own view of their account.\n\nReturned only to the authenticated account holder (signup, login,\n``/me``). ``email`` appears here and nowhere else; other users see the\n``Author`` projection instead.")
