@@ -20,7 +20,7 @@ class Monster(Base):
     for passthrough to API consumers without lossy transformation.
 
     ``slug`` uniqueness is composite with ``source_namespace``, enforced
-    at the DB level. Known namespace values: ``"srd-5.1"``, ``"srd-2024"``,
+    at the DB level. Known namespace values: ``"srd-5.1"``, ``"srd-5.2"``,
     ``"user:{user_id}"``.
     """
 

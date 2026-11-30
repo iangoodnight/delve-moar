@@ -10,9 +10,14 @@ type SpellDetail = components['schemas']['SpellDetail'];
 type ItemDetail = components['schemas']['ItemDetail'];
 type ErrorResponse = components['schemas']['ErrorResponse'];
 
+export type Edition = NonNullable<
+  components['schemas']['MonsterSummary']['edition']
+>;
+
 // `| undefined` on each optional field is deliberate: exactOptionalPropertyTypes
 // otherwise rejects passing a possibly-undefined value through from a tool arg.
 export interface ListParams {
+  edition?: Edition | undefined;
   search?: string | undefined;
   limit?: number | undefined;
   offset?: number | undefined;
@@ -121,6 +126,7 @@ async function getJson<T>(
 
 export function listMonsters(params: MonsterListParams): Promise<MonsterList> {
   return getJson('/v1/monsters', {
+    edition: params.edition,
     search: params.search,
     type: params.type,
     cr_min: params.crMin,
@@ -130,12 +136,16 @@ export function listMonsters(params: MonsterListParams): Promise<MonsterList> {
   });
 }
 
-export function getMonster(slug: string): Promise<MonsterDetail> {
-  return getJson(`/v1/monsters/${encodeURIComponent(slug)}`, {});
+export function getMonster(
+  slug: string,
+  edition?: Edition,
+): Promise<MonsterDetail> {
+  return getJson(`/v1/monsters/${encodeURIComponent(slug)}`, { edition });
 }
 
 export function listSpells(params: SpellListParams): Promise<SpellList> {
   return getJson('/v1/spells', {
+    edition: params.edition,
     search: params.search,
     school: params.school,
     level_min: params.levelMin,
@@ -145,12 +155,16 @@ export function listSpells(params: SpellListParams): Promise<SpellList> {
   });
 }
 
-export function getSpell(slug: string): Promise<SpellDetail> {
-  return getJson(`/v1/spells/${encodeURIComponent(slug)}`, {});
+export function getSpell(
+  slug: string,
+  edition?: Edition,
+): Promise<SpellDetail> {
+  return getJson(`/v1/spells/${encodeURIComponent(slug)}`, { edition });
 }
 
 export function listItems(params: ItemListParams): Promise<ItemList> {
   return getJson('/v1/items', {
+    edition: params.edition,
     search: params.search,
     item_category: params.category,
     rarity: params.rarity,
@@ -159,8 +173,8 @@ export function listItems(params: ItemListParams): Promise<ItemList> {
   });
 }
 
-export function getItem(slug: string): Promise<ItemDetail> {
-  return getJson(`/v1/items/${encodeURIComponent(slug)}`, {});
+export function getItem(slug: string, edition?: Edition): Promise<ItemDetail> {
+  return getJson(`/v1/items/${encodeURIComponent(slug)}`, { edition });
 }
 
 // Test seams.

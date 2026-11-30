@@ -24,6 +24,15 @@ For the per-PR convention and the manual release ritual, see the
   `task dev:mcp` runs the MCP server on the host against `task dev:api`, and
   `MCP_PORT` and `POSTGRES_PORT` set the host ports. (#468)
 
+- 2024 SRD (API, MCP, CLI): the catalog now includes the 2024 rules (SRD 5.2)
+  alongside the 2014 rules (SRD 5.1). The monster, spell, and item endpoints
+  take an optional `edition` (`2014` or `2024`, default `2014`, so existing
+  requests are unchanged), and every entry carries an `edition` field so clients
+  can label it. 2024 content is collected in a new "SRD 5.2" system book and
+  loads on every deploy. The MCP tools take an `edition` argument and the CLI
+  takes `--edition`. Monster content gains `bonus_actions` and weapon content
+  gains `mastery`. See ADR 0016. (#463)
+
 - SRD snapshot (API): the SRD catalog is now vendored in the repo as JSON and
   loaded offline, and every deploy loads it after migrations, so content changes
   ship with a release instead of needing a manual reseed. The deploy no longer

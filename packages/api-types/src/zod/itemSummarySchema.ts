@@ -13,6 +13,7 @@ export const itemSummarySchema = z.object({
     "id": z.uuid().describe("Unique identifier for the item."),
 "slug": z.string().describe("URL-safe unique identifier."),
 "name": z.string().describe("The item's name."),
+"edition": z.nullable(z.enum(["2014", "2024"]).describe("SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.")),
 "itemCategory": z.nullable(z.string().describe("Category (e.g. 'weapon', 'potion'), if available.")),
 "rarity": z.nullable(z.string().describe("Rarity (e.g. 'rare'); null for mundane items.")),
 get "bookMemberships"(){

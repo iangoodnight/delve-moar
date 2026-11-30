@@ -50,7 +50,8 @@ a software session (a user being logged in), which DelveMoar now supports.
 
 The subset of D&D rules and content released under an open license. The 5e SRD
 covers a baseline of monsters, spells, items, classes, and rules. DelveMoar's
-catalog is seeded entirely from the SRD.
+catalog is seeded entirely from the SRD, in two [editions](#edition): SRD 5.1
+(2014 rules) and SRD 5.2 (2024 rules).
 
 ### Statblock
 
@@ -119,6 +120,13 @@ Code emitted by `scripts/gen_types.sh`: `packages/api-types/src/index.ts`
 hand-edited. See
 [architecture/openapi-pipeline.md](architecture/openapi-pipeline.md).
 
+### edition
+
+Which SRD ruleset an entry belongs to: `2014` (SRD 5.1) or `2024` (SRD 5.2). The
+public API selects and labels content by edition; internally each edition is a
+`source_namespace` and a system [book](#book). See
+[ADR 0016](decisions/0016-srd-editions.md).
+
 ### feature (web sense)
 
 A vertical slice of the web app under `apps/web/src/features/<name>/`.
@@ -157,6 +165,7 @@ directory for the docs/planning/README split.
 
 ### SRD seed
 
-The seeding scripts under `apps/api/scripts/seed_srd.py`. Pulls from
-[dnd5eapi.co](https://www.dnd5eapi.co) and writes into the local DB. Run via
-`task seed:srd` and friends.
+The loader at `apps/api/scripts/seed_srd.py`. Reads the vendored snapshot under
+`apps/api/data/srd/` (refreshed from [dnd5eapi.co](https://www.dnd5eapi.co) by
+`task srd:refresh`) and upserts both editions, offline. Run via `task seed:srd`
+and friends; every deploy runs it too.

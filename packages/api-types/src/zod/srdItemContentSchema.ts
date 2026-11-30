@@ -34,6 +34,9 @@ get "properties"(){
 get "range"(){
                 return rangeSchema.describe("Weapon range in feet. `long` is omitted on melee weapons.").nullish()
               },
+get "mastery"(){
+                return srdReferenceSchema.describe("An SRD reference link.").nullish()
+              },
 "armorCategory": z.string().nullish(),
 get "armorClass"(){
                 return armorClassSchema.describe("Armor's base AC plus Dex-bonus rules.").nullish()

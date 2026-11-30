@@ -8,6 +8,7 @@ from pydantic import Field, field_validator
 from app.schemas.base import AppSchema
 from app.schemas.book_membership import BookMembership
 from app.schemas.content_source import ContentSource
+from app.schemas.edition import EditionField
 from app.schemas.spell_content import SrdSpellContent
 
 
@@ -17,6 +18,7 @@ class SpellSummary(AppSchema):
     id: uuid.UUID = Field(description="Unique identifier for the spell.")
     slug: str = Field(description="URL-safe unique identifier.")
     name: str = Field(description="The spell's name.")
+    edition: EditionField
     level: str = Field(
         description="Level as a display string (e.g. 'Cantrip', '1st')."
     )

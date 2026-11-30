@@ -8,7 +8,8 @@ import { paginatedResultsetSpellSummarySchema } from "./paginatedResultsetSpellS
 import { z } from "zod/v4";
 
 export const listSpellsV1SpellsGetQueryParamsSchema = z.object({
-    "school": z.string().describe("Exact match on spell school (e.g. 'evocation').").nullish(),
+    "edition": z.enum(["2014", "2024"]).default("2014").describe("SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'."),
+"school": z.string().describe("Exact match on spell school (e.g. 'evocation').").nullish(),
 "level_min": z.coerce.number().int().min(0).max(9).describe("Inclusive minimum spell level (0-9).").nullish(),
 "level_max": z.coerce.number().int().min(0).max(9).describe("Inclusive maximum spell level (0-9).").nullish(),
 "book": z.array(z.uuid()).describe("Filter to spells in any of these books (repeat for multiple). Each must be a book you can read, else 404.").nullish(),

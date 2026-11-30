@@ -15,6 +15,7 @@ export const monsterDetailSchema = z.object({
     "id": z.uuid().describe("Unique identifier for the monster."),
 "slug": z.string().describe("URL-safe unique identifier."),
 "name": z.string().describe("The monster's name."),
+"edition": z.nullable(z.enum(["2014", "2024"]).describe("SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.")),
 "monsterType": z.nullable(z.string().describe("Type or category (e.g. 'dragon').")),
 "challengeRating": z.string().describe("Challenge rating as a display string (e.g. '1/2', '5')."),
 get "bookMemberships"(){

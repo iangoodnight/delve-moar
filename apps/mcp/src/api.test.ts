@@ -82,6 +82,16 @@ describe('listMonsters', () => {
     const url = new URL(requireDefined(calls[0]).url);
     expect(url.searchParams.has('type')).toBe(false);
     expect(url.searchParams.has('cr_min')).toBe(false);
+    expect(url.searchParams.has('edition')).toBe(false);
+  });
+
+  it('passes the edition through', async () => {
+    const calls = stubFetch(emptyPage);
+
+    await listMonsters({ search: 'goblin', edition: '2024' });
+
+    const url = new URL(requireDefined(calls[0]).url);
+    expect(url.searchParams.get('edition')).toBe('2024');
   });
 
   it('caches identical requests', async () => {
@@ -113,6 +123,17 @@ describe('getMonster', () => {
     expect(new URL(requireDefined(calls[0]).url).pathname).toBe(
       '/v1/monsters/a%20b',
     );
+  });
+
+  it('asks for the edition only when one is given', async () => {
+    const calls = stubFetch({ slug: 'goblin-warrior' });
+
+    await getMonster('goblin');
+    await getMonster('goblin-warrior', '2024');
+
+    const [plain, edition] = calls.map((c) => new URL(c.url));
+    expect(requireDefined(plain).searchParams.has('edition')).toBe(false);
+    expect(requireDefined(edition).searchParams.get('edition')).toBe('2024');
   });
 
   it('throws the API error message on a non-ok response', async () => {
