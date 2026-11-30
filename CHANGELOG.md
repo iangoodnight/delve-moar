@@ -37,6 +37,12 @@ For the per-PR convention and the manual release ritual, see the
   invite back, for its invitee and for the campaign's owner. Anyone else, or an
   expired invite, gets a 404. (#472)
 
+- API validators: every successful `GET` under `/v1` carries a strong `ETag`,
+  and a request that sends it back in `If-None-Match` gets a `304 Not Modified`
+  with no body when nothing changed, so clients and browsers can revalidate
+  instead of downloading the same page again. Browser clients can read `ETag`
+  and `Location` across origins. (#476)
+
 - Local stack: `task dev` now also runs the MCP server, at
   `http://localhost:8080/mcp` against the local API, and recompiles and restarts
   it on change. New tasks bring the stack up and down: `task up` (detached,
@@ -167,6 +173,13 @@ For the per-PR convention and the manual release ritual, see the
   every vendored SRD record builds a row the API can serve. (#354)
 
 ### Security
+
+- API caching: responses under `/v1` now say how they may be cached. Responses
+  depend on the session cookie, and caches do not protect cookies the way they
+  protect `Authorization`, so a shared cache could have stored one user's
+  response and served it to another. They now send
+  `Cache-Control: private, no-cache` (`no-store` for `/v1/auth/*` and
+  `/v1/account/*`) and `Vary: Cookie`. (#476)
 
 - Tightened the API CORS policy now that requests carry credentials (session and
   CSRF cookies): the allowed methods and request headers are now the explicit

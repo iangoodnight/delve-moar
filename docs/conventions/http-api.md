@@ -407,7 +407,6 @@ have shipped change through the [deprecation process](../api-stability.md).
 | Rule                                                         | Issue                                                                                                                        |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | Book PATCH still takes deprecated plain JSON                 | [#475](https://github.com/iangoodnight/delve-moar/issues/475)                                                                |
-| `ETag`, conditional GET, `Cache-Control`, and `Vary`         | [#476](https://github.com/iangoodnight/delve-moar/issues/476)                                                                |
 | Writes evaluate `If-Match` and `If-None-Match`               | [#477](https://github.com/iangoodnight/delve-moar/issues/477)                                                                |
 | Link PUTs answer 201 on create; links answer GET             | [#478](https://github.com/iangoodnight/delve-moar/issues/478)                                                                |
 | Account email and password changes are POST actions, not PUT | [#480](https://github.com/iangoodnight/delve-moar/issues/480), [#481](https://github.com/iangoodnight/delve-moar/issues/481) |
