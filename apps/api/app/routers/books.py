@@ -9,7 +9,7 @@ path arrives with #176/#172.
 import uuid
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import InstrumentedAttribute
 
@@ -44,7 +44,13 @@ from app.schemas.items import ItemSummary
 from app.schemas.monsters import MonsterSummary
 from app.schemas.pagination import PaginatedResultset
 from app.schemas.spells import SpellSummary
-from app.utils import build_links, fetch_page, paginate
+from app.utils import (
+    CREATED_RESPONSE,
+    build_links,
+    fetch_page,
+    paginate,
+    set_created_location,
+)
 
 router = APIRouter(prefix="/books", tags=["Books"])
 
@@ -186,11 +192,19 @@ async def list_books(
     status_code=status.HTTP_201_CREATED,
     summary="Create a book",
     dependencies=[Depends(require_csrf)],
+    responses=CREATED_RESPONSE,
 )
 async def create_book(
-    payload: BookCreate, db: DbSession, user: CurrentUser
+    payload: BookCreate,
+    request: Request,
+    response: Response,
+    db: DbSession,
+    user: CurrentUser,
 ) -> BookDetail:
-    """Create a new, empty book owned by the current user."""
+    """Create a new, empty book owned by the current user.
+
+    The new book's path is in `Location`.
+    """
     book = Book(
         owner_id=user.id, name=payload.name, description=payload.description
     )
@@ -198,6 +212,7 @@ async def create_book(
     await db.flush()
     await db.refresh(book)
     await db.commit()
+    set_created_location(request, response, "get_book", book_id=book.id)
     return _detail(book, user, (0, 0, 0))
 
 

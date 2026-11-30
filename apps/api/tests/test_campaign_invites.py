@@ -413,3 +413,66 @@ async def test_expired_invite_is_hidden_and_unacceptable(
         again = await _invite(db_client, campaign_id, "latecomer")
         assert again.status_code == 201
         assert len((await player.get(INVITES)).json()) == 1
+
+
+# ── reading one invite ───────────────────────────────────────────────────────
+
+
+async def test_invite_location_reads_back_for_owner_and_invitee(
+    db_client: AsyncClient,
+) -> None:
+    await _signup(db_client, "host")
+    campaign_id = await _create_campaign(db_client, "Readable Invite")
+    async with _second_client() as invitee:
+        await _signup(invitee, "guest")
+        created = await _invite(db_client, campaign_id, "guest")
+        assert created.status_code == 201
+        path = f"{INVITES}/{created.json()['id']}"
+        assert created.headers["Location"] == path
+        assert created.headers["Content-Location"] == path
+        # the owner and the invitee both read the same representation
+        owner_view = await db_client.get(path)
+        assert owner_view.status_code == 200
+        assert owner_view.json() == created.json()
+        invitee_view = await invitee.get(path)
+        assert invitee_view.status_code == 200
+        assert invitee_view.json() == created.json()
+
+
+async def test_invite_is_hidden_from_everyone_else(
+    db_client: AsyncClient,
+) -> None:
+    await _signup(db_client, "keeper")
+    campaign_id = await _create_campaign(db_client, "Hidden Invite")
+    async with _second_client() as invitee, _second_client() as stranger:
+        await _signup(invitee, "chosen")
+        await _signup(stranger, "nosy")
+        invite_id = (await _invite(db_client, campaign_id, "chosen")).json()[
+            "id"
+        ]
+        # a stranger's view matches an unknown id: an indistinguishable 404
+        assert (await stranger.get(f"{INVITES}/{invite_id}")).status_code == 404
+        unknown = "00000000-0000-0000-0000-000000000000"
+        assert (await stranger.get(f"{INVITES}/{unknown}")).status_code == 404
+        # and it still needs a session
+        async with _second_client() as anon:
+            assert (await anon.get(f"{INVITES}/{invite_id}")).status_code == 401
+
+
+async def test_expired_invite_does_not_read_back(
+    db_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    await _signup(db_client, "clock")
+    campaign_id = await _create_campaign(db_client, "Lapsed Invite")
+    async with _second_client() as player:
+        await _signup(player, "tardy")
+        invite_id = (await _invite(db_client, campaign_id, "tardy")).json()[
+            "id"
+        ]
+        invite = await db_session.scalar(select(CampaignInvite))
+        assert invite is not None
+        invite.expires_at = datetime.now(UTC) - timedelta(days=1)
+        await db_session.flush()
+        path = f"{INVITES}/{invite_id}"
+        assert (await db_client.get(path)).status_code == 404
+        assert (await player.get(path)).status_code == 404

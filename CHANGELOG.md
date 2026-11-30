@@ -33,6 +33,10 @@ For the per-PR convention and the manual release ritual, see the
   edition preference does not change what the API serves to a request that names
   no edition. (#463)
 
+- Campaign invites (API): `GET /v1/campaign-invites/{inviteId}` reads a pending
+  invite back, for its invitee and for the campaign's owner. Anyone else, or an
+  expired invite, gets a 404. (#472)
+
 - Local stack: `task dev` now also runs the MCP server, at
   `http://localhost:8080/mcp` against the local API, and recompiles and restarts
   it on change. New tasks bring the stack up and down: `task up` (detached,
@@ -102,6 +106,12 @@ For the per-PR convention and the manual release ritual, see the
   `Cookie realm="DelveMoar", form-action="/v1/auth/login", cookie-name=dm_session`.
   The header is documented on every 401 in the OpenAPI schema. Clients that
   ignore it see no change. (#473)
+
+- API: every `201 Created` now says where the new resource lives. Creating a
+  book, a campaign, an invite, or an account sends `Location` (and
+  `Content-Location`, since the body is that resource) with the path to read it
+  back: `/v1/books/{id}`, `/v1/campaigns/{id}`, `/v1/campaign-invites/{id}`, or
+  `/v1/auth/me`. Response bodies are unchanged. (#472)
 
 - The API image ran on dependency versions resolved at startup instead of the
   lockfile: the image has no `uv.lock`, so each `uv run` (the server, and the

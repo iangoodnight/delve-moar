@@ -3967,6 +3967,9 @@ type ClientInterface interface {
 	// ListMyInvitesV1CampaignInvitesGet request
 	ListMyInvitesV1CampaignInvitesGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetInviteV1CampaignInvitesInviteIdGet request
+	GetInviteV1CampaignInvitesInviteIdGet(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AcceptInviteV1CampaignInvitesInviteIdAcceptPost request
 	AcceptInviteV1CampaignInvitesInviteIdAcceptPost(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -4543,6 +4546,18 @@ func (c *Client) AddBookSpellV1BooksBookIdSpellsSpellIdPut(ctx context.Context, 
 
 func (c *Client) ListMyInvitesV1CampaignInvitesGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListMyInvitesV1CampaignInvitesGetRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetInviteV1CampaignInvitesInviteIdGet(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetInviteV1CampaignInvitesInviteIdGetRequest(c.Server, inviteId)
 	if err != nil {
 		return nil, err
 	}
@@ -6278,6 +6293,40 @@ func NewListMyInvitesV1CampaignInvitesGetRequest(server string) (*http.Request, 
 	return req, nil
 }
 
+// NewGetInviteV1CampaignInvitesInviteIdGetRequest generates requests for GetInviteV1CampaignInvitesInviteIdGet
+func NewGetInviteV1CampaignInvitesInviteIdGetRequest(server string, inviteId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "invite_id", inviteId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaign-invites/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewAcceptInviteV1CampaignInvitesInviteIdAcceptPostRequest generates requests for AcceptInviteV1CampaignInvitesInviteIdAcceptPost
 func NewAcceptInviteV1CampaignInvitesInviteIdAcceptPostRequest(server string, inviteId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -7968,6 +8017,9 @@ type ClientWithResponsesInterface interface {
 	// ListMyInvitesV1CampaignInvitesGetWithResponse request
 	ListMyInvitesV1CampaignInvitesGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListMyInvitesV1CampaignInvitesGetResponse, error)
 
+	// GetInviteV1CampaignInvitesInviteIdGetWithResponse request
+	GetInviteV1CampaignInvitesInviteIdGetWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetInviteV1CampaignInvitesInviteIdGetResponse, error)
+
 	// AcceptInviteV1CampaignInvitesInviteIdAcceptPostWithResponse request
 	AcceptInviteV1CampaignInvitesInviteIdAcceptPostWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse, error)
 
@@ -8771,6 +8823,30 @@ func (r ListMyInvitesV1CampaignInvitesGetResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r ListMyInvitesV1CampaignInvitesGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetInviteV1CampaignInvitesInviteIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CampaignInviteSummary
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetInviteV1CampaignInvitesInviteIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetInviteV1CampaignInvitesInviteIdGetResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -9653,6 +9729,15 @@ func (c *ClientWithResponses) ListMyInvitesV1CampaignInvitesGetWithResponse(ctx 
 		return nil, err
 	}
 	return ParseListMyInvitesV1CampaignInvitesGetResponse(rsp)
+}
+
+// GetInviteV1CampaignInvitesInviteIdGetWithResponse request returning *GetInviteV1CampaignInvitesInviteIdGetResponse
+func (c *ClientWithResponses) GetInviteV1CampaignInvitesInviteIdGetWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetInviteV1CampaignInvitesInviteIdGetResponse, error) {
+	rsp, err := c.GetInviteV1CampaignInvitesInviteIdGet(ctx, inviteId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetInviteV1CampaignInvitesInviteIdGetResponse(rsp)
 }
 
 // AcceptInviteV1CampaignInvitesInviteIdAcceptPostWithResponse request returning *AcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse
@@ -11067,6 +11152,46 @@ func ParseListMyInvitesV1CampaignInvitesGetResponse(rsp *http.Response) (*ListMy
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetInviteV1CampaignInvitesInviteIdGetResponse parses an HTTP response from a GetInviteV1CampaignInvitesInviteIdGetWithResponse call
+func ParseGetInviteV1CampaignInvitesInviteIdGetResponse(rsp *http.Response) (*GetInviteV1CampaignInvitesInviteIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetInviteV1CampaignInvitesInviteIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CampaignInviteSummary
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	}
 

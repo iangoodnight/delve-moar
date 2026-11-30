@@ -233,3 +233,20 @@ async def test_cannot_enable_book_on_someone_elses_campaign(
             headers=_csrf(other),
         )
         assert resp.status_code == 404
+
+
+async def test_create_points_location_at_the_new_campaign(
+    db_client: AsyncClient,
+) -> None:
+    """A 201 identifies the new campaign, and the body is its representation."""
+    await _signup(db_client, "locator")
+    resp = await db_client.post(
+        CAMPAIGNS, json={"name": "Located"}, headers=_csrf(db_client)
+    )
+    assert resp.status_code == 201
+    path = f"{CAMPAIGNS}/{resp.json()['id']}"
+    assert resp.headers["Location"] == path
+    assert resp.headers["Content-Location"] == path
+    read = await db_client.get(path)
+    assert read.status_code == 200
+    assert read.json() == resp.json()

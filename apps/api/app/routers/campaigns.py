@@ -16,7 +16,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
@@ -59,7 +59,13 @@ from app.schemas.campaigns import (
 )
 from app.schemas.errors import ErrorResponse
 from app.schemas.pagination import PaginatedResultset
-from app.utils import build_links, fetch_page, paginate
+from app.utils import (
+    CREATED_RESPONSE,
+    build_links,
+    fetch_page,
+    paginate,
+    set_created_location,
+)
 
 router = APIRouter(prefix="/campaigns", tags=["Campaigns"])
 
@@ -94,6 +100,7 @@ _FORBIDDEN_OR_NOT_FOUND: dict[int | str, dict[str, Any]] = {
     **_NOT_FOUND,
 }
 _INVITE_CREATE_RESPONSES: dict[int | str, dict[str, Any]] = {
+    **CREATED_RESPONSE,
     status.HTTP_400_BAD_REQUEST: {
         "model": ErrorResponse,
         "description": "Cannot invite yourself",
@@ -235,11 +242,19 @@ async def list_campaigns(
     status_code=status.HTTP_201_CREATED,
     summary="Create a campaign",
     dependencies=[Depends(require_csrf)],
+    responses=CREATED_RESPONSE,
 )
 async def create_campaign(
-    payload: CampaignCreate, db: DbSession, user: CurrentUser
+    payload: CampaignCreate,
+    request: Request,
+    response: Response,
+    db: DbSession,
+    user: CurrentUser,
 ) -> CampaignDetail:
-    """Create a new campaign owned by the current user."""
+    """Create a new campaign owned by the current user.
+
+    The new campaign's path is in `Location`.
+    """
     campaign = Campaign(
         owner_id=user.id, name=payload.name, description=payload.description
     )
@@ -247,6 +262,9 @@ async def create_campaign(
     await db.flush()
     await db.refresh(campaign)
     await db.commit()
+    set_created_location(
+        request, response, "get_campaign", campaign_id=campaign.id
+    )
     return _detail(campaign, user.username, user, (0, 0))
 
 
@@ -469,6 +487,8 @@ def _invite_schema(
 async def invite_member(
     campaign_id: uuid.UUID,
     payload: CampaignInviteCreate,
+    request: Request,
+    response: Response,
     db: DbSession,
     user: CurrentUser,
 ) -> CampaignInviteSummary:
@@ -477,7 +497,8 @@ async def invite_member(
     Invites go by handle, never email, so this never reveals which private
     addresses are registered. An unknown handle is 404; inviting yourself, an
     existing member, or an already-invited handle is rejected. The invite
-    grants nothing until the invitee accepts it.
+    grants nothing until the invitee accepts it. Its path, readable by the
+    owner and the invitee, is in `Location`.
     """
     campaign = await get_writable_campaign(db, campaign_id, user)
     invitee = get_or_404(
@@ -525,6 +546,7 @@ async def invite_member(
         raise _already_invited() from exc
     await db.refresh(invite)
     await db.commit()
+    set_created_location(request, response, "get_invite", invite_id=invite.id)
     return _invite_schema(invite, invitee.username)
 
 

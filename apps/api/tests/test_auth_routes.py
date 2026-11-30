@@ -293,3 +293,18 @@ def test_author_projection_excludes_email() -> None:
     dumped = author.model_dump()
     assert dumped == {"username": "publicdm"}
     assert "email" not in dumped
+
+
+async def test_signup_points_location_at_the_account(
+    db_client: AsyncClient,
+) -> None:
+    """The new account reads back at /v1/auth/me, named by Location."""
+    resp = await db_client.post(
+        SIGNUP, json=_signup("located", "located@example.com")
+    )
+    assert resp.status_code == 201
+    assert resp.headers["Location"] == ME
+    assert resp.headers["Content-Location"] == ME
+    read = await db_client.get(ME)
+    assert read.status_code == 200
+    assert read.json() == resp.json()

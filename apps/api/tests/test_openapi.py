@@ -330,3 +330,21 @@ class TestDocument401Challenge:
         ]
         assert responses
         assert all("WWW-Authenticate" in r["headers"] for r in responses)
+
+
+def test_every_201_documents_location() -> None:
+    """Every 201 in the served schema documents Location and Content-Location.
+
+    The headers are set at runtime by ``set_created_location``; a new create
+    route that forgets them fails here as well as in its own tests.
+    """
+    created = [
+        (path, method, operation["responses"]["201"])
+        for path, operations in app.openapi()["paths"].items()
+        for method, operation in operations.items()
+        if "201" in operation["responses"]
+    ]
+    assert created
+    for path, method, response in created:
+        headers = response.get("headers", {})
+        assert {"Location", "Content-Location"} <= set(headers), (method, path)

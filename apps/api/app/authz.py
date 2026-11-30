@@ -205,6 +205,30 @@ async def get_own_invite(
     return get_or_404(invite, resource="invite", identifier=str(invite_id))
 
 
+async def get_readable_invite(
+    db: DbSession, invite_id: uuid.UUID, user: User
+) -> CampaignInvite:
+    """Load a pending invite the user may read, else 404.
+
+    Readable by its invitee and by the owner of its campaign. Anyone else,
+    and anyone asking about an expired or unknown invite, gets the same 404,
+    so an invite's existence is never revealed outside those two people.
+    """
+    invite = await db.scalar(
+        select(CampaignInvite)
+        .join(Campaign, Campaign.id == CampaignInvite.campaign_id)
+        .where(
+            CampaignInvite.id == invite_id,
+            CampaignInvite.expires_at > datetime.now(UTC),
+            or_(
+                CampaignInvite.invitee_user_id == user.id,
+                Campaign.owner_id == user.id,
+            ),
+        )
+    )
+    return get_or_404(invite, resource="invite", identifier=str(invite_id))
+
+
 async def authorize_member_removal(
     db: DbSession,
     campaign_id: uuid.UUID,
