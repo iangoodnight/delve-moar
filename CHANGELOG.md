@@ -113,6 +113,14 @@ For the per-PR convention and the manual release ritual, see the
   back: `/v1/books/{id}`, `/v1/campaigns/{id}`, `/v1/campaign-invites/{id}`, or
   `/v1/auth/me`. Response bodies are unchanged. (#472)
 
+- API: every route that answers GET now answers HEAD, with the same status and
+  headers and no body, as HTTP requires of every server; it used to be a 405.
+  `OPTIONS` answers 204 with the methods a path supports, plus
+  `Accept-Patch: application/merge-patch+json` where PATCH is allowed. A 405's
+  `Allow` header now lists every method on the path: `PUT /v1/books/{id}` used
+  to answer `Allow: GET`, leaving out PATCH and DELETE. CORS preflights are
+  unchanged. (#474)
+
 - The API image ran on dependency versions resolved at startup instead of the
   lockfile: the image has no `uv.lock`, so each `uv run` (the server, and the
   deploy's migration and seed steps) re-resolved from `pyproject.toml` and

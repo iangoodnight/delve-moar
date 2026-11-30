@@ -12,6 +12,7 @@ from app.auth.dependencies import CSRF_HEADER_NAME
 from app.config import settings
 from app.db import init_db
 from app.exceptions import register_exception_handlers
+from app.http_methods import MethodSemanticsMiddleware
 from app.observability import init_observability
 from app.openapi import document_401_challenge, downgrade_to_openapi_30
 from app.routers import (
@@ -94,6 +95,10 @@ async def _add_x_robots_tag(
     response.headers["X-Robots-Tag"] = "noindex, nofollow"
     return response
 
+
+# HEAD, OPTIONS, and complete Allow headers for every route (RFC 9110 9.1,
+# 15.5.6). Added before CORS so CORS wraps it and answers preflights first.
+app.add_middleware(MethodSemanticsMiddleware, routes=app.router.routes)
 
 # Register CORS middleware before any routers or exception handlers, so CORS
 # headers are included in all responses.
