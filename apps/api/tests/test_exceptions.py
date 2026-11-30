@@ -7,7 +7,12 @@ from httpx import AsyncClient
 from starlette.requests import Request
 
 from app.config import Settings
-from app.exceptions import AppError, _handle_app_error, get_or_404
+from app.exceptions import (
+    AppError,
+    _handle_app_error,
+    get_or_404,
+    session_challenge,
+)
 
 
 def _bare_request() -> Request:
@@ -56,6 +61,55 @@ async def test_app_error_handler_propagates_custom_headers() -> None:
     response = await _handle_app_error(_bare_request(), exc)
     assert response.status_code == 429
     assert response.headers["Retry-After"] == "30"
+
+
+def _unauthenticated(headers: dict[str, str] | None = None) -> AppError:
+    return AppError(
+        status=401,
+        developer_message="Missing or invalid session.",
+        user_message="You are not signed in.",
+        error_code="UNAUTHENTICATED",
+        more_info="http://test/docs",
+        headers=headers,
+    )
+
+
+async def test_app_error_handler_adds_challenge_to_401() -> None:
+    """Every 401 carries a WWW-Authenticate challenge (RFC 9110 15.5.2)."""
+    response = await _handle_app_error(_bare_request(), _unauthenticated())
+    assert response.status_code == 401
+    assert response.headers["WWW-Authenticate"] == session_challenge()
+
+
+async def test_app_error_handler_keeps_a_401s_own_challenge() -> None:
+    """A 401 that sets its own WWW-Authenticate is left as it is."""
+    exc = _unauthenticated({"WWW-Authenticate": 'Other realm="x"'})
+    response = await _handle_app_error(_bare_request(), exc)
+    assert response.headers["WWW-Authenticate"] == 'Other realm="x"'
+
+
+async def test_app_error_handler_challenge_only_on_401() -> None:
+    """Other statuses do not get a challenge."""
+    exc = AppError(
+        status=403,
+        developer_message="Forbidden.",
+        user_message="Forbidden.",
+        error_code="FORBIDDEN",
+        more_info="http://test/docs",
+    )
+    response = await _handle_app_error(_bare_request(), exc)
+    assert "WWW-Authenticate" not in response.headers
+
+
+def test_session_challenge_names_the_session_cookie(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The challenge follows the configured session cookie name."""
+    monkeypatch.setattr("app.exceptions.settings.session_cookie_name", "sid")
+    assert session_challenge() == (
+        'Cookie realm="DelveMoar", form-action="/v1/auth/login", '
+        "cookie-name=sid"
+    )
 
 
 async def test_validation_error_handler_returns_correct_shape(

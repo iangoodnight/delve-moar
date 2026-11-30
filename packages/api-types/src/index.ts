@@ -2447,6 +2447,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2478,6 +2480,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2527,6 +2531,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2578,6 +2584,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2676,6 +2684,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2787,6 +2797,8 @@ export interface operations {
             /** @description Invalid credentials */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2864,6 +2876,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2980,6 +2994,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {

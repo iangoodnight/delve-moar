@@ -407,7 +407,6 @@ have shipped change through the [deprecation process](../api-stability.md).
 | Rule                                                         | Issue                                                                                                                        |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | 201 responses send `Location` and `Content-Location`         | [#472](https://github.com/iangoodnight/delve-moar/issues/472)                                                                |
-| 401 responses send `WWW-Authenticate`                        | [#473](https://github.com/iangoodnight/delve-moar/issues/473)                                                                |
 | HEAD and OPTIONS are served; `Allow` lists every method      | [#474](https://github.com/iangoodnight/delve-moar/issues/474)                                                                |
 | PATCH takes JSON Merge Patch, with the `null` rule above     | [#475](https://github.com/iangoodnight/delve-moar/issues/475)                                                                |
 | `ETag`, conditional GET, `Cache-Control`, and `Vary`         | [#476](https://github.com/iangoodnight/delve-moar/issues/476)                                                                |

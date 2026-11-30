@@ -13,7 +13,7 @@ from app.config import settings
 from app.db import init_db
 from app.exceptions import register_exception_handlers
 from app.observability import init_observability
-from app.openapi import downgrade_to_openapi_30
+from app.openapi import document_401_challenge, downgrade_to_openapi_30
 from app.routers import (
     account,
     auth,
@@ -133,7 +133,7 @@ _base_openapi = app.openapi
 
 def _openapi_30() -> dict[str, Any]:
     """Return the OpenAPI schema downgraded to 3.0.3."""
-    return downgrade_to_openapi_30(_base_openapi())
+    return downgrade_to_openapi_30(document_401_challenge(_base_openapi()))
 
 
 app.openapi = _openapi_30  # type: ignore[method-assign]
