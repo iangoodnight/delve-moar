@@ -11,8 +11,8 @@ import uuid
 import pytest
 from httpx import AsyncClient
 
-from app.http_methods import MERGE_PATCH
 from app.main import app
+from app.merge_patch import MERGE_PATCH
 
 ALLOWED_ORIGIN = "http://localhost:5173"
 _PARAM = re.compile(r"\{([^}]+)\}")

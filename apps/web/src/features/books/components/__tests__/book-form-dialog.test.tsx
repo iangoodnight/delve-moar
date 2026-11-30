@@ -107,6 +107,9 @@ describe('BookFormDialog', () => {
     expect(JSON.parse(mock.history.patch[0]?.data as string)).toMatchObject({
       name: 'Renamed',
     });
+    expect(mock.history.patch[0]?.headers?.['Content-Type']).toBe(
+      'application/merge-patch+json',
+    );
   });
 
   it('has no accessibility violations when open', async () => {

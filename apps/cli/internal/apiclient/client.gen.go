@@ -555,12 +555,16 @@ type BookSummary struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
-// BookUpdate Payload to update a book. Only the provided fields are changed.
+// BookUpdate A JSON Merge Patch for a book (RFC 7396).
+//
+// A member left out is unchanged. `description: null` clears the
+// description. `name` cannot be removed, so `name: null` is a 422.
+// Members a book does not have are ignored.
 type BookUpdate struct {
-	// Description New description for the book.
+	// Description New description for the book, or null to clear it.
 	Description *string `json:"description,omitempty"`
 
-	// Name New display name for the book.
+	// Name New display name for the book. Cannot be null.
 	Name *string `json:"name,omitempty"`
 }
 
@@ -705,12 +709,16 @@ type CampaignSummary struct {
 // CampaignSummaryRole The viewer's relationship to this campaign.
 type CampaignSummaryRole string
 
-// CampaignUpdate Payload to update a campaign. Only the provided fields are changed.
+// CampaignUpdate A JSON Merge Patch for a campaign (RFC 7396).
+//
+// A member left out is unchanged. `description: null` clears the
+// description. `name` cannot be removed, so `name: null` is a 422.
+// A member a campaign does not have is a 422.
 type CampaignUpdate struct {
-	// Description New description for the campaign.
+	// Description New description for the campaign, or null to clear it.
 	Description *string `json:"description,omitempty"`
 
-	// Name New display name for the campaign.
+	// Name New display name for the campaign. Cannot be null.
 	Name *string `json:"name,omitempty"`
 }
 
@@ -1624,11 +1632,14 @@ type CreateBookV1BooksPostJSONRequestBody = BookCreate
 // UpdateBookV1BooksBookIdPatchJSONRequestBody defines body for UpdateBookV1BooksBookIdPatch for application/json ContentType.
 type UpdateBookV1BooksBookIdPatchJSONRequestBody = BookUpdate
 
+// UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody defines body for UpdateBookV1BooksBookIdPatch for application/merge-patch+json ContentType.
+type UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody = BookUpdate
+
 // CreateCampaignV1CampaignsPostJSONRequestBody defines body for CreateCampaignV1CampaignsPost for application/json ContentType.
 type CreateCampaignV1CampaignsPostJSONRequestBody = CampaignCreate
 
-// UpdateCampaignV1CampaignsCampaignIdPatchJSONRequestBody defines body for UpdateCampaignV1CampaignsCampaignIdPatch for application/json ContentType.
-type UpdateCampaignV1CampaignsCampaignIdPatchJSONRequestBody = CampaignUpdate
+// UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody defines body for UpdateCampaignV1CampaignsCampaignIdPatch for application/merge-patch+json ContentType.
+type UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody = CampaignUpdate
 
 // InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody defines body for InviteMemberV1CampaignsCampaignIdInvitesPost for application/json ContentType.
 type InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody = CampaignInviteCreate
@@ -3946,6 +3957,8 @@ type ClientInterface interface {
 
 	UpdateBookV1BooksBookIdPatch(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListBookItemsV1BooksBookIdItemsGet request
 	ListBookItemsV1BooksBookIdItemsGet(ctx context.Context, bookId openapi_types.UUID, params *ListBookItemsV1BooksBookIdItemsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -3999,7 +4012,7 @@ type ClientInterface interface {
 	// UpdateCampaignV1CampaignsCampaignIdPatchWithBody request with any body
 	UpdateCampaignV1CampaignsCampaignIdPatchWithBody(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	UpdateCampaignV1CampaignsCampaignIdPatch(ctx context.Context, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListCampaignBooksV1CampaignsCampaignIdBooksGet request
 	ListCampaignBooksV1CampaignsCampaignIdBooksGet(ctx context.Context, campaignId openapi_types.UUID, params *ListCampaignBooksV1CampaignsCampaignIdBooksGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4447,6 +4460,18 @@ func (c *Client) UpdateBookV1BooksBookIdPatch(ctx context.Context, bookId openap
 	return c.Client.Do(req)
 }
 
+func (c *Client) UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBookV1BooksBookIdPatchRequestWithApplicationMergePatchPlusJSONBody(c.Server, bookId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) ListBookItemsV1BooksBookIdItemsGet(ctx context.Context, bookId openapi_types.UUID, params *ListBookItemsV1BooksBookIdItemsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListBookItemsV1BooksBookIdItemsGetRequest(c.Server, bookId, params)
 	if err != nil {
@@ -4663,8 +4688,8 @@ func (c *Client) UpdateCampaignV1CampaignsCampaignIdPatchWithBody(ctx context.Co
 	return c.Client.Do(req)
 }
 
-func (c *Client) UpdateCampaignV1CampaignsCampaignIdPatch(ctx context.Context, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateCampaignV1CampaignsCampaignIdPatchRequest(c.Server, campaignId, body)
+func (c *Client) UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithApplicationMergePatchPlusJSONBody(c.Server, campaignId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5695,6 +5720,17 @@ func NewUpdateBookV1BooksBookIdPatchRequest(server string, bookId openapi_types.
 	return NewUpdateBookV1BooksBookIdPatchRequestWithBody(server, bookId, "application/json", bodyReader)
 }
 
+// NewUpdateBookV1BooksBookIdPatchRequestWithApplicationMergePatchPlusJSONBody calls the generic UpdateBookV1BooksBookIdPatch builder with application/merge-patch+json body
+func NewUpdateBookV1BooksBookIdPatchRequestWithApplicationMergePatchPlusJSONBody(server string, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateBookV1BooksBookIdPatchRequestWithBody(server, bookId, "application/merge-patch+json", bodyReader)
+}
+
 // NewUpdateBookV1BooksBookIdPatchRequestWithBody generates requests for UpdateBookV1BooksBookIdPatch with any type of body
 func NewUpdateBookV1BooksBookIdPatchRequestWithBody(server string, bookId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
@@ -6589,15 +6625,15 @@ func NewGetCampaignV1CampaignsCampaignIdGetRequest(server string, campaignId ope
 	return req, nil
 }
 
-// NewUpdateCampaignV1CampaignsCampaignIdPatchRequest calls the generic UpdateCampaignV1CampaignsCampaignIdPatch builder with application/json body
-func NewUpdateCampaignV1CampaignsCampaignIdPatchRequest(server string, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchJSONRequestBody) (*http.Request, error) {
+// NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithApplicationMergePatchPlusJSONBody calls the generic UpdateCampaignV1CampaignsCampaignIdPatch builder with application/merge-patch+json body
+func NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithApplicationMergePatchPlusJSONBody(server string, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody(server, campaignId, "application/json", bodyReader)
+	return NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody(server, campaignId, "application/merge-patch+json", bodyReader)
 }
 
 // NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody generates requests for UpdateCampaignV1CampaignsCampaignIdPatch with any type of body
@@ -8023,6 +8059,8 @@ type ClientWithResponsesInterface interface {
 
 	UpdateBookV1BooksBookIdPatchWithResponse(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
 
+	UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
+
 	// ListBookItemsV1BooksBookIdItemsGetWithResponse request
 	ListBookItemsV1BooksBookIdItemsGetWithResponse(ctx context.Context, bookId openapi_types.UUID, params *ListBookItemsV1BooksBookIdItemsGetParams, reqEditors ...RequestEditorFn) (*ListBookItemsV1BooksBookIdItemsGetResponse, error)
 
@@ -8076,7 +8114,7 @@ type ClientWithResponsesInterface interface {
 	// UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWithResponse request with any body
 	UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error)
 
-	UpdateCampaignV1CampaignsCampaignIdPatchWithResponse(ctx context.Context, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error)
+	UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error)
 
 	// ListCampaignBooksV1CampaignsCampaignIdBooksGetWithResponse request
 	ListCampaignBooksV1CampaignsCampaignIdBooksGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *ListCampaignBooksV1CampaignsCampaignIdBooksGetParams, reqEditors ...RequestEditorFn) (*ListCampaignBooksV1CampaignsCampaignIdBooksGetResponse, error)
@@ -8610,6 +8648,7 @@ type UpdateBookV1BooksBookIdPatchResponse struct {
 	JSON200      *BookDetail
 	JSON403      *ErrorResponse
 	JSON404      *ErrorResponse
+	JSON415      *ErrorResponse
 	JSON422      *HTTPValidationError
 }
 
@@ -9014,6 +9053,7 @@ type UpdateCampaignV1CampaignsCampaignIdPatchResponse struct {
 	JSON200      *CampaignDetail
 	JSON403      *ErrorResponse
 	JSON404      *ErrorResponse
+	JSON415      *ErrorResponse
 	JSON422      *HTTPValidationError
 }
 
@@ -9680,6 +9720,14 @@ func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithResponse(ctx conte
 	return ParseUpdateBookV1BooksBookIdPatchResponse(rsp)
 }
 
+func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error) {
+	rsp, err := c.UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBody(ctx, bookId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateBookV1BooksBookIdPatchResponse(rsp)
+}
+
 // ListBookItemsV1BooksBookIdItemsGetWithResponse request returning *ListBookItemsV1BooksBookIdItemsGetResponse
 func (c *ClientWithResponses) ListBookItemsV1BooksBookIdItemsGetWithResponse(ctx context.Context, bookId openapi_types.UUID, params *ListBookItemsV1BooksBookIdItemsGetParams, reqEditors ...RequestEditorFn) (*ListBookItemsV1BooksBookIdItemsGetResponse, error) {
 	rsp, err := c.ListBookItemsV1BooksBookIdItemsGet(ctx, bookId, params, reqEditors...)
@@ -9841,8 +9889,8 @@ func (c *ClientWithResponses) UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWi
 	return ParseUpdateCampaignV1CampaignsCampaignIdPatchResponse(rsp)
 }
 
-func (c *ClientWithResponses) UpdateCampaignV1CampaignsCampaignIdPatchWithResponse(ctx context.Context, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error) {
-	rsp, err := c.UpdateCampaignV1CampaignsCampaignIdPatch(ctx, campaignId, body, reqEditors...)
+func (c *ClientWithResponses) UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error) {
+	rsp, err := c.UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBody(ctx, campaignId, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -10807,6 +10855,13 @@ func ParseUpdateBookV1BooksBookIdPatchResponse(rsp *http.Response) (*UpdateBookV
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON415 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest HTTPValidationError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -11458,6 +11513,13 @@ func ParseUpdateCampaignV1CampaignsCampaignIdPatchResponse(rsp *http.Response) (
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON415 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest HTTPValidationError

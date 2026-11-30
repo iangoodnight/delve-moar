@@ -33,6 +33,11 @@ from app.auth.sessions import create_session, revoke_all_for_user
 from app.config import settings
 from app.db import DbSession
 from app.exceptions import AppError
+from app.merge_patch import (
+    MERGE_PATCH,
+    UNSUPPORTED_PATCH_RESPONSE,
+    require_merge_patch,
+)
 from app.models import (
     Book,
     BookItem,
@@ -51,11 +56,7 @@ from app.schemas.account import (
 )
 from app.schemas.auth import UserResponse
 from app.schemas.errors import ErrorResponse
-from app.schemas.preferences import (
-    MERGE_PATCH_MEDIA_TYPE,
-    AccountPreferences,
-    AccountPreferencesPatch,
-)
+from app.schemas.preferences import AccountPreferences, AccountPreferencesPatch
 
 router = APIRouter(prefix="/account", tags=["Account"])
 
@@ -309,31 +310,6 @@ async def change_email(
     return UserResponse.from_user(user)
 
 
-def _require_merge_patch(request: Request) -> None:
-    """Reject a PATCH whose body is not a JSON Merge Patch (RFC 5789 §2.2).
-
-    Raises:
-        AppError: With status 415 and an ``Accept-Patch`` header naming the
-            supported patch format.
-    """
-    media_type = request.headers.get("content-type", "").split(";")[0]
-    if media_type.strip().lower() != MERGE_PATCH_MEDIA_TYPE:
-        raise AppError(
-            status=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            error_code="UNSUPPORTED_MEDIA_TYPE",
-            developer_message=(
-                f"PATCH takes {MERGE_PATCH_MEDIA_TYPE} (RFC 7396); got "
-                f"{media_type.strip() or 'no Content-Type'}."
-            ),
-            user_message="Unsupported request format.",
-            more_info=f"{settings.public_url}/docs",
-            headers=_ACCEPT_PATCH,
-        )
-
-
-_ACCEPT_PATCH = {"Accept-Patch": MERGE_PATCH_MEDIA_TYPE}
-
-
 def _preferences(user: User) -> AccountPreferences:
     return UserResponse.from_user(user).preferences
 
@@ -357,7 +333,7 @@ async def get_preferences(
     The response advertises the patch format PATCH accepts in
     ``Accept-Patch``.
     """
-    response.headers.update(_ACCEPT_PATCH)
+    response.headers["Accept-Patch"] = MERGE_PATCH
     return _preferences(user)
 
 
@@ -365,7 +341,7 @@ async def get_preferences(
     "/preferences",
     response_model=AccountPreferences,
     summary="Update the current account's preferences",
-    dependencies=[Depends(require_csrf), Depends(_require_merge_patch)],
+    dependencies=[Depends(require_csrf), Depends(require_merge_patch())],
     responses={
         status.HTTP_401_UNAUTHORIZED: {
             "model": ErrorResponse,
@@ -375,10 +351,7 @@ async def get_preferences(
             "model": ErrorResponse,
             "description": "CSRF token invalid",
         },
-        status.HTTP_415_UNSUPPORTED_MEDIA_TYPE: {
-            "model": ErrorResponse,
-            "description": "Body is not application/merge-patch+json",
-        },
+        **UNSUPPORTED_PATCH_RESPONSE,
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "model": ErrorResponse,
             "description": "Validation error",
@@ -386,9 +359,7 @@ async def get_preferences(
     },
 )
 async def update_preferences(
-    payload: Annotated[
-        AccountPreferencesPatch, Body(media_type=MERGE_PATCH_MEDIA_TYPE)
-    ],
+    payload: Annotated[AccountPreferencesPatch, Body(media_type=MERGE_PATCH)],
     request: Request,
     response: Response,
     db: DbSession,

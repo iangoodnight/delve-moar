@@ -414,7 +414,11 @@ export interface paths {
         head?: never;
         /**
          * Update a book
-         * @description Update a book's name and/or description (owner-only).
+         * @description Update a book's name and/or description with a JSON Merge Patch.
+         *
+         *     Owner-only. Send `application/merge-patch+json`: a member left out is
+         *     unchanged, `description: null` clears it, and `name: null` is a 422.
+         *     Sending `application/json` still works but is deprecated.
          */
         patch: operations["update_book_v1_books__book_id__patch"];
         trace?: never;
@@ -603,7 +607,11 @@ export interface paths {
         head?: never;
         /**
          * Update a campaign
-         * @description Update a campaign's name and/or description (owner-only).
+         * @description Update a campaign's name and/or description with a JSON Merge Patch.
+         *
+         *     Owner-only. Send `application/merge-patch+json`: a member left out is
+         *     unchanged, `description: null` clears it, and `name: null` or a member
+         *     the campaign does not have is a 422.
          */
         patch: operations["update_campaign_v1_campaigns__campaign_id__patch"];
         trace?: never;
@@ -1275,17 +1283,21 @@ export interface components {
         };
         /**
          * BookUpdate
-         * @description Payload to update a book. Only the provided fields are changed.
+         * @description A JSON Merge Patch for a book (RFC 7396).
+         *
+         *     A member left out is unchanged. `description: null` clears the
+         *     description. `name` cannot be removed, so `name: null` is a 422.
+         *     Members a book does not have are ignored.
          */
         BookUpdate: {
             /**
              * Name
-             * @description New display name for the book.
+             * @description New display name for the book. Cannot be null.
              */
-            name?: string | null;
+            name?: string;
             /**
              * Description
-             * @description New description for the book.
+             * @description New description for the book, or null to clear it.
              */
             description?: string | null;
         };
@@ -1475,17 +1487,21 @@ export interface components {
         };
         /**
          * CampaignUpdate
-         * @description Payload to update a campaign. Only the provided fields are changed.
+         * @description A JSON Merge Patch for a campaign (RFC 7396).
+         *
+         *     A member left out is unchanged. `description: null` clears the
+         *     description. `name` cannot be removed, so `name: null` is a 422.
+         *     A member a campaign does not have is a 422.
          */
         CampaignUpdate: {
             /**
              * Name
-             * @description New display name for the campaign.
+             * @description New display name for the campaign. Cannot be null.
              */
-            name?: string | null;
+            name?: string;
             /**
              * Description
-             * @description New description for the campaign.
+             * @description New description for the campaign, or null to clear it.
              */
             description?: string | null;
         };
@@ -2698,9 +2714,11 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Body is not application/merge-patch+json */
+            /** @description Content is not application/merge-patch+json */
             415: {
                 headers: {
+                    /** @description The patch media type this route takes. */
+                    "Accept-Patch"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3278,6 +3296,7 @@ export interface operations {
         };
         requestBody: {
             content: {
+                "application/merge-patch+json": components["schemas"]["BookUpdate"];
                 "application/json": components["schemas"]["BookUpdate"];
             };
         };
@@ -3303,6 +3322,17 @@ export interface operations {
             /** @description Book not found */
             404: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Content is not application/merge-patch+json */
+            415: {
+                headers: {
+                    /** @description The patch media type this route takes. */
+                    "Accept-Patch"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3920,7 +3950,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CampaignUpdate"];
+                "application/merge-patch+json": components["schemas"]["CampaignUpdate"];
             };
         };
         responses: {
@@ -3945,6 +3975,17 @@ export interface operations {
             /** @description Campaign not found */
             404: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Content is not application/merge-patch+json */
+            415: {
+                headers: {
+                    /** @description The patch media type this route takes. */
+                    "Accept-Patch"?: string;
                     [name: string]: unknown;
                 };
                 content: {

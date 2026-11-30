@@ -2,12 +2,13 @@
 
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import BeforeValidator, ConfigDict, Field
+from pydantic.json_schema import SkipJsonSchema
 
 from app.schemas.auth import Author, Username
-from app.schemas.base import AppSchema
+from app.schemas.base import AppSchema, reject_null
 
 
 class CampaignCreate(AppSchema):
@@ -26,18 +27,28 @@ class CampaignCreate(AppSchema):
 
 
 class CampaignUpdate(AppSchema):
-    """Payload to update a campaign. Only the provided fields are changed."""
+    """A JSON Merge Patch for a campaign (RFC 7396).
 
-    name: str | None = Field(
-        default=None,
-        min_length=1,
-        max_length=255,
-        description="New display name for the campaign.",
-    )
+    A member left out is unchanged. `description: null` clears the
+    description. `name` cannot be removed, so `name: null` is a 422.
+    A member a campaign does not have is a 422.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: Annotated[
+        str | SkipJsonSchema[None],
+        Field(
+            min_length=1,
+            max_length=255,
+            description="New display name for the campaign. Cannot be null.",
+        ),
+        BeforeValidator(reject_null),
+    ] = None
     description: str | None = Field(
         default=None,
         max_length=2000,
-        description="New description for the campaign.",
+        description="New description for the campaign, or null to clear it.",
     )
 
 

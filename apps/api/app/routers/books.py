@@ -9,7 +9,7 @@ path arrives with #176/#172.
 import uuid
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Query, Request, Response, status
+from fastapi import APIRouter, Body, Depends, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import InstrumentedAttribute
 
@@ -27,6 +27,12 @@ from app.dependencies import (
     search_dep,
 )
 from app.exceptions import get_or_404
+from app.merge_patch import (
+    MERGE_PATCH,
+    UNSUPPORTED_PATCH_RESPONSE,
+    json_alias_request_body,
+    require_merge_patch,
+)
 from app.models import (
     Book,
     BookItem,
@@ -239,8 +245,13 @@ async def get_book(
     "/{book_id}",
     response_model=BookDetail,
     summary="Update a book",
-    dependencies=[Depends(require_csrf)],
+    dependencies=[
+        Depends(require_csrf),
+        Depends(require_merge_patch(allow_json=True)),
+    ],
+    openapi_extra=json_alias_request_body("BookUpdate"),
     responses={
+        **UNSUPPORTED_PATCH_RESPONSE,
         status.HTTP_403_FORBIDDEN: {
             "model": ErrorResponse,
             "description": "Not the book's owner",
@@ -253,11 +264,16 @@ async def get_book(
 )
 async def update_book(
     book_id: uuid.UUID,
-    payload: BookUpdate,
+    payload: Annotated[BookUpdate, Body(media_type=MERGE_PATCH)],
     db: DbSession,
     user: CurrentUser,
 ) -> BookDetail:
-    """Update a book's name and/or description (owner-only)."""
+    """Update a book's name and/or description with a JSON Merge Patch.
+
+    Owner-only. Send `application/merge-patch+json`: a member left out is
+    unchanged, `description: null` clears it, and `name: null` is a 422.
+    Sending `application/json` still works but is deprecated.
+    """
     book = await get_writable_book(db, book_id, user)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(book, field, value)

@@ -4,6 +4,33 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 
+def reject_null[T](value: T | None) -> T:
+    """Reject an explicit ``null`` for a field a merge patch may not remove.
+
+    In a JSON Merge Patch, ``null`` removes a member (RFC 7396). A required
+    field cannot be removed, so a PATCH model types it as optional but not
+    nullable: ``str | SkipJsonSchema[None] = None`` keeps ``null`` out of
+    the schema, and this validator turns an explicit ``null`` into a 422.
+    Attach it as a ``BeforeValidator``: it then runs only on values the
+    client sent, and before length constraints, which cannot take ``None``.
+
+    Args:
+        value: The submitted value.
+
+    Returns:
+        The value, unchanged.
+
+    Raises:
+        ValueError: If the value is ``None``.
+    """
+    if value is None:
+        raise ValueError(
+            "cannot be null: the field is required; leave it out of the "
+            "patch to keep its current value"
+        )
+    return value
+
+
 class AppSchema(BaseModel):
     """Base config for all schemas in the app.
 
