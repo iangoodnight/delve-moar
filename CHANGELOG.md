@@ -146,6 +146,18 @@ For the per-PR convention and the manual release ritual, see the
   90 days and one release; after that it will be a 415, and fields a book does
   not have will be a 422 instead of being ignored. (#475)
 
+- API errors: the errors the framework raises itself, a 404 for an unknown route
+  and a 405 for a method a route does not support, now use the same
+  `ErrorResponse` envelope as every other error (`status`, `developerMessage`,
+  `userMessage`, `errorCode`, `moreInfo`), with `errorCode` `NOT_FOUND` or
+  `METHOD_NOT_ALLOWED`. Their old `detail` field is still in the body. (#484)
+
+### Deprecated
+
+- API errors: the `detail` field on framework 404 and 405 errors is deprecated;
+  read the `ErrorResponse` fields instead. It stays for at least 90 days and one
+  release. (#484)
+
 ### Removed
 
 ### Fixed
