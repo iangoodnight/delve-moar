@@ -1,3 +1,4 @@
+import { hostHeaderValidation } from '@modelcontextprotocol/sdk/server/middleware/hostHeaderValidation.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { Request, Response } from 'express';
 import express from 'express';
@@ -6,10 +7,13 @@ import { createServer } from './server.js';
 
 const PORT = Number(process.env['PORT'] ?? '8080');
 
-// Host allowlist for DNS-rebinding protection, enforced as middleware on /mcp
-// (the SDK deprecated the transport's built-in host check). Set ALLOWED_HOSTS to
-// the public host in prod (e.g. mcp.delvemoar.com); localhost covers local runs.
-const ALLOWED_HOSTS = (process.env['ALLOWED_HOSTS'] ?? 'localhost,127.0.0.1')
+// Hostname allowlist for DNS-rebinding protection, enforced as middleware on
+// /mcp (the SDK deprecated the transport's built-in host check). Hostnames
+// only: the check ignores the port, so localhost covers local runs on any port.
+// Set ALLOWED_HOSTS to the public host in prod (e.g. mcp.delvemoar.com).
+const ALLOWED_HOSTS = (
+  process.env['ALLOWED_HOSTS'] ?? 'localhost,127.0.0.1,[::1]'
+)
   .split(',')
   .map((host) => host.trim())
   .filter((host) => host.length > 0);
@@ -34,14 +38,7 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.post('/mcp', (req, res) => {
-  // DNS-rebinding protection: reject a Host header we don't serve before
-  // handing off (replaces the transport's deprecated built-in check).
-  const host = req.headers.host;
-  if (host === undefined || !ALLOWED_HOSTS.includes(host)) {
-    res.status(403).json({ error: 'forbidden host' });
-    return;
-  }
+app.post('/mcp', hostHeaderValidation(ALLOWED_HOSTS), (req, res) => {
   void handleMcp(req, res).catch((error: unknown) => {
     console.error(error);
     if (!res.headersSent) {

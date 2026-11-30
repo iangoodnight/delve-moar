@@ -30,8 +30,8 @@ HTTP client.
 
 > **Heads up:** `brew bundle` does not install Docker or Node. Install
 > [Docker Desktop](https://www.docker.com/products/docker-desktop/) first (it is
-> required for `task dev`), and use a Node version manager (fnm or nvm) that
-> honors `.nvmrc` for the pinned Node major. Everything else comes from
+> required for the local stack), and use a Node version manager (fnm or nvm)
+> that honors `.nvmrc` for the pinned Node major. Everything else comes from
 > `brew bundle`. Full list in [`CONTRIBUTING.md`](CONTRIBUTING.md#local-setup).
 
 ```sh
@@ -40,10 +40,18 @@ cd delve-moar
 cp .env.example .env
 brew bundle         # required tools (macOS); not Docker or Node, see above
 task setup:dev      # git hooks, oapi-codegen, pnpm install
-task dev            # docker compose: postgres, api, web
+task up             # docker compose, detached: postgres, api, web, mcp
+task bootstrap      # first run: migrations + SRD, inside the api container
 ```
 
-API at `http://localhost:8000`, web app at `http://localhost:5173`.
+API at `http://localhost:8000`, web app at `http://localhost:5173`, MCP server
+at `http://localhost:8080/mcp`. `task logs` follows the logs, `task down` stops
+the stack (the database persists), and `task dev` runs it in the foreground
+instead.
+
+Self-hosting without contributing needs only Docker and
+[Task](https://taskfile.dev): skip `brew bundle` and `task setup:dev`. See
+[Local development](docs/recipes/local-development.md#self-hosting-with-docker-only).
 
 Full prerequisite list and tooling versions are in
 [`CONTRIBUTING.md`](CONTRIBUTING.md#local-setup).
@@ -54,7 +62,11 @@ Run from the repo root via `task <name>`:
 
 | Task              | Description                            |
 | ----------------- | -------------------------------------- |
-| `task dev`        | Start all services via Docker Compose  |
+| `task dev`        | Start the full stack in the foreground |
+| `task up`         | Start the full stack in the background |
+| `task down`       | Stop the full stack (keeps the data)   |
+| `task logs`       | Follow the stack's logs                |
+| `task bootstrap`  | Migrate and load the SRD, in Docker    |
 | `task lint`       | Lint all services in parallel          |
 | `task test`       | Run all tests in parallel              |
 | `task build`      | Build all service artifacts            |

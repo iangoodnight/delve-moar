@@ -20,6 +20,12 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --frozen --no-dev --no-install-project
 
+# Every `uv run` (the CMD, the CD migration and seed steps, the compose dev
+# command) runs on the venv synced above. The image has no uv.lock, so a
+# syncing `uv run` would re-resolve from pyproject.toml at startup: newer,
+# untested versions plus the dev group, downloaded on every new container.
+ENV UV_NO_SYNC=1
+
 # ---------------------------------------------------------------------------
 # Application source
 # ---------------------------------------------------------------------------

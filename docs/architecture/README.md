@@ -120,8 +120,10 @@ campaigns are still to come.
   [openapi-pipeline.md](openapi-pipeline.md) for the workaround.
 - Pagination follows the
   [White House API standards](https://github.com/WhiteHouse/api-standards):
-  envelopes carry `data`, `links`, and `meta`. Schemas live in
-  `apps/api/app/schemas/pagination.py`.
+  envelopes carry the records under `data`, and `metadata` with the `resultset`
+  counters and `links`. Schemas live in `apps/api/app/schemas/pagination.py`.
+  The [HTTP API conventions](../conventions/http-api.md) cover the rest of the
+  contract's HTTP rules.
 
 ## Web architecture
 

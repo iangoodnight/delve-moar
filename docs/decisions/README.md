@@ -97,3 +97,4 @@ updates as part of the lifecycle above).
 | [0014](0014-book-model.md)                    | Book model: content collections, SRD as a system book                                         | accepted |
 | [0015](0015-staging-environment.md)           | Staging environment: a parallel Fly + Vercel stack deployed from `dev`                        | accepted |
 | [0016](0016-srd-editions.md)                  | SRD editions: `edition` is the public axis, namespaces stay internal                          | accepted |
+| [0017](0017-http-semantics.md)                | HTTP semantics: RFC 9110 as written, White House standards where it is silent                 | accepted |
