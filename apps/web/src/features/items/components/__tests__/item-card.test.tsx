@@ -107,7 +107,9 @@ describe('ItemCard', () => {
 
     await waitFor(() => {
       expect(prefetchSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ queryKey: ['items', 'detail', 'longsword'] }),
+        expect.objectContaining({
+          queryKey: ['items', 'detail', 'longsword', '2014'],
+        }),
       );
     });
   });

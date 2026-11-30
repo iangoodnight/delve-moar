@@ -1,12 +1,19 @@
 import { useEffect, useState } from 'react';
 
+import { EditionToggle } from '@/components/srd';
 import { Column, Row } from '@/components/ui/layout';
 import { SearchField } from '@/components/ui/search-field';
 import { Select } from '@/components/ui/select';
 import { Label } from '@/components/ui/typography';
+import {
+  FILTER_GROUP_BASIS,
+  FILTER_ROW_WRAP,
+  SEARCH_GROUP_BASIS,
+} from '@/constants/filter-layout';
 import { isRarityCapable, ITEM_CATEGORIES } from '@/constants/item-categories';
 import { ITEM_RARITIES } from '@/constants/item-rarities';
 import { useItemFilters } from '@/features/items/hooks';
+import { useRememberEdition } from '@/hooks/use-preferred-edition';
 
 import styles from './item-filters.module.css';
 
@@ -14,7 +21,9 @@ const ALL_VALUE = '__all__';
 const SEARCH_DEBOUNCE_MS = 300;
 
 export function ItemFilters() {
-  const { filters, setSearch, setCategory, setRarity } = useItemFilters();
+  const { filters, setEdition, setSearch, setCategory, setRarity } =
+    useItemFilters();
+  const rememberEdition = useRememberEdition();
   const urlSearch = filters.search ?? '';
   const [searchInput, setSearchInput] = useState<string>(urlSearch);
   const [prevUrlSearch, setPrevUrlSearch] = useState<string>(urlSearch);
@@ -37,25 +46,30 @@ export function ItemFilters() {
   const rarityEnabled = isRarityCapable(filters.category);
 
   return (
-    <Row
-      align="end"
-      gap="3"
-      pb="1"
-      wrap={{ initial: 'wrap-reverse', sm: 'nowrap' }}
-    >
-      <Column flexBasis={{ initial: '100%', sm: '40%' }}>
-        <SearchField
-          aria-label="Search items"
-          focusOnSlash
-          onChange={setSearchInput}
-          onSubmit={() => {
-            document.querySelector<HTMLElement>('[data-item]')?.focus();
+    <Row align="end" gap="3" pb="1" wrap={FILTER_ROW_WRAP}>
+      <Row align="end" flexBasis={SEARCH_GROUP_BASIS} gap="3">
+        <Column flexGrow="1">
+          <SearchField
+            aria-label="Search items"
+            focusOnSlash
+            onChange={setSearchInput}
+            onSubmit={() => {
+              document.querySelector<HTMLElement>('[data-item]')?.focus();
+            }}
+            placeholder="Search items..."
+            value={searchInput}
+          />
+        </Column>
+        <EditionToggle
+          label="Edition"
+          onChange={(edition) => {
+            setEdition(edition);
+            rememberEdition(edition);
           }}
-          placeholder="Search items..."
-          value={searchInput}
+          value={filters.edition}
         />
-      </Column>
-      <Column flexBasis={{ initial: '100%', sm: 'calc(60% - var(--space-3))' }}>
+      </Row>
+      <Column flexBasis={FILTER_GROUP_BASIS}>
         <Row
           gap={{ initial: '1', xs: '3' }}
           wrap={{ initial: 'wrap', xs: 'nowrap' }}

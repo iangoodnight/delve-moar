@@ -98,3 +98,43 @@ describe('MonsterStatBlock', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe('MonsterStatBlock — 2024 content', () => {
+  it('badges the edition and lists bonus actions after actions', () => {
+    render(
+      <Theme>
+        <MonsterStatBlock
+          monster={{
+            ...adultRedDragonMonster,
+            edition: '2024',
+            content: {
+              ...adultRedDragonMonster.content,
+              bonusActions: [
+                {
+                  name: 'Nimble Escape',
+                  desc: 'The goblin takes the Disengage or Hide action.',
+                },
+              ],
+            },
+          }}
+        />
+      </Theme>,
+    );
+
+    expect(screen.getByText('2024')).toBeInTheDocument();
+    const headings = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(headings.indexOf('Bonus Actions')).toBeGreaterThan(
+      headings.indexOf('Actions'),
+    );
+    expect(screen.getByText(/Nimble Escape/)).toBeInTheDocument();
+  });
+
+  it('omits the section when there are no bonus actions', () => {
+    renderStatBlock();
+    expect(
+      screen.queryByRole('heading', { name: 'Bonus Actions' }),
+    ).not.toBeInTheDocument();
+  });
+});

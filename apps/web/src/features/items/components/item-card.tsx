@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link as ReactRouterLink } from 'react-router-dom';
 
+import { EditionBadge } from '@/components/srd';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Column, Row } from '@/components/ui/layout';
 import { Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
+import { DEFAULT_EDITION, withDetailEdition } from '@/constants/editions';
 import { getItemCategoryLabel } from '@/constants/item-categories';
 import { getRarityOption } from '@/constants/item-rarities';
 import { type ItemSummary, prefetchItem } from '@/features/items/api';
@@ -20,8 +22,9 @@ interface ItemCardProps {
 export function ItemCard({ item }: Readonly<ItemCardProps>) {
   const rarity = getRarityOption(item.rarity);
   const queryClient = useQueryClient();
+  const edition = item.edition ?? DEFAULT_EDITION;
   const hover = useHoverPrefetch(() => {
-    prefetchItem(queryClient, item.slug);
+    prefetchItem(queryClient, item.slug, edition);
   });
 
   return (
@@ -29,7 +32,10 @@ export function ItemCard({ item }: Readonly<ItemCardProps>) {
       <ReactRouterLink
         className={styles['item-card']}
         data-item={item.slug}
-        to={paths.itemDetail.getHref(item.slug)}
+        to={withDetailEdition(
+          paths.itemDetail.getHref(item.slug),
+          item.edition,
+        )}
         {...hover}
       >
         <Row align="start" gap="3" justify="between">
@@ -41,11 +47,14 @@ export function ItemCard({ item }: Readonly<ItemCardProps>) {
               {getItemCategoryLabel(item.itemCategory)}
             </Text>
           </Column>
-          {rarity && (
-            <Badge color={rarity.badgeColor} variant="soft">
-              {rarity.label}
-            </Badge>
-          )}
+          <Column align="end" gap="1">
+            {rarity && (
+              <Badge color={rarity.badgeColor} variant="soft">
+                {rarity.label}
+              </Badge>
+            )}
+            <EditionBadge edition={item.edition} />
+          </Column>
         </Row>
       </ReactRouterLink>
     </Card>

@@ -1,12 +1,19 @@
 import { useEffect, useState } from 'react';
 
+import { EditionToggle } from '@/components/srd';
 import { TextField } from '@/components/ui/field';
 import { Column, Row } from '@/components/ui/layout';
 import { SearchField } from '@/components/ui/search-field';
 import { Select } from '@/components/ui/select';
 import { Label } from '@/components/ui/typography';
+import {
+  FILTER_GROUP_BASIS,
+  FILTER_ROW_WRAP,
+  SEARCH_GROUP_BASIS,
+} from '@/constants/filter-layout';
 import { MONSTER_TYPES } from '@/features/monsters/constants';
 import { useMonsterFilters } from '@/features/monsters/hooks';
+import { useRememberEdition } from '@/hooks/use-preferred-edition';
 
 import styles from './monster-filters.module.css';
 
@@ -22,8 +29,9 @@ function parseCrInput(raw: string): number | undefined {
 }
 
 export function MonsterFilters() {
-  const { filters, setSearch, setType, setCrMin, setCrMax } =
+  const { filters, setEdition, setSearch, setType, setCrMin, setCrMax } =
     useMonsterFilters();
+  const rememberEdition = useRememberEdition();
   const urlSearch = filters.search ?? '';
   const [searchInput, setSearchInput] = useState<string>(urlSearch);
   // Mirrors the URL search value we've already adopted into searchInput.
@@ -53,25 +61,30 @@ export function MonsterFilters() {
   }, [urlSearch, searchInput, setSearch]);
 
   return (
-    <Row
-      align="end"
-      gap="3"
-      pb="1"
-      wrap={{ initial: 'wrap-reverse', sm: 'nowrap' }}
-    >
-      <Column flexBasis={{ initial: '100%', sm: '50%' }}>
-        <SearchField
-          aria-label="Search monsters"
-          focusOnSlash
-          onChange={setSearchInput}
-          onSubmit={() => {
-            document.querySelector<HTMLElement>('[data-monster]')?.focus();
+    <Row align="end" gap="3" pb="1" wrap={FILTER_ROW_WRAP}>
+      <Row align="end" flexBasis={SEARCH_GROUP_BASIS} gap="3">
+        <Column flexGrow="1">
+          <SearchField
+            aria-label="Search monsters"
+            focusOnSlash
+            onChange={setSearchInput}
+            onSubmit={() => {
+              document.querySelector<HTMLElement>('[data-monster]')?.focus();
+            }}
+            placeholder="Search monsters..."
+            value={searchInput}
+          />
+        </Column>
+        <EditionToggle
+          label="Edition"
+          onChange={(edition) => {
+            setEdition(edition);
+            rememberEdition(edition);
           }}
-          placeholder="Search monsters..."
-          value={searchInput}
+          value={filters.edition}
         />
-      </Column>
-      <Column flexBasis={{ initial: '100%', sm: 'calc(50% - var(--space-3))' }}>
+      </Row>
+      <Column flexBasis={FILTER_GROUP_BASIS}>
         <Row
           gap={{ initial: '1', xs: '3' }}
           wrap={{ initial: 'wrap', xs: 'nowrap' }}

@@ -1,6 +1,7 @@
 import type { components } from '@delve-moar/api-types';
 import { infiniteQueryOptions, type QueryClient } from '@tanstack/react-query';
 
+import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
 
 export type SpellSummary = components['schemas']['SpellSummary'];
@@ -8,6 +9,7 @@ export type SpellListResponse =
   components['schemas']['PaginatedResultset_SpellSummary_'];
 
 export interface SpellFilters {
+  edition: Edition;
   // `| undefined` required for `exactOptionalPropertyTypes: true`
   search?: string | undefined;
   school?: string | undefined;
@@ -23,6 +25,7 @@ function getSpells(
 ): Promise<SpellListResponse> {
   return apiClient.get<SpellListResponse>('/v1/spells', {
     params: {
+      edition: filters.edition,
       ...(filters.search && { search: filters.search }),
       ...(filters.school && { school: filters.school }),
       ...(filters.levelMin !== undefined && { level_min: filters.levelMin }),
@@ -48,7 +51,7 @@ export function getSpellsInfiniteQueryOptions(filters: SpellFilters) {
 // {} matches the unfiltered list's cache key (react-query drops undefined keys)
 export function prefetchSpells(
   queryClient: QueryClient,
-  filters: SpellFilters = {},
+  filters: SpellFilters,
 ): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
   // eslint-disable-next-line @typescript-eslint/no-deprecated

@@ -17,6 +17,12 @@ allowBuilds:
   esbuild: true
   unrs-resolver: true
 
+# Our own @goodnight-dev packages skip pnpm's new-release cooldown, so a
+# release can be consumed the day it is published. Every other dependency
+# still waits out the default window.
+minimumReleaseAgeExclude:
+  - '@goodnight-dev/*'
+
 # Transitive-dependency version pins, mostly CVE remediations (see the
 # Dependabot history) plus the esbuild build-fix pin. `brace-expansion@1`,
 # `js-yaml@4`, `ws@7`, and `ws@8` are version-scoped selectors so each

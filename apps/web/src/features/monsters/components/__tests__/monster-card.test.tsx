@@ -97,9 +97,41 @@ describe('MonsterCard', () => {
     await waitFor(() => {
       expect(prefetchSpy).toHaveBeenCalledWith(
         expect.objectContaining({
-          queryKey: ['monsters', 'detail', 'adult-red-dragon'],
+          queryKey: ['monsters', 'detail', 'adult-red-dragon', '2014'],
         }),
       );
     });
+  });
+});
+
+describe('MonsterCard — edition', () => {
+  const GOBLIN_WARRIOR: MonsterSummary = {
+    id: '3f1b7c0e-6d1a-4c55-9b55-2f7a3c7e9a01',
+    slug: 'goblin-warrior',
+    name: 'Goblin Warrior',
+    edition: '2024',
+    monsterType: 'fey',
+    challengeRating: '1/4',
+  };
+
+  it('badges the edition', () => {
+    renderCard(GOBLIN_WARRIOR);
+    expect(screen.getByText('2024')).toBeInTheDocument();
+  });
+
+  it('links to the 2024 entry, not the default one', () => {
+    renderCard(GOBLIN_WARRIOR);
+    expect(screen.getByRole('link')).toHaveAttribute(
+      'href',
+      '/monsters/goblin-warrior?edition=2024',
+    );
+  });
+
+  it('keeps default-edition links bare', () => {
+    renderCard(ADULT_RED_DRAGON);
+    expect(screen.getByRole('link')).toHaveAttribute(
+      'href',
+      '/monsters/adult-red-dragon',
+    );
   });
 });

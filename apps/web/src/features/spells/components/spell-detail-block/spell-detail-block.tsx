@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Markdown } from '@/components/markdown';
+import { EditionBadge } from '@/components/srd';
 import { DataList } from '@/components/ui/data-list';
 import { Box, Column, Flex, Row, Section } from '@/components/ui/layout';
 import { H1, H2, Paragraph } from '@/components/ui/typography';
@@ -52,14 +53,17 @@ export function SpellDetailBlock({
       <Row align="start" gapX="4" gapY="2" justify="between" mb="2" wrap="wrap">
         <Column>
           <H1>{spell.name}</H1>
-          <Paragraph
-            className="text-transform-capitalize text-oblique"
-            color="gray"
-            m="0"
-            size="2"
-          >
-            {spell.level} {spell.school ? `— ${spell.school}` : ''}
-          </Paragraph>
+          <Row align="center" gap="2">
+            <Paragraph
+              className="text-transform-capitalize text-oblique"
+              color="gray"
+              m="0"
+              size="2"
+            >
+              {spell.level} {spell.school ? `— ${spell.school}` : ''}
+            </Paragraph>
+            <EditionBadge edition={spell.edition} />
+          </Row>
         </Column>
         {headerAction && (
           <Flex align="center" className="h1-line-min">

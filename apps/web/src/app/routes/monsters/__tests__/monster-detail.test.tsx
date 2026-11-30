@@ -30,7 +30,7 @@ afterEach(() => {
   mock.reset();
 });
 
-function makeWrapper() {
+function makeWrapper(entry = `/monsters/${adultRedDragonMonster.slug}`) {
   // Fresh QueryClient per render so cache state from one test never leaks
   // into another. retry: false so error states surface on the first failure.
   const queryClient = new QueryClient({
@@ -42,9 +42,7 @@ function makeWrapper() {
         <AuthProvider>
           <HelmetProvider>
             <Theme>
-              <MemoryRouter
-                initialEntries={[`/monsters/${adultRedDragonMonster.slug}`]}
-              >
+              <MemoryRouter initialEntries={[entry]}>
                 <Routes>
                   <Route element={children} path="/monsters/:slug" />
                 </Routes>
@@ -58,8 +56,8 @@ function makeWrapper() {
   return Wrapper;
 }
 
-function renderDetail() {
-  const Wrapper = makeWrapper();
+function renderDetail(entry?: string) {
+  const Wrapper = makeWrapper(entry);
   return render(
     <Wrapper>
       <MonsterDetail />
@@ -106,7 +104,7 @@ describe('MonsterDetail route', () => {
 
     expect(
       screen.getByRole('link', { name: /back to monsters/i }),
-    ).toHaveAttribute('href', '/monsters');
+    ).toHaveAttribute('href', '/monsters?edition=2014');
   });
 
   it('has no accessibility violations once the stat block renders', async () => {
@@ -163,5 +161,32 @@ describe('MonsterDetail route', () => {
     expect(
       await screen.findByText(/could not load monster/i),
     ).toBeInTheDocument();
+  });
+});
+
+describe('MonsterDetail route — edition', () => {
+  it('loads the edition the URL names and links back to that list', async () => {
+    mock
+      .onGet(`/v1/monsters/${adultRedDragonMonster.slug}`)
+      .reply(200, { ...API_RESPONSE, edition: '2024' });
+
+    renderDetail(`/monsters/${adultRedDragonMonster.slug}?edition=2024`);
+    await screen.findByRole('heading', { level: 1 });
+
+    expect(mock.history.get[0]?.params).toMatchObject({ edition: '2024' });
+    expect(
+      screen.getByRole('link', { name: /back to monsters/i }),
+    ).toHaveAttribute('href', '/monsters?edition=2024');
+  });
+
+  it('treats a bare detail url as the default edition', async () => {
+    mock
+      .onGet(`/v1/monsters/${adultRedDragonMonster.slug}`)
+      .reply(200, API_RESPONSE);
+
+    renderDetail();
+    await screen.findByRole('heading', { level: 1 });
+
+    expect(mock.history.get[0]?.params).toMatchObject({ edition: '2014' });
   });
 });

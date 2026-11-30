@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
+import { AuthProvider } from '@/lib/auth';
 
 import Monsters from '../monsters';
 
@@ -37,13 +38,15 @@ function renderRoute() {
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <HelmetProvider>
-        <Theme>
-          <MemoryRouter initialEntries={['/monsters']}>
-            <Monsters />
-          </MemoryRouter>
-        </Theme>
-      </HelmetProvider>
+      <AuthProvider>
+        <HelmetProvider>
+          <Theme>
+            <MemoryRouter initialEntries={['/monsters']}>
+              <Monsters />
+            </MemoryRouter>
+          </Theme>
+        </HelmetProvider>
+      </AuthProvider>
     </QueryClientProvider>,
   );
 }

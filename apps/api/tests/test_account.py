@@ -343,52 +343,101 @@ async def test_change_password_rejects_short_password(
     assert resp.status_code == 422
 
 
+PREFERENCES = f"{ACCOUNT}/preferences"
+MERGE_PATCH = {"Content-Type": "application/merge-patch+json"}
+
+
+async def _patch_preferences(
+    client: AsyncClient, body: dict[str, Any], **headers: str
+) -> Any:
+    return await client.patch(
+        PREFERENCES,
+        json=body,
+        headers={**_csrf_header(client), **MERGE_PATCH, **headers},
+    )
+
+
 async def test_new_accounts_have_no_preferred_edition(
     db_client: AsyncClient,
 ) -> None:
     """Nothing is chosen at signup; null means clients use the 2014 default."""
     account = await _signup(db_client, "freshprefs")
-    assert account["preferredEdition"] is None
-    me = await db_client.get("/v1/auth/me")
-    assert me.json()["preferredEdition"] is None
+    assert account["preferences"] == {"preferredEdition": None}
+    resp = await db_client.get(PREFERENCES)
+    assert resp.status_code == 200
+    assert resp.json() == {"preferredEdition": None}
+    assert resp.headers["accept-patch"] == "application/merge-patch+json"
 
 
-async def test_preferences_set_and_clear_the_preferred_edition(
+async def test_preferences_merge_patch_sets_and_clears(
     db_client: AsyncClient, db_session: AsyncSession
 ) -> None:
-    """The choice persists on the account and shows on /me and the export."""
+    """A merge patch sets a member, null clears it, and {} changes nothing."""
     await _signup(db_client, "prefsetter")
-    resp = await db_client.put(
-        f"{ACCOUNT}/preferences",
-        json={"preferredEdition": "2024"},
-        headers=_csrf_header(db_client),
-    )
+
+    resp = await _patch_preferences(db_client, {"preferredEdition": "2024"})
     assert resp.status_code == 200
-    assert resp.json()["preferredEdition"] == "2024"
+    assert resp.json() == {"preferredEdition": "2024"}
+    assert resp.headers["content-location"] == "/v1/account/preferences"
     stored = await db_session.scalar(
         select(User.preferred_edition).where(User.username == "prefsetter")
     )
     assert stored == "2024"
     me = await db_client.get("/v1/auth/me")
-    assert me.json()["preferredEdition"] == "2024"
+    assert me.json()["preferences"] == {"preferredEdition": "2024"}
     export = await db_client.get(f"{ACCOUNT}/export")
-    assert export.json()["account"]["preferredEdition"] == "2024"
+    assert export.json()["account"]["preferences"] == {
+        "preferredEdition": "2024"
+    }
 
-    cleared = await db_client.put(
-        f"{ACCOUNT}/preferences",
-        json={"preferredEdition": None},
+    untouched = await _patch_preferences(db_client, {})
+    assert untouched.status_code == 200
+    assert untouched.json() == {"preferredEdition": "2024"}
+
+    cleared = await _patch_preferences(db_client, {"preferredEdition": None})
+    assert cleared.status_code == 200
+    assert cleared.json() == {"preferredEdition": None}
+
+
+async def test_preferences_update_is_committed(
+    db_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    """The change outlives the request's transaction.
+
+    The test session joins the outer transaction through savepoints, so a
+    rollback here discards anything the endpoint did not commit.
+    """
+    await _signup(db_client, "prefcommit")
+    resp = await _patch_preferences(db_client, {"preferredEdition": "2024"})
+    assert resp.status_code == 200
+    await db_session.rollback()
+    stored = await db_session.scalar(
+        select(User.preferred_edition).where(User.username == "prefcommit")
+    )
+    assert stored == "2024"
+
+
+async def test_preferences_patch_requires_a_merge_patch(
+    db_client: AsyncClient,
+) -> None:
+    """Plain JSON is not a patch format: 415 with the one we accept."""
+    await _signup(db_client, "prefjson")
+    resp = await db_client.patch(
+        PREFERENCES,
+        json={"preferredEdition": "2024"},
         headers=_csrf_header(db_client),
     )
-    assert cleared.status_code == 200
-    assert cleared.json()["preferredEdition"] is None
+    assert resp.status_code == 415
+    assert resp.headers["accept-patch"] == "application/merge-patch+json"
+    assert resp.json()["errorCode"] == "UNSUPPORTED_MEDIA_TYPE"
 
 
-async def test_preferences_require_every_field(db_client: AsyncClient) -> None:
-    """A full replace: leaving the edition out is a 422, not a silent clear."""
-    await _signup(db_client, "prefpartial")
-    resp = await db_client.put(
-        f"{ACCOUNT}/preferences", json={}, headers=_csrf_header(db_client)
-    )
+async def test_preferences_reject_unknown_members(
+    db_client: AsyncClient,
+) -> None:
+    """A typo is a 422, not a silent no-op."""
+    await _signup(db_client, "preftypo")
+    resp = await _patch_preferences(db_client, {"preferedEdition": "2024"})
     assert resp.status_code == 422
 
 
@@ -396,18 +445,29 @@ async def test_preferences_reject_an_unknown_edition(
     db_client: AsyncClient,
 ) -> None:
     await _signup(db_client, "prefbogus")
+    resp = await _patch_preferences(db_client, {"preferredEdition": "2030"})
+    assert resp.status_code == 422
+
+
+async def test_preferences_cannot_be_replaced_with_put(
+    db_client: AsyncClient,
+) -> None:
+    """The resource is read with GET and changed with PATCH only."""
+    await _signup(db_client, "prefput")
     resp = await db_client.put(
-        f"{ACCOUNT}/preferences",
-        json={"preferredEdition": "2030"},
+        PREFERENCES,
+        json={"preferredEdition": "2024"},
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 422
+    # Allow should list GET and PATCH, but the router names only the first
+    # matching route's methods; the RFC 9110 audit tracks that app-wide
+    assert resp.status_code == 405
 
 
 async def test_preferences_require_csrf(db_client: AsyncClient) -> None:
     await _signup(db_client, "prefcsrf")
-    resp = await db_client.put(
-        f"{ACCOUNT}/preferences", json={"preferredEdition": "2024"}
+    resp = await db_client.patch(
+        PREFERENCES, json={"preferredEdition": "2024"}, headers=MERGE_PATCH
     )
     assert resp.status_code == 403
 
@@ -415,12 +475,13 @@ async def test_preferences_require_csrf(db_client: AsyncClient) -> None:
 async def test_preferences_require_authentication(
     db_client: AsyncClient,
 ) -> None:
-    """With CSRF satisfied but no session, the change is unauthenticated."""
+    """With CSRF satisfied but no session, both methods are unauthenticated."""
+    assert (await db_client.get(PREFERENCES)).status_code == 401
     db_client.cookies.set(settings.csrf_cookie_name, "anon-token")
-    resp = await db_client.put(
-        f"{ACCOUNT}/preferences",
+    resp = await db_client.patch(
+        PREFERENCES,
         json={"preferredEdition": "2024"},
-        headers={"X-CSRF-Token": "anon-token"},
+        headers={"X-CSRF-Token": "anon-token", **MERGE_PATCH},
     )
     assert resp.status_code == 401
 

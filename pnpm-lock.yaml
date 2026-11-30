@@ -102,6 +102,9 @@ importers:
       '@fontsource/major-mono-display':
         specifier: ^5.3.0
         version: 5.3.0
+      '@goodnight-dev/react-hooks':
+        specifier: ^0.9.0
+        version: 0.9.0(react@19.3.1)
       '@goodnight-dev/string':
         specifier: ^0.4.0
         version: 0.4.0
@@ -234,7 +237,7 @@ importers:
         version: 4.4.5(eslint@10.16.0(jiti@2.7.0))
       eslint-plugin-boundaries:
         specifier: ^7.4.5
-        version: 7.4.5(eslint-import-resolver-typescript@4.4.5(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0))
+        version: 7.4.5(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint-import-resolver-typescript@4.4.5(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0))
       eslint-plugin-check-file:
         specifier: ^3.3.2
         version: 3.3.2(eslint@10.16.0(jiti@2.7.0))
@@ -931,6 +934,12 @@ packages:
 
   '@fontsource/major-mono-display@5.3.0':
     resolution: {integrity: sha512-l7iMdIbp7S6WGrqnfJNZ4BQ1ERvnGwILh+hNG1QHksQ8c+JVFIyROjGu9naOlNW0XMn8Ykx7tL4lNe4ETwFXGw==}
+
+  '@goodnight-dev/react-hooks@0.9.0':
+    resolution: {integrity: sha512-zY5TsowNPu/QbJNoeiD3tQhe3qTJvUPS6y3aLPeL3BimIndDsoAMcO5HvCldTtLcoAohLA+RRDHjYVSs92fi/Q==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      react: '>=19.0.0'
 
   '@goodnight-dev/string@0.4.0':
     resolution: {integrity: sha512-Flu3j6r/UpOUiX6C0dsLyaV96rEfpbign1CWaxwVTc8Xj1T4LP4Xiu8brAkv2Uh+OrjMEtU12QQxThJym1LaZA==}
@@ -7034,6 +7043,10 @@ snapshots:
 
   '@fontsource/major-mono-display@5.3.0': {}
 
+  '@goodnight-dev/react-hooks@0.9.0(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+
   '@goodnight-dev/string@0.4.0': {}
 
   '@hono/node-server@2.1.11(hono@4.13.23)':
@@ -9970,17 +9983,18 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.14.0(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@4.4.5(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0)):
+  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@4.4.5(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0)):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
+      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       eslint: 10.16.0(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.9
       eslint-import-resolver-typescript: 4.4.5(eslint@10.16.0(jiti@2.7.0))
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-boundaries@7.4.5(eslint-import-resolver-typescript@4.4.5(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0)):
+  eslint-plugin-boundaries@7.4.5(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint-import-resolver-typescript@4.4.5(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0)):
     dependencies:
       '@boundaries/config': 1.0.3
       '@boundaries/elements': 3.3.4
@@ -9988,7 +10002,7 @@ snapshots:
       chalk: 4.1.2
       eslint: 10.16.0(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.9
-      eslint-module-utils: 2.14.0(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@4.4.5(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0))
+      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@4.4.5(eslint@10.16.0(jiti@2.7.0)))(eslint@10.16.0(jiti@2.7.0))
     transitivePeerDependencies:
       - '@typescript-eslint/parser'
       - eslint-import-resolver-typescript
