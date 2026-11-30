@@ -6,9 +6,9 @@
 import { z } from "zod/v4";
 
 /**
- * @description Payload to update a campaign. Only the provided fields are changed.
+ * @description A JSON Merge Patch for a campaign (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nA member a campaign does not have is a 422.
  */
 export const campaignUpdateSchema = z.object({
-    "name": z.string().min(1).max(255).describe("New display name for the campaign.").nullish(),
-"description": z.string().max(2000).describe("New description for the campaign.").nullish()
-    }).describe("Payload to update a campaign. Only the provided fields are changed.")
+    "name": z.optional(z.string().min(1).max(255).describe("New display name for the campaign. Cannot be null.")),
+"description": z.string().max(2000).describe("New description for the campaign, or null to clear it.").nullish()
+    }).describe("A JSON Merge Patch for a campaign (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nA member a campaign does not have is a 422.")

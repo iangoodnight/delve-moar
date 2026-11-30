@@ -16,7 +16,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Body, Depends, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
@@ -38,6 +38,11 @@ from app.dependencies import (
     search_dep,
 )
 from app.exceptions import AppError, get_or_404
+from app.merge_patch import (
+    MERGE_PATCH,
+    UNSUPPORTED_PATCH_RESPONSE,
+    require_merge_patch,
+)
 from app.models import (
     Book,
     Campaign,
@@ -289,16 +294,21 @@ async def get_campaign(
     "/{campaign_id}",
     response_model=CampaignDetail,
     summary="Update a campaign",
-    dependencies=[Depends(require_csrf)],
-    responses=_FORBIDDEN_OR_NOT_FOUND,
+    dependencies=[Depends(require_csrf), Depends(require_merge_patch())],
+    responses={**_FORBIDDEN_OR_NOT_FOUND, **UNSUPPORTED_PATCH_RESPONSE},
 )
 async def update_campaign(
     campaign_id: uuid.UUID,
-    payload: CampaignUpdate,
+    payload: Annotated[CampaignUpdate, Body(media_type=MERGE_PATCH)],
     db: DbSession,
     user: CurrentUser,
 ) -> CampaignDetail:
-    """Update a campaign's name and/or description (owner-only)."""
+    """Update a campaign's name and/or description with a JSON Merge Patch.
+
+    Owner-only. Send `application/merge-patch+json`: a member left out is
+    unchanged, `description: null` clears it, and `name: null` or a member
+    the campaign does not have is a 422.
+    """
     campaign = await get_writable_campaign(db, campaign_id, user)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(campaign, field, value)

@@ -24,7 +24,7 @@ export const updatePreferencesV1AccountPreferencesPatch401Schema = z.lazy(() => 
 export const updatePreferencesV1AccountPreferencesPatch403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
 
 /**
- * @description Body is not application/merge-patch+json
+ * @description Content is not application/merge-patch+json
  */
 export const updatePreferencesV1AccountPreferencesPatch415Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
 

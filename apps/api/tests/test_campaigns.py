@@ -6,14 +6,16 @@ own cookie jar) against the same app and shared test transaction; members
 are seeded directly since the invite flow lands in a follow-up.
 """
 
+import json
 import uuid
 
-from httpx import ASGITransport, AsyncClient
+from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.main import app
+from app.merge_patch import MERGE_PATCH
 from app.models import Book, CampaignMember, User
 
 CAMPAIGNS = "/v1/campaigns"
@@ -22,6 +24,17 @@ BOOKS = "/v1/books"
 
 def _csrf(client: AsyncClient) -> dict[str, str]:
     return {"X-CSRF-Token": client.cookies[settings.csrf_cookie_name]}
+
+
+async def _merge_patch(
+    client: AsyncClient, url: str, patch: object
+) -> Response:
+    """PATCH a JSON Merge Patch document, with the CSRF header."""
+    return await client.patch(
+        url,
+        content=json.dumps(patch),
+        headers={**_csrf(client), "Content-Type": MERGE_PATCH},
+    )
 
 
 async def _signup(client: AsyncClient, username: str) -> None:
@@ -80,10 +93,10 @@ async def test_list_shows_owned_campaigns(db_client: AsyncClient) -> None:
 async def test_update_campaign(db_client: AsyncClient) -> None:
     await _signup(db_client, "editor")
     campaign_id = (await _create(db_client, "Draft"))["id"]
-    resp = await db_client.patch(
+    resp = await _merge_patch(
+        db_client,
         f"{CAMPAIGNS}/{campaign_id}",
-        json={"name": "Final", "description": "ready"},
-        headers=_csrf(db_client),
+        {"name": "Final", "description": "ready"},
     )
     assert resp.status_code == 200
     assert resp.json()["name"] == "Final"
@@ -117,10 +130,10 @@ async def test_stranger_cannot_see_or_modify_campaign(
             await stranger.get(f"{CAMPAIGNS}/{campaign_id}")
         ).status_code == 404
         assert (
-            await stranger.patch(
+            await _merge_patch(
+                stranger,
                 f"{CAMPAIGNS}/{campaign_id}",
-                json={"name": "hijacked"},
-                headers=_csrf(stranger),
+                {"name": "hijacked"},
             )
         ).status_code == 404
         assert (
@@ -154,10 +167,10 @@ async def test_member_can_read_but_not_modify(
         assert got.json()["role"] == "member"
         assert got.json()["owner"] == {"username": "campaignowner"}
         # a member is not the owner -> owner-only write is forbidden
-        patched = await member.patch(
+        patched = await _merge_patch(
+            member,
             f"{CAMPAIGNS}/{campaign_id}",
-            json={"name": "nope"},
-            headers=_csrf(member),
+            {"name": "nope"},
         )
         assert patched.status_code == 403
 
@@ -250,3 +263,61 @@ async def test_create_points_location_at_the_new_campaign(
     read = await db_client.get(path)
     assert read.status_code == 200
     assert read.json() == resp.json()
+
+
+# ── merge patch (RFC 7396) ───────────────────────────────────────────────────
+
+
+async def test_merge_patch_null_clears_description(
+    db_client: AsyncClient,
+) -> None:
+    await _signup(db_client, "clearer")
+    created = await db_client.post(
+        CAMPAIGNS,
+        json={"name": "Keep", "description": "drop me"},
+        headers=_csrf(db_client),
+    )
+    url = f"{CAMPAIGNS}/{created.json()['id']}"
+    resp = await _merge_patch(db_client, url, {"description": None})
+    assert resp.status_code == 200
+    assert resp.json()["description"] is None
+    assert resp.json()["name"] == "Keep"
+
+
+async def test_merge_patch_cannot_null_the_name(db_client: AsyncClient) -> None:
+    await _signup(db_client, "nuller")
+    url = f"{CAMPAIGNS}/{(await _create(db_client, 'Named'))['id']}"
+    resp = await _merge_patch(db_client, url, {"name": None})
+    assert resp.status_code == 422
+    assert (await db_client.get(url)).json()["name"] == "Named"
+
+
+async def test_merge_patch_rejects_unknown_members(
+    db_client: AsyncClient,
+) -> None:
+    await _signup(db_client, "strict")
+    url = f"{CAMPAIGNS}/{(await _create(db_client, 'Strict'))['id']}"
+    resp = await _merge_patch(db_client, url, {"name": "x", "color": "red"})
+    assert resp.status_code == 422
+    assert (await db_client.get(url)).json()["name"] == "Strict"
+
+
+async def test_merge_patch_must_be_an_object(db_client: AsyncClient) -> None:
+    await _signup(db_client, "arrays")
+    url = f"{CAMPAIGNS}/{(await _create(db_client, 'Object'))['id']}"
+    resp = await _merge_patch(db_client, url, ["name", "x"])
+    assert resp.status_code == 422
+
+
+async def test_patch_rejects_plain_json_with_415(
+    db_client: AsyncClient,
+) -> None:
+    await _signup(db_client, "plain")
+    url = f"{CAMPAIGNS}/{(await _create(db_client, 'Plain'))['id']}"
+    resp = await db_client.patch(
+        url, json={"name": "x"}, headers=_csrf(db_client)
+    )
+    assert resp.status_code == 415
+    assert resp.headers["Accept-Patch"] == MERGE_PATCH
+    assert resp.json()["errorCode"] == "UNSUPPORTED_MEDIA_TYPE"
+    assert (await db_client.get(url)).json()["name"] == "Plain"

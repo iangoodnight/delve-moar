@@ -5,8 +5,6 @@ from pydantic import ConfigDict, Field
 from app.editions import Edition
 from app.schemas.base import AppSchema
 
-MERGE_PATCH_MEDIA_TYPE = "application/merge-patch+json"
-
 _PREFERRED_EDITION = (
     "The SRD edition to browse by default: '2014' or '2024'. Null means no "
     "choice was made, and clients then use 2014."

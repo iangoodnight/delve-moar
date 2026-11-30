@@ -2,11 +2,13 @@
 
 import uuid
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import Field
+from pydantic import BeforeValidator, Field
+from pydantic.json_schema import SkipJsonSchema
 
 from app.schemas.auth import Author
-from app.schemas.base import AppSchema
+from app.schemas.base import AppSchema, reject_null
 
 
 class BookCreate(AppSchema):
@@ -23,18 +25,26 @@ class BookCreate(AppSchema):
 
 
 class BookUpdate(AppSchema):
-    """Payload to update a book. Only the provided fields are changed."""
+    """A JSON Merge Patch for a book (RFC 7396).
 
-    name: str | None = Field(
-        default=None,
-        min_length=1,
-        max_length=255,
-        description="New display name for the book.",
-    )
+    A member left out is unchanged. `description: null` clears the
+    description. `name` cannot be removed, so `name: null` is a 422.
+    Members a book does not have are ignored.
+    """
+
+    name: Annotated[
+        str | SkipJsonSchema[None],
+        Field(
+            min_length=1,
+            max_length=255,
+            description="New display name for the book. Cannot be null.",
+        ),
+        BeforeValidator(reject_null),
+    ] = None
     description: str | None = Field(
         default=None,
         max_length=2000,
-        description="New description for the book.",
+        description="New description for the book, or null to clear it.",
     )
 
 

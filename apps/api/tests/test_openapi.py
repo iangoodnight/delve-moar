@@ -7,6 +7,7 @@ starting an HTTP server or touching the database.
 from typing import Any
 
 from app.main import app
+from app.merge_patch import MERGE_PATCH
 from app.openapi import (
     _downgrade_nullable,
     _is_null_schema,
@@ -348,3 +349,17 @@ def test_every_201_documents_location() -> None:
     for path, method, response in created:
         headers = response.get("headers", {})
         assert {"Location", "Content-Location"} <= set(headers), (method, path)
+
+
+def test_every_patch_takes_merge_patch() -> None:
+    """Every PATCH accepts JSON Merge Patch and documents its 415."""
+    patches = [
+        (path, operations["patch"])
+        for path, operations in app.openapi()["paths"].items()
+        if "patch" in operations
+    ]
+    assert patches
+    for path, operation in patches:
+        assert MERGE_PATCH in operation["requestBody"]["content"], path
+        unsupported = operation["responses"]["415"]
+        assert "Accept-Patch" in unsupported["headers"], path

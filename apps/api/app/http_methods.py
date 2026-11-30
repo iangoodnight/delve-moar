@@ -16,8 +16,7 @@ preflight that reaches it anyway is passed through untouched.
 from starlette.routing import BaseRoute, Match
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-# PATCH routes take JSON Merge Patch only (RFC 5789 3.1, ADR 0017).
-MERGE_PATCH = "application/merge-patch+json"
+from app.merge_patch import MERGE_PATCH
 
 
 def _is_preflight(scope: Scope) -> bool:

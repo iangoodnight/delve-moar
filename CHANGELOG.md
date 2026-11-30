@@ -104,7 +104,22 @@ For the per-PR convention and the manual release ritual, see the
   `DELETE /v1/campaigns/{id}/invites/{inviteId}` routes are gone; none had
   shipped in a release. (#479)
 
+- Books and campaigns (API): `PATCH /v1/books/{id}` and
+  `PATCH /v1/campaigns/{id}` take a JSON Merge Patch
+  (`Content-Type: application/merge-patch+json`): a field left out is unchanged,
+  `"description": null` clears the description, and `"name": null` is a 422
+  because a name cannot be removed. Campaign updates accept only merge patch and
+  reject fields a campaign does not have with a 422. Any other content type is a
+  415 that names the accepted type in `Accept-Patch`. The web app now sends
+  merge patch. (#475)
+
 ### Deprecated
+
+- Books (API): sending `Content-Type: application/json` to
+  `PATCH /v1/books/{id}` is deprecated. Send the same body as
+  `application/merge-patch+json` instead. Plain JSON keeps working for at least
+  90 days and one release; after that it will be a 415, and fields a book does
+  not have will be a 422 instead of being ignored. (#475)
 
 ### Removed
 
@@ -129,6 +144,9 @@ For the per-PR convention and the manual release ritual, see the
   `Allow` header now lists every method on the path: `PUT /v1/books/{id}` used
   to answer `Allow: GET`, leaving out PATCH and DELETE. CORS preflights are
   unchanged. (#474)
+
+- Books (API): `PATCH /v1/books/{id}` with `{"name": null}` failed with a 500
+  from the database. It is now a 422, and the book is unchanged. (#475)
 
 - The API image ran on dependency versions resolved at startup instead of the
   lockfile: the image has no `uv.lock`, so each `uv run` (the server, and the

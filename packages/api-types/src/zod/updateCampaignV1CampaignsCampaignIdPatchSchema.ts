@@ -29,10 +29,15 @@ export const updateCampaignV1CampaignsCampaignIdPatch403Schema = z.lazy(() => er
 export const updateCampaignV1CampaignsCampaignIdPatch404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
 
 /**
+ * @description Content is not application/merge-patch+json
+ */
+export const updateCampaignV1CampaignsCampaignIdPatch415Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+
+/**
  * @description Validation Error
  */
 export const updateCampaignV1CampaignsCampaignIdPatch422Schema = z.lazy(() => HTTPValidationErrorSchema)
 
-export const updateCampaignV1CampaignsCampaignIdPatchMutationRequestSchema = z.lazy(() => campaignUpdateSchema).describe("Payload to update a campaign. Only the provided fields are changed.")
+export const updateCampaignV1CampaignsCampaignIdPatchMutationRequestSchema = z.lazy(() => campaignUpdateSchema).describe("A JSON Merge Patch for a campaign (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nA member a campaign does not have is a 422.")
 
 export const updateCampaignV1CampaignsCampaignIdPatchMutationResponseSchema = z.lazy(() => updateCampaignV1CampaignsCampaignIdPatch200Schema)
