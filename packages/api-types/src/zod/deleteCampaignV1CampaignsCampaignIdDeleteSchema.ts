@@ -11,6 +11,11 @@ export const deleteCampaignV1CampaignsCampaignIdDeletePathParamsSchema = z.objec
     "campaign_id": z.uuid()
     })
 
+export const deleteCampaignV1CampaignsCampaignIdDeleteHeaderParamsSchema = z.object({
+    "If-Match": z.string().describe("Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.").nullish(),
+"If-None-Match": z.string().describe("Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.").nullish()
+    }).optional()
+
 /**
  * @description Successful Response
  */
@@ -25,6 +30,11 @@ export const deleteCampaignV1CampaignsCampaignIdDelete403Schema = z.lazy(() => e
  * @description Campaign not found
  */
 export const deleteCampaignV1CampaignsCampaignIdDelete404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+
+/**
+ * @description An If-Match or If-None-Match condition was false
+ */
+export const deleteCampaignV1CampaignsCampaignIdDelete412Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
 
 /**
  * @description Validation Error

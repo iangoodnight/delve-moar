@@ -13,6 +13,11 @@ export const updateBookV1BooksBookIdPatchPathParamsSchema = z.object({
     "book_id": z.uuid()
     })
 
+export const updateBookV1BooksBookIdPatchHeaderParamsSchema = z.object({
+    "If-Match": z.string().describe("Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.").nullish(),
+"If-None-Match": z.string().describe("Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.").nullish()
+    }).optional()
+
 /**
  * @description Successful Response
  */
@@ -27,6 +32,11 @@ export const updateBookV1BooksBookIdPatch403Schema = z.lazy(() => errorResponseS
  * @description Book not found
  */
 export const updateBookV1BooksBookIdPatch404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+
+/**
+ * @description An If-Match or If-None-Match condition was false
+ */
+export const updateBookV1BooksBookIdPatch412Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
 
 /**
  * @description Content is not application/merge-patch+json

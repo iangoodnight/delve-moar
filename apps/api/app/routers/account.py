@@ -46,6 +46,12 @@ from app.models import (
     EmailTokenPurpose,
     User,
 )
+from app.preconditions import (
+    PATCHED_RESPONSE,
+    PRECONDITION_FAILED_RESPONSE,
+    WritePreconditions,
+    set_updated_validators,
+)
 from app.rate_limit import enforce_email_change_rate_limit
 from app.schemas.account import (
     AccountDeleteRequest,
@@ -314,6 +320,10 @@ def _preferences(user: User) -> AccountPreferences:
     return UserResponse.from_user(user).preferences
 
 
+async def _load_preferences(user: User) -> AccountPreferences:
+    return _preferences(user)
+
+
 @router.get(
     "/preferences",
     response_model=AccountPreferences,
@@ -343,6 +353,7 @@ async def get_preferences(
     summary="Update the current account's preferences",
     dependencies=[Depends(require_csrf), Depends(require_merge_patch())],
     responses={
+        **PATCHED_RESPONSE,
         status.HTTP_401_UNAUTHORIZED: {
             "model": ErrorResponse,
             "description": "Not authenticated",
@@ -351,6 +362,7 @@ async def get_preferences(
             "model": ErrorResponse,
             "description": "CSRF token invalid",
         },
+        **PRECONDITION_FAILED_RESPONSE,
         **UNSUPPORTED_PATCH_RESPONSE,
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "model": ErrorResponse,
@@ -360,6 +372,7 @@ async def get_preferences(
 )
 async def update_preferences(
     payload: Annotated[AccountPreferencesPatch, Body(media_type=MERGE_PATCH)],
+    preconditions: WritePreconditions,
     request: Request,
     response: Response,
     db: DbSession,
@@ -370,11 +383,14 @@ async def update_preferences(
     Send only the preferences to change: members left out stay as they are,
     and null clears one. The preferred edition is the one clients show by
     default; it does not change what the API serves to a request that names
-    no edition.
+    no edition. Send the preferences' `ETag` in `If-Match` to update only
+    the version you loaded; the response carries the new one.
     """
+    await preconditions.check(db, user, lambda: _load_preferences(user))
     for field in payload.model_fields_set:
         setattr(user, field, getattr(payload, field))
     await db.commit()
     await db.refresh(user)
-    response.headers["Content-Location"] = request.url.path
-    return _preferences(user)
+    preferences = _preferences(user)
+    set_updated_validators(request, response, preferences)
+    return preferences

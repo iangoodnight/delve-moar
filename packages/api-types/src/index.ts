@@ -151,7 +151,8 @@ export interface paths {
          *     Send only the preferences to change: members left out stay as they are,
          *     and null clears one. The preferred edition is the one clients show by
          *     default; it does not change what the API serves to a request that names
-         *     no edition.
+         *     no edition. Send the preferences' `ETag` in `If-Match` to update only
+         *     the version you loaded; the response carries the new one.
          */
         patch: operations["update_preferences_v1_account_preferences_patch"];
         trace?: never;
@@ -407,7 +408,8 @@ export interface paths {
          * @description Delete a book and its content memberships (owner-only).
          *
          *     The owned content itself is untouched; only the collection and its
-         *     join rows are removed.
+         *     join rows are removed. Send the book's `ETag` in `If-Match` to delete
+         *     only the version you loaded.
          */
         delete: operations["delete_book_v1_books__book_id__delete"];
         options?: never;
@@ -418,7 +420,9 @@ export interface paths {
          *
          *     Owner-only. Send `application/merge-patch+json`: a member left out is
          *     unchanged, `description: null` clears it, and `name: null` is a 422.
-         *     Sending `application/json` still works but is deprecated.
+         *     Sending `application/json` still works but is deprecated. Send the
+         *     book's `ETag` in `If-Match` to update only the version you loaded; the
+         *     response carries the new one.
          */
         patch: operations["update_book_v1_books__book_id__patch"];
         trace?: never;
@@ -600,7 +604,8 @@ export interface paths {
          * @description Delete a campaign (owner-only).
          *
          *     Its membership and enabled-book links cascade; the books themselves and
-         *     their owned content are untouched.
+         *     their owned content are untouched. Send the campaign's `ETag` in
+         *     `If-Match` to delete only the version you loaded.
          */
         delete: operations["delete_campaign_v1_campaigns__campaign_id__delete"];
         options?: never;
@@ -611,7 +616,9 @@ export interface paths {
          *
          *     Owner-only. Send `application/merge-patch+json`: a member left out is
          *     unchanged, `description: null` clears it, and `name: null` or a member
-         *     the campaign does not have is a 422.
+         *     the campaign does not have is a 422. Send the campaign's `ETag` in
+         *     `If-Match` to update only the version you loaded; the response carries
+         *     the new one.
          */
         patch: operations["update_campaign_v1_campaigns__campaign_id__patch"];
         trace?: never;
@@ -2675,7 +2682,12 @@ export interface operations {
     update_preferences_v1_account_preferences_patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
+                "If-Match"?: string | null;
+                /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
+                "If-None-Match"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -2688,6 +2700,10 @@ export interface operations {
             /** @description Successful Response */
             200: {
                 headers: {
+                    /** @description The updated representation's entity tag, the same one a GET now returns. */
+                    ETag?: string;
+                    /** @description The target's own path: the body is its updated representation. */
+                    "Content-Location"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2707,6 +2723,15 @@ export interface operations {
             };
             /** @description CSRF token invalid */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An If-Match or If-None-Match condition was false */
+            412: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3241,7 +3266,12 @@ export interface operations {
     delete_book_v1_books__book_id__delete: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
+                "If-Match"?: string | null;
+                /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
+                "If-None-Match"?: string | null;
+            };
             path: {
                 book_id: string;
             };
@@ -3274,6 +3304,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description An If-Match or If-None-Match condition was false */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -3288,7 +3327,12 @@ export interface operations {
     update_book_v1_books__book_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
+                "If-Match"?: string | null;
+                /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
+                "If-None-Match"?: string | null;
+            };
             path: {
                 book_id: string;
             };
@@ -3304,6 +3348,10 @@ export interface operations {
             /** @description Successful Response */
             200: {
                 headers: {
+                    /** @description The updated representation's entity tag, the same one a GET now returns. */
+                    ETag?: string;
+                    /** @description The target's own path: the body is its updated representation. */
+                    "Content-Location"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3321,6 +3369,15 @@ export interface operations {
             };
             /** @description Book not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An If-Match or If-None-Match condition was false */
+            412: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3895,7 +3952,12 @@ export interface operations {
     delete_campaign_v1_campaigns__campaign_id__delete: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
+                "If-Match"?: string | null;
+                /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
+                "If-None-Match"?: string | null;
+            };
             path: {
                 campaign_id: string;
             };
@@ -3928,6 +3990,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description An If-Match or If-None-Match condition was false */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -3942,7 +4013,12 @@ export interface operations {
     update_campaign_v1_campaigns__campaign_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
+                "If-Match"?: string | null;
+                /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
+                "If-None-Match"?: string | null;
+            };
             path: {
                 campaign_id: string;
             };
@@ -3957,6 +4033,10 @@ export interface operations {
             /** @description Successful Response */
             200: {
                 headers: {
+                    /** @description The updated representation's entity tag, the same one a GET now returns. */
+                    ETag?: string;
+                    /** @description The target's own path: the body is its updated representation. */
+                    "Content-Location"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3974,6 +4054,15 @@ export interface operations {
             };
             /** @description Campaign not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An If-Match or If-None-Match condition was false */
+            412: {
                 headers: {
                     [name: string]: unknown;
                 };

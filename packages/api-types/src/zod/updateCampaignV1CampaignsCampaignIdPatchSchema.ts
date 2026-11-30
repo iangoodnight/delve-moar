@@ -13,6 +13,11 @@ export const updateCampaignV1CampaignsCampaignIdPatchPathParamsSchema = z.object
     "campaign_id": z.uuid()
     })
 
+export const updateCampaignV1CampaignsCampaignIdPatchHeaderParamsSchema = z.object({
+    "If-Match": z.string().describe("Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.").nullish(),
+"If-None-Match": z.string().describe("Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.").nullish()
+    }).optional()
+
 /**
  * @description Successful Response
  */
@@ -27,6 +32,11 @@ export const updateCampaignV1CampaignsCampaignIdPatch403Schema = z.lazy(() => er
  * @description Campaign not found
  */
 export const updateCampaignV1CampaignsCampaignIdPatch404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+
+/**
+ * @description An If-Match or If-None-Match condition was false
+ */
+export const updateCampaignV1CampaignsCampaignIdPatch412Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
 
 /**
  * @description Content is not application/merge-patch+json
