@@ -23,6 +23,11 @@ class Spell(Base):
     """
 
     __tablename__ = "spells"
+    __table_args__ = (
+        sa.UniqueConstraint(
+            "slug", "source_namespace", name="uq_spells_slug_namespace"
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         sa.Uuid(native_uuid=True),

@@ -1053,8 +1053,7 @@ export interface components {
             type: string;
             /** Value */
             value: number;
-            /** Condition */
-            condition?: string | null;
+            condition?: components["schemas"]["SrdReference"];
         } & {
             [key: string]: unknown;
         };

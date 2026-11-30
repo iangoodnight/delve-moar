@@ -24,6 +24,11 @@ class Item(Base):
     """
 
     __tablename__ = "items"
+    __table_args__ = (
+        sa.UniqueConstraint(
+            "slug", "source_namespace", name="uq_items_slug_namespace"
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         sa.Uuid(native_uuid=True),

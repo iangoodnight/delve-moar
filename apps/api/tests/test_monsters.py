@@ -371,6 +371,29 @@ class TestGetMonsterEndpoint:
         body = (await monsters_client.get("/v1/monsters/something")).json()
         assert body["challengeRating"] == "1/2"
 
+    async def test_serves_a_condition_armor_class_reference(
+        self, monsters_client: AsyncClient, mock_session: MagicMock
+    ) -> None:
+        """A condition AC entry (Ankheg: AC 11 while prone) serves cleanly."""
+        prone = {
+            "index": "prone",
+            "name": "Prone",
+            "url": "/api/2014/conditions/prone",
+        }
+        content = {
+            **MINIMAL_MONSTER_CONTENT_FIXTURE,
+            "armor_class": [
+                {"type": "natural", "value": 14},
+                {"type": "condition", "value": 11, "condition": prone},
+            ],
+        }
+        mock_session.scalar.return_value = _make_monster(
+            slug="ankheg", content=content
+        )
+        response = await monsters_client.get("/v1/monsters/ankheg")
+        assert response.status_code == 200
+        assert response.json()["content"]["armorClass"][1]["condition"] == prone
+
     async def test_missing_slug_returns_404(
         self, monsters_client: AsyncClient, mock_session: MagicMock
     ) -> None:

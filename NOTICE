@@ -16,6 +16,9 @@ Document.
   Commons Attribution 4.0 International (CC BY 4.0). Full attribution
   and the data-compilation credit (5e-bits/5e-database) are in
   apps/api/scripts/SEED_ATTRIBUTION.md.
+- Vendored SRD data: the JSON under apps/api/data/srd/ is the
+  5e-bits/5e-database compilation, redistributed under its MIT License
+  (reproduced in apps/api/data/srd/README.md).
 
 ## SRD 5.1 attribution
 

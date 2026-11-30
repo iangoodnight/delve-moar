@@ -49,6 +49,19 @@ jobs:
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
+      - name: Load SRD content
+        # Loads the vendored SRD snapshot baked into the image (no network to
+        # the upstream API). Idempotent and transactional: unchanged rows are
+        # left alone, and a failure rolls back and aborts the deploy.
+        run: |
+          flyctl machine run "$IMAGE" \
+            --app delvemoar-api \
+            --restart no \
+            --rm \
+            -- uv run python -m scripts.seed_srd all
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
       - name: Deploy to Fly.io
         working-directory: apps/api
         run: flyctl deploy --config fly.toml --image "$IMAGE" --ha=false

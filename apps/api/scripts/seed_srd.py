@@ -1,17 +1,24 @@
-"""SRD seed script — populates monsters, spells, and items from dnd5eapi.co.
+"""SRD seed -- loads the vendored SRD snapshot into the database, offline.
 
 Usage (from apps/api/):
-    uv run python scripts/seed_srd.py monsters
-    uv run python scripts/seed_srd.py spells
-    uv run python scripts/seed_srd.py items
-    uv run python scripts/seed_srd.py all
+    uv run python -m scripts.seed_srd monsters
+    uv run python -m scripts.seed_srd spells
+    uv run python -m scripts.seed_srd items
+    uv run python -m scripts.seed_srd all
 
-All operations are fully idempotent — safe to re-run after API changes.
+Reads the JSON vendored under ``data/srd/`` (written by ``refresh_srd.py``)
+and upserts it; no network access. Every run is idempotent: rows whose
+content is unchanged are left alone (``updated_at`` included), so the deploy
+pipeline can run this on every release.
+
+All content derivation from the raw source payloads (e.g. lifting the
+magic-item attunement clause out of the description preamble) happens here,
+in pure row builders that are unit-tested against the vendored snapshot.
 
 Attribution
 -----------
-Content: Wizards of the Coast LLC — SRD 5.1 (CC BY 4.0)
-Data:    5e-bits/5e-database — https://github.com/5e-bits/5e-database
+Content: Wizards of the Coast LLC -- SRD 5.1 (CC BY 4.0)
+Data:    5e-bits/5e-database -- https://github.com/5e-bits/5e-database
 See scripts/SEED_ATTRIBUTION.md for full details.
 """
 
@@ -20,12 +27,10 @@ from __future__ import annotations
 import argparse
 import asyncio
 import re
-import sys
-import time
+from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import httpx
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import (
@@ -35,19 +40,13 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from app.config import settings
+from app.constants import SRD_BOOK_SLUG, SRD_NAMESPACE
 from app.models import Item, Monster, Spell
-from app.utils import cr_display
+from scripts.srd_snapshot import SNAPSHOT_DIR, read_snapshot
 
-# ---------------------------------------------------------------------------
-# Constants
-# ---------------------------------------------------------------------------
-
-BASE_URL = "https://www.dnd5eapi.co/api/2014"
-RATE_LIMIT_DELAY = 0.1  # seconds between detail requests — be polite
-SRD_NAMESPACE = "srd-5.1"
-# Stable slug of the system SRD book (ADR 0014). Migration 007 creates the
-# book; this script links freshly-seeded content into it.
-SRD_BOOK_SLUG = "srd-5.1"
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+    from pathlib import Path
 
 SRD_CONTENT_SOURCE: dict[str, str] = {
     "type": "srd",
@@ -58,253 +57,8 @@ SRD_CONTENT_SOURCE: dict[str, str] = {
     "data_provider_url": "https://github.com/5e-bits/5e-database",
 }
 
-# ---------------------------------------------------------------------------
-# DB session factory
-# ---------------------------------------------------------------------------
-
-
-def make_session_factory(database_url: str) -> async_sessionmaker[AsyncSession]:
-    """Create a SQLAlchemy async session factory for the given database URL.
-
-    Args:
-        database_url: The database connection URL.
-
-    Returns:
-        An async_sessionmaker that can be used to create AsyncSession instances.
-
-    Note:
-        The session factory is configured with expire_on_commit=False to prevent
-        automatic expiration of objects after commit, which is often desirable
-        in scripts that perform batch operations.
-
-    Usage:
-        session_factory = make_session_factory(settings.database_url)
-        async with session_factory() as session:
-            # Use session to interact with the database
-            ...
-    """
-    engine = create_async_engine(database_url, echo=False)
-    return async_sessionmaker(engine, expire_on_commit=False)
-
-
-# ---------------------------------------------------------------------------
-# HTTP helpers
-# ---------------------------------------------------------------------------
-
-
-async def fetch_index(
-    client: httpx.AsyncClient, path: str
-) -> list[dict[str, Any]]:
-    """Fetch a full index listing, handling the {count, results} envelope.
-
-    Args:
-        client: An instance of httpx.AsyncClient to use for the request.
-        path: The relative API path to fetch (e.g., "/monsters", "/spells").
-
-    Returns:
-        A list of result entries extracted from the API response.
-
-    Note:
-        The API response is expected to be a JSON object containing a "results"
-        field, which is a list of entries. This function extracts and returns
-        that list directly.
-
-    Usage:
-        async with httpx.AsyncClient() as client:
-            monsters = await fetch_index(client, "/monsters")
-            spells = await fetch_index(client, "/spells")
-    """
-    resp = await client.get(f"{BASE_URL}{path}")
-    resp.raise_for_status()
-    data: dict[str, Any] = resp.json()
-    return list(data["results"])
-
-
-async def fetch_detail(client: httpx.AsyncClient, url: str) -> dict[str, Any]:
-    """Fetch a single resource detail by its relative URL.
-
-    Args:
-        client: An instance of httpx.AsyncClient to use for the request.
-        url: The relative URL of the resource to fetch (e.g., "/monsters/1").
-
-    Returns:
-        A dictionary containing the detailed data of the resource.
-
-    Note:
-        The URL should be a relative path as provided in the index results. This
-        function constructs the full URL by prefixing it with the base API URL
-        and then performs the GET request to retrieve the resource details.
-
-    Usage:
-        async with httpx.AsyncClient() as client:
-            detail = await fetch_detail(client, "/monsters/1")
-    """
-    resp = await client.get(f"https://www.dnd5eapi.co{url}")
-    resp.raise_for_status()
-    result: dict[str, Any] = resp.json()
-    return result
-
-
-# ---------------------------------------------------------------------------
-# Seed: monsters
-# ---------------------------------------------------------------------------
-
-
-async def seed_monsters(
-    session_factory: async_sessionmaker[AsyncSession],
-) -> None:
-    """Seed monsters from the SRD API.
-
-    This function performs the following steps:
-        1. Fetches the monster index from the API to get a list of all monsters.
-        2. Iterates through each monster entry in the index, fetching detailed
-           entries for each monster and preparing rows for database insertion.
-        3. Upserts the monster data into the database, ensuring that existing
-           entries are updated rather than duplicated.
-
-    Args:
-        session_factory: An async_sessionmaker for creating database sessions.
-
-    Returns:
-        None
-
-    Usage:
-        session_factory = make_session_factory(settings.database_url)
-        asyncio.run(seed_monsters(session_factory))
-    """
-    print("→ Fetching monster index…")
-    async with httpx.AsyncClient(timeout=30) as client:
-        index = await fetch_index(client, "/monsters")
-        total = len(index)
-        print(f"  Found {total} monsters.")
-
-        rows: list[dict[str, Any]] = []
-        for i, entry in enumerate(index, 1):
-            detail = await fetch_detail(client, entry["url"])
-            cr_raw: float = detail.get("challenge_rating", 0)
-            rows.append(
-                {
-                    "slug": detail["index"],
-                    "source_namespace": SRD_NAMESPACE,
-                    "name": detail["name"],
-                    "monster_type": detail.get("type"),
-                    "challenge_rating": Decimal(str(cr_raw)).quantize(
-                        Decimal("0.001")
-                    ),
-                    "content": detail,
-                    "content_source": SRD_CONTENT_SOURCE,
-                }
-            )
-            cr_str = cr_display(cr_raw)
-            print(
-                f"\r  Fetching {i}/{total} — {detail['name']} (CR {cr_str})"
-                "\033[K",
-                end="",
-                flush=True,
-            )
-            if i < total:
-                time.sleep(RATE_LIMIT_DELAY)
-
-    print()  # newline after progress line
-
-    print("→ Upserting monsters…")
-    async with session_factory() as session:
-        stmt = pg_insert(Monster).values(rows)
-        stmt = stmt.on_conflict_do_update(
-            index_elements=["slug", "source_namespace"],
-            set_={
-                "name": stmt.excluded.name,
-                "monster_type": stmt.excluded.monster_type,
-                "challenge_rating": stmt.excluded.challenge_rating,
-                "content": stmt.excluded.content,
-                "content_source": stmt.excluded.content_source,
-                "updated_at": sa.text("NOW()"),
-            },
-        )
-        await session.execute(stmt)
-        await session.commit()
-
-    print(f"✓ {total} monsters upserted.")
-    _print_attribution()
-
-
-# ---------------------------------------------------------------------------
-# Seed: spells
-# ---------------------------------------------------------------------------
-
-
-async def seed_spells(
-    session_factory: async_sessionmaker[AsyncSession],
-) -> None:
-    """Seed spells from the SRD API.
-
-    This function performs the following steps:
-        1. Fetches the spell index from the API to get a list of all spells.
-        2. Iterates through each spell entry in the index, fetching detailed
-           entries for each spell and preparing rows for database insertion.
-        3. Upserts the spell data into the database, ensuring that existing
-           entries are updated rather than duplicated.
-
-    Args:
-        session_factory: An async_sessionmaker for creating database sessions.
-
-    Returns:
-        None
-
-    Usage:
-        session_factory = make_session_factory(settings.database_url)
-        asyncio.run(seed_spells(session_factory))
-    """
-    print("→ Fetching spell index…")
-    async with httpx.AsyncClient(timeout=30) as client:
-        index = await fetch_index(client, "/spells")
-        total = len(index)
-        print(f"  Found {total} spells.")
-
-        rows: list[dict[str, Any]] = []
-        for i, entry in enumerate(index, 1):
-            detail = await fetch_detail(client, entry["url"])
-            rows.append(
-                {
-                    "slug": detail["index"],
-                    "source_namespace": SRD_NAMESPACE,
-                    "name": detail["name"],
-                    "level": detail["level"],
-                    "school": detail["school"]["index"],
-                    "content": detail,
-                    "content_source": SRD_CONTENT_SOURCE,
-                }
-            )
-            print(
-                f"\r  Fetching {i}/{total} — {detail['name']}\033[K",
-                end="",
-                flush=True,
-            )
-            if i < total:
-                time.sleep(RATE_LIMIT_DELAY)
-
-    print()  # newline after progress line
-
-    print("→ Upserting spells…")
-    async with session_factory() as session:
-        stmt = pg_insert(Spell).values(rows)
-        stmt = stmt.on_conflict_do_update(
-            index_elements=["slug", "source_namespace"],
-            set_={
-                "name": stmt.excluded.name,
-                "level": stmt.excluded.level,
-                "school": stmt.excluded.school,
-                "content": stmt.excluded.content,
-                "content_source": stmt.excluded.content_source,
-                "updated_at": sa.text("NOW()"),
-            },
-        )
-        await session.execute(stmt)
-        await session.commit()
-
-    print(f"✓ {total} spells upserted.")
-    _print_attribution()
-
+Row = dict[str, Any]
+CatalogModel = type[Monster] | type[Spell] | type[Item]
 
 # ---------------------------------------------------------------------------
 # Magic-item metadata preamble parsing
@@ -363,190 +117,228 @@ def parse_magic_item_preamble(
 
 
 # ---------------------------------------------------------------------------
-# Seed: items
+# Row builders -- pure: one raw source payload in, one table row out
 # ---------------------------------------------------------------------------
 
 
-async def seed_items(
-    session_factory: async_sessionmaker[AsyncSession],
-) -> None:
-    """Seed items from the SRD API.
-
-    This function calls both `seed_equipment` and `seed_magic_items` to perform
-    the seeding of equipment and magic items, respectively. For our purposes
-    these are both considered "items" and will be stored in the same database
-    table.
-
-    Args:
-        session_factory: An async_sessionmaker for creating database sessions.
-
-    Returns:
-        None
-
-    Usage:
-        session_factory = make_session_factory(settings.database_url)
-        asyncio.run(seed_items(session_factory))
-    """
-    print("→ Seeding equipment items…")
-    await seed_equipment(session_factory)
-    print("→ Seeding magic items…")
-    await seed_magic_items(session_factory)
-    print("✓ All items upserted.")
+def _base_row(record: dict[str, Any], content: dict[str, Any]) -> Row:
+    return {
+        "slug": record["index"],
+        "source_namespace": SRD_NAMESPACE,
+        "name": record["name"],
+        "content": content,
+        "content_source": SRD_CONTENT_SOURCE,
+    }
 
 
-async def seed_equipment(
-    session_factory: async_sessionmaker[AsyncSession],
-) -> None:
-    """Seed equipment from the SRD API.
-
-    This function performs the following steps:
-        1. Fetches the equipment index from the API to get a list of all
-           equipment items.
-        2. Iterates through each equipment entry in the index, fetching detailed
-           entries for each item and preparing rows for database insertion.
-        3. Upserts the equipment data into the database, ensuring that existing
-           entries are updated rather than duplicated.
+def monster_row(record: dict[str, Any]) -> Row:
+    """Build a ``monsters`` row from a raw SRD monster payload.
 
     Args:
-        session_factory: An async_sessionmaker for creating database sessions.
+        record: The raw monster payload.
 
     Returns:
-        None
-
-    Usage:
-        session_factory = make_session_factory(settings.database_url)
-        asyncio.run(seed_equipment(session_factory))
+        The row, with type and challenge rating promoted to columns.
     """
-    print("→ Fetching equipment index…")
-    async with httpx.AsyncClient(timeout=30) as client:
-        index = await fetch_index(client, "/equipment")
-        total = len(index)
-        print(f"  Found {total} equipment items.")
-
-        rows: list[dict[str, Any]] = []
-        for i, entry in enumerate(index, 1):
-            detail = await fetch_detail(client, entry["url"])
-            rows.append(
-                {
-                    "slug": detail["index"],
-                    "source_namespace": SRD_NAMESPACE,
-                    "name": detail["name"],
-                    "item_category": detail["equipment_category"]["index"],
-                    "rarity": None,  # only applies to magic items
-                    "content": detail,
-                    "content_source": SRD_CONTENT_SOURCE,
-                }
-            )
-            print(
-                f"\r  Fetching {i}/{total} — {detail['name']}\033[K",
-                end="",
-                flush=True,
-            )
-            if i < total:
-                time.sleep(RATE_LIMIT_DELAY)
-
-        print()  # newline after progress line
-
-        print("→ Upserting equipment…")
-        async with session_factory() as session:
-            stmt = pg_insert(Item).values(rows)
-            stmt = stmt.on_conflict_do_update(
-                index_elements=["slug", "source_namespace"],
-                set_={
-                    "name": stmt.excluded.name,
-                    "item_category": stmt.excluded.item_category,
-                    "rarity": stmt.excluded.rarity,
-                    "content": stmt.excluded.content,
-                    "content_source": stmt.excluded.content_source,
-                    "updated_at": sa.text("NOW()"),
-                },
-            )
-            await session.execute(stmt)
-            await session.commit()
-
-        print(f"✓ {total} equipment items upserted.")
-        _print_attribution()
+    cr_raw = record.get("challenge_rating", 0)
+    return {
+        **_base_row(record, record),
+        "monster_type": record.get("type"),
+        "challenge_rating": Decimal(str(cr_raw)).quantize(Decimal("0.001")),
+    }
 
 
-async def seed_magic_items(
-    session_factory: async_sessionmaker[AsyncSession],
-) -> None:
-    """Seed magic items from the SRD API.
-
-    This function performs the following steps:
-        1. Fetches the magic item index from the API to get a list of all
-           magic items.
-        2. Iterates through each magic item entry in the index, fetching
-           detailed entries for each item and preparing rows for database
-           insertion.
-        3. Upserts the magic item data into the database, ensuring that existing
-           entries are updated rather than duplicated.
+def spell_row(record: dict[str, Any]) -> Row:
+    """Build a ``spells`` row from a raw SRD spell payload.
 
     Args:
-        session_factory: An async_sessionmaker for creating database sessions.
+        record: The raw spell payload.
 
     Returns:
-        None
-
-    Usage:
-        session_factory = make_session_factory(settings.database_url)
-        asyncio.run(seed_magic_items(session_factory))
+        The row, with level and school promoted to columns.
     """
-    print("→ Fetching magic item index…")
-    async with httpx.AsyncClient(timeout=30) as client:
-        index = await fetch_index(client, "/magic-items")
-        total = len(index)
-        print(f"  Found {total} magic items.")
+    return {
+        **_base_row(record, record),
+        "level": record["level"],
+        "school": record["school"]["index"],
+    }
 
-        rows: list[dict[str, Any]] = []
-        for i, entry in enumerate(index, 1):
-            detail = await fetch_detail(client, entry["url"])
-            raw_desc = detail.get("desc")
-            if raw_desc:
-                attunement, description = parse_magic_item_preamble(raw_desc)
-                detail["desc"] = description
-                if attunement is not None:
-                    detail["requires_attunement"] = attunement
-            rows.append(
-                {
-                    "slug": detail["index"],
-                    "source_namespace": SRD_NAMESPACE,
-                    "name": detail["name"],
-                    "item_category": detail["equipment_category"]["index"],
-                    "rarity": detail["rarity"]["name"].lower(),
-                    "content": detail,
-                    "content_source": SRD_CONTENT_SOURCE,
-                }
-            )
-            print(
-                f"\r  Fetching {i}/{total} — {detail['name']}\033[K",
-                end="",
-                flush=True,
-            )
-            if i < total:
-                time.sleep(RATE_LIMIT_DELAY)
 
-        print()  # newline after progress line
+def equipment_row(record: dict[str, Any]) -> Row:
+    """Build an ``items`` row from a raw SRD equipment payload.
 
-        print("→ Upserting magic items…")
-        async with session_factory() as session:
-            stmt = pg_insert(Item).values(rows)
-            stmt = stmt.on_conflict_do_update(
-                index_elements=["slug", "source_namespace"],
-                set_={
-                    "name": stmt.excluded.name,
-                    "item_category": stmt.excluded.item_category,
-                    "rarity": stmt.excluded.rarity,
-                    "content": stmt.excluded.content,
-                    "content_source": stmt.excluded.content_source,
-                    "updated_at": sa.text("NOW()"),
-                },
-            )
-            await session.execute(stmt)
-            await session.commit()
+    Args:
+        record: The raw equipment payload.
 
-        print(f"✓ {total} magic items upserted.")
-        _print_attribution()
+    Returns:
+        The row. Equipment carries no rarity (that is a magic-item field).
+    """
+    return {
+        **_base_row(record, record),
+        "item_category": record["equipment_category"]["index"],
+        "rarity": None,
+    }
+
+
+def magic_item_row(record: dict[str, Any]) -> Row:
+    """Build an ``items`` row from a raw SRD magic-item payload.
+
+    Lifts the attunement clause out of the description preamble into
+    ``content.requires_attunement`` and drops the redundant preamble line
+    (see ``parse_magic_item_preamble``). The input is not mutated.
+
+    Args:
+        record: The raw magic-item payload.
+
+    Returns:
+        The row, with category and lower-cased rarity promoted to columns.
+    """
+    content = dict(record)
+    raw_desc = record.get("desc")
+    if raw_desc:
+        attunement, description = parse_magic_item_preamble(raw_desc)
+        content["desc"] = description
+        if attunement is not None:
+            content["requires_attunement"] = attunement
+    return {
+        **_base_row(record, content),
+        "item_category": record["equipment_category"]["index"],
+        "rarity": record["rarity"]["name"].lower(),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Upsert
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class LoadResult:
+    """Row counts from loading one snapshot resource."""
+
+    resource: str
+    total: int
+    inserted: int
+    updated: int
+
+    @property
+    def unchanged(self) -> int:
+        """Rows already present with identical content."""
+        return self.total - self.inserted - self.updated
+
+
+@dataclass(frozen=True)
+class SnapshotSource:
+    """How one vendored resource maps onto a catalog table."""
+
+    resource: str
+    model: CatalogModel
+    build_row: Callable[[dict[str, Any]], Row]
+    columns: tuple[str, ...]
+
+
+_ITEM_COLUMNS = ("name", "item_category", "rarity", "content", "content_source")
+
+SOURCES: dict[str, SnapshotSource] = {
+    "monsters": SnapshotSource(
+        "monsters",
+        Monster,
+        monster_row,
+        (
+            "name",
+            "monster_type",
+            "challenge_rating",
+            "content",
+            "content_source",
+        ),
+    ),
+    "spells": SnapshotSource(
+        "spells",
+        Spell,
+        spell_row,
+        ("name", "level", "school", "content", "content_source"),
+    ),
+    "equipment": SnapshotSource(
+        "equipment", Item, equipment_row, _ITEM_COLUMNS
+    ),
+    "magic-items": SnapshotSource(
+        "magic-items", Item, magic_item_row, _ITEM_COLUMNS
+    ),
+}
+
+# CLI targets -> vendored resources. "items" spans both item sources.
+TARGETS: dict[str, tuple[str, ...]] = {
+    "monsters": ("monsters",),
+    "spells": ("spells",),
+    "items": ("equipment", "magic-items"),
+}
+
+
+async def upsert_rows(
+    session: AsyncSession,
+    model: CatalogModel,
+    rows: Sequence[Row],
+    columns: Sequence[str],
+) -> tuple[int, int]:
+    """Insert new rows and update changed ones, leaving the rest untouched.
+
+    Conflicts on the ``(slug, source_namespace)`` key update ``columns`` only
+    when at least one of them differs, so an unchanged row keeps its
+    ``updated_at``. ``xmax = 0`` in ``RETURNING`` is true for a freshly
+    inserted row and false for an updated one; skipped rows return nothing.
+
+    Args:
+        session: The session to execute in. Not committed here.
+        model: The catalog ORM model to write.
+        rows: Row dicts from a row builder.
+        columns: The mutable columns to compare and update.
+
+    Returns:
+        An ``(inserted, updated)`` count tuple.
+    """
+    if not rows:
+        return 0, 0
+    insert = pg_insert(model).values(list(rows))
+    changed = sa.or_(
+        *(
+            getattr(model, col).is_distinct_from(insert.excluded[col])
+            for col in columns
+        )
+    )
+    upsert: sa.Executable = insert.on_conflict_do_update(
+        index_elements=["slug", "source_namespace"],
+        set_={
+            **{col: insert.excluded[col] for col in columns},
+            "updated_at": sa.func.now(),
+        },
+        where=changed,
+    ).returning(sa.literal_column("xmax = 0").label("inserted"))
+    flags = (await session.execute(upsert)).scalars().all()
+    inserted = sum(1 for flag in flags if flag)
+    return inserted, len(flags) - inserted
+
+
+async def load_resource(
+    session: AsyncSession,
+    resource: str,
+    directory: Path = SNAPSHOT_DIR,
+) -> LoadResult:
+    """Load one vendored resource into its catalog table.
+
+    Args:
+        session: The session to execute in. Not committed here.
+        resource: A vendored resource name (a ``SOURCES`` key).
+        directory: The edition snapshot directory.
+
+    Returns:
+        The load's row counts.
+    """
+    source = SOURCES[resource]
+    rows = [source.build_row(r) for r in read_snapshot(resource, directory)]
+    inserted, updated = await upsert_rows(
+        session, source.model, rows, source.columns
+    )
+    return LoadResult(resource, len(rows), inserted, updated)
 
 
 # ---------------------------------------------------------------------------
@@ -560,74 +352,49 @@ _SRD_BOOK_JOINS = (
 )
 
 
-async def link_srd_book(
-    session_factory: async_sessionmaker[AsyncSession],
-) -> None:
+async def link_srd_book(session: AsyncSession) -> None:
     """Ensure the system SRD book exists and holds all SRD content.
 
     Idempotent: the book is created once (matching migration 007), then any
-    SRD content not already in it is added. Run after seeding so a fresh
+    SRD content not already in it is added. Run after loading so a fresh
     database -- where 007 created an empty book before content existed --
     ends up with the catalog linked.
 
     Args:
-        session_factory: An async_sessionmaker for creating database sessions.
-
-    Returns:
-        None
+        session: The session to execute in. Not committed here.
     """
-    print("→ Linking SRD content into the SRD book…")
-    async with session_factory() as session:
+    book_id = await session.scalar(
+        sa.text("SELECT id FROM books WHERE slug = :slug").bindparams(
+            slug=SRD_BOOK_SLUG
+        )
+    )
+    if book_id is None:
         book_id = await session.scalar(
-            sa.text("SELECT id FROM books WHERE slug = :slug").bindparams(
-                slug=SRD_BOOK_SLUG
+            sa.text(
+                "INSERT INTO books "
+                "(name, slug, description, is_public, is_system) "
+                "VALUES (:name, :slug, :description, true, true) "
+                "RETURNING id"
+            ).bindparams(
+                name="SRD 5.1",
+                slug=SRD_BOOK_SLUG,
+                description=(
+                    "The System Reference Document 5.1 catalog "
+                    "(CC BY 4.0). Read-only."
+                ),
             )
         )
-        if book_id is None:
-            book_id = await session.scalar(
-                sa.text(
-                    "INSERT INTO books "
-                    "(name, slug, description, is_public, is_system) "
-                    "VALUES (:name, :slug, :description, true, true) "
-                    "RETURNING id"
-                ).bindparams(
-                    name="SRD 5.1",
-                    slug=SRD_BOOK_SLUG,
-                    description=(
-                        "The System Reference Document 5.1 catalog "
-                        "(CC BY 4.0). Read-only."
-                    ),
-                )
-            )
-        # Table and column names come from the _SRD_BOOK_JOINS constant.
-        for join_table, content_table, fk_col in _SRD_BOOK_JOINS:
-            await session.execute(
-                sa.text(
-                    f"INSERT INTO {join_table} (book_id, {fk_col}) "  # noqa: S608
-                    "SELECT :book_id, c.id "
-                    f"FROM {content_table} c "
-                    "WHERE c.source_namespace = :namespace "
-                    "ON CONFLICT DO NOTHING"
-                ).bindparams(book_id=book_id, namespace=SRD_NAMESPACE)
-            )
-        await session.commit()
-    print("✓ SRD book linked.")
-
-
-# ---------------------------------------------------------------------------
-# Attribution notice
-# ---------------------------------------------------------------------------
-
-
-def _print_attribution() -> None:
-    print()
-    print("  Attribution:")
-    print("  • Content: Wizards of the Coast LLC — SRD 5.1 (CC BY 4.0)")
-    print("    https://creativecommons.org/licenses/by/4.0/")
-    print("  • Data:    5e-bits/5e-database")
-    print("    https://github.com/5e-bits/5e-database")
-    print("  See scripts/SEED_ATTRIBUTION.md for full details.")
-    print()
+    # Table and column names come from the _SRD_BOOK_JOINS constant.
+    for join_table, content_table, fk_col in _SRD_BOOK_JOINS:
+        await session.execute(
+            sa.text(
+                f"INSERT INTO {join_table} (book_id, {fk_col}) "  # noqa: S608
+                "SELECT :book_id, c.id "
+                f"FROM {content_table} c "
+                "WHERE c.source_namespace = :namespace "
+                "ON CONFLICT DO NOTHING"
+            ).bindparams(book_id=book_id, namespace=SRD_NAMESPACE)
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -635,56 +402,81 @@ def _print_attribution() -> None:
 # ---------------------------------------------------------------------------
 
 
-async def main(targets: list[str]) -> None:
-    """Main entry point for the seed script.
+async def seed(
+    session: AsyncSession,
+    targets: Sequence[str],
+    directory: Path = SNAPSHOT_DIR,
+) -> list[LoadResult]:
+    """Load the targeted resources and keep the SRD book in sync.
 
     Args:
-        targets: A list of strings indicating which data to seed. Valid values
-                 are "monsters", "spells", "items", or "all".
+        session: The session to execute in. Not committed here, so the
+            caller decides the transaction boundary.
+        targets: CLI targets (``TARGETS`` keys).
+        directory: The edition snapshot directory.
 
     Returns:
-        None
-
-    Usage:
-        asyncio.run(main(["monsters", "spells"]))
-        asyncio.run(main(["all"]))
+        One ``LoadResult`` per vendored resource loaded.
     """
-    session_factory = make_session_factory(settings.database_url)
+    results = [
+        await load_resource(session, resource, directory)
+        for target in targets
+        for resource in TARGETS[target]
+    ]
+    await link_srd_book(session)
+    return results
 
-    for target in targets:
-        if target == "monsters":
-            await seed_monsters(session_factory)
-        elif target == "spells":
-            await seed_spells(session_factory)
-        elif target == "items":
-            await seed_items(session_factory)
-        else:
-            print(
-                f"✗ Unknown target: {target!r}. "
-                "Currently supports: monsters, spells, items",
-                file=sys.stderr,
-            )
-            sys.exit(1)
 
-    # Keep the SRD book in sync with whatever content now exists.
-    await link_srd_book(session_factory)
+def _print_attribution() -> None:
+    print()
+    print("  Attribution:")
+    print("  - Content: Wizards of the Coast LLC -- SRD 5.1 (CC BY 4.0)")
+    print("    https://creativecommons.org/licenses/by/4.0/")
+    print("  - Data:    5e-bits/5e-database")
+    print("    https://github.com/5e-bits/5e-database")
+    print("  See scripts/SEED_ATTRIBUTION.md for full details.")
+    print()
+
+
+async def main(targets: Sequence[str]) -> None:
+    """Seed the configured database from the vendored snapshot.
+
+    Every target loads in one transaction, so a failed run leaves the
+    catalog exactly as it was.
+
+    Args:
+        targets: CLI targets (``TARGETS`` keys).
+    """
+    engine = create_async_engine(settings.database_url)
+    try:
+        async with async_sessionmaker(
+            engine, expire_on_commit=False
+        )() as session:
+            results = await seed(session, targets)
+            await session.commit()
+    finally:
+        await engine.dispose()
+
+    for r in results:
+        print(
+            f"-> {r.resource}: {r.total} records "
+            f"({r.inserted} inserted, {r.updated} updated, "
+            f"{r.unchanged} unchanged)"
+        )
+    print("-> SRD book linked.")
+    _print_attribution()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Seed SRD data from dnd5eapi.co."
+        description="Load the vendored SRD snapshot into the database."
     )
     parser.add_argument(
         "targets",
         nargs="+",
-        choices=["monsters", "spells", "items", "all"],
+        choices=[*TARGETS, "all"],
         help="Which data to seed. 'all' seeds everything.",
     )
     args = parser.parse_args()
-
-    targets: list[str] = (
-        ["monsters", "spells", "items"]
-        if "all" in args.targets
-        else args.targets
-    )
-    asyncio.run(main(targets))
+    selected = list(TARGETS) if "all" in args.targets else args.targets
+    asyncio.run(main(selected))

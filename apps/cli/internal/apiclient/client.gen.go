@@ -157,7 +157,8 @@ type ArmorClass struct {
 
 // ArmorClassEntry One element of the AC array (monsters carry multiple AC sources).
 type ArmorClassEntry struct {
-	Condition            *string                `json:"condition,omitempty"`
+	// Condition An SRD reference link.
+	Condition            *SrdReference          `json:"condition,omitempty"`
 	Type                 string                 `json:"type"`
 	Value                int                    `json:"value"`
 	AdditionalProperties map[string]interface{} `json:"-"`

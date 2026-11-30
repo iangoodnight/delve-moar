@@ -37,6 +37,10 @@ COPY alembic/ ./alembic/
 # inside the deployed container via `fly ssh`, instead of from a local tunnel.
 COPY scripts/ ./scripts/
 
+# The vendored SRD snapshot the seed loads. The CD workflow runs the seed from
+# this image after migrations, so content changes ship with the release.
+COPY data/ ./data/
+
 EXPOSE 8000
 
 # In docker-compose dev mode the app/ directory is volume-mounted over this
