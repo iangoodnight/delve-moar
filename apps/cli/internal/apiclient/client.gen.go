@@ -649,6 +649,12 @@ type CampaignInviteSummary struct {
 	Invitee Author `json:"invitee"`
 }
 
+// CampaignMemberCreate Payload to join a campaign: the pending invite addressed to you.
+type CampaignMemberCreate struct {
+	// InviteId The invite to accept.
+	InviteId openapi_types.UUID `json:"inviteId"`
+}
+
 // CampaignMemberSummary A member of a campaign, as shown in the roster.
 type CampaignMemberSummary struct {
 	// JoinedAt When the member joined (accepted their invite).
@@ -1626,6 +1632,9 @@ type UpdateCampaignV1CampaignsCampaignIdPatchJSONRequestBody = CampaignUpdate
 
 // InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody defines body for InviteMemberV1CampaignsCampaignIdInvitesPost for application/json ContentType.
 type InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody = CampaignInviteCreate
+
+// JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody defines body for JoinCampaignV1CampaignsCampaignIdMembersPost for application/json ContentType.
+type JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody = CampaignMemberCreate
 
 // Getter for additional properties for ActionEntry. Returns the specified
 // element and whether it was found
@@ -3967,14 +3976,11 @@ type ClientInterface interface {
 	// ListMyInvitesV1CampaignInvitesGet request
 	ListMyInvitesV1CampaignInvitesGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// DeleteInviteV1CampaignInvitesInviteIdDelete request
+	DeleteInviteV1CampaignInvitesInviteIdDelete(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetInviteV1CampaignInvitesInviteIdGet request
 	GetInviteV1CampaignInvitesInviteIdGet(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// AcceptInviteV1CampaignInvitesInviteIdAcceptPost request
-	AcceptInviteV1CampaignInvitesInviteIdAcceptPost(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeclineInviteV1CampaignInvitesInviteIdDeclinePost request
-	DeclineInviteV1CampaignInvitesInviteIdDeclinePost(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListCampaignsV1CampaignsGet request
 	ListCampaignsV1CampaignsGet(ctx context.Context, params *ListCampaignsV1CampaignsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4012,14 +4018,19 @@ type ClientInterface interface {
 
 	InviteMemberV1CampaignsCampaignIdInvitesPost(ctx context.Context, campaignId openapi_types.UUID, body InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDelete request
-	RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDelete(ctx context.Context, campaignId openapi_types.UUID, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// ListMembersV1CampaignsCampaignIdMembersGet request
 	ListMembersV1CampaignsCampaignIdMembersGet(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// JoinCampaignV1CampaignsCampaignIdMembersPostWithBody request with any body
+	JoinCampaignV1CampaignsCampaignIdMembersPostWithBody(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	JoinCampaignV1CampaignsCampaignIdMembersPost(ctx context.Context, campaignId openapi_types.UUID, body JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RemoveMemberV1CampaignsCampaignIdMembersHandleDelete request
 	RemoveMemberV1CampaignsCampaignIdMembersHandleDelete(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMemberV1CampaignsCampaignIdMembersHandleGet request
+	GetMemberV1CampaignsCampaignIdMembersHandleGet(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListItemsV1ItemsGet request
 	ListItemsV1ItemsGet(ctx context.Context, params *ListItemsV1ItemsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4556,32 +4567,20 @@ func (c *Client) ListMyInvitesV1CampaignInvitesGet(ctx context.Context, reqEdito
 	return c.Client.Do(req)
 }
 
+func (c *Client) DeleteInviteV1CampaignInvitesInviteIdDelete(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteInviteV1CampaignInvitesInviteIdDeleteRequest(c.Server, inviteId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) GetInviteV1CampaignInvitesInviteIdGet(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetInviteV1CampaignInvitesInviteIdGetRequest(c.Server, inviteId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) AcceptInviteV1CampaignInvitesInviteIdAcceptPost(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewAcceptInviteV1CampaignInvitesInviteIdAcceptPostRequest(c.Server, inviteId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DeclineInviteV1CampaignInvitesInviteIdDeclinePost(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeclineInviteV1CampaignInvitesInviteIdDeclinePostRequest(c.Server, inviteId)
 	if err != nil {
 		return nil, err
 	}
@@ -4748,18 +4747,6 @@ func (c *Client) InviteMemberV1CampaignsCampaignIdInvitesPost(ctx context.Contex
 	return c.Client.Do(req)
 }
 
-func (c *Client) RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDelete(ctx context.Context, campaignId openapi_types.UUID, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewRevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteRequest(c.Server, campaignId, inviteId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 func (c *Client) ListMembersV1CampaignsCampaignIdMembersGet(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListMembersV1CampaignsCampaignIdMembersGetRequest(c.Server, campaignId)
 	if err != nil {
@@ -4772,8 +4759,44 @@ func (c *Client) ListMembersV1CampaignsCampaignIdMembersGet(ctx context.Context,
 	return c.Client.Do(req)
 }
 
+func (c *Client) JoinCampaignV1CampaignsCampaignIdMembersPostWithBody(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewJoinCampaignV1CampaignsCampaignIdMembersPostRequestWithBody(c.Server, campaignId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) JoinCampaignV1CampaignsCampaignIdMembersPost(ctx context.Context, campaignId openapi_types.UUID, body JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewJoinCampaignV1CampaignsCampaignIdMembersPostRequest(c.Server, campaignId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) RemoveMemberV1CampaignsCampaignIdMembersHandleDelete(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRemoveMemberV1CampaignsCampaignIdMembersHandleDeleteRequest(c.Server, campaignId, handle)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetMemberV1CampaignsCampaignIdMembersHandleGet(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMemberV1CampaignsCampaignIdMembersHandleGetRequest(c.Server, campaignId, handle)
 	if err != nil {
 		return nil, err
 	}
@@ -6293,6 +6316,40 @@ func NewListMyInvitesV1CampaignInvitesGetRequest(server string) (*http.Request, 
 	return req, nil
 }
 
+// NewDeleteInviteV1CampaignInvitesInviteIdDeleteRequest generates requests for DeleteInviteV1CampaignInvitesInviteIdDelete
+func NewDeleteInviteV1CampaignInvitesInviteIdDeleteRequest(server string, inviteId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "invite_id", inviteId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaign-invites/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetInviteV1CampaignInvitesInviteIdGetRequest generates requests for GetInviteV1CampaignInvitesInviteIdGet
 func NewGetInviteV1CampaignInvitesInviteIdGetRequest(server string, inviteId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -6320,74 +6377,6 @@ func NewGetInviteV1CampaignInvitesInviteIdGetRequest(server string, inviteId ope
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewAcceptInviteV1CampaignInvitesInviteIdAcceptPostRequest generates requests for AcceptInviteV1CampaignInvitesInviteIdAcceptPost
-func NewAcceptInviteV1CampaignInvitesInviteIdAcceptPostRequest(server string, inviteId openapi_types.UUID) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "invite_id", inviteId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/campaign-invites/%s/accept", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDeclineInviteV1CampaignInvitesInviteIdDeclinePostRequest generates requests for DeclineInviteV1CampaignInvitesInviteIdDeclinePost
-func NewDeclineInviteV1CampaignInvitesInviteIdDeclinePostRequest(server string, inviteId openapi_types.UUID) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "invite_id", inviteId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/campaign-invites/%s/decline", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -6914,47 +6903,6 @@ func NewInviteMemberV1CampaignsCampaignIdInvitesPostRequestWithBody(server strin
 	return req, nil
 }
 
-// NewRevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteRequest generates requests for RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDelete
-func NewRevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteRequest(server string, campaignId openapi_types.UUID, inviteId openapi_types.UUID) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "invite_id", inviteId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/campaigns/%s/invites/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewListMembersV1CampaignsCampaignIdMembersGetRequest generates requests for ListMembersV1CampaignsCampaignIdMembersGet
 func NewListMembersV1CampaignsCampaignIdMembersGetRequest(server string, campaignId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -6985,6 +6933,53 @@ func NewListMembersV1CampaignsCampaignIdMembersGetRequest(server string, campaig
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewJoinCampaignV1CampaignsCampaignIdMembersPostRequest calls the generic JoinCampaignV1CampaignsCampaignIdMembersPost builder with application/json body
+func NewJoinCampaignV1CampaignsCampaignIdMembersPostRequest(server string, campaignId openapi_types.UUID, body JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewJoinCampaignV1CampaignsCampaignIdMembersPostRequestWithBody(server, campaignId, "application/json", bodyReader)
+}
+
+// NewJoinCampaignV1CampaignsCampaignIdMembersPostRequestWithBody generates requests for JoinCampaignV1CampaignsCampaignIdMembersPost with any type of body
+func NewJoinCampaignV1CampaignsCampaignIdMembersPostRequestWithBody(server string, campaignId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/members", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -7023,6 +7018,47 @@ func NewRemoveMemberV1CampaignsCampaignIdMembersHandleDeleteRequest(server strin
 	}
 
 	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetMemberV1CampaignsCampaignIdMembersHandleGetRequest generates requests for GetMemberV1CampaignsCampaignIdMembersHandleGet
+func NewGetMemberV1CampaignsCampaignIdMembersHandleGetRequest(server string, campaignId openapi_types.UUID, handle string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "handle", handle, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/members/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -8017,14 +8053,11 @@ type ClientWithResponsesInterface interface {
 	// ListMyInvitesV1CampaignInvitesGetWithResponse request
 	ListMyInvitesV1CampaignInvitesGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListMyInvitesV1CampaignInvitesGetResponse, error)
 
+	// DeleteInviteV1CampaignInvitesInviteIdDeleteWithResponse request
+	DeleteInviteV1CampaignInvitesInviteIdDeleteWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteInviteV1CampaignInvitesInviteIdDeleteResponse, error)
+
 	// GetInviteV1CampaignInvitesInviteIdGetWithResponse request
 	GetInviteV1CampaignInvitesInviteIdGetWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetInviteV1CampaignInvitesInviteIdGetResponse, error)
-
-	// AcceptInviteV1CampaignInvitesInviteIdAcceptPostWithResponse request
-	AcceptInviteV1CampaignInvitesInviteIdAcceptPostWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse, error)
-
-	// DeclineInviteV1CampaignInvitesInviteIdDeclinePostWithResponse request
-	DeclineInviteV1CampaignInvitesInviteIdDeclinePostWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeclineInviteV1CampaignInvitesInviteIdDeclinePostResponse, error)
 
 	// ListCampaignsV1CampaignsGetWithResponse request
 	ListCampaignsV1CampaignsGetWithResponse(ctx context.Context, params *ListCampaignsV1CampaignsGetParams, reqEditors ...RequestEditorFn) (*ListCampaignsV1CampaignsGetResponse, error)
@@ -8062,14 +8095,19 @@ type ClientWithResponsesInterface interface {
 
 	InviteMemberV1CampaignsCampaignIdInvitesPostWithResponse(ctx context.Context, campaignId openapi_types.UUID, body InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody, reqEditors ...RequestEditorFn) (*InviteMemberV1CampaignsCampaignIdInvitesPostResponse, error)
 
-	// RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteWithResponse request
-	RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteResponse, error)
-
 	// ListMembersV1CampaignsCampaignIdMembersGetWithResponse request
 	ListMembersV1CampaignsCampaignIdMembersGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListMembersV1CampaignsCampaignIdMembersGetResponse, error)
 
+	// JoinCampaignV1CampaignsCampaignIdMembersPostWithBodyWithResponse request with any body
+	JoinCampaignV1CampaignsCampaignIdMembersPostWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*JoinCampaignV1CampaignsCampaignIdMembersPostResponse, error)
+
+	JoinCampaignV1CampaignsCampaignIdMembersPostWithResponse(ctx context.Context, campaignId openapi_types.UUID, body JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody, reqEditors ...RequestEditorFn) (*JoinCampaignV1CampaignsCampaignIdMembersPostResponse, error)
+
 	// RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteWithResponse request
 	RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse, error)
+
+	// GetMemberV1CampaignsCampaignIdMembersHandleGetWithResponse request
+	GetMemberV1CampaignsCampaignIdMembersHandleGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*GetMemberV1CampaignsCampaignIdMembersHandleGetResponse, error)
 
 	// ListItemsV1ItemsGetWithResponse request
 	ListItemsV1ItemsGetWithResponse(ctx context.Context, params *ListItemsV1ItemsGetParams, reqEditors ...RequestEditorFn) (*ListItemsV1ItemsGetResponse, error)
@@ -8829,6 +8867,29 @@ func (r ListMyInvitesV1CampaignInvitesGetResponse) StatusCode() int {
 	return 0
 }
 
+type DeleteInviteV1CampaignInvitesInviteIdDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteInviteV1CampaignInvitesInviteIdDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteInviteV1CampaignInvitesInviteIdDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type GetInviteV1CampaignInvitesInviteIdGetResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -8847,52 +8908,6 @@ func (r GetInviteV1CampaignInvitesInviteIdGetResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r GetInviteV1CampaignInvitesInviteIdGetResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type AcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON404      *ErrorResponse
-	JSON422      *HTTPValidationError
-}
-
-// Status returns HTTPResponse.Status
-func (r AcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r AcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type DeclineInviteV1CampaignInvitesInviteIdDeclinePostResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON404      *ErrorResponse
-	JSON422      *HTTPValidationError
-}
-
-// Status returns HTTPResponse.Status
-func (r DeclineInviteV1CampaignInvitesInviteIdDeclinePostResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DeclineInviteV1CampaignInvitesInviteIdDeclinePostResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -9143,30 +9158,6 @@ func (r InviteMemberV1CampaignsCampaignIdInvitesPostResponse) StatusCode() int {
 	return 0
 }
 
-type RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON403      *ErrorResponse
-	JSON404      *ErrorResponse
-	JSON422      *HTTPValidationError
-}
-
-// Status returns HTTPResponse.Status
-func (r RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
 type ListMembersV1CampaignsCampaignIdMembersGetResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -9191,6 +9182,30 @@ func (r ListMembersV1CampaignsCampaignIdMembersGetResponse) StatusCode() int {
 	return 0
 }
 
+type JoinCampaignV1CampaignsCampaignIdMembersPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *CampaignMemberSummary
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r JoinCampaignV1CampaignsCampaignIdMembersPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r JoinCampaignV1CampaignsCampaignIdMembersPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -9209,6 +9224,30 @@ func (r RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse) Status() s
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetMemberV1CampaignsCampaignIdMembersHandleGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CampaignMemberSummary
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMemberV1CampaignsCampaignIdMembersHandleGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMemberV1CampaignsCampaignIdMembersHandleGetResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -9731,6 +9770,15 @@ func (c *ClientWithResponses) ListMyInvitesV1CampaignInvitesGetWithResponse(ctx 
 	return ParseListMyInvitesV1CampaignInvitesGetResponse(rsp)
 }
 
+// DeleteInviteV1CampaignInvitesInviteIdDeleteWithResponse request returning *DeleteInviteV1CampaignInvitesInviteIdDeleteResponse
+func (c *ClientWithResponses) DeleteInviteV1CampaignInvitesInviteIdDeleteWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteInviteV1CampaignInvitesInviteIdDeleteResponse, error) {
+	rsp, err := c.DeleteInviteV1CampaignInvitesInviteIdDelete(ctx, inviteId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteInviteV1CampaignInvitesInviteIdDeleteResponse(rsp)
+}
+
 // GetInviteV1CampaignInvitesInviteIdGetWithResponse request returning *GetInviteV1CampaignInvitesInviteIdGetResponse
 func (c *ClientWithResponses) GetInviteV1CampaignInvitesInviteIdGetWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetInviteV1CampaignInvitesInviteIdGetResponse, error) {
 	rsp, err := c.GetInviteV1CampaignInvitesInviteIdGet(ctx, inviteId, reqEditors...)
@@ -9738,24 +9786,6 @@ func (c *ClientWithResponses) GetInviteV1CampaignInvitesInviteIdGetWithResponse(
 		return nil, err
 	}
 	return ParseGetInviteV1CampaignInvitesInviteIdGetResponse(rsp)
-}
-
-// AcceptInviteV1CampaignInvitesInviteIdAcceptPostWithResponse request returning *AcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse
-func (c *ClientWithResponses) AcceptInviteV1CampaignInvitesInviteIdAcceptPostWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse, error) {
-	rsp, err := c.AcceptInviteV1CampaignInvitesInviteIdAcceptPost(ctx, inviteId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseAcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse(rsp)
-}
-
-// DeclineInviteV1CampaignInvitesInviteIdDeclinePostWithResponse request returning *DeclineInviteV1CampaignInvitesInviteIdDeclinePostResponse
-func (c *ClientWithResponses) DeclineInviteV1CampaignInvitesInviteIdDeclinePostWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeclineInviteV1CampaignInvitesInviteIdDeclinePostResponse, error) {
-	rsp, err := c.DeclineInviteV1CampaignInvitesInviteIdDeclinePost(ctx, inviteId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDeclineInviteV1CampaignInvitesInviteIdDeclinePostResponse(rsp)
 }
 
 // ListCampaignsV1CampaignsGetWithResponse request returning *ListCampaignsV1CampaignsGetResponse
@@ -9872,15 +9902,6 @@ func (c *ClientWithResponses) InviteMemberV1CampaignsCampaignIdInvitesPostWithRe
 	return ParseInviteMemberV1CampaignsCampaignIdInvitesPostResponse(rsp)
 }
 
-// RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteWithResponse request returning *RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteResponse
-func (c *ClientWithResponses) RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteResponse, error) {
-	rsp, err := c.RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDelete(ctx, campaignId, inviteId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseRevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteResponse(rsp)
-}
-
 // ListMembersV1CampaignsCampaignIdMembersGetWithResponse request returning *ListMembersV1CampaignsCampaignIdMembersGetResponse
 func (c *ClientWithResponses) ListMembersV1CampaignsCampaignIdMembersGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListMembersV1CampaignsCampaignIdMembersGetResponse, error) {
 	rsp, err := c.ListMembersV1CampaignsCampaignIdMembersGet(ctx, campaignId, reqEditors...)
@@ -9890,6 +9911,23 @@ func (c *ClientWithResponses) ListMembersV1CampaignsCampaignIdMembersGetWithResp
 	return ParseListMembersV1CampaignsCampaignIdMembersGetResponse(rsp)
 }
 
+// JoinCampaignV1CampaignsCampaignIdMembersPostWithBodyWithResponse request with arbitrary body returning *JoinCampaignV1CampaignsCampaignIdMembersPostResponse
+func (c *ClientWithResponses) JoinCampaignV1CampaignsCampaignIdMembersPostWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*JoinCampaignV1CampaignsCampaignIdMembersPostResponse, error) {
+	rsp, err := c.JoinCampaignV1CampaignsCampaignIdMembersPostWithBody(ctx, campaignId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseJoinCampaignV1CampaignsCampaignIdMembersPostResponse(rsp)
+}
+
+func (c *ClientWithResponses) JoinCampaignV1CampaignsCampaignIdMembersPostWithResponse(ctx context.Context, campaignId openapi_types.UUID, body JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody, reqEditors ...RequestEditorFn) (*JoinCampaignV1CampaignsCampaignIdMembersPostResponse, error) {
+	rsp, err := c.JoinCampaignV1CampaignsCampaignIdMembersPost(ctx, campaignId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseJoinCampaignV1CampaignsCampaignIdMembersPostResponse(rsp)
+}
+
 // RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteWithResponse request returning *RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse
 func (c *ClientWithResponses) RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse, error) {
 	rsp, err := c.RemoveMemberV1CampaignsCampaignIdMembersHandleDelete(ctx, campaignId, handle, reqEditors...)
@@ -9897,6 +9935,15 @@ func (c *ClientWithResponses) RemoveMemberV1CampaignsCampaignIdMembersHandleDele
 		return nil, err
 	}
 	return ParseRemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse(rsp)
+}
+
+// GetMemberV1CampaignsCampaignIdMembersHandleGetWithResponse request returning *GetMemberV1CampaignsCampaignIdMembersHandleGetResponse
+func (c *ClientWithResponses) GetMemberV1CampaignsCampaignIdMembersHandleGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*GetMemberV1CampaignsCampaignIdMembersHandleGetResponse, error) {
+	rsp, err := c.GetMemberV1CampaignsCampaignIdMembersHandleGet(ctx, campaignId, handle, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMemberV1CampaignsCampaignIdMembersHandleGetResponse(rsp)
 }
 
 // ListItemsV1ItemsGetWithResponse request returning *ListItemsV1ItemsGetResponse
@@ -11158,6 +11205,39 @@ func ParseListMyInvitesV1CampaignInvitesGetResponse(rsp *http.Response) (*ListMy
 	return response, nil
 }
 
+// ParseDeleteInviteV1CampaignInvitesInviteIdDeleteResponse parses an HTTP response from a DeleteInviteV1CampaignInvitesInviteIdDeleteWithResponse call
+func ParseDeleteInviteV1CampaignInvitesInviteIdDeleteResponse(rsp *http.Response) (*DeleteInviteV1CampaignInvitesInviteIdDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteInviteV1CampaignInvitesInviteIdDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetInviteV1CampaignInvitesInviteIdGetResponse parses an HTTP response from a GetInviteV1CampaignInvitesInviteIdGetWithResponse call
 func ParseGetInviteV1CampaignInvitesInviteIdGetResponse(rsp *http.Response) (*GetInviteV1CampaignInvitesInviteIdGetResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -11179,72 +11259,6 @@ func ParseGetInviteV1CampaignInvitesInviteIdGetResponse(rsp *http.Response) (*Ge
 		}
 		response.JSON200 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseAcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse parses an HTTP response from a AcceptInviteV1CampaignInvitesInviteIdAcceptPostWithResponse call
-func ParseAcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse(rsp *http.Response) (*AcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &AcceptInviteV1CampaignInvitesInviteIdAcceptPostResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDeclineInviteV1CampaignInvitesInviteIdDeclinePostResponse parses an HTTP response from a DeclineInviteV1CampaignInvitesInviteIdDeclinePostWithResponse call
-func ParseDeclineInviteV1CampaignInvitesInviteIdDeclinePostResponse(rsp *http.Response) (*DeclineInviteV1CampaignInvitesInviteIdDeclinePostResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DeclineInviteV1CampaignInvitesInviteIdDeclinePostResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -11692,46 +11706,6 @@ func ParseInviteMemberV1CampaignsCampaignIdInvitesPostResponse(rsp *http.Respons
 	return response, nil
 }
 
-// ParseRevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteResponse parses an HTTP response from a RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteWithResponse call
-func ParseRevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteResponse(rsp *http.Response) (*RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &RevokeInviteV1CampaignsCampaignIdInvitesInviteIdDeleteResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseListMembersV1CampaignsCampaignIdMembersGetResponse parses an HTTP response from a ListMembersV1CampaignsCampaignIdMembersGetWithResponse call
 func ParseListMembersV1CampaignsCampaignIdMembersGetResponse(rsp *http.Response) (*ListMembersV1CampaignsCampaignIdMembersGetResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -11772,6 +11746,46 @@ func ParseListMembersV1CampaignsCampaignIdMembersGetResponse(rsp *http.Response)
 	return response, nil
 }
 
+// ParseJoinCampaignV1CampaignsCampaignIdMembersPostResponse parses an HTTP response from a JoinCampaignV1CampaignsCampaignIdMembersPostWithResponse call
+func ParseJoinCampaignV1CampaignsCampaignIdMembersPostResponse(rsp *http.Response) (*JoinCampaignV1CampaignsCampaignIdMembersPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &JoinCampaignV1CampaignsCampaignIdMembersPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest CampaignMemberSummary
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseRemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse parses an HTTP response from a RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteWithResponse call
 func ParseRemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse(rsp *http.Response) (*RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -11792,6 +11806,46 @@ func ParseRemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse(rsp *http
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMemberV1CampaignsCampaignIdMembersHandleGetResponse parses an HTTP response from a GetMemberV1CampaignsCampaignIdMembersHandleGetWithResponse call
+func ParseGetMemberV1CampaignsCampaignIdMembersHandleGetResponse(rsp *http.Response) (*GetMemberV1CampaignsCampaignIdMembersHandleGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMemberV1CampaignsCampaignIdMembersHandleGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CampaignMemberSummary
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse

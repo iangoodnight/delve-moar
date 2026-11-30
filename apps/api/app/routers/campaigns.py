@@ -23,6 +23,7 @@ from sqlalchemy.exc import IntegrityError
 from app.auth.dependencies import CurrentUser, require_csrf
 from app.authz import (
     authorize_member_removal,
+    get_own_invite,
     get_readable_campaign,
     get_writable_book,
     get_writable_campaign,
@@ -53,6 +54,7 @@ from app.schemas.campaigns import (
     CampaignDetail,
     CampaignInviteCreate,
     CampaignInviteSummary,
+    CampaignMemberCreate,
     CampaignMemberSummary,
     CampaignSummary,
     CampaignUpdate,
@@ -573,36 +575,6 @@ async def list_invites(
     return [_invite_schema(invite, handle) for invite, handle in rows]
 
 
-@router.delete(
-    "/{campaign_id}/invites/{invite_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
-    summary="Revoke a pending invite",
-    dependencies=[Depends(require_csrf)],
-    responses=_FORBIDDEN_OR_NOT_FOUND,
-)
-async def revoke_invite(
-    campaign_id: uuid.UUID,
-    invite_id: uuid.UUID,
-    db: DbSession,
-    user: CurrentUser,
-) -> None:
-    """Revoke a pending invite on a campaign you own (idempotent).
-
-    Scoped to the campaign in the path, so an invite id from another campaign
-    is a no-op rather than a cross-campaign delete.
-    """
-    campaign = await get_writable_campaign(db, campaign_id, user)
-    existing = await db.scalar(
-        select(CampaignInvite).where(
-            CampaignInvite.id == invite_id,
-            CampaignInvite.campaign_id == campaign.id,
-        )
-    )
-    if existing is not None:
-        await db.delete(existing)
-        await db.commit()
-
-
 @router.get(
     "/{campaign_id}/members",
     response_model=list[CampaignMemberSummary],
@@ -628,6 +600,100 @@ async def list_members(
         CampaignMemberSummary(user=Author(username=handle), joined_at=joined)
         for handle, joined in rows
     ]
+
+
+@router.post(
+    "/{campaign_id}/members",
+    response_model=CampaignMemberSummary,
+    status_code=status.HTTP_201_CREATED,
+    summary="Join a campaign with an invite",
+    dependencies=[Depends(require_csrf)],
+    responses={
+        **CREATED_RESPONSE,
+        status.HTTP_404_NOT_FOUND: {
+            "model": ErrorResponse,
+            "description": "Invite not found, expired, or not yours",
+        },
+    },
+)
+async def join_campaign(
+    campaign_id: uuid.UUID,
+    payload: CampaignMemberCreate,
+    request: Request,
+    response: Response,
+    db: DbSession,
+    user: CurrentUser,
+) -> CampaignMemberSummary:
+    """Accept an invite addressed to you, becoming a member of the campaign.
+
+    Creates the membership (granting read access to the campaign's enabled
+    books) and consumes the invite, atomically. The new membership's path is
+    in `Location`. An invite that is unknown, expired, addressed to someone
+    else, or for another campaign is a 404, so this never confirms that a
+    campaign or an invite exists.
+    """
+    invite = await get_own_invite(db, payload.invite_id, user)
+    if invite.campaign_id != campaign_id:
+        get_or_404(None, resource="invite", identifier=str(payload.invite_id))
+    membership = await db.scalar(
+        select(CampaignMember).where(
+            CampaignMember.campaign_id == campaign_id,
+            CampaignMember.user_id == user.id,
+        )
+    )
+    if membership is None:
+        membership = CampaignMember(campaign_id=campaign_id, user_id=user.id)
+        db.add(membership)
+        await db.flush()
+        await db.refresh(membership)
+        set_created_location(
+            request,
+            response,
+            "get_member",
+            campaign_id=campaign_id,
+            handle=user.username,
+        )
+    else:
+        # already a member: the invite is spent, but nothing new exists
+        response.status_code = status.HTTP_200_OK
+        response.headers["Content-Location"] = str(
+            request.app.url_path_for(
+                "get_member", campaign_id=str(campaign_id), handle=user.username
+            )
+        )
+    await db.delete(invite)
+    await db.commit()
+    return CampaignMemberSummary(
+        user=Author(username=user.username), joined_at=membership.created_at
+    )
+
+
+@router.get(
+    "/{campaign_id}/members/{handle}",
+    response_model=CampaignMemberSummary,
+    summary="Get a campaign member",
+    responses=_NOT_FOUND,
+)
+async def get_member(
+    campaign_id: uuid.UUID, handle: str, db: DbSession, user: CurrentUser
+) -> CampaignMemberSummary:
+    """Get one member of a campaign you can read (owner or member).
+
+    A handle that is not a member, or a campaign you cannot read, is a 404.
+    """
+    await get_readable_campaign(db, campaign_id, user)
+    row = await db.execute(
+        select(User.username, CampaignMember.created_at)
+        .join(User, User.id == CampaignMember.user_id)
+        .where(
+            CampaignMember.campaign_id == campaign_id,
+            User.username == handle,
+        )
+    )
+    member = get_or_404(row.first(), resource="member", identifier=handle)
+    return CampaignMemberSummary(
+        user=Author(username=member.username), joined_at=member.created_at
+    )
 
 
 @router.delete(

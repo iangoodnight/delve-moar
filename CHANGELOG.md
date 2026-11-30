@@ -95,6 +95,15 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Changed
 
+- Campaign invites (API): the invite routes name resources instead of actions.
+  Accepting an invite is now `POST /v1/campaigns/{id}/members` with
+  `{"inviteId": ...}`, which answers 201 with the new membership and its
+  `Location`, and `GET /v1/campaigns/{id}/members/{handle}` reads a member back.
+  Declining (by the invitee) and revoking (by the owner) are both
+  `DELETE /v1/campaign-invites/{inviteId}`. The old `/accept`, `/decline`, and
+  `DELETE /v1/campaigns/{id}/invites/{inviteId}` routes are gone; none had
+  shipped in a release. (#479)
+
 ### Deprecated
 
 ### Removed

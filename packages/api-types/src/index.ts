@@ -687,29 +687,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/campaigns/{campaign_id}/invites/{invite_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Revoke a pending invite
-         * @description Revoke a pending invite on a campaign you own (idempotent).
-         *
-         *     Scoped to the campaign in the path, so an invite id from another campaign
-         *     is a no-op rather than a cross-campaign delete.
-         */
-        delete: operations["revoke_invite_v1_campaigns__campaign_id__invites__invite_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/campaigns/{campaign_id}/members": {
         parameters: {
             query?: never;
@@ -726,7 +703,17 @@ export interface paths {
          */
         get: operations["list_members_v1_campaigns__campaign_id__members_get"];
         put?: never;
-        post?: never;
+        /**
+         * Join a campaign with an invite
+         * @description Accept an invite addressed to you, becoming a member of the campaign.
+         *
+         *     Creates the membership (granting read access to the campaign's enabled
+         *     books) and consumes the invite, atomically. The new membership's path is
+         *     in `Location`. An invite that is unknown, expired, addressed to someone
+         *     else, or for another campaign is a 404, so this never confirms that a
+         *     campaign or an invite exists.
+         */
+        post: operations["join_campaign_v1_campaigns__campaign_id__members_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -740,7 +727,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Get a campaign member
+         * @description Get one member of a campaign you can read (owner or member).
+         *
+         *     A handle that is not a member, or a campaign you cannot read, is a 404.
+         */
+        get: operations["get_member_v1_campaigns__campaign_id__members__handle__get"];
         put?: never;
         post?: never;
         /**
@@ -799,54 +792,14 @@ export interface paths {
         get: operations["get_invite_v1_campaign_invites__invite_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/campaign-invites/{invite_id}/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
         /**
-         * Accept an invite
-         * @description Accept an invite addressed to you, becoming a member of the campaign.
+         * Decline or revoke an invite
+         * @description Delete a pending invite: the invitee declines it, the owner revokes it.
          *
-         *     Membership is created (granting read access to the campaign's enabled
-         *     books) and the invite is consumed, atomically. An invite that is unknown,
-         *     expired, or addressed to someone else is a 404.
+         *     Anyone else, or an unknown or expired invite, is a 404, so deleting
+         *     never confirms another user's invite exists.
          */
-        post: operations["accept_invite_v1_campaign_invites__invite_id__accept_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/campaign-invites/{invite_id}/decline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Decline an invite
-         * @description Decline an invite addressed to you (the invite is deleted).
-         *
-         *     An invite that is unknown, expired, or addressed to someone else is a 404,
-         *     so declining never confirms another user's invite exists.
-         */
-        post: operations["decline_invite_v1_campaign_invites__invite_id__decline_post"];
-        delete?: never;
+        delete: operations["delete_invite_v1_campaign_invites__invite_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1451,6 +1404,18 @@ export interface components {
              * @description When the invite was created.
              */
             createdAt: string;
+        };
+        /**
+         * CampaignMemberCreate
+         * @description Payload to join a campaign: the pending invite addressed to you.
+         */
+        CampaignMemberCreate: {
+            /**
+             * Inviteid
+             * Format: uuid
+             * @description The invite to accept.
+             */
+            inviteId: string;
         };
         /**
          * CampaignMemberSummary
@@ -4273,32 +4238,24 @@ export interface operations {
             };
         };
     };
-    revoke_invite_v1_campaigns__campaign_id__invites__invite_id__delete: {
+    list_members_v1_campaigns__campaign_id__members_get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 campaign_id: string;
-                invite_id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not the campaign's owner */
-            403: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["CampaignMemberSummary"][];
                 };
             };
             /** @description Campaign not found */
@@ -4321,12 +4278,61 @@ export interface operations {
             };
         };
     };
-    list_members_v1_campaigns__campaign_id__members_get: {
+    join_campaign_v1_campaigns__campaign_id__members_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignMemberCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    /** @description Path of the resource this request created. */
+                    Location?: string;
+                    /** @description The same path: the body is that resource's representation. */
+                    "Content-Location"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignMemberSummary"];
+                };
+            };
+            /** @description Invite not found, expired, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_member_v1_campaigns__campaign_id__members__handle__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                handle: string;
             };
             cookie?: never;
         };
@@ -4338,7 +4344,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignMemberSummary"][];
+                    "application/json": components["schemas"]["CampaignMemberSummary"];
                 };
             };
             /** @description Campaign not found */
@@ -4469,45 +4475,7 @@ export interface operations {
             };
         };
     };
-    accept_invite_v1_campaign_invites__invite_id__accept_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                invite_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Invite not found, expired, or not addressed to you */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    decline_invite_v1_campaign_invites__invite_id__decline_post: {
+    delete_invite_v1_campaign_invites__invite_id__delete: {
         parameters: {
             query?: never;
             header?: never;

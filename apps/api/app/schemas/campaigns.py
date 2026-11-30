@@ -79,6 +79,12 @@ class CampaignMemberSummary(AppSchema):
     )
 
 
+class CampaignMemberCreate(AppSchema):
+    """Payload to join a campaign: the pending invite addressed to you."""
+
+    invite_id: uuid.UUID = Field(description="The invite to accept.")
+
+
 class CampaignInviteCreate(AppSchema):
     """Payload to invite a user to a campaign by their public handle.
 

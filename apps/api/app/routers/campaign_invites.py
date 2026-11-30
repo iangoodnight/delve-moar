@@ -1,12 +1,13 @@
 """Invitations addressed to the current user (#176).
 
-The invitee's side of campaign membership: list the invites waiting for you,
-and accept or decline them. Owners create and list invites from the campaign
-side (see ``app.routers.campaigns``). A single invite reads back at
-``/campaign-invites/{invite_id}``, its one canonical URI, for both its invitee
-and its campaign's owner. Access goes through ``app.authz``
-(``get_own_invite``, ``get_readable_invite``), so a stranger's, unknown, or
-expired invite is an indistinguishable 404 and no invite's existence leaks.
+Invites at their canonical URI, ``/campaign-invites/{invite_id}``: the
+invitee lists the invites waiting for them, and an invite reads back and is
+deleted there, by its invitee (declining) or its campaign's owner (revoking).
+Owners create and list a campaign's invites from the campaign side, and an
+invitee accepts by joining the campaign's member collection (both in
+``app.routers.campaigns``). Access goes through ``app.authz``
+(``get_readable_invite``), so a stranger's, unknown, or expired invite is an
+indistinguishable 404 and no invite's existence leaks.
 
 The prefix is ``/campaign-invites`` rather than ``/campaigns/invites`` so the
 literal path is not captured by the ``/campaigns/{campaign_id}`` route.
@@ -20,9 +21,9 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy import select
 
 from app.auth.dependencies import CurrentUser, require_csrf
-from app.authz import get_own_invite, get_readable_invite
+from app.authz import get_readable_invite
 from app.db import DbSession
-from app.models import Campaign, CampaignInvite, CampaignMember, User
+from app.models import Campaign, CampaignInvite, User
 from app.schemas.auth import Author
 from app.schemas.campaigns import CampaignInviteSummary, MyCampaignInvite
 from app.schemas.errors import ErrorResponse
@@ -106,50 +107,21 @@ async def get_invite(
     )
 
 
-@router.post(
-    "/{invite_id}/accept",
+@router.delete(
+    "/{invite_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Accept an invite",
+    summary="Decline or revoke an invite",
     dependencies=[Depends(require_csrf)],
     responses=_NOT_FOUND,
 )
-async def accept_invite(
+async def delete_invite(
     invite_id: uuid.UUID, db: DbSession, user: CurrentUser
 ) -> None:
-    """Accept an invite addressed to you, becoming a member of the campaign.
+    """Delete a pending invite: the invitee declines it, the owner revokes it.
 
-    Membership is created (granting read access to the campaign's enabled
-    books) and the invite is consumed, atomically. An invite that is unknown,
-    expired, or addressed to someone else is a 404.
+    Anyone else, or an unknown or expired invite, is a 404, so deleting
+    never confirms another user's invite exists.
     """
-    invite = await get_own_invite(db, invite_id, user)
-    already = await db.scalar(
-        select(CampaignMember).where(
-            CampaignMember.campaign_id == invite.campaign_id,
-            CampaignMember.user_id == user.id,
-        )
-    )
-    if already is None:
-        db.add(CampaignMember(campaign_id=invite.campaign_id, user_id=user.id))
-    await db.delete(invite)
-    await db.commit()
-
-
-@router.post(
-    "/{invite_id}/decline",
-    status_code=status.HTTP_204_NO_CONTENT,
-    summary="Decline an invite",
-    dependencies=[Depends(require_csrf)],
-    responses=_NOT_FOUND,
-)
-async def decline_invite(
-    invite_id: uuid.UUID, db: DbSession, user: CurrentUser
-) -> None:
-    """Decline an invite addressed to you (the invite is deleted).
-
-    An invite that is unknown, expired, or addressed to someone else is a 404,
-    so declining never confirms another user's invite exists.
-    """
-    invite = await get_own_invite(db, invite_id, user)
+    invite = await get_readable_invite(db, invite_id, user)
     await db.delete(invite)
     await db.commit()
