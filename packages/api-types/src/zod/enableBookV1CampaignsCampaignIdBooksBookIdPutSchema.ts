@@ -13,7 +13,12 @@ export const enableBookV1CampaignsCampaignIdBooksBookIdPutPathParamsSchema = z.o
     })
 
 /**
- * @description Successful Response
+ * @description The book was enabled
+ */
+export const enableBookV1CampaignsCampaignIdBooksBookIdPut201Schema = z.any()
+
+/**
+ * @description Already enabled
  */
 export const enableBookV1CampaignsCampaignIdBooksBookIdPut204Schema = z.any()
 
@@ -32,4 +37,4 @@ export const enableBookV1CampaignsCampaignIdBooksBookIdPut404Schema = z.lazy(() 
  */
 export const enableBookV1CampaignsCampaignIdBooksBookIdPut422Schema = z.lazy(() => HTTPValidationErrorSchema)
 
-export const enableBookV1CampaignsCampaignIdBooksBookIdPutMutationResponseSchema = z.lazy(() => enableBookV1CampaignsCampaignIdBooksBookIdPut204Schema)
+export const enableBookV1CampaignsCampaignIdBooksBookIdPutMutationResponseSchema = z.union([z.lazy(() => enableBookV1CampaignsCampaignIdBooksBookIdPut201Schema), z.lazy(() => enableBookV1CampaignsCampaignIdBooksBookIdPut204Schema)])

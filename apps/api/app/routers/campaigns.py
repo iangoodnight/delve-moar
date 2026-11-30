@@ -412,20 +412,66 @@ async def list_campaign_books(
     )
 
 
-@router.put(
+@router.get(
     "/{campaign_id}/books/{book_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Enable a book on a campaign",
-    dependencies=[Depends(require_csrf)],
-    responses=_FORBIDDEN_OR_NOT_FOUND,
+    summary="Check whether a book is enabled on a campaign",
+    responses=_NOT_FOUND,
 )
-async def enable_book(
+async def get_campaign_book(
     campaign_id: uuid.UUID,
     book_id: uuid.UUID,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
+    """204 if the book is enabled on a campaign you can read, else 404.
+
+    A link has no content of its own, so a found link answers 204.
+    """
+    await get_readable_campaign(db, campaign_id, user)
+    get_or_404(
+        await db.scalar(
+            select(CampaignBook).where(
+                CampaignBook.campaign_id == campaign_id,
+                CampaignBook.book_id == book_id,
+            )
+        ),
+        resource="campaign book",
+        identifier=str(book_id),
+    )
+
+
+@router.put(
+    "/{campaign_id}/books/{book_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    summary="Enable a book on a campaign",
+    dependencies=[Depends(require_csrf)],
+    responses={
+        status.HTTP_201_CREATED: {
+            "description": "The book was enabled",
+            "headers": {
+                "Location": {
+                    "description": "The link this request created: its own "
+                    "path, since a PUT creates its target.",
+                    "schema": {"type": "string"},
+                },
+            },
+        },
+        status.HTTP_204_NO_CONTENT: {"description": "Already enabled"},
+        **_FORBIDDEN_OR_NOT_FOUND,
+    },
+)
+async def enable_book(
+    campaign_id: uuid.UUID,
+    book_id: uuid.UUID,
+    request: Request,
+    db: DbSession,
+    user: CurrentUser,
+) -> Response:
     """Enable a book you own on a campaign you own (idempotent).
+
+    201 when this enables the book, 204 when it was already enabled.
 
     Sharing flows owner-to-members, so you may only enable books you own: a
     book merely shared *to* you through another campaign is not re-shareable.
@@ -440,9 +486,15 @@ async def enable_book(
             CampaignBook.book_id == book.id,
         )
     )
-    if existing is None:
-        db.add(CampaignBook(campaign_id=campaign.id, book_id=book.id))
-        await db.commit()
+    if existing is not None:
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    db.add(CampaignBook(campaign_id=campaign.id, book_id=book.id))
+    await db.commit()
+    # no content, so no Content-Location; the link is the PUT's own target
+    return Response(
+        status_code=status.HTTP_201_CREATED,
+        headers={"Location": request.url.path},
+    )
 
 
 @router.delete(

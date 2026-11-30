@@ -413,7 +413,7 @@ have shipped change through the [deprecation process](../api-stability.md).
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | Book PATCH still takes deprecated plain JSON                 | [#475](https://github.com/iangoodnight/delve-moar/issues/475)                                                                |
 | Other writes evaluate `If-Match` and `If-None-Match`         | [#494](https://github.com/iangoodnight/delve-moar/issues/494)                                                                |
-| Link PUTs answer 201 on create; links answer GET             | [#478](https://github.com/iangoodnight/delve-moar/issues/478)                                                                |
+| Book content link PUTs answer 201 on create                  | [#478](https://github.com/iangoodnight/delve-moar/issues/478)                                                                |
 | Account email and password changes are POST actions, not PUT | [#480](https://github.com/iangoodnight/delve-moar/issues/480), [#481](https://github.com/iangoodnight/delve-moar/issues/481) |
 | Account deletion takes no DELETE content                     | [#482](https://github.com/iangoodnight/delve-moar/issues/482)                                                                |
 | Unsupported request media types are 415                      | [#483](https://github.com/iangoodnight/delve-moar/issues/483)                                                                |

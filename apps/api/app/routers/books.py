@@ -397,6 +397,26 @@ async def _add_content(
         await db.commit()
 
 
+async def _assert_content_linked(
+    db: DbSession,
+    book_id: uuid.UUID,
+    join_model: Any,
+    join_fk: InstrumentedAttribute[Any],
+    content_id: uuid.UUID,
+    resource: str,
+) -> None:
+    """404 unless the content is in the book (a link's GET)."""
+    get_or_404(
+        await db.scalar(
+            select(join_model).where(
+                join_model.book_id == book_id, join_fk == content_id
+            )
+        ),
+        resource=resource,
+        identifier=str(content_id),
+    )
+
+
 async def _remove_content(
     db: DbSession,
     book_id: uuid.UUID,
@@ -458,6 +478,28 @@ async def list_book_monsters(
         BookMonster,
         BookMonster.monster_id,
         MonsterSummary,
+    )
+
+
+@router.get(
+    "/{book_id}/monsters/{monster_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Check whether a monster is in a book",
+    responses=_NOT_FOUND,
+)
+async def get_book_monster(
+    book_id: uuid.UUID,
+    monster_id: uuid.UUID,
+    db: DbSession,
+    user: CurrentUser,
+) -> None:
+    """204 if the monster is in a book you can read, else 404.
+
+    A link has no content of its own, so a found link answers 204.
+    """
+    await get_readable_book(db, book_id, user)
+    await _assert_content_linked(
+        db, book_id, BookMonster, BookMonster.monster_id, monster_id, "monster"
     )
 
 
@@ -538,6 +580,28 @@ async def list_book_spells(
     )
 
 
+@router.get(
+    "/{book_id}/spells/{spell_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Check whether a spell is in a book",
+    responses=_NOT_FOUND,
+)
+async def get_book_spell(
+    book_id: uuid.UUID,
+    spell_id: uuid.UUID,
+    db: DbSession,
+    user: CurrentUser,
+) -> None:
+    """204 if the spell is in a book you can read, else 404.
+
+    A link has no content of its own, so a found link answers 204.
+    """
+    await get_readable_book(db, book_id, user)
+    await _assert_content_linked(
+        db, book_id, BookSpell, BookSpell.spell_id, spell_id, "spell"
+    )
+
+
 @router.put(
     "/{book_id}/spells/{spell_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -604,6 +668,28 @@ async def list_book_items(
         BookItem,
         BookItem.item_id,
         ItemSummary,
+    )
+
+
+@router.get(
+    "/{book_id}/items/{item_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Check whether a item is in a book",
+    responses=_NOT_FOUND,
+)
+async def get_book_item(
+    book_id: uuid.UUID,
+    item_id: uuid.UUID,
+    db: DbSession,
+    user: CurrentUser,
+) -> None:
+    """204 if the item is in a book you can read, else 404.
+
+    A link has no content of its own, so a found link answers 204.
+    """
+    await get_readable_book(db, book_id, user)
+    await _assert_content_linked(
+        db, book_id, BookItem, BookItem.item_id, item_id, "item"
     )
 
 

@@ -109,7 +109,7 @@ async def test_invite_accept_makes_member_and_grants_book_read(
             f"{CAMPAIGNS}/{campaign_id}/books/{book_id}",
             headers=_csrf(db_client),
         )
-    ).status_code == 204
+    ).status_code == 201
 
     async with _second_client() as player:
         await _signup(player, "player")

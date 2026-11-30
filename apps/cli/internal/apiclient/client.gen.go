@@ -4010,6 +4010,9 @@ type ClientInterface interface {
 	// RemoveBookItemV1BooksBookIdItemsItemIdDelete request
 	RemoveBookItemV1BooksBookIdItemsItemIdDelete(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetBookItemV1BooksBookIdItemsItemIdGet request
+	GetBookItemV1BooksBookIdItemsItemIdGet(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AddBookItemV1BooksBookIdItemsItemIdPut request
 	AddBookItemV1BooksBookIdItemsItemIdPut(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -4019,6 +4022,9 @@ type ClientInterface interface {
 	// RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDelete request
 	RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDelete(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetBookMonsterV1BooksBookIdMonstersMonsterIdGet request
+	GetBookMonsterV1BooksBookIdMonstersMonsterIdGet(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AddBookMonsterV1BooksBookIdMonstersMonsterIdPut request
 	AddBookMonsterV1BooksBookIdMonstersMonsterIdPut(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -4027,6 +4033,9 @@ type ClientInterface interface {
 
 	// RemoveBookSpellV1BooksBookIdSpellsSpellIdDelete request
 	RemoveBookSpellV1BooksBookIdSpellsSpellIdDelete(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetBookSpellV1BooksBookIdSpellsSpellIdGet request
+	GetBookSpellV1BooksBookIdSpellsSpellIdGet(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddBookSpellV1BooksBookIdSpellsSpellIdPut request
 	AddBookSpellV1BooksBookIdSpellsSpellIdPut(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4064,6 +4073,9 @@ type ClientInterface interface {
 
 	// DisableBookV1CampaignsCampaignIdBooksBookIdDelete request
 	DisableBookV1CampaignsCampaignIdBooksBookIdDelete(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetCampaignBookV1CampaignsCampaignIdBooksBookIdGet request
+	GetCampaignBookV1CampaignsCampaignIdBooksBookIdGet(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// EnableBookV1CampaignsCampaignIdBooksBookIdPut request
 	EnableBookV1CampaignsCampaignIdBooksBookIdPut(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4541,6 +4553,18 @@ func (c *Client) RemoveBookItemV1BooksBookIdItemsItemIdDelete(ctx context.Contex
 	return c.Client.Do(req)
 }
 
+func (c *Client) GetBookItemV1BooksBookIdItemsItemIdGet(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBookItemV1BooksBookIdItemsItemIdGetRequest(c.Server, bookId, itemId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AddBookItemV1BooksBookIdItemsItemIdPut(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAddBookItemV1BooksBookIdItemsItemIdPutRequest(c.Server, bookId, itemId)
 	if err != nil {
@@ -4577,6 +4601,18 @@ func (c *Client) RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDelete(ctx conte
 	return c.Client.Do(req)
 }
 
+func (c *Client) GetBookMonsterV1BooksBookIdMonstersMonsterIdGet(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBookMonsterV1BooksBookIdMonstersMonsterIdGetRequest(c.Server, bookId, monsterId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AddBookMonsterV1BooksBookIdMonstersMonsterIdPut(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAddBookMonsterV1BooksBookIdMonstersMonsterIdPutRequest(c.Server, bookId, monsterId)
 	if err != nil {
@@ -4603,6 +4639,18 @@ func (c *Client) ListBookSpellsV1BooksBookIdSpellsGet(ctx context.Context, bookI
 
 func (c *Client) RemoveBookSpellV1BooksBookIdSpellsSpellIdDelete(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteRequest(c.Server, bookId, spellId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetBookSpellV1BooksBookIdSpellsSpellIdGet(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBookSpellV1BooksBookIdSpellsSpellIdGetRequest(c.Server, bookId, spellId)
 	if err != nil {
 		return nil, err
 	}
@@ -4759,6 +4807,18 @@ func (c *Client) ListCampaignBooksV1CampaignsCampaignIdBooksGet(ctx context.Cont
 
 func (c *Client) DisableBookV1CampaignsCampaignIdBooksBookIdDelete(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDisableBookV1CampaignsCampaignIdBooksBookIdDeleteRequest(c.Server, campaignId, bookId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetCampaignBookV1CampaignsCampaignIdBooksBookIdGet(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetCampaignBookV1CampaignsCampaignIdBooksBookIdGetRequest(c.Server, campaignId, bookId)
 	if err != nil {
 		return nil, err
 	}
@@ -6035,6 +6095,47 @@ func NewRemoveBookItemV1BooksBookIdItemsItemIdDeleteRequest(server string, bookI
 	return req, nil
 }
 
+// NewGetBookItemV1BooksBookIdItemsItemIdGetRequest generates requests for GetBookItemV1BooksBookIdItemsItemIdGet
+func NewGetBookItemV1BooksBookIdItemsItemIdGetRequest(server string, bookId openapi_types.UUID, itemId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "book_id", bookId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "item_id", itemId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/books/%s/items/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewAddBookItemV1BooksBookIdItemsItemIdPutRequest generates requests for AddBookItemV1BooksBookIdItemsItemIdPut
 func NewAddBookItemV1BooksBookIdItemsItemIdPutRequest(server string, bookId openapi_types.UUID, itemId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -6221,6 +6322,47 @@ func NewRemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteRequest(server stri
 	return req, nil
 }
 
+// NewGetBookMonsterV1BooksBookIdMonstersMonsterIdGetRequest generates requests for GetBookMonsterV1BooksBookIdMonstersMonsterIdGet
+func NewGetBookMonsterV1BooksBookIdMonstersMonsterIdGetRequest(server string, bookId openapi_types.UUID, monsterId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "book_id", bookId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "monster_id", monsterId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/books/%s/monsters/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewAddBookMonsterV1BooksBookIdMonstersMonsterIdPutRequest generates requests for AddBookMonsterV1BooksBookIdMonstersMonsterIdPut
 func NewAddBookMonsterV1BooksBookIdMonstersMonsterIdPutRequest(server string, bookId openapi_types.UUID, monsterId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -6400,6 +6542,47 @@ func NewRemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteRequest(server string, bo
 	}
 
 	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetBookSpellV1BooksBookIdSpellsSpellIdGetRequest generates requests for GetBookSpellV1BooksBookIdSpellsSpellIdGet
+func NewGetBookSpellV1BooksBookIdSpellsSpellIdGetRequest(server string, bookId openapi_types.UUID, spellId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "book_id", bookId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "spell_id", spellId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/books/%s/spells/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -6985,6 +7168,47 @@ func NewDisableBookV1CampaignsCampaignIdBooksBookIdDeleteRequest(server string, 
 	}
 
 	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetCampaignBookV1CampaignsCampaignIdBooksBookIdGetRequest generates requests for GetCampaignBookV1CampaignsCampaignIdBooksBookIdGet
+func NewGetCampaignBookV1CampaignsCampaignIdBooksBookIdGetRequest(server string, campaignId openapi_types.UUID, bookId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "book_id", bookId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/books/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -8242,6 +8466,9 @@ type ClientWithResponsesInterface interface {
 	// RemoveBookItemV1BooksBookIdItemsItemIdDeleteWithResponse request
 	RemoveBookItemV1BooksBookIdItemsItemIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*RemoveBookItemV1BooksBookIdItemsItemIdDeleteResponse, error)
 
+	// GetBookItemV1BooksBookIdItemsItemIdGetWithResponse request
+	GetBookItemV1BooksBookIdItemsItemIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookItemV1BooksBookIdItemsItemIdGetResponse, error)
+
 	// AddBookItemV1BooksBookIdItemsItemIdPutWithResponse request
 	AddBookItemV1BooksBookIdItemsItemIdPutWithResponse(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AddBookItemV1BooksBookIdItemsItemIdPutResponse, error)
 
@@ -8251,6 +8478,9 @@ type ClientWithResponsesInterface interface {
 	// RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteWithResponse request
 	RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteResponse, error)
 
+	// GetBookMonsterV1BooksBookIdMonstersMonsterIdGetWithResponse request
+	GetBookMonsterV1BooksBookIdMonstersMonsterIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse, error)
+
 	// AddBookMonsterV1BooksBookIdMonstersMonsterIdPutWithResponse request
 	AddBookMonsterV1BooksBookIdMonstersMonsterIdPutWithResponse(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse, error)
 
@@ -8259,6 +8489,9 @@ type ClientWithResponsesInterface interface {
 
 	// RemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteWithResponse request
 	RemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*RemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteResponse, error)
+
+	// GetBookSpellV1BooksBookIdSpellsSpellIdGetWithResponse request
+	GetBookSpellV1BooksBookIdSpellsSpellIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse, error)
 
 	// AddBookSpellV1BooksBookIdSpellsSpellIdPutWithResponse request
 	AddBookSpellV1BooksBookIdSpellsSpellIdPutWithResponse(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AddBookSpellV1BooksBookIdSpellsSpellIdPutResponse, error)
@@ -8296,6 +8529,9 @@ type ClientWithResponsesInterface interface {
 
 	// DisableBookV1CampaignsCampaignIdBooksBookIdDeleteWithResponse request
 	DisableBookV1CampaignsCampaignIdBooksBookIdDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse, error)
+
+	// GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetWithResponse request
+	GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse, error)
 
 	// EnableBookV1CampaignsCampaignIdBooksBookIdPutWithResponse request
 	EnableBookV1CampaignsCampaignIdBooksBookIdPutWithResponse(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*EnableBookV1CampaignsCampaignIdBooksBookIdPutResponse, error)
@@ -8894,6 +9130,29 @@ func (r RemoveBookItemV1BooksBookIdItemsItemIdDeleteResponse) StatusCode() int {
 	return 0
 }
 
+type GetBookItemV1BooksBookIdItemsItemIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetBookItemV1BooksBookIdItemsItemIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetBookItemV1BooksBookIdItemsItemIdGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type AddBookItemV1BooksBookIdItemsItemIdPutResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -8966,6 +9225,29 @@ func (r RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteResponse) StatusCod
 	return 0
 }
 
+type GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type AddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -9032,6 +9314,29 @@ func (r RemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteResponse) Status() string
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r RemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -9295,6 +9600,29 @@ func (r DisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse) Status() stri
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r DisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -9926,6 +10254,15 @@ func (c *ClientWithResponses) RemoveBookItemV1BooksBookIdItemsItemIdDeleteWithRe
 	return ParseRemoveBookItemV1BooksBookIdItemsItemIdDeleteResponse(rsp)
 }
 
+// GetBookItemV1BooksBookIdItemsItemIdGetWithResponse request returning *GetBookItemV1BooksBookIdItemsItemIdGetResponse
+func (c *ClientWithResponses) GetBookItemV1BooksBookIdItemsItemIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookItemV1BooksBookIdItemsItemIdGetResponse, error) {
+	rsp, err := c.GetBookItemV1BooksBookIdItemsItemIdGet(ctx, bookId, itemId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetBookItemV1BooksBookIdItemsItemIdGetResponse(rsp)
+}
+
 // AddBookItemV1BooksBookIdItemsItemIdPutWithResponse request returning *AddBookItemV1BooksBookIdItemsItemIdPutResponse
 func (c *ClientWithResponses) AddBookItemV1BooksBookIdItemsItemIdPutWithResponse(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AddBookItemV1BooksBookIdItemsItemIdPutResponse, error) {
 	rsp, err := c.AddBookItemV1BooksBookIdItemsItemIdPut(ctx, bookId, itemId, reqEditors...)
@@ -9953,6 +10290,15 @@ func (c *ClientWithResponses) RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDel
 	return ParseRemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteResponse(rsp)
 }
 
+// GetBookMonsterV1BooksBookIdMonstersMonsterIdGetWithResponse request returning *GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse
+func (c *ClientWithResponses) GetBookMonsterV1BooksBookIdMonstersMonsterIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse, error) {
+	rsp, err := c.GetBookMonsterV1BooksBookIdMonstersMonsterIdGet(ctx, bookId, monsterId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse(rsp)
+}
+
 // AddBookMonsterV1BooksBookIdMonstersMonsterIdPutWithResponse request returning *AddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse
 func (c *ClientWithResponses) AddBookMonsterV1BooksBookIdMonstersMonsterIdPutWithResponse(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse, error) {
 	rsp, err := c.AddBookMonsterV1BooksBookIdMonstersMonsterIdPut(ctx, bookId, monsterId, reqEditors...)
@@ -9978,6 +10324,15 @@ func (c *ClientWithResponses) RemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteWit
 		return nil, err
 	}
 	return ParseRemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteResponse(rsp)
+}
+
+// GetBookSpellV1BooksBookIdSpellsSpellIdGetWithResponse request returning *GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse
+func (c *ClientWithResponses) GetBookSpellV1BooksBookIdSpellsSpellIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse, error) {
+	rsp, err := c.GetBookSpellV1BooksBookIdSpellsSpellIdGet(ctx, bookId, spellId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetBookSpellV1BooksBookIdSpellsSpellIdGetResponse(rsp)
 }
 
 // AddBookSpellV1BooksBookIdSpellsSpellIdPutWithResponse request returning *AddBookSpellV1BooksBookIdSpellsSpellIdPutResponse
@@ -10093,6 +10448,15 @@ func (c *ClientWithResponses) DisableBookV1CampaignsCampaignIdBooksBookIdDeleteW
 		return nil, err
 	}
 	return ParseDisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse(rsp)
+}
+
+// GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetWithResponse request returning *GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse
+func (c *ClientWithResponses) GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse, error) {
+	rsp, err := c.GetCampaignBookV1CampaignsCampaignIdBooksBookIdGet(ctx, campaignId, bookId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse(rsp)
 }
 
 // EnableBookV1CampaignsCampaignIdBooksBookIdPutWithResponse request returning *EnableBookV1CampaignsCampaignIdBooksBookIdPutResponse
@@ -11155,6 +11519,39 @@ func ParseRemoveBookItemV1BooksBookIdItemsItemIdDeleteResponse(rsp *http.Respons
 	return response, nil
 }
 
+// ParseGetBookItemV1BooksBookIdItemsItemIdGetResponse parses an HTTP response from a GetBookItemV1BooksBookIdItemsItemIdGetWithResponse call
+func ParseGetBookItemV1BooksBookIdItemsItemIdGetResponse(rsp *http.Response) (*GetBookItemV1BooksBookIdItemsItemIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetBookItemV1BooksBookIdItemsItemIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAddBookItemV1BooksBookIdItemsItemIdPutResponse parses an HTTP response from a AddBookItemV1BooksBookIdItemsItemIdPutWithResponse call
 func ParseAddBookItemV1BooksBookIdItemsItemIdPutResponse(rsp *http.Response) (*AddBookItemV1BooksBookIdItemsItemIdPutResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -11275,6 +11672,39 @@ func ParseRemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteResponse(rsp *htt
 	return response, nil
 }
 
+// ParseGetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse parses an HTTP response from a GetBookMonsterV1BooksBookIdMonstersMonsterIdGetWithResponse call
+func ParseGetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse(rsp *http.Response) (*GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse parses an HTTP response from a AddBookMonsterV1BooksBookIdMonstersMonsterIdPutWithResponse call
 func ParseAddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse(rsp *http.Response) (*AddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -11376,6 +11806,39 @@ func ParseRemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteResponse(rsp *http.Resp
 		}
 		response.JSON403 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetBookSpellV1BooksBookIdSpellsSpellIdGetResponse parses an HTTP response from a GetBookSpellV1BooksBookIdSpellsSpellIdGetWithResponse call
+func ParseGetBookSpellV1BooksBookIdSpellsSpellIdGetResponse(rsp *http.Response) (*GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -11809,6 +12272,39 @@ func ParseDisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse(rsp *http.Re
 		}
 		response.JSON403 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse parses an HTTP response from a GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetWithResponse call
+func ParseGetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse(rsp *http.Response) (*GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
