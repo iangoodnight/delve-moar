@@ -5,17 +5,47 @@ vars:
   CLI_DIR: apps/cli
   MCP_DIR: apps/mcp
   WEB_DIR: apps/web
+  COMPOSE: docker compose -f infra/docker-compose.yml --env-file .env
 
 tasks:
   # ── Development ────────────────────────────────────────────────────────────
 
   dev:
-    desc: Start all services via Docker Compose
-    cmd: docker compose -f infra/docker-compose.yml --env-file .env up --build
+    desc: Start the full stack (postgres, api, web, mcp) in the foreground
+    cmd: "{{.COMPOSE}} up --build"
 
   dev:api:
-    desc: Start only postgres + API (skip the web dev server)
-    cmd: docker compose -f infra/docker-compose.yml --env-file .env up api --build
+    desc: Start only postgres + API (skip the web and MCP dev servers)
+    cmd: "{{.COMPOSE}} up api --build"
+
+  dev:mcp:
+    desc: "Run the MCP server on the host against a running local API (task dev:api), recompiling and restarting on change"
+    dir: "{{.MCP_DIR}}"
+    # dotenv reaches the shell, not templates, so the shell fills defaults.
+    dotenv: ["{{.ROOT_DIR}}/.env"]
+    cmd: >-
+      DELVE_MOAR_API_URL="http://localhost:${API_PORT:-8000}"
+      PORT="${MCP_PORT:-8080}"
+      pnpm dev
+
+  up:
+    desc: Start the full stack in the background and wait until it is up (stop it with task down)
+    cmd: "{{.COMPOSE}} up --build --detach --wait"
+
+  down:
+    desc: "Stop and remove the full stack, keeping the database volume (task down -- --volumes also wipes it)"
+    cmd: "{{.COMPOSE}} down {{.CLI_ARGS}}"
+
+  logs:
+    desc: "Follow logs for the full stack, or for some services: task logs -- api mcp"
+    cmd: "{{.COMPOSE}} logs --follow --tail 100 {{.CLI_ARGS}}"
+
+  bootstrap:
+    desc: Migrate the database and load the SRD inside the api container (needs only Docker; safe to re-run)
+    # the same commands the deploy workflows run against the image
+    cmds:
+      - "{{.COMPOSE}} run --rm api uv run alembic upgrade head"
+      - "{{.COMPOSE}} run --rm api uv run python -m scripts.seed_srd all"
 
   # ── Linting ────────────────────────────────────────────────────────────────
 
@@ -154,11 +184,11 @@ tasks:
 
   db:up:
     desc: Start only the PostgreSQL container
-    cmd: docker compose -f infra/docker-compose.yml --env-file .env up postgres -d
+    cmd: "{{.COMPOSE}} up postgres -d"
 
   db:down:
-    desc: Stop and remove the PostgreSQL container
-    cmd: docker compose -f infra/docker-compose.yml --env-file .env down postgres
+    desc: Stop and remove the PostgreSQL container (task down stops the full stack)
+    cmd: "{{.COMPOSE}} down postgres"
 
   db:migrate:
     desc: Apply all pending Alembic migrations

@@ -27,10 +27,10 @@ brew bundle          # installs the tools listed in Brewfile
 `brew bundle` does **not** install Docker or Node; provision those two
 separately:
 
-- **Docker Desktop** is required for `task dev` and `task db:up` (both run
-  `docker compose`). Install
+- **Docker Desktop** is required for the local stack (`task dev`, `task up`,
+  `task bootstrap`, and `task db:up` all run `docker compose`). Install
   [Docker Desktop](https://www.docker.com/products/docker-desktop/) and make
-  sure it is running before either task.
+  sure it is running before any of them.
 - **Node.js** is pinned to the major in [`.nvmrc`](.nvmrc) (currently 26). Use a
   version manager that honors `.nvmrc` ([fnm](https://github.com/Schniz/fnm) or
   [nvm](https://github.com/nvm-sh/nvm)) and run `fnm use` / `nvm use` in the
@@ -47,8 +47,13 @@ Then from the repo root:
 ```bash
 task setup:dev   # git hooks, oapi-codegen, pnpm install
 cp .env.example .env
-task dev         # docker compose up: postgres, api, web
+task up          # docker compose up, detached: postgres, api, web, mcp
+task bootstrap   # first run: migrations + SRD, inside the api container
 ```
+
+`task down` stops the stack and keeps the database; `task dev` runs it in the
+foreground instead. More in
+[Local development](docs/recipes/local-development.md).
 
 Maintainers who work with the production infrastructure also need `flyctl` and
 `terraform` (both in the Brewfile) and should run:

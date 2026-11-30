@@ -15,6 +15,15 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Added
 
+- Local stack: `task dev` now also runs the MCP server, at
+  `http://localhost:8080/mcp` against the local API, and recompiles and restarts
+  it on change. New tasks bring the stack up and down: `task up` (detached,
+  returning once the services are ready), `task down` (keeps the database),
+  `task logs`, and `task bootstrap`, which applies migrations and loads the SRD
+  inside the api container, so a self-hosted stack needs only Docker and Task.
+  `task dev:mcp` runs the MCP server on the host against `task dev:api`, and
+  `MCP_PORT` and `POSTGRES_PORT` set the host ports. (#468)
+
 - SRD snapshot (API): the SRD catalog is now vendored in the repo as JSON and
   loaded offline, and every deploy loads it after migrations, so content changes
   ship with a release instead of needing a manual reseed. The deploy no longer
