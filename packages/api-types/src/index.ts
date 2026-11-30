@@ -454,7 +454,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Check whether a monster is in a book
+         * @description 204 if the monster is in a book you can read, else 404.
+         *
+         *     A link has no content of its own, so a found link answers 204.
+         */
+        get: operations["get_book_monster_v1_books__book_id__monsters__monster_id__get"];
         /**
          * Add a monster to a book
          * @description Add a monster to a book the user owns (idempotent).
@@ -498,7 +504,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Check whether a spell is in a book
+         * @description 204 if the spell is in a book you can read, else 404.
+         *
+         *     A link has no content of its own, so a found link answers 204.
+         */
+        get: operations["get_book_spell_v1_books__book_id__spells__spell_id__get"];
         /**
          * Add a spell to a book
          * @description Add a spell to a book the user owns (idempotent).
@@ -542,7 +554,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Check whether a item is in a book
+         * @description 204 if the item is in a book you can read, else 404.
+         *
+         *     A link has no content of its own, so a found link answers 204.
+         */
+        get: operations["get_book_item_v1_books__book_id__items__item_id__get"];
         /**
          * Add an item to a book
          * @description Add an item to a book the user owns (idempotent).
@@ -650,10 +668,18 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Check whether a book is enabled on a campaign
+         * @description 204 if the book is enabled on a campaign you can read, else 404.
+         *
+         *     A link has no content of its own, so a found link answers 204.
+         */
+        get: operations["get_campaign_book_v1_campaigns__campaign_id__books__book_id__get"];
         /**
          * Enable a book on a campaign
          * @description Enable a book you own on a campaign you own (idempotent).
+         *
+         *     201 when this enables the book, 204 when it was already enabled.
          *
          *     Sharing flows owner-to-members, so you may only enable books you own: a
          *     book merely shared *to* you through another campaign is not re-shareable.
@@ -3454,6 +3480,45 @@ export interface operations {
             };
         };
     };
+    get_book_monster_v1_books__book_id__monsters__monster_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+                monster_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Book or content not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     add_book_monster_v1_books__book_id__monsters__monster_id__put: {
         parameters: {
             query?: never;
@@ -3597,6 +3662,45 @@ export interface operations {
             };
         };
     };
+    get_book_spell_v1_books__book_id__spells__spell_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+                spell_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Book or content not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     add_book_spell_v1_books__book_id__spells__spell_id__put: {
         parameters: {
             query?: never;
@@ -3719,6 +3823,45 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaginatedResultset_ItemSummary_"];
                 };
+            };
+            /** @description Book or content not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_book_item_v1_books__book_id__items__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Book or content not found */
             404: {
@@ -4139,7 +4282,7 @@ export interface operations {
             };
         };
     };
-    enable_book_v1_campaigns__campaign_id__books__book_id__put: {
+    get_campaign_book_v1_campaigns__campaign_id__books__book_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -4152,6 +4295,54 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enable_book_v1_campaigns__campaign_id__books__book_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The book was enabled */
+            201: {
+                headers: {
+                    /** @description The link this request created: its own path, since a PUT creates its target. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already enabled */
             204: {
                 headers: {
                     [name: string]: unknown;

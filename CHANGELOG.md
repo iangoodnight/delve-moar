@@ -52,6 +52,12 @@ For the per-PR convention and the manual release ritual, see the
   a `Content-Location` naming the resource. Preconditions are optional: requests
   without them work as before. (#477)
 
+- Links (API): a single link can be checked without listing the collection.
+  `GET /v1/books/{id}/monsters/{monsterId}` (and `/spells/{spellId}`,
+  `/items/{itemId}`) answers 204 when the entry is in a book you can read and
+  404 otherwise, and `GET /v1/campaigns/{id}/books/{bookId}` does the same for a
+  book enabled on a campaign you can read. (#478)
+
 - Local stack: `task dev` now also runs the MCP server, at
   `http://localhost:8080/mcp` against the local API, and recompiles and restarts
   it on change. New tasks bring the stack up and down: `task up` (detached,
@@ -127,6 +133,10 @@ For the per-PR convention and the manual release ritual, see the
   reject fields a campaign does not have with a 422. Any other content type is a
   415 that names the accepted type in `Accept-Patch`. The web app now sends
   merge patch. (#475)
+
+- Campaigns (API): `PUT /v1/campaigns/{id}/books/{bookId}` answers 201, with
+  `Location` naming the link, when it enables the book and 204 when the book was
+  already enabled, as HTTP requires of a PUT that creates its target. (#478)
 
 ### Deprecated
 

@@ -183,8 +183,10 @@ async def test_enable_list_and_disable_book(db_client: AsyncClient) -> None:
     enabled = await db_client.put(
         f"{CAMPAIGNS}/{campaign_id}/books/{book_id}", headers=_csrf(db_client)
     )
-    assert enabled.status_code == 204
-    # idempotent
+    # 201 when the PUT creates the link (RFC 9110 9.3.4)
+    assert enabled.status_code == 201
+    assert enabled.content == b""
+    # idempotent: an existing link answers 204
     assert (
         await db_client.put(
             f"{CAMPAIGNS}/{campaign_id}/books/{book_id}",
@@ -321,3 +323,48 @@ async def test_patch_rejects_plain_json_with_415(
     assert resp.headers["Accept-Patch"] == MERGE_PATCH
     assert resp.json()["errorCode"] == "UNSUPPORTED_MEDIA_TYPE"
     assert (await db_client.get(url)).json()["name"] == "Plain"
+
+
+async def test_campaign_book_link_reads_back(
+    db_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    await _signup(db_client, "linker")
+    campaign_id = str((await _create(db_client, "Linked"))["id"])
+    book_id = await _create_book(db_client, "Linked Book")
+    link = f"{CAMPAIGNS}/{campaign_id}/books/{book_id}"
+
+    assert (await db_client.get(link)).status_code == 404
+    created = await db_client.put(link, headers=_csrf(db_client))
+    assert created.status_code == 201
+    assert created.headers["Location"] == link
+    assert "Content-Location" not in created.headers
+    found = await db_client.get(link)
+    assert found.status_code == 204
+    assert found.content == b""
+
+    async with (
+        AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as member,
+        AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as stranger,
+    ):
+        await _signup(member, "linkmember")
+        await _signup(stranger, "linkstranger")
+        user = await db_session.scalar(
+            select(User).where(User.username == "linkmember")
+        )
+        assert user is not None
+        db_session.add(
+            CampaignMember(campaign_id=uuid.UUID(campaign_id), user_id=user.id)
+        )
+        await db_session.flush()
+        # members read links like the rest of the campaign; strangers 404
+        assert (await member.get(link)).status_code == 204
+        assert (await stranger.get(link)).status_code == 404
+
+    assert (
+        await db_client.delete(link, headers=_csrf(db_client))
+    ).status_code == 204
+    assert (await db_client.get(link)).status_code == 404

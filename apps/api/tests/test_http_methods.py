@@ -86,11 +86,11 @@ async def test_405_lists_every_method_on_the_path(client: AsyncClient) -> None:
 
 
 async def test_405_allow_on_a_link_route(client: AsyncClient) -> None:
-    resp = await client.get(
+    resp = await client.post(
         f"/v1/campaigns/{uuid.uuid4()}/books/{uuid.uuid4()}"
     )
     assert resp.status_code == 405
-    assert resp.headers["allow"] == "DELETE, OPTIONS, PUT"
+    assert resp.headers["allow"] == "DELETE, GET, HEAD, OPTIONS, PUT"
 
 
 # ── OPTIONS ──────────────────────────────────────────────────────────────────

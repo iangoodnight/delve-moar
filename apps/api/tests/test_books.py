@@ -555,3 +555,35 @@ async def test_patch_without_a_content_type_is_415(
         url, content=b'{"name": "x"}', headers=_csrf_header(db_client)
     )
     assert resp.status_code == 415
+
+
+@pytest.mark.parametrize("resource", ["monsters", "spells", "items"])
+async def test_content_link_reads_back(
+    db_session: AsyncSession, db_client: AsyncClient, resource: str
+) -> None:
+    """GET on a link answers 204 while it exists and 404 otherwise."""
+    content_id = await _seed_content(db_session, resource, 7)
+    await _signup(db_client, f"linkreader{resource[:1]}")
+    book_id = await _new_book(db_client)
+    link = f"{BOOKS}/{book_id}/{resource}/{content_id}"
+
+    assert (await db_client.get(link)).status_code == 404
+    await db_client.put(link, headers=_csrf_header(db_client))
+    found = await db_client.get(link)
+    assert found.status_code == 204
+    assert found.content == b""
+    await db_client.delete(link, headers=_csrf_header(db_client))
+    assert (await db_client.get(link)).status_code == 404
+
+
+async def test_content_link_in_a_private_book_is_hidden(
+    db_session: AsyncSession, db_client: AsyncClient
+) -> None:
+    content_id = await _seed_content(db_session, "monsters", 8)
+    await _signup(db_client, "linkowner")
+    book_id = await _new_book(db_client)
+    link = f"{BOOKS}/{book_id}/monsters/{content_id}"
+    await db_client.put(link, headers=_csrf_header(db_client))
+    # re-signup switches the persisted cookies to a different user
+    await _signup(db_client, "linkpeeker")
+    assert (await db_client.get(link)).status_code == 404

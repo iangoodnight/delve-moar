@@ -334,10 +334,12 @@ class TestDocument401Challenge:
 
 
 def test_every_201_documents_location() -> None:
-    """Every 201 in the served schema documents Location and Content-Location.
+    """Every 201 in the served schema documents Location.
 
-    The headers are set at runtime by ``set_created_location``; a new create
-    route that forgets them fails here as well as in its own tests.
+    A 201 with content also documents Content-Location, since that content is
+    the new resource; a link PUT's 201 has none. The headers are set at
+    runtime (``set_created_location`` for creating POSTs); a new create route
+    that forgets them fails here as well as in its own tests.
     """
     created = [
         (path, method, operation["responses"]["201"])
@@ -347,8 +349,10 @@ def test_every_201_documents_location() -> None:
     ]
     assert created
     for path, method, response in created:
-        headers = response.get("headers", {})
-        assert {"Location", "Content-Location"} <= set(headers), (method, path)
+        headers = set(response.get("headers", {}))
+        assert "Location" in headers, (method, path)
+        if response.get("content"):
+            assert "Content-Location" in headers, (method, path)
 
 
 def test_every_patch_takes_merge_patch() -> None:
