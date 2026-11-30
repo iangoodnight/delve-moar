@@ -15,6 +15,15 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Added
 
+- Local stack: `task dev` now also runs the MCP server, at
+  `http://localhost:8080/mcp` against the local API, and recompiles and restarts
+  it on change. New tasks bring the stack up and down: `task up` (detached,
+  returning once the services are ready), `task down` (keeps the database),
+  `task logs`, and `task bootstrap`, which applies migrations and loads the SRD
+  inside the api container, so a self-hosted stack needs only Docker and Task.
+  `task dev:mcp` runs the MCP server on the host against `task dev:api`, and
+  `MCP_PORT` and `POSTGRES_PORT` set the host ports. (#468)
+
 - Preferred edition (API): a signed-in user can save the SRD edition they browse
   by default with `PUT /v1/account/preferences`. It comes back as
   `preferredEdition` on the account holder's own view (`/v1/auth/me`, the
@@ -75,6 +84,18 @@ For the per-PR convention and the manual release ritual, see the
 ### Removed
 
 ### Fixed
+
+- The API image ran on dependency versions resolved at startup instead of the
+  lockfile: the image has no `uv.lock`, so each `uv run` (the server, and the
+  deploy's migration and seed steps) re-resolved from `pyproject.toml` and
+  installed the newest allowed versions plus the dev tools, on every new
+  container. It now runs on the locked environment it was built with, so
+  production runs the versions CI tests and starts without a download. (#468)
+
+- The web and MCP images failed to build: Node 26 no longer bundles corepack, so
+  `task dev` could not start the web service, and the MCP image also left out
+  the root `tsconfig.base.json` its build extends. Both images now install
+  corepack before enabling it, and the MCP image copies the base config. (#468)
 
 - The Ankheg's monster page failed to load (HTTP 500): its "AC 11 while prone"
   armor-class entry names the condition as an SRD reference, which the API

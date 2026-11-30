@@ -10,7 +10,9 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/http.js",
     "start:stdio": "node dist/stdio.js",
-    "dev": "node --watch dist/stdio.js",
+    "dev": "pnpm run build && pnpm run \"/^dev:/\"",
+    "dev:tsc": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "dev:server": "node --watch --watch-preserve-output dist/http.js",
     "lint": "eslint . --fix",
     "test": "vitest run",
     "format": "prettier --write ."

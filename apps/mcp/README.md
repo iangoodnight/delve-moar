@@ -21,24 +21,44 @@ result says which edition it is from.
 ## Configuration
 
 - `DELVE_MOAR_API_URL`: API base URL. Defaults to `https://api.delvemoar.com`.
-  Point it at a local `task dev:api` (`http://localhost:8000`) to develop
-  against your own data.
-- `PORT`: HTTP transport port. Defaults to `8080`.
-- `ALLOWED_HOSTS`: comma-separated host allowlist for the HTTP transport's
-  DNS-rebinding protection. Defaults to `localhost,127.0.0.1`; set it to the
-  public host in production.
+  The local stack points it at your own API: `http://api:8000` inside compose,
+  and `http://localhost:$API_PORT` for `task dev:mcp`.
+- `PORT`: HTTP transport port. Defaults to `8080`. The local stack publishes it
+  on the host as `MCP_PORT` (also `8080` by default).
+- `ALLOWED_HOSTS`: comma-separated hostname allowlist for the HTTP transport's
+  DNS-rebinding protection. Hostnames only, since the check ignores the port.
+  Defaults to `localhost,127.0.0.1,[::1]`, which covers local runs on any port;
+  set it to the public host in production.
 
 ## Running
 
-Build first (`pnpm --filter @delve-moar/mcp build`), then:
+With the local stack (see
+[Local development](../../docs/recipes/local-development.md#mcp-server)):
+
+- `task dev` or `task up` runs the Streamable HTTP transport at
+  `http://localhost:8080/mcp` against the compose API, and recompiles and
+  restarts on changes under `src/`.
+- `task dev:mcp` runs the same watch loop on the host, against a running
+  `task dev:api`. It is `pnpm dev` with the local env filled in.
+
+Standalone, build first (`pnpm --filter @delve-moar/mcp build`), then:
 
 - stdio (local assistants, e.g. `claude mcp add`): `node dist/stdio.js`
 - Streamable HTTP (the deployed transport): `node dist/http.js`, which serves
   the MCP endpoint at `POST /mcp` and a health check at `GET /health`.
 
-Smoke it with the MCP Inspector:
+Smoke the HTTP transport with curl:
 
+```bash
+curl -s localhost:8080/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
+
+Or with the MCP Inspector over stdio:
+
+```bash
 pnpm --filter @delve-moar/mcp build
 npx @modelcontextprotocol/inspector node apps/mcp/dist/stdio.js
 ```

@@ -18,7 +18,8 @@ FROM node:26-bookworm-slim AS base
 WORKDIR /repo
 
 # pnpm via corepack, pinned by the root package.json "packageManager" field.
-RUN corepack enable
+# Node 25+ no longer bundles corepack, so install it from npm first.
+RUN npm install --global corepack@0.36.0 && corepack enable
 ENV CI=1
 
 # Manifests + lockfile only, so this layer rebuilds only when the lockfile
@@ -30,7 +31,9 @@ COPY packages/api-types/package.json packages/api-types/
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
 
-# Source, then compile TypeScript to apps/mcp/dist.
+# Source, then compile TypeScript to apps/mcp/dist. apps/mcp/tsconfig.json
+# extends the root tsconfig.base.json, so tsc needs it too.
+COPY tsconfig.base.json ./
 COPY packages/ packages/
 COPY apps/mcp/ apps/mcp/
 RUN pnpm --filter @delve-moar/mcp build
