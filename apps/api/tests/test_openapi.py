@@ -6,9 +6,11 @@ starting an HTTP server or touching the database.
 
 from typing import Any
 
+from app.main import app
 from app.openapi import (
     _downgrade_nullable,
     _is_null_schema,
+    document_401_challenge,
     downgrade_to_openapi_30,
 )
 
@@ -287,3 +289,44 @@ class TestDowngradeToOpenapi30:
         first = downgrade_to_openapi_30(schema)
         second = downgrade_to_openapi_30(first)
         assert first == second
+
+
+class TestDocument401Challenge:
+    """WWW-Authenticate is documented on every 401 response."""
+
+    def test_adds_header_to_401_only(self) -> None:
+        schema: dict[str, Any] = {
+            "paths": {
+                "/a": {
+                    "get": {
+                        "responses": {
+                            "200": {"description": "ok"},
+                            "401": {"description": "no session"},
+                        }
+                    },
+                    "parameters": [],
+                },
+            }
+        }
+        result = document_401_challenge(schema)
+        responses = result["paths"]["/a"]["get"]["responses"]
+        assert "WWW-Authenticate" in responses["401"]["headers"]
+        assert "headers" not in responses["200"]
+
+    def test_is_idempotent(self) -> None:
+        schema: dict[str, Any] = {
+            "paths": {"/a": {"get": {"responses": {"401": {}}}}}
+        }
+        first = document_401_challenge(schema)
+        assert document_401_challenge(first) == first
+
+    def test_served_schema_documents_every_401(self) -> None:
+        responses = [
+            response
+            for operations in app.openapi()["paths"].values()
+            for operation in operations.values()
+            for code, response in operation["responses"].items()
+            if code == "401"
+        ]
+        assert responses
+        assert all("WWW-Authenticate" in r["headers"] for r in responses)

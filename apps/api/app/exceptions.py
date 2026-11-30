@@ -51,6 +51,24 @@ class AppError(Exception):
         super().__init__(developer_message)
 
 
+def session_challenge() -> str:
+    """Return the ``WWW-Authenticate`` challenge sent with every 401.
+
+    RFC 9110 section 15.5.2 requires a 401 to carry at least one challenge.
+    The API authenticates with a session cookie, which no registered scheme
+    describes, so the challenge uses the ``Cookie`` scheme from
+    draft-broyer-http-cookie-auth: where to sign in, and which cookie holds
+    the session (ADR 0017).
+
+    Returns:
+        The challenge, naming the configured session cookie.
+    """
+    return (
+        'Cookie realm="DelveMoar", form-action="/v1/auth/login", '
+        f"cookie-name={settings.session_cookie_name}"
+    )
+
+
 async def _handle_app_error(request: Request, exc: Any) -> JSONResponse:
     """Convert AppError exceptions into standardized JSON responses.
 
@@ -60,12 +78,17 @@ async def _handle_app_error(request: Request, exc: Any) -> JSONResponse:
 
     Returns:
         JSONResponse with the ErrorResponse schema and the AppError's status.
+        A 401 also carries the session challenge in ``WWW-Authenticate``
+        unless the error set its own.
 
     Raises:
         TypeError: If exc is not an AppError instance.
     """
     if not isinstance(exc, AppError):
         raise TypeError(f"Expected AppError, got {type(exc).__name__}")
+    headers = dict(exc.headers or {})
+    if exc.status == status.HTTP_401_UNAUTHORIZED:
+        headers.setdefault("WWW-Authenticate", session_challenge())
     return JSONResponse(
         status_code=exc.status,
         content=ErrorResponse(
@@ -75,7 +98,7 @@ async def _handle_app_error(request: Request, exc: Any) -> JSONResponse:
             error_code=exc.error_code,
             more_info=exc.more_info,
         ).model_dump(by_alias=True),
-        headers=exc.headers,
+        headers=headers or None,
     )
 
 

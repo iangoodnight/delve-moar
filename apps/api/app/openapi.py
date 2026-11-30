@@ -2,6 +2,14 @@
 
 from typing import Any
 
+_WWW_AUTHENTICATE_HEADER: dict[str, Any] = {
+    "description": (
+        "The session challenge: where to sign in and which cookie carries "
+        "the session (RFC 9110 section 15.5.2)."
+    ),
+    "schema": {"type": "string"},
+}
+
 
 def _is_null_schema(schema: Any) -> bool:
     """Return True if this schema represents the null type.
@@ -88,3 +96,28 @@ def downgrade_to_openapi_30(schema: dict[str, Any]) -> dict[str, Any]:
     schema["openapi"] = "3.0.3"
     result: dict[str, Any] = _downgrade_nullable(schema)
     return result
+
+
+def document_401_challenge(schema: dict[str, Any]) -> dict[str, Any]:
+    """Document ``WWW-Authenticate`` on every 401 response in the schema.
+
+    The ``AppError`` handler adds the challenge to every 401 at runtime, so
+    the schema should say so wherever a route documents a 401. Adding it
+    here keeps routes from each repeating the header definition.
+
+    Args:
+        schema: An OpenAPI schema dict, modified in place.
+
+    Returns:
+        The same dict, with the header on each documented 401 response.
+    """
+    for operations in schema.get("paths", {}).values():
+        for operation in operations.values():
+            if not isinstance(operation, dict):
+                continue
+            response = operation.get("responses", {}).get("401")
+            if response is not None:
+                response.setdefault("headers", {})["WWW-Authenticate"] = dict(
+                    _WWW_AUTHENTICATE_HEADER
+                )
+    return schema

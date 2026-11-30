@@ -85,6 +85,12 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Fixed
 
+- API: every 401 response now carries the `WWW-Authenticate` challenge HTTP
+  requires, saying where to sign in and which cookie holds the session:
+  `Cookie realm="DelveMoar", form-action="/v1/auth/login", cookie-name=dm_session`.
+  The header is documented on every 401 in the OpenAPI schema. Clients that
+  ignore it see no change. (#473)
+
 - The API image ran on dependency versions resolved at startup instead of the
   lockfile: the image has no `uv.lock`, so each `uv run` (the server, and the
   deploy's migration and seed steps) re-resolved from `pyproject.toml` and
