@@ -4,12 +4,14 @@ from pathlib import Path
 
 import pytest
 from httpx import AsyncClient
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.requests import Request
 
 from app.config import Settings
 from app.exceptions import (
     AppError,
     _handle_app_error,
+    _handle_http_exception,
     get_or_404,
     session_challenge,
 )
@@ -163,3 +165,56 @@ def test_env_example_matches_settings() -> None:
     settings_keys = set(Settings.model_fields.keys())
     missing = settings_keys - env_keys
     assert not missing, f"Settings fields missing from .env.example: {missing}"
+
+
+# ── framework errors (#484) ──────────────────────────────────────────────────
+
+ENVELOPE = {
+    "status",
+    "developerMessage",
+    "userMessage",
+    "errorCode",
+    "moreInfo",
+}
+
+
+async def test_unknown_route_uses_the_envelope(client: AsyncClient) -> None:
+    resp = await client.get("/v1/no-such-route")
+    assert resp.status_code == 404
+    body = resp.json()
+    assert set(body) >= ENVELOPE
+    assert body["status"] == 404
+    assert body["errorCode"] == "NOT_FOUND"
+    # the old shape stays alongside until its deprecation window ends
+    assert body["detail"] == "Not Found"
+
+
+async def test_wrong_method_uses_the_envelope_and_keeps_allow(
+    client: AsyncClient,
+) -> None:
+    resp = await client.post("/health")
+    assert resp.status_code == 405
+    assert resp.headers["allow"]
+    body = resp.json()
+    assert body["errorCode"] == "METHOD_NOT_ALLOWED"
+    assert body["detail"] == "Method Not Allowed"
+
+
+async def test_other_framework_errors_get_a_generic_code() -> None:
+    exc = StarletteHTTPException(status_code=409, detail="Clash")
+    response = await _handle_http_exception(_bare_request(), exc)
+    assert response.status_code == 409
+    assert b'"errorCode":"HTTP_409"' in bytes(response.body)
+
+
+async def test_bodyless_framework_status_stays_empty() -> None:
+    exc = StarletteHTTPException(status_code=304, headers={"ETag": '"x"'})
+    response = await _handle_http_exception(_bare_request(), exc)
+    assert response.status_code == 304
+    assert bytes(response.body) == b""
+    assert response.headers["ETag"] == '"x"'
+
+
+async def test_http_exception_handler_rejects_other_errors() -> None:
+    with pytest.raises(TypeError):
+        await _handle_http_exception(_bare_request(), ValueError("x"))
