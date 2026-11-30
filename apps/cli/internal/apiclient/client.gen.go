@@ -1359,6 +1359,15 @@ type VerifyEmailRequest struct {
 	Token string `json:"token"`
 }
 
+// UpdatePreferencesV1AccountPreferencesPatchParams defines parameters for UpdatePreferencesV1AccountPreferencesPatch.
+type UpdatePreferencesV1AccountPreferencesPatchParams struct {
+	// IfMatch Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// IfNoneMatch Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
 // LogoutV1AuthLogoutPostParams defines parameters for LogoutV1AuthLogoutPost.
 type LogoutV1AuthLogoutPostParams struct {
 	// Everywhere Revoke all of this user's sessions, not just this.
@@ -1381,6 +1390,24 @@ type ListBooksV1BooksGetParams struct {
 
 // ListBooksV1BooksGetParamsScope defines parameters for ListBooksV1BooksGet.
 type ListBooksV1BooksGetParamsScope string
+
+// DeleteBookV1BooksBookIdDeleteParams defines parameters for DeleteBookV1BooksBookIdDelete.
+type DeleteBookV1BooksBookIdDeleteParams struct {
+	// IfMatch Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// IfNoneMatch Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// UpdateBookV1BooksBookIdPatchParams defines parameters for UpdateBookV1BooksBookIdPatch.
+type UpdateBookV1BooksBookIdPatchParams struct {
+	// IfMatch Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// IfNoneMatch Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
 
 // ListBookItemsV1BooksBookIdItemsGetParams defines parameters for ListBookItemsV1BooksBookIdItemsGet.
 type ListBookItemsV1BooksBookIdItemsGetParams struct {
@@ -1428,6 +1455,24 @@ type ListCampaignsV1CampaignsGetParams struct {
 
 	// Search Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones.
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
+}
+
+// DeleteCampaignV1CampaignsCampaignIdDeleteParams defines parameters for DeleteCampaignV1CampaignsCampaignIdDelete.
+type DeleteCampaignV1CampaignsCampaignIdDeleteParams struct {
+	// IfMatch Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// IfNoneMatch Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// UpdateCampaignV1CampaignsCampaignIdPatchParams defines parameters for UpdateCampaignV1CampaignsCampaignIdPatch.
+type UpdateCampaignV1CampaignsCampaignIdPatchParams struct {
+	// IfMatch Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// IfNoneMatch Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
 }
 
 // ListCampaignBooksV1CampaignsCampaignIdBooksGetParams defines parameters for ListCampaignBooksV1CampaignsCampaignIdBooksGet.
@@ -3895,9 +3940,9 @@ type ClientInterface interface {
 	GetPreferencesV1AccountPreferencesGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdatePreferencesV1AccountPreferencesPatchWithBody request with any body
-	UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBody request with any body
 	ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3947,17 +3992,17 @@ type ClientInterface interface {
 	CreateBookV1BooksPost(ctx context.Context, body CreateBookV1BooksPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteBookV1BooksBookIdDelete request
-	DeleteBookV1BooksBookIdDelete(ctx context.Context, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+	DeleteBookV1BooksBookIdDelete(ctx context.Context, bookId openapi_types.UUID, params *DeleteBookV1BooksBookIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetBookV1BooksBookIdGet request
 	GetBookV1BooksBookIdGet(ctx context.Context, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateBookV1BooksBookIdPatchWithBody request with any body
-	UpdateBookV1BooksBookIdPatchWithBody(ctx context.Context, bookId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UpdateBookV1BooksBookIdPatchWithBody(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	UpdateBookV1BooksBookIdPatch(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UpdateBookV1BooksBookIdPatch(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListBookItemsV1BooksBookIdItemsGet request
 	ListBookItemsV1BooksBookIdItemsGet(ctx context.Context, bookId openapi_types.UUID, params *ListBookItemsV1BooksBookIdItemsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4004,15 +4049,15 @@ type ClientInterface interface {
 	CreateCampaignV1CampaignsPost(ctx context.Context, body CreateCampaignV1CampaignsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteCampaignV1CampaignsCampaignIdDelete request
-	DeleteCampaignV1CampaignsCampaignIdDelete(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+	DeleteCampaignV1CampaignsCampaignIdDelete(ctx context.Context, campaignId openapi_types.UUID, params *DeleteCampaignV1CampaignsCampaignIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetCampaignV1CampaignsCampaignIdGet request
 	GetCampaignV1CampaignsCampaignIdGet(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateCampaignV1CampaignsCampaignIdPatchWithBody request with any body
-	UpdateCampaignV1CampaignsCampaignIdPatchWithBody(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UpdateCampaignV1CampaignsCampaignIdPatchWithBody(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListCampaignBooksV1CampaignsCampaignIdBooksGet request
 	ListCampaignBooksV1CampaignsCampaignIdBooksGet(ctx context.Context, campaignId openapi_types.UUID, params *ListCampaignBooksV1CampaignsCampaignIdBooksGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4172,8 +4217,8 @@ func (c *Client) GetPreferencesV1AccountPreferencesGet(ctx context.Context, reqE
 	return c.Client.Do(req)
 }
 
-func (c *Client) UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(c.Server, contentType, body)
+func (c *Client) UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4184,8 +4229,8 @@ func (c *Client) UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx context.
 	return c.Client.Do(req)
 }
 
-func (c *Client) UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdatePreferencesV1AccountPreferencesPatchRequestWithApplicationMergePatchPlusJSONBody(c.Server, body)
+func (c *Client) UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdatePreferencesV1AccountPreferencesPatchRequestWithApplicationMergePatchPlusJSONBody(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4412,8 +4457,8 @@ func (c *Client) CreateBookV1BooksPost(ctx context.Context, body CreateBookV1Boo
 	return c.Client.Do(req)
 }
 
-func (c *Client) DeleteBookV1BooksBookIdDelete(ctx context.Context, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteBookV1BooksBookIdDeleteRequest(c.Server, bookId)
+func (c *Client) DeleteBookV1BooksBookIdDelete(ctx context.Context, bookId openapi_types.UUID, params *DeleteBookV1BooksBookIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteBookV1BooksBookIdDeleteRequest(c.Server, bookId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -4436,8 +4481,8 @@ func (c *Client) GetBookV1BooksBookIdGet(ctx context.Context, bookId openapi_typ
 	return c.Client.Do(req)
 }
 
-func (c *Client) UpdateBookV1BooksBookIdPatchWithBody(ctx context.Context, bookId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateBookV1BooksBookIdPatchRequestWithBody(c.Server, bookId, contentType, body)
+func (c *Client) UpdateBookV1BooksBookIdPatchWithBody(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBookV1BooksBookIdPatchRequestWithBody(c.Server, bookId, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4448,8 +4493,8 @@ func (c *Client) UpdateBookV1BooksBookIdPatchWithBody(ctx context.Context, bookI
 	return c.Client.Do(req)
 }
 
-func (c *Client) UpdateBookV1BooksBookIdPatch(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateBookV1BooksBookIdPatchRequest(c.Server, bookId, body)
+func (c *Client) UpdateBookV1BooksBookIdPatch(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBookV1BooksBookIdPatchRequest(c.Server, bookId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4460,8 +4505,8 @@ func (c *Client) UpdateBookV1BooksBookIdPatch(ctx context.Context, bookId openap
 	return c.Client.Do(req)
 }
 
-func (c *Client) UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateBookV1BooksBookIdPatchRequestWithApplicationMergePatchPlusJSONBody(c.Server, bookId, body)
+func (c *Client) UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBookV1BooksBookIdPatchRequestWithApplicationMergePatchPlusJSONBody(c.Server, bookId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4652,8 +4697,8 @@ func (c *Client) CreateCampaignV1CampaignsPost(ctx context.Context, body CreateC
 	return c.Client.Do(req)
 }
 
-func (c *Client) DeleteCampaignV1CampaignsCampaignIdDelete(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteCampaignV1CampaignsCampaignIdDeleteRequest(c.Server, campaignId)
+func (c *Client) DeleteCampaignV1CampaignsCampaignIdDelete(ctx context.Context, campaignId openapi_types.UUID, params *DeleteCampaignV1CampaignsCampaignIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteCampaignV1CampaignsCampaignIdDeleteRequest(c.Server, campaignId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -4676,8 +4721,8 @@ func (c *Client) GetCampaignV1CampaignsCampaignIdGet(ctx context.Context, campai
 	return c.Client.Do(req)
 }
 
-func (c *Client) UpdateCampaignV1CampaignsCampaignIdPatchWithBody(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody(c.Server, campaignId, contentType, body)
+func (c *Client) UpdateCampaignV1CampaignsCampaignIdPatchWithBody(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody(c.Server, campaignId, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4688,8 +4733,8 @@ func (c *Client) UpdateCampaignV1CampaignsCampaignIdPatchWithBody(ctx context.Co
 	return c.Client.Do(req)
 }
 
-func (c *Client) UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithApplicationMergePatchPlusJSONBody(c.Server, campaignId, body)
+func (c *Client) UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithApplicationMergePatchPlusJSONBody(c.Server, campaignId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5106,18 +5151,18 @@ func NewGetPreferencesV1AccountPreferencesGetRequest(server string) (*http.Reque
 }
 
 // NewUpdatePreferencesV1AccountPreferencesPatchRequestWithApplicationMergePatchPlusJSONBody calls the generic UpdatePreferencesV1AccountPreferencesPatch builder with application/merge-patch+json body
-func NewUpdatePreferencesV1AccountPreferencesPatchRequestWithApplicationMergePatchPlusJSONBody(server string, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
+func NewUpdatePreferencesV1AccountPreferencesPatchRequestWithApplicationMergePatchPlusJSONBody(server string, params *UpdatePreferencesV1AccountPreferencesPatchParams, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(server, "application/merge-patch+json", bodyReader)
+	return NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(server, params, "application/merge-patch+json", bodyReader)
 }
 
 // NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody generates requests for UpdatePreferencesV1AccountPreferencesPatch with any type of body
-func NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(server string, params *UpdatePreferencesV1AccountPreferencesPatchParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -5141,6 +5186,32 @@ func NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(server string,
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.IfNoneMatch != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam1)
+		}
+
+	}
 
 	return req, nil
 }
@@ -5642,7 +5713,7 @@ func NewCreateBookV1BooksPostRequestWithBody(server string, contentType string, 
 }
 
 // NewDeleteBookV1BooksBookIdDeleteRequest generates requests for DeleteBookV1BooksBookIdDelete
-func NewDeleteBookV1BooksBookIdDeleteRequest(server string, bookId openapi_types.UUID) (*http.Request, error) {
+func NewDeleteBookV1BooksBookIdDeleteRequest(server string, bookId openapi_types.UUID, params *DeleteBookV1BooksBookIdDeleteParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5670,6 +5741,32 @@ func NewDeleteBookV1BooksBookIdDeleteRequest(server string, bookId openapi_types
 	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.IfNoneMatch != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam1)
+		}
+
 	}
 
 	return req, nil
@@ -5710,29 +5807,29 @@ func NewGetBookV1BooksBookIdGetRequest(server string, bookId openapi_types.UUID)
 }
 
 // NewUpdateBookV1BooksBookIdPatchRequest calls the generic UpdateBookV1BooksBookIdPatch builder with application/json body
-func NewUpdateBookV1BooksBookIdPatchRequest(server string, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchJSONRequestBody) (*http.Request, error) {
+func NewUpdateBookV1BooksBookIdPatchRequest(server string, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewUpdateBookV1BooksBookIdPatchRequestWithBody(server, bookId, "application/json", bodyReader)
+	return NewUpdateBookV1BooksBookIdPatchRequestWithBody(server, bookId, params, "application/json", bodyReader)
 }
 
 // NewUpdateBookV1BooksBookIdPatchRequestWithApplicationMergePatchPlusJSONBody calls the generic UpdateBookV1BooksBookIdPatch builder with application/merge-patch+json body
-func NewUpdateBookV1BooksBookIdPatchRequestWithApplicationMergePatchPlusJSONBody(server string, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
+func NewUpdateBookV1BooksBookIdPatchRequestWithApplicationMergePatchPlusJSONBody(server string, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewUpdateBookV1BooksBookIdPatchRequestWithBody(server, bookId, "application/merge-patch+json", bodyReader)
+	return NewUpdateBookV1BooksBookIdPatchRequestWithBody(server, bookId, params, "application/merge-patch+json", bodyReader)
 }
 
 // NewUpdateBookV1BooksBookIdPatchRequestWithBody generates requests for UpdateBookV1BooksBookIdPatch with any type of body
-func NewUpdateBookV1BooksBookIdPatchRequestWithBody(server string, bookId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+func NewUpdateBookV1BooksBookIdPatchRequestWithBody(server string, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5763,6 +5860,32 @@ func NewUpdateBookV1BooksBookIdPatchRequestWithBody(server string, bookId openap
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.IfNoneMatch != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam1)
+		}
+
+	}
 
 	return req, nil
 }
@@ -6558,7 +6681,7 @@ func NewCreateCampaignV1CampaignsPostRequestWithBody(server string, contentType 
 }
 
 // NewDeleteCampaignV1CampaignsCampaignIdDeleteRequest generates requests for DeleteCampaignV1CampaignsCampaignIdDelete
-func NewDeleteCampaignV1CampaignsCampaignIdDeleteRequest(server string, campaignId openapi_types.UUID) (*http.Request, error) {
+func NewDeleteCampaignV1CampaignsCampaignIdDeleteRequest(server string, campaignId openapi_types.UUID, params *DeleteCampaignV1CampaignsCampaignIdDeleteParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -6586,6 +6709,32 @@ func NewDeleteCampaignV1CampaignsCampaignIdDeleteRequest(server string, campaign
 	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.IfNoneMatch != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam1)
+		}
+
 	}
 
 	return req, nil
@@ -6626,18 +6775,18 @@ func NewGetCampaignV1CampaignsCampaignIdGetRequest(server string, campaignId ope
 }
 
 // NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithApplicationMergePatchPlusJSONBody calls the generic UpdateCampaignV1CampaignsCampaignIdPatch builder with application/merge-patch+json body
-func NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithApplicationMergePatchPlusJSONBody(server string, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
+func NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithApplicationMergePatchPlusJSONBody(server string, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody(server, campaignId, "application/merge-patch+json", bodyReader)
+	return NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody(server, campaignId, params, "application/merge-patch+json", bodyReader)
 }
 
 // NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody generates requests for UpdateCampaignV1CampaignsCampaignIdPatch with any type of body
-func NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody(server string, campaignId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+func NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody(server string, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -6668,6 +6817,32 @@ func NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody(server string, c
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.IfNoneMatch != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam1)
+		}
+
+	}
 
 	return req, nil
 }
@@ -7997,9 +8172,9 @@ type ClientWithResponsesInterface interface {
 	GetPreferencesV1AccountPreferencesGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetPreferencesV1AccountPreferencesGetResponse, error)
 
 	// UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse request with any body
-	UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error)
+	UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error)
 
-	UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error)
+	UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error)
 
 	// ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBodyWithResponse request with any body
 	ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmEmailChangeV1AuthEmailChangeConfirmPostResponse, error)
@@ -8049,17 +8224,17 @@ type ClientWithResponsesInterface interface {
 	CreateBookV1BooksPostWithResponse(ctx context.Context, body CreateBookV1BooksPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateBookV1BooksPostResponse, error)
 
 	// DeleteBookV1BooksBookIdDeleteWithResponse request
-	DeleteBookV1BooksBookIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteBookV1BooksBookIdDeleteResponse, error)
+	DeleteBookV1BooksBookIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, params *DeleteBookV1BooksBookIdDeleteParams, reqEditors ...RequestEditorFn) (*DeleteBookV1BooksBookIdDeleteResponse, error)
 
 	// GetBookV1BooksBookIdGetWithResponse request
 	GetBookV1BooksBookIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookV1BooksBookIdGetResponse, error)
 
 	// UpdateBookV1BooksBookIdPatchWithBodyWithResponse request with any body
-	UpdateBookV1BooksBookIdPatchWithBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
+	UpdateBookV1BooksBookIdPatchWithBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
 
-	UpdateBookV1BooksBookIdPatchWithResponse(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
+	UpdateBookV1BooksBookIdPatchWithResponse(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
 
-	UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
+	UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
 
 	// ListBookItemsV1BooksBookIdItemsGetWithResponse request
 	ListBookItemsV1BooksBookIdItemsGetWithResponse(ctx context.Context, bookId openapi_types.UUID, params *ListBookItemsV1BooksBookIdItemsGetParams, reqEditors ...RequestEditorFn) (*ListBookItemsV1BooksBookIdItemsGetResponse, error)
@@ -8106,15 +8281,15 @@ type ClientWithResponsesInterface interface {
 	CreateCampaignV1CampaignsPostWithResponse(ctx context.Context, body CreateCampaignV1CampaignsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateCampaignV1CampaignsPostResponse, error)
 
 	// DeleteCampaignV1CampaignsCampaignIdDeleteWithResponse request
-	DeleteCampaignV1CampaignsCampaignIdDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteCampaignV1CampaignsCampaignIdDeleteResponse, error)
+	DeleteCampaignV1CampaignsCampaignIdDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *DeleteCampaignV1CampaignsCampaignIdDeleteParams, reqEditors ...RequestEditorFn) (*DeleteCampaignV1CampaignsCampaignIdDeleteResponse, error)
 
 	// GetCampaignV1CampaignsCampaignIdGetWithResponse request
 	GetCampaignV1CampaignsCampaignIdGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetCampaignV1CampaignsCampaignIdGetResponse, error)
 
 	// UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWithResponse request with any body
-	UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error)
+	UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error)
 
-	UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error)
+	UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error)
 
 	// ListCampaignBooksV1CampaignsCampaignIdBooksGetWithResponse request
 	ListCampaignBooksV1CampaignsCampaignIdBooksGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *ListCampaignBooksV1CampaignsCampaignIdBooksGetParams, reqEditors ...RequestEditorFn) (*ListCampaignBooksV1CampaignsCampaignIdBooksGetResponse, error)
@@ -8315,6 +8490,7 @@ type UpdatePreferencesV1AccountPreferencesPatchResponse struct {
 	JSON200      *AccountPreferences
 	JSON401      *ErrorResponse
 	JSON403      *ErrorResponse
+	JSON412      *ErrorResponse
 	JSON415      *ErrorResponse
 	JSON422      *ErrorResponse
 }
@@ -8599,6 +8775,7 @@ type DeleteBookV1BooksBookIdDeleteResponse struct {
 	HTTPResponse *http.Response
 	JSON403      *ErrorResponse
 	JSON404      *ErrorResponse
+	JSON412      *ErrorResponse
 	JSON422      *HTTPValidationError
 }
 
@@ -8648,6 +8825,7 @@ type UpdateBookV1BooksBookIdPatchResponse struct {
 	JSON200      *BookDetail
 	JSON403      *ErrorResponse
 	JSON404      *ErrorResponse
+	JSON412      *ErrorResponse
 	JSON415      *ErrorResponse
 	JSON422      *HTTPValidationError
 }
@@ -9004,6 +9182,7 @@ type DeleteCampaignV1CampaignsCampaignIdDeleteResponse struct {
 	HTTPResponse *http.Response
 	JSON403      *ErrorResponse
 	JSON404      *ErrorResponse
+	JSON412      *ErrorResponse
 	JSON422      *HTTPValidationError
 }
 
@@ -9053,6 +9232,7 @@ type UpdateCampaignV1CampaignsCampaignIdPatchResponse struct {
 	JSON200      *CampaignDetail
 	JSON403      *ErrorResponse
 	JSON404      *ErrorResponse
+	JSON412      *ErrorResponse
 	JSON415      *ErrorResponse
 	JSON422      *HTTPValidationError
 }
@@ -9514,16 +9694,16 @@ func (c *ClientWithResponses) GetPreferencesV1AccountPreferencesGetWithResponse(
 }
 
 // UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse request with arbitrary body returning *UpdatePreferencesV1AccountPreferencesPatchResponse
-func (c *ClientWithResponses) UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error) {
-	rsp, err := c.UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error) {
+	rsp, err := c.UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseUpdatePreferencesV1AccountPreferencesPatchResponse(rsp)
 }
 
-func (c *ClientWithResponses) UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error) {
-	rsp, err := c.UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBody(ctx, body, reqEditors...)
+func (c *ClientWithResponses) UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error) {
+	rsp, err := c.UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBody(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -9686,8 +9866,8 @@ func (c *ClientWithResponses) CreateBookV1BooksPostWithResponse(ctx context.Cont
 }
 
 // DeleteBookV1BooksBookIdDeleteWithResponse request returning *DeleteBookV1BooksBookIdDeleteResponse
-func (c *ClientWithResponses) DeleteBookV1BooksBookIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteBookV1BooksBookIdDeleteResponse, error) {
-	rsp, err := c.DeleteBookV1BooksBookIdDelete(ctx, bookId, reqEditors...)
+func (c *ClientWithResponses) DeleteBookV1BooksBookIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, params *DeleteBookV1BooksBookIdDeleteParams, reqEditors ...RequestEditorFn) (*DeleteBookV1BooksBookIdDeleteResponse, error) {
+	rsp, err := c.DeleteBookV1BooksBookIdDelete(ctx, bookId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -9704,24 +9884,24 @@ func (c *ClientWithResponses) GetBookV1BooksBookIdGetWithResponse(ctx context.Co
 }
 
 // UpdateBookV1BooksBookIdPatchWithBodyWithResponse request with arbitrary body returning *UpdateBookV1BooksBookIdPatchResponse
-func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error) {
-	rsp, err := c.UpdateBookV1BooksBookIdPatchWithBody(ctx, bookId, contentType, body, reqEditors...)
+func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error) {
+	rsp, err := c.UpdateBookV1BooksBookIdPatchWithBody(ctx, bookId, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseUpdateBookV1BooksBookIdPatchResponse(rsp)
 }
 
-func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithResponse(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error) {
-	rsp, err := c.UpdateBookV1BooksBookIdPatch(ctx, bookId, body, reqEditors...)
+func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithResponse(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error) {
+	rsp, err := c.UpdateBookV1BooksBookIdPatch(ctx, bookId, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseUpdateBookV1BooksBookIdPatchResponse(rsp)
 }
 
-func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error) {
-	rsp, err := c.UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBody(ctx, bookId, body, reqEditors...)
+func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error) {
+	rsp, err := c.UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBody(ctx, bookId, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -9863,8 +10043,8 @@ func (c *ClientWithResponses) CreateCampaignV1CampaignsPostWithResponse(ctx cont
 }
 
 // DeleteCampaignV1CampaignsCampaignIdDeleteWithResponse request returning *DeleteCampaignV1CampaignsCampaignIdDeleteResponse
-func (c *ClientWithResponses) DeleteCampaignV1CampaignsCampaignIdDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteCampaignV1CampaignsCampaignIdDeleteResponse, error) {
-	rsp, err := c.DeleteCampaignV1CampaignsCampaignIdDelete(ctx, campaignId, reqEditors...)
+func (c *ClientWithResponses) DeleteCampaignV1CampaignsCampaignIdDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *DeleteCampaignV1CampaignsCampaignIdDeleteParams, reqEditors ...RequestEditorFn) (*DeleteCampaignV1CampaignsCampaignIdDeleteResponse, error) {
+	rsp, err := c.DeleteCampaignV1CampaignsCampaignIdDelete(ctx, campaignId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -9881,16 +10061,16 @@ func (c *ClientWithResponses) GetCampaignV1CampaignsCampaignIdGetWithResponse(ct
 }
 
 // UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWithResponse request with arbitrary body returning *UpdateCampaignV1CampaignsCampaignIdPatchResponse
-func (c *ClientWithResponses) UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error) {
-	rsp, err := c.UpdateCampaignV1CampaignsCampaignIdPatchWithBody(ctx, campaignId, contentType, body, reqEditors...)
+func (c *ClientWithResponses) UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error) {
+	rsp, err := c.UpdateCampaignV1CampaignsCampaignIdPatchWithBody(ctx, campaignId, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseUpdateCampaignV1CampaignsCampaignIdPatchResponse(rsp)
 }
 
-func (c *ClientWithResponses) UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error) {
-	rsp, err := c.UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBody(ctx, campaignId, body, reqEditors...)
+func (c *ClientWithResponses) UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error) {
+	rsp, err := c.UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBody(ctx, campaignId, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -10315,6 +10495,13 @@ func ParseUpdatePreferencesV1AccountPreferencesPatchResponse(rsp *http.Response)
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
 		var dest ErrorResponse
@@ -10768,6 +10955,13 @@ func ParseDeleteBookV1BooksBookIdDeleteResponse(rsp *http.Response) (*DeleteBook
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest HTTPValidationError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -10854,6 +11048,13 @@ func ParseUpdateBookV1BooksBookIdPatchResponse(rsp *http.Response) (*UpdateBookV
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
 		var dest ErrorResponse
@@ -11427,6 +11628,13 @@ func ParseDeleteCampaignV1CampaignsCampaignIdDeleteResponse(rsp *http.Response) 
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest HTTPValidationError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -11513,6 +11721,13 @@ func ParseUpdateCampaignV1CampaignsCampaignIdPatchResponse(rsp *http.Response) (
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
 		var dest ErrorResponse

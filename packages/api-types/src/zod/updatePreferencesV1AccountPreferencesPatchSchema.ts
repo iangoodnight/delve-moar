@@ -8,6 +8,11 @@ import { accountPreferencesSchema } from "./accountPreferencesSchema.ts";
 import { errorResponseSchema } from "./errorResponseSchema.ts";
 import { z } from "zod/v4";
 
+export const updatePreferencesV1AccountPreferencesPatchHeaderParamsSchema = z.object({
+    "If-Match": z.string().describe("Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.").nullish(),
+"If-None-Match": z.string().describe("Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.").nullish()
+    }).optional()
+
 /**
  * @description Successful Response
  */
@@ -22,6 +27,11 @@ export const updatePreferencesV1AccountPreferencesPatch401Schema = z.lazy(() => 
  * @description CSRF token invalid
  */
 export const updatePreferencesV1AccountPreferencesPatch403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+
+/**
+ * @description An If-Match or If-None-Match condition was false
+ */
+export const updatePreferencesV1AccountPreferencesPatch412Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
 
 /**
  * @description Content is not application/merge-patch+json

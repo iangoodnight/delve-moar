@@ -314,6 +314,11 @@ From the White House standards' Responses and Record limits sections:
 - Every 200 to a GET or HEAD under `/v1` carries a strong `ETag`
   ([8.8.3](https://www.rfc-editor.org/rfc/rfc9110#section-8.8.3)) computed from
   the bytes of the representation, so it changes whenever the body does.
+- A 200 to a PATCH carries the `ETag` of the updated representation and a
+  `Content-Location` naming the target, which says the body is that
+  representation ([8.7](https://www.rfc-editor.org/rfc/rfc9110#section-8.7)).
+  The tag is the one a GET now returns, so a client can send it with its next
+  write without reading the resource again.
 - We do not send `Last-Modified`. Our representations combine several rows, so
   no single timestamp covers them, and an entity tag is the stronger validator
   ([8.8.1](https://www.rfc-editor.org/rfc/rfc9110#section-8.8.1)).
@@ -407,7 +412,7 @@ have shipped change through the [deprecation process](../api-stability.md).
 | Rule                                                         | Issue                                                                                                                        |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | Book PATCH still takes deprecated plain JSON                 | [#475](https://github.com/iangoodnight/delve-moar/issues/475)                                                                |
-| Writes evaluate `If-Match` and `If-None-Match`               | [#477](https://github.com/iangoodnight/delve-moar/issues/477)                                                                |
+| Other writes evaluate `If-Match` and `If-None-Match`         | [#494](https://github.com/iangoodnight/delve-moar/issues/494)                                                                |
 | Link PUTs answer 201 on create; links answer GET             | [#478](https://github.com/iangoodnight/delve-moar/issues/478)                                                                |
 | Account email and password changes are POST actions, not PUT | [#480](https://github.com/iangoodnight/delve-moar/issues/480), [#481](https://github.com/iangoodnight/delve-moar/issues/481) |
 | Account deletion takes no DELETE content                     | [#482](https://github.com/iangoodnight/delve-moar/issues/482)                                                                |

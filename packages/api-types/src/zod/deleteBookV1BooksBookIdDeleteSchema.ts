@@ -11,6 +11,11 @@ export const deleteBookV1BooksBookIdDeletePathParamsSchema = z.object({
     "book_id": z.uuid()
     })
 
+export const deleteBookV1BooksBookIdDeleteHeaderParamsSchema = z.object({
+    "If-Match": z.string().describe("Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.").nullish(),
+"If-None-Match": z.string().describe("Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.").nullish()
+    }).optional()
+
 /**
  * @description Successful Response
  */
@@ -25,6 +30,11 @@ export const deleteBookV1BooksBookIdDelete403Schema = z.lazy(() => errorResponse
  * @description Book not found
  */
 export const deleteBookV1BooksBookIdDelete404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+
+/**
+ * @description An If-Match or If-None-Match condition was false
+ */
+export const deleteBookV1BooksBookIdDelete412Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
 
 /**
  * @description Validation Error

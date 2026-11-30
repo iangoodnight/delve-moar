@@ -51,6 +51,12 @@ from app.models import (
     CampaignMember,
     User,
 )
+from app.preconditions import (
+    PATCHED_RESPONSE,
+    PRECONDITION_FAILED_RESPONSE,
+    WritePreconditions,
+    set_updated_validators,
+)
 from app.rate_limit import enforce_campaign_invite_rate_limit
 from app.schemas.auth import Author
 from app.schemas.books import BookSummary
@@ -178,6 +184,15 @@ def _detail(
     )
 
 
+async def _owned_detail(
+    db: DbSession, campaign: Campaign, owner: User
+) -> CampaignDetail:
+    """Build the detail view a GET returns to the campaign's owner."""
+    return _detail(
+        campaign, owner.username, owner, await _counts(db, campaign.id)
+    )
+
+
 async def _counts(db: DbSession, campaign_id: uuid.UUID) -> tuple[int, int]:
     """Return the (member, enabled-book) counts for a campaign."""
     counts: list[int] = []
@@ -295,11 +310,19 @@ async def get_campaign(
     response_model=CampaignDetail,
     summary="Update a campaign",
     dependencies=[Depends(require_csrf), Depends(require_merge_patch())],
-    responses={**_FORBIDDEN_OR_NOT_FOUND, **UNSUPPORTED_PATCH_RESPONSE},
+    responses={
+        **PATCHED_RESPONSE,
+        **_FORBIDDEN_OR_NOT_FOUND,
+        **UNSUPPORTED_PATCH_RESPONSE,
+        **PRECONDITION_FAILED_RESPONSE,
+    },
 )
 async def update_campaign(
     campaign_id: uuid.UUID,
     payload: Annotated[CampaignUpdate, Body(media_type=MERGE_PATCH)],
+    preconditions: WritePreconditions,
+    request: Request,
+    response: Response,
     db: DbSession,
     user: CurrentUser,
 ) -> CampaignDetail:
@@ -307,16 +330,21 @@ async def update_campaign(
 
     Owner-only. Send `application/merge-patch+json`: a member left out is
     unchanged, `description: null` clears it, and `name: null` or a member
-    the campaign does not have is a 422.
+    the campaign does not have is a 422. Send the campaign's `ETag` in
+    `If-Match` to update only the version you loaded; the response carries
+    the new one.
     """
     campaign = await get_writable_campaign(db, campaign_id, user)
+    await preconditions.check(
+        db, campaign, lambda: _owned_detail(db, campaign, user)
+    )
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(campaign, field, value)
     await db.commit()
     await db.refresh(campaign)
-    return _detail(
-        campaign, user.username, user, await _counts(db, campaign_id)
-    )
+    detail = await _owned_detail(db, campaign, user)
+    set_updated_validators(request, response, detail)
+    return detail
 
 
 @router.delete(
@@ -324,17 +352,24 @@ async def update_campaign(
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete a campaign",
     dependencies=[Depends(require_csrf)],
-    responses=_FORBIDDEN_OR_NOT_FOUND,
+    responses={**_FORBIDDEN_OR_NOT_FOUND, **PRECONDITION_FAILED_RESPONSE},
 )
 async def delete_campaign(
-    campaign_id: uuid.UUID, db: DbSession, user: CurrentUser
+    campaign_id: uuid.UUID,
+    preconditions: WritePreconditions,
+    db: DbSession,
+    user: CurrentUser,
 ) -> None:
     """Delete a campaign (owner-only).
 
     Its membership and enabled-book links cascade; the books themselves and
-    their owned content are untouched.
+    their owned content are untouched. Send the campaign's `ETag` in
+    `If-Match` to delete only the version you loaded.
     """
     campaign = await get_writable_campaign(db, campaign_id, user)
+    await preconditions.check(
+        db, campaign, lambda: _owned_detail(db, campaign, user)
+    )
     await db.delete(campaign)
     await db.commit()
 

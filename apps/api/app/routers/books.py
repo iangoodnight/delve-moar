@@ -43,6 +43,12 @@ from app.models import (
     Spell,
     User,
 )
+from app.preconditions import (
+    PATCHED_RESPONSE,
+    PRECONDITION_FAILED_RESPONSE,
+    WritePreconditions,
+    set_updated_validators,
+)
 from app.schemas.auth import Author
 from app.schemas.books import BookCreate, BookDetail, BookSummary, BookUpdate
 from app.schemas.errors import ErrorResponse
@@ -132,6 +138,11 @@ def _detail(book: Book, user: User, counts: tuple[int, int, int]) -> BookDetail:
         spell_count=spells,
         item_count=items,
     )
+
+
+async def _load_detail(db: DbSession, book: Book, user: User) -> BookDetail:
+    """Build the detail view a GET of this book returns."""
+    return _detail(book, user, await _content_counts(db, book.id))
 
 
 async def _content_counts(
@@ -238,7 +249,7 @@ async def get_book(
 ) -> BookDetail:
     """Get a readable book (owner or public) with its content counts."""
     book = await get_readable_book(db, book_id, user)
-    return _detail(book, user, await _content_counts(db, book_id))
+    return await _load_detail(db, book, user)
 
 
 @router.patch(
@@ -251,7 +262,9 @@ async def get_book(
     ],
     openapi_extra=json_alias_request_body("BookUpdate"),
     responses={
+        **PATCHED_RESPONSE,
         **UNSUPPORTED_PATCH_RESPONSE,
+        **PRECONDITION_FAILED_RESPONSE,
         status.HTTP_403_FORBIDDEN: {
             "model": ErrorResponse,
             "description": "Not the book's owner",
@@ -265,6 +278,9 @@ async def get_book(
 async def update_book(
     book_id: uuid.UUID,
     payload: Annotated[BookUpdate, Body(media_type=MERGE_PATCH)],
+    preconditions: WritePreconditions,
+    request: Request,
+    response: Response,
     db: DbSession,
     user: CurrentUser,
 ) -> BookDetail:
@@ -272,14 +288,19 @@ async def update_book(
 
     Owner-only. Send `application/merge-patch+json`: a member left out is
     unchanged, `description: null` clears it, and `name: null` is a 422.
-    Sending `application/json` still works but is deprecated.
+    Sending `application/json` still works but is deprecated. Send the
+    book's `ETag` in `If-Match` to update only the version you loaded; the
+    response carries the new one.
     """
     book = await get_writable_book(db, book_id, user)
+    await preconditions.check(db, book, lambda: _load_detail(db, book, user))
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(book, field, value)
     await db.commit()
     await db.refresh(book)
-    return _detail(book, user, await _content_counts(db, book_id))
+    detail = await _load_detail(db, book, user)
+    set_updated_validators(request, response, detail)
+    return detail
 
 
 @router.delete(
@@ -288,6 +309,7 @@ async def update_book(
     summary="Delete a book",
     dependencies=[Depends(require_csrf)],
     responses={
+        **PRECONDITION_FAILED_RESPONSE,
         status.HTTP_403_FORBIDDEN: {
             "model": ErrorResponse,
             "description": "Not the book's owner",
@@ -299,14 +321,19 @@ async def update_book(
     },
 )
 async def delete_book(
-    book_id: uuid.UUID, db: DbSession, user: CurrentUser
+    book_id: uuid.UUID,
+    preconditions: WritePreconditions,
+    db: DbSession,
+    user: CurrentUser,
 ) -> None:
     """Delete a book and its content memberships (owner-only).
 
     The owned content itself is untouched; only the collection and its
-    join rows are removed.
+    join rows are removed. Send the book's `ETag` in `If-Match` to delete
+    only the version you loaded.
     """
     book = await get_writable_book(db, book_id, user)
+    await preconditions.check(db, book, lambda: _load_detail(db, book, user))
     await db.delete(book)
     await db.commit()
 

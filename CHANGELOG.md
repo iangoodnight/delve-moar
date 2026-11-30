@@ -43,6 +43,15 @@ For the per-PR convention and the manual release ritual, see the
   instead of downloading the same page again. Browser clients can read `ETag`
   and `Location` across origins. (#476)
 
+- Conditional writes (API): `PATCH` and `DELETE` on `/v1/books/{id}` and
+  `/v1/campaigns/{id}`, and `PATCH /v1/account/preferences`, honor `If-Match`
+  and `If-None-Match`. Send the `ETag` you read in `If-Match` and the write goes
+  ahead only if nothing changed since; if something did, it is a
+  `412 Precondition Failed` and nothing changes, so two edits can no longer
+  silently overwrite each other. A successful `PATCH` returns the new `ETag` and
+  a `Content-Location` naming the resource. Preconditions are optional: requests
+  without them work as before. (#477)
+
 - Local stack: `task dev` now also runs the MCP server, at
   `http://localhost:8080/mcp` against the local API, and recompiles and restarts
   it on change. New tasks bring the stack up and down: `task up` (detached,
