@@ -15,6 +15,20 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [0.1.5] - 2026-12-01
+
+### Added
+
 - Dark mode (web): the app follows your system's light or dark setting and
   switches as soon as the setting changes, with no reload. A per-account
   appearance choice is planned. (#507)

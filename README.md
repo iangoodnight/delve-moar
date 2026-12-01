@@ -8,10 +8,10 @@
 A homebrew-first TTRPG utility suite for game masters: catalog, encounter
 builder, and character tools, all self-hosted and SRD-powered.
 
-> **Status**: Phase 1b (accounts and content collections) in progress, v0.1.4.
-> The SRD catalog, user accounts (with password and email management), and books
-> are live; homebrew authoring and campaigns are next. See the
-> [roadmap](docs/roadmap.md).
+> **Status**: Phase 1b (accounts and content collections) in progress, v0.1.5.
+> The SRD catalog in both the 2014 and 2024 editions, user accounts, books, the
+> campaign API, and a read-only MCP server are live; the campaign web UI and
+> homebrew authoring are next. See the [roadmap](docs/roadmap.md).
 
 ## What this is
 
@@ -124,8 +124,9 @@ issue for security reports.
 ## License and attribution
 
 Source code is licensed under the [MIT License](LICENSE). Game content is drawn
-from the D&D 5.1 System Reference Document by Wizards of the Coast LLC, used
-under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+from the System Reference Documents 5.1 and 5.2 by Wizards of the Coast LLC,
+used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See
+[NOTICE](NOTICE) for the full attribution.
 
 DelveMoar is an independent, fan-made project and is not affiliated with or
 endorsed by Wizards of the Coast. "Dungeons & Dragons" and "D&D" are trademarks
