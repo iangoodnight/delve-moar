@@ -15,6 +15,10 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Added
 
+- Dark mode (web): the app follows your system's light or dark setting and
+  switches as soon as the setting changes, with no reload. A per-account
+  appearance choice is planned. (#507)
+
 - Editions (web): the monster, spell, and item lists have a 2014/2024 toggle,
   and every entry carries an edition badge on cards, book pages, and detail
   pages. The toggle remembers your choice: on your account when signed in (also
