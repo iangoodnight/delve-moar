@@ -33,7 +33,7 @@ interface AppProviderProps {
 
 export function AppProvider({ children }: Readonly<AppProviderProps>) {
   // follow the system light/dark setting for now; an account preference
-  // will override it later (#507).
+  // will override it later (#508).
   const { theme } = useTheme();
   const [queryClient] = useState(() => {
     return new QueryClient({
