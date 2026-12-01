@@ -8,7 +8,6 @@ import checkFile from 'eslint-plugin-check-file';
 import boundaries from 'eslint-plugin-boundaries';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import react from 'eslint-plugin-react';
-import reactCompiler from 'eslint-plugin-react-compiler';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
@@ -134,10 +133,9 @@ export default tseslint.config(
       reactRefresh.configs.vite,
       jsxA11y.flatConfigs.strict,
     ],
-    plugins: { 'react-compiler': reactCompiler, react },
+    plugins: { react },
     settings: { react: { version: 'detect' } },
     rules: {
-      'react-compiler/react-compiler': 'error',
       // Sort JSX props alphabetically (case-sensitive, so capitalized props
       // sort first); `key` is pinned ahead of the sort.
       'react/jsx-sort-props': ['error', { reservedFirst: ['key'] }],

@@ -272,9 +272,12 @@ So:
 - **`@typescript-eslint/consistent-type-imports`**: imports of types must use
   `import type` (or inline `type` keyword). Aligns with `verbatimModuleSyntax`
   in the tsconfig.
-- **`react-compiler/react-compiler`**: enforced as `error`. Code must be
-  compatible with the React Compiler's rules (no mid-render mutations of props,
-  state, or external values).
+- **React Compiler rules**: `react-hooks/recommended` (from
+  `eslint-plugin-react-hooks` 7) carries the compiler-powered rules
+  (`react-hooks/purity`, `react-hooks/refs`, `react-hooks/immutability`,
+  `react-hooks/set-state-in-render`, and others), mostly as `error`. Code must
+  be compatible with the React Compiler's rules (no mid-render mutations of
+  props, state, or external values).
 - **`simple-import-sort/imports`**: imports are sorted into four groups
   (external, `@/` alias, parent-relative, sibling-relative).
 - **No top-level arrow functions**: at module scope, use `function foo() {}`
