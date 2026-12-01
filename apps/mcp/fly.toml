@@ -1,0 +1,32 @@
+app = 'delvemoar-mcp'
+primary_region = 'iad'
+
+[build]
+  dockerfile = 'Dockerfile'
+
+[env]
+  PORT = '8080'
+  DELVE_MOAR_API_URL = 'https://api.delvemoar.com'
+  ALLOWED_HOSTS = 'mcp.delvemoar.com'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  # A low-traffic showcase: let it idle down and wake on request. Flip to 1 if
+  # cold-start latency on the first MCP call turns out to matter.
+  min_machines_running = 0
+  processes = ['app']
+
+  [[http_service.checks]]
+    grace_period = '10s'
+    interval = '30s'
+    method = 'GET'
+    path = '/health'
+    timeout = '5s'
+
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1

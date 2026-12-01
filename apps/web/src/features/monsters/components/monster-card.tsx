@@ -1,10 +1,14 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Link as ReactRouterLink } from 'react-router-dom';
 
+import { EditionBadge } from '@/components/srd';
 import { Card } from '@/components/ui/card';
 import { Column, Row } from '@/components/ui/layout';
 import { Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
-import type { MonsterSummary } from '@/features/monsters/api';
+import { DEFAULT_EDITION, withDetailEdition } from '@/constants/editions';
+import { type MonsterSummary, prefetchMonster } from '@/features/monsters/api';
+import { useHoverPrefetch } from '@/hooks/use-hover-prefetch';
 
 import styles from './monster-card.module.css';
 
@@ -13,12 +17,22 @@ interface MonsterCardProps {
 }
 
 export function MonsterCard({ monster }: Readonly<MonsterCardProps>) {
+  const queryClient = useQueryClient();
+  const edition = monster.edition ?? DEFAULT_EDITION;
+  const hover = useHoverPrefetch(() => {
+    prefetchMonster(queryClient, monster.slug, edition);
+  });
+
   return (
     <Card asChild>
       <ReactRouterLink
         className={styles['monster-card']}
         data-monster={monster.slug}
-        to={paths.monsterDetail.getHref(monster.slug)}
+        to={withDetailEdition(
+          paths.monsterDetail.getHref(monster.slug),
+          monster.edition,
+        )}
+        {...hover}
       >
         <Row gap="3" justify="between">
           <Column gap="1">
@@ -27,9 +41,12 @@ export function MonsterCard({ monster }: Readonly<MonsterCardProps>) {
             </Text>
             <Text size="2">{monster.monsterType ?? 'Unknown'}</Text>
           </Column>
-          <Text color="gray" size="2">
-            CR {monster.challengeRating}
-          </Text>
+          <Column align="end" gap="1">
+            <Text color="gray" size="2">
+              CR {monster.challengeRating}
+            </Text>
+            <EditionBadge edition={monster.edition} />
+          </Column>
         </Row>
       </ReactRouterLink>
     </Card>

@@ -44,7 +44,7 @@ function passwordsMatch(data: {
 
 // Not `as const`: zod's refine wants a mutable `path` array.
 const PASSWORD_MISMATCH = {
-  message: 'Passwords do not match.',
+  error: 'Passwords do not match.',
   path: ['confirmPassword'],
 };
 
@@ -86,7 +86,7 @@ export const changePasswordSchema = z
     confirmNewPassword: z.string(),
   })
   .refine((data) => data.newPassword === data.confirmNewPassword, {
-    message: 'Passwords do not match.',
+    error: 'Passwords do not match.',
     path: ['confirmNewPassword'],
   });
 export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

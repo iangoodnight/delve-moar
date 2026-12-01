@@ -5,6 +5,7 @@ import {
 } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 
+import { EditionToggle } from '@/components/srd';
 import { Badge } from '@/components/ui/badge';
 import { Button, IconButton } from '@/components/ui/button';
 import { DataList } from '@/components/ui/data-list';
@@ -12,7 +13,13 @@ import { Column, Row } from '@/components/ui/layout';
 import { InfoPopover } from '@/components/ui/popover';
 import { Tooltip } from '@/components/ui/tooltip';
 import { H1, H2, Text } from '@/components/ui/typography';
-import { useAuth, useResendVerification } from '@/lib/auth';
+import { getEditionOption } from '@/constants/editions';
+import { usePreferredEdition } from '@/hooks/use-preferred-edition';
+import {
+  useAuth,
+  useResendVerification,
+  useUpdatePreferences,
+} from '@/lib/auth';
 import { notify } from '@/lib/notifications';
 
 import { AccountDangerZone } from './account-danger-zone';
@@ -36,6 +43,9 @@ function DataListValue({
 export function AccountPanel() {
   const { user } = useAuth();
   const resendVerification = useResendVerification();
+  const updatePreferences = useUpdatePreferences();
+  // what the lists actually open on, including a choice made before sign-in
+  const edition = usePreferredEdition();
 
   // ProtectedRoute guarantees a user; this guard just satisfies the type.
   if (user === null) {
@@ -121,6 +131,30 @@ export function AccountPanel() {
             </Button>
           </Row>
         )}
+      </Column>
+
+      <Column gap="3">
+        <H2 size="4">Preferences</H2>
+        <DataList.Root orientation={{ initial: 'vertical', xs: 'horizontal' }}>
+          <DataList.Item>
+            <DataList.Label>Default edition</DataList.Label>
+            <DataListValue>
+              <Row>
+                <EditionToggle
+                  onChange={(next) => {
+                    updatePreferences.mutate({ preferredEdition: next });
+                  }}
+                  value={edition}
+                />
+              </Row>
+              <Text color="gray" size="1">
+                Monsters, spells, and items open on the{' '}
+                {getEditionOption(edition)?.description}. Switching editions on
+                a list updates this too.
+              </Text>
+            </DataListValue>
+          </DataList.Item>
+        </DataList.Root>
       </Column>
 
       <Column gap="3">

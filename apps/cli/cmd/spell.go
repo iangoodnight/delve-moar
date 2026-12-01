@@ -15,6 +15,7 @@ import (
 // ---------------------------------------------------------------------------
 
 var spellListOpts struct {
+	edition  string
 	school   string
 	levelMin int
 	levelMax int
@@ -25,6 +26,7 @@ var spellListOpts struct {
 }
 
 var spellGetOpts struct {
+	edition   string
 	namespace string
 }
 
@@ -59,7 +61,10 @@ func init() {
 	spellListCmd.Flags().IntVar(&spellListOpts.limit, "limit", 20, "Maximum number of results to return")
 	spellListCmd.Flags().IntVar(&spellListOpts.offset, "offset", 0, "Number of results to skip")
 
-	spellGetCmd.Flags().StringVar(&spellGetOpts.namespace, "namespace", "", "Source namespace (default: srd-5.1)")
+	spellListCmd.Flags().StringVar(&spellListOpts.edition, "edition", "", editionFlagHelp)
+
+	spellGetCmd.Flags().StringVar(&spellGetOpts.edition, "edition", "", editionFlagHelp)
+	spellGetCmd.Flags().StringVar(&spellGetOpts.namespace, "namespace", "", namespaceFlagHelp)
 
 	spellCmd.AddCommand(spellListCmd, spellGetCmd)
 	rootCmd.AddCommand(spellCmd)
@@ -78,6 +83,13 @@ func runSpellList(cmd *cobra.Command, _ []string) error {
 	params := &apiclient.ListSpellsV1SpellsGetParams{
 		Limit:  ptrInt(spellListOpts.limit),
 		Offset: ptrInt(spellListOpts.offset),
+	}
+	if spellListOpts.edition != "" {
+		e := apiclient.ListSpellsV1SpellsGetParamsEdition(spellListOpts.edition)
+		if !e.Valid() {
+			return errInvalidEdition(spellListOpts.edition)
+		}
+		params.Edition = &e
 	}
 	if cmd.Flags().Changed("school") {
 		params.School = ptrStr(spellListOpts.school)
@@ -141,6 +153,13 @@ func runSpellGet(_ *cobra.Command, args []string) error {
 
 	slug := args[0]
 	params := &apiclient.GetSpellV1SpellsSlugGetParams{}
+	if spellGetOpts.edition != "" {
+		e := apiclient.GetSpellV1SpellsSlugGetParamsEdition(spellGetOpts.edition)
+		if !e.Valid() {
+			return errInvalidEdition(spellGetOpts.edition)
+		}
+		params.Edition = &e
+	}
 	if spellGetOpts.namespace != "" {
 		params.Namespace = ptrStr(spellGetOpts.namespace)
 	}
@@ -152,6 +171,9 @@ func runSpellGet(_ *cobra.Command, args []string) error {
 	if resp.JSON404 != nil {
 		fmt.Fprintf(os.Stderr, "error: %s\n", resp.JSON404.UserMessage)
 		os.Exit(1)
+	}
+	if resp.JSON422 != nil {
+		return fmt.Errorf("validation error: %s", resp.JSON422.UserMessage)
 	}
 	if resp.JSON200 == nil {
 		return fmt.Errorf("unexpected status %s", resp.Status())
@@ -166,6 +188,7 @@ func runSpellGet(_ *cobra.Command, args []string) error {
 	w := newTabW(os.Stdout)
 	w.printf("%s\n", s.Name)
 	w.printf("Slug:\t%s\n", s.Slug)
+	w.printf("Edition:\t%s\n", editionLabel(s.Edition))
 	w.printf("Level:\t%s\n", s.Level)
 	w.printf("School:\t%s\n", school)
 	if err := w.flush(); err != nil {

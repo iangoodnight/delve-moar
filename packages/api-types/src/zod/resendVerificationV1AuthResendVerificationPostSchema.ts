@@ -4,10 +4,16 @@
 */
 
 import { errorResponseSchema } from "./errorResponseSchema.ts";
+import { messageResponseSchema } from "./messageResponseSchema.ts";
 import { z } from "zod/v4";
 
 /**
- * @description Successful Response
+ * @description The email is queued. Not sent yet: a resend answers 204 until the deprecation window ends, then 202.
+ */
+export const resendVerificationV1AuthResendVerificationPost202Schema = z.lazy(() => messageResponseSchema).describe("A generic, non-revealing acknowledgement message.")
+
+/**
+ * @description Already verified, so nothing was sent. Until the deprecation window ends, a queued resend answers 204 too (deprecated).
  */
 export const resendVerificationV1AuthResendVerificationPost204Schema = z.any()
 
@@ -26,4 +32,4 @@ export const resendVerificationV1AuthResendVerificationPost403Schema = z.lazy(()
  */
 export const resendVerificationV1AuthResendVerificationPost429Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
 
-export const resendVerificationV1AuthResendVerificationPostMutationResponseSchema = z.lazy(() => resendVerificationV1AuthResendVerificationPost204Schema)
+export const resendVerificationV1AuthResendVerificationPostMutationResponseSchema = z.union([z.lazy(() => resendVerificationV1AuthResendVerificationPost202Schema), z.lazy(() => resendVerificationV1AuthResendVerificationPost204Schema)])

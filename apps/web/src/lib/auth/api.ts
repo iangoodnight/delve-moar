@@ -24,6 +24,9 @@ export type ChangePasswordRequest =
 export type ChangeEmailRequest = components['schemas']['ChangeEmailRequest'];
 export type EmailChangeConfirmRequest =
   components['schemas']['EmailChangeConfirmRequest'];
+export type AccountPreferences = components['schemas']['AccountPreferences'];
+export type AccountPreferencesPatch =
+  components['schemas']['AccountPreferencesPatch'];
 
 // Single source of truth for the cached current-user identity. The auth
 // context reads this key; the mutations below keep it in sync.
@@ -110,6 +113,22 @@ export async function changePassword(
 
 export function changeEmail(data: ChangeEmailRequest): Promise<User> {
   return apiClient.put<User>('/v1/account/email', data);
+}
+
+// a JSON Merge Patch (RFC 7396): send only what changes; null clears
+export function updatePreferences(
+  patch: AccountPreferencesPatch,
+): Promise<AccountPreferences> {
+  return apiClient.patch<AccountPreferences>('/v1/account/preferences', patch, {
+    headers: { 'Content-Type': 'application/merge-patch+json' },
+  });
+}
+
+function withPreferences(
+  user: User,
+  preferences: AccountPreferencesPatch,
+): User {
+  return { ...user, preferences: { ...user.preferences, ...preferences } };
 }
 
 export async function confirmEmailChange(
@@ -226,6 +245,35 @@ export function useConfirmEmailChange() {
     onSuccess: () => {
       // Email and verification status changed; refetch /me when signed in.
       void queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
+    },
+  });
+}
+
+export function useUpdatePreferences() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updatePreferences,
+    // optimistic: the edition toggle should switch the moment it is clicked
+    onMutate: async (patch) => {
+      await queryClient.cancelQueries({ queryKey: USER_QUERY_KEY });
+      const previous = queryClient.getQueryData<User | null>(USER_QUERY_KEY);
+      if (previous) {
+        queryClient.setQueryData(
+          USER_QUERY_KEY,
+          withPreferences(previous, patch),
+        );
+      }
+      return { previous };
+    },
+    onError: (_error, _patch, context) => {
+      if (context?.previous !== undefined) {
+        queryClient.setQueryData(USER_QUERY_KEY, context.previous);
+      }
+    },
+    onSuccess: (preferences) => {
+      queryClient.setQueryData<User | null>(USER_QUERY_KEY, (user) =>
+        user ? withPreferences(user, preferences) : user,
+      );
     },
   });
 }

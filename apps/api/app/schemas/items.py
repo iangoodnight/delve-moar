@@ -7,6 +7,7 @@ from pydantic import Field
 from app.schemas.base import AppSchema
 from app.schemas.book_membership import BookMembership
 from app.schemas.content_source import ContentSource
+from app.schemas.edition import EditionField
 from app.schemas.item_content import SrdItemContent
 
 
@@ -16,6 +17,7 @@ class ItemSummary(AppSchema):
     id: uuid.UUID = Field(description="Unique identifier for the item.")
     slug: str = Field(description="URL-safe unique identifier.")
     name: str = Field(description="The item's name.")
+    edition: EditionField
     item_category: str | None = Field(
         description="Category (e.g. 'weapon', 'potion'), if available."
     )

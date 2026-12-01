@@ -16,6 +16,7 @@ function makeUser(
   overrides: Partial<{
     emailVerified: boolean;
     pendingEmail: string | null;
+    preferredEdition: '2014' | '2024' | null;
   }> = {},
 ) {
   return {
@@ -24,6 +25,7 @@ function makeUser(
     email: 'mara@example.com',
     pendingEmail: overrides.pendingEmail ?? null,
     emailVerified: overrides.emailVerified ?? true,
+    preferences: { preferredEdition: overrides.preferredEdition ?? null },
     createdAt: '2026-01-01T00:00:00Z',
   };
 }
@@ -115,5 +117,62 @@ describe('AccountPanel', () => {
     await screen.findByText('mara');
 
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('AccountPanel — preferences', () => {
+  afterEach(() => {
+    mock.reset();
+    window.localStorage.clear();
+    document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+  });
+
+  it('shows the saved default edition', async () => {
+    renderAccountPanel(makeUser({ preferredEdition: '2024' }));
+    await screen.findByText('mara');
+
+    expect(
+      screen.getByRole('heading', { name: 'Preferences' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '2024' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+  });
+
+  it('shows the edition the lists open on before one is saved', async () => {
+    window.localStorage.setItem('delve-moar:edition', JSON.stringify('2024'));
+    renderAccountPanel();
+    await screen.findByText('mara');
+
+    expect(screen.getByRole('radio', { name: '2024' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+  });
+
+  it('saves a new default edition to the account', async () => {
+    const user = userEvent.setup();
+    mock
+      .onPatch('/v1/account/preferences')
+      .reply(200, { preferredEdition: '2024' });
+    renderAccountPanel();
+    await screen.findByText('mara');
+
+    await user.click(screen.getByRole('radio', { name: '2024' }));
+
+    await waitFor(() => {
+      expect(mock.history.patch).toHaveLength(1);
+    });
+    expect(JSON.parse(mock.history.patch[0]?.data as string)).toEqual({
+      preferredEdition: '2024',
+    });
+    expect(mock.history.patch[0]?.headers?.['Content-Type']).toBe(
+      'application/merge-patch+json',
+    );
+    expect(screen.getByRole('radio', { name: '2024' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
   });
 });

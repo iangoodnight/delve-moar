@@ -1,15 +1,27 @@
-"""Account self-service endpoints: data export and account deletion (#280).
+"""Account self-service endpoints: export, deletion, credentials, preferences.
 
-The signed-in user is the only actor here: both endpoints operate on their
+The signed-in user is the only actor here: every endpoint operates on their
 own account, resolved through the ``get_current_user`` identity seam.
-Deletion additionally re-authenticates with the current password, so a
-stolen session cannot by itself destroy the account.
+Deletion and credential changes additionally re-authenticate with the
+current password, so a stolen session cannot by itself destroy or capture
+the account. Preferences are low-stakes and need only the session and CSRF;
+they are a resource of their own, read with GET and changed with a JSON
+Merge Patch.
 """
 
 import uuid
 from datetime import UTC, datetime
+from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Body,
+    Depends,
+    Request,
+    Response,
+    status,
+)
 from sqlalchemy import select
 
 from app import mailer
@@ -21,6 +33,11 @@ from app.auth.sessions import create_session, revoke_all_for_user
 from app.config import settings
 from app.db import DbSession
 from app.exceptions import AppError
+from app.merge_patch import (
+    MERGE_PATCH,
+    UNSUPPORTED_PATCH_RESPONSE,
+    require_merge_patch,
+)
 from app.models import (
     Book,
     BookItem,
@@ -28,6 +45,12 @@ from app.models import (
     BookSpell,
     EmailTokenPurpose,
     User,
+)
+from app.preconditions import (
+    PATCHED_RESPONSE,
+    PRECONDITION_FAILED_RESPONSE,
+    WritePreconditions,
+    set_updated_validators,
 )
 from app.rate_limit import enforce_email_change_rate_limit
 from app.schemas.account import (
@@ -39,6 +62,7 @@ from app.schemas.account import (
 )
 from app.schemas.auth import UserResponse
 from app.schemas.errors import ErrorResponse
+from app.schemas.preferences import AccountPreferences, AccountPreferencesPatch
 
 router = APIRouter(prefix="/account", tags=["Account"])
 
@@ -290,3 +314,83 @@ async def change_email(
     background_tasks.add_task(mailer.send_email_change_email, new_email, token)
     await db.refresh(user)
     return UserResponse.from_user(user)
+
+
+def _preferences(user: User) -> AccountPreferences:
+    return UserResponse.from_user(user).preferences
+
+
+async def _load_preferences(user: User) -> AccountPreferences:
+    return _preferences(user)
+
+
+@router.get(
+    "/preferences",
+    response_model=AccountPreferences,
+    summary="Get the current account's preferences",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "model": ErrorResponse,
+            "description": "Not authenticated",
+        },
+    },
+)
+async def get_preferences(
+    user: CurrentUser, response: Response
+) -> AccountPreferences:
+    """Return the account's preferences.
+
+    The response advertises the patch format PATCH accepts in
+    ``Accept-Patch``.
+    """
+    response.headers["Accept-Patch"] = MERGE_PATCH
+    return _preferences(user)
+
+
+@router.patch(
+    "/preferences",
+    response_model=AccountPreferences,
+    summary="Update the current account's preferences",
+    dependencies=[Depends(require_csrf), Depends(require_merge_patch())],
+    responses={
+        **PATCHED_RESPONSE,
+        status.HTTP_401_UNAUTHORIZED: {
+            "model": ErrorResponse,
+            "description": "Not authenticated",
+        },
+        status.HTTP_403_FORBIDDEN: {
+            "model": ErrorResponse,
+            "description": "CSRF token invalid",
+        },
+        **PRECONDITION_FAILED_RESPONSE,
+        **UNSUPPORTED_PATCH_RESPONSE,
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "model": ErrorResponse,
+            "description": "Validation error",
+        },
+    },
+)
+async def update_preferences(
+    payload: Annotated[AccountPreferencesPatch, Body(media_type=MERGE_PATCH)],
+    preconditions: WritePreconditions,
+    request: Request,
+    response: Response,
+    db: DbSession,
+    user: CurrentUser,
+) -> AccountPreferences:
+    """Apply a JSON Merge Patch (RFC 7396) and return the updated preferences.
+
+    Send only the preferences to change: members left out stay as they are,
+    and null clears one. The preferred edition is the one clients show by
+    default; it does not change what the API serves to a request that names
+    no edition. Send the preferences' `ETag` in `If-Match` to update only
+    the version you loaded; the response carries the new one.
+    """
+    await preconditions.check(db, user, lambda: _load_preferences(user))
+    for field in payload.model_fields_set:
+        setattr(user, field, getattr(payload, field))
+    await db.commit()
+    await db.refresh(user)
+    preferences = _preferences(user)
+    set_updated_validators(request, response, preferences)
+    return preferences

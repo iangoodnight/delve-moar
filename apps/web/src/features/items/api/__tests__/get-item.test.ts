@@ -33,13 +33,13 @@ describe('getItemQueryOptions', () => {
   });
 
   it('keys the cache by slug', () => {
-    const opts = getItemQueryOptions('longsword');
-    expect(opts.queryKey).toEqual(['items', 'detail', 'longsword']);
+    const opts = getItemQueryOptions('longsword', '2014');
+    expect(opts.queryKey).toEqual(['items', 'detail', 'longsword', '2014']);
   });
 
   it('fetches the item from the API and returns the typed response', async () => {
     mock.onGet('/v1/items/iron-spike').reply(200, minimalResponse);
-    const opts = getItemQueryOptions('iron-spike');
+    const opts = getItemQueryOptions('iron-spike', '2014');
     if (!opts.queryFn) throw new Error('queryFn must be defined');
     const item = await opts.queryFn({
       queryKey: opts.queryKey,
@@ -51,5 +51,17 @@ describe('getItemQueryOptions', () => {
     expect(item.content.name).toBe('Iron Spike');
     expect(item.itemCategory).toBe('adventuring-gear');
     expect(item.rarity).toBeNull();
+  });
+  it('asks the API for the requested edition', async () => {
+    mock.onGet('/v1/items/iron-spike').reply(200, minimalResponse);
+    const opts = getItemQueryOptions('iron-spike', '2024');
+    if (!opts.queryFn) throw new Error('queryFn must be defined');
+    await opts.queryFn({
+      queryKey: opts.queryKey,
+      signal: new AbortController().signal,
+      meta: undefined,
+      client: undefined as never,
+    });
+    expect(mock.history.get[0]?.params).toMatchObject({ edition: '2024' });
   });
 });

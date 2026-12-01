@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { apiClient } from '@/lib/api-client';
+import { AuthProvider } from '@/lib/auth';
 
 import { MonsterGrid } from '../monster-grid';
 
@@ -48,9 +49,11 @@ function makeWrapper() {
   function Wrapper({ children }: { readonly children: ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
-        <Theme>
-          <MemoryRouter>{children}</MemoryRouter>
-        </Theme>
+        <AuthProvider>
+          <Theme>
+            <MemoryRouter>{children}</MemoryRouter>
+          </Theme>
+        </AuthProvider>
       </QueryClientProvider>
     );
   }

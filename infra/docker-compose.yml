@@ -11,7 +11,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -50,6 +50,20 @@ services:
       - --port
       - "8000"
       - --reload
+    # Ready once uvicorn serves /health, so `up --wait` and the mcp service
+    # wait for a working API rather than a started container. The image has
+    # python but no curl.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://localhost:8000/health')
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+      start_interval: 2s
     depends_on:
       postgres:
         condition: service_healthy
@@ -59,13 +73,65 @@ services:
   # ---------------------------------------------------------------------------
   web:
     build:
-      context: ../apps/web
-      dockerfile: Dockerfile
+      # Repo root, not apps/web: the web app is a pnpm workspace member and
+      # needs the root lockfile + packages/ to install @delve-moar/api-types.
+      context: ..
+      dockerfile: apps/web/Dockerfile
     restart: unless-stopped
+    environment:
+      # Runs in the user's browser, so it reaches the API via the host-mapped
+      # port (localhost), not the compose service name.
+      VITE_APP_API_URL: http://localhost:${API_PORT:-8000}
+      # Poll for changes so HMR works across the bind mount (macOS Docker does
+      # not propagate native FS events); read by vite.config.ts.
+      VITE_USE_POLLING: "true"
     ports:
       - "${WEB_PORT:-5173}:5173"
+    volumes:
+      # Mount source only — node_modules lives in the image. Vite watches this
+      # for hot-reload, the same way the api service mounts app/.
+      - ../apps/web/src:/repo/apps/web/src
     depends_on:
       - api
+
+  # ---------------------------------------------------------------------------
+  # MCP - Streamable HTTP transport (recompiles and restarts in dev)
+  # ---------------------------------------------------------------------------
+  mcp:
+    build:
+      # Repo root, like web: the MCP server is a pnpm workspace member.
+      context: ..
+      dockerfile: apps/mcp/Dockerfile
+    restart: unless-stopped
+    # tini as PID 1 forwards signals, so `down` stops the watchers promptly.
+    init: true
+    environment:
+      # Server to server, so this one does use the compose service name.
+      DELVE_MOAR_API_URL: http://api:8000
+      PORT: "8080"
+    ports:
+      - "${MCP_PORT:-8080}:8080"
+    volumes:
+      # Mount source only; tsc --watch compiles it into the image's dist/.
+      - ../apps/mcp/src:/repo/apps/mcp/src
+    # The image's CMD serves the prebuilt dist/ (production); dev swaps in the
+    # watch loop from apps/mcp's `dev` script.
+    command: ["pnpm", "run", "dev"]
+    # The dev loop compiles before it listens; node, since there is no curl.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:8080/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+      start_interval: 2s
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   postgres_data:

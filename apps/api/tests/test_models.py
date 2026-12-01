@@ -22,7 +22,15 @@ def test_campaign_tablename() -> None:
 
 def test_campaign_columns() -> None:
     cols = {c.key for c in Campaign.__table__.columns}
-    assert cols == {"id", "name", "slug", "created_at", "updated_at"}
+    assert cols == {
+        "id",
+        "owner_id",
+        "name",
+        "slug",
+        "description",
+        "created_at",
+        "updated_at",
+    }
 
 
 def test_monster_tablename() -> None:
@@ -98,9 +106,17 @@ def test_user_columns() -> None:
         "password_hash",
         "email_verified_at",
         "pending_email",
+        "preferred_edition",
         "created_at",
         "updated_at",
     }
+
+
+def test_user_preferred_edition_is_optional() -> None:
+    """null means no choice was made; signup never writes a default."""
+    column = User.__table__.columns["preferred_edition"]
+    assert column.nullable
+    assert column.server_default is None
 
 
 def test_user_email_is_unique() -> None:

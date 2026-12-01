@@ -9,13 +9,16 @@ path arrives with #176/#172.
 import uuid
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi import APIRouter, Body, Depends, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import InstrumentedAttribute
 
 from app.auth.dependencies import CurrentUser, require_csrf
-from app.books_access import readable_books_predicate
-from app.config import settings
+from app.authz import (
+    get_readable_book,
+    get_writable_book,
+    readable_books_predicate,
+)
 from app.db import DbSession
 from app.dependencies import (
     Pagination,
@@ -23,7 +26,13 @@ from app.dependencies import (
     ordering_dep,
     search_dep,
 )
-from app.exceptions import AppError, get_or_404
+from app.exceptions import get_or_404
+from app.merge_patch import (
+    MERGE_PATCH,
+    UNSUPPORTED_PATCH_RESPONSE,
+    json_alias_request_body,
+    require_merge_patch,
+)
 from app.models import (
     Book,
     BookItem,
@@ -34,6 +43,12 @@ from app.models import (
     Spell,
     User,
 )
+from app.preconditions import (
+    PATCHED_RESPONSE,
+    PRECONDITION_FAILED_RESPONSE,
+    WritePreconditions,
+    set_updated_validators,
+)
 from app.schemas.auth import Author
 from app.schemas.books import BookCreate, BookDetail, BookSummary, BookUpdate
 from app.schemas.errors import ErrorResponse
@@ -41,7 +56,13 @@ from app.schemas.items import ItemSummary
 from app.schemas.monsters import MonsterSummary
 from app.schemas.pagination import PaginatedResultset
 from app.schemas.spells import SpellSummary
-from app.utils import build_links, fetch_page, paginate
+from app.utils import (
+    CREATED_RESPONSE,
+    build_links,
+    fetch_page,
+    paginate,
+    set_created_location,
+)
 
 router = APIRouter(prefix="/books", tags=["Books"])
 
@@ -119,6 +140,11 @@ def _detail(book: Book, user: User, counts: tuple[int, int, int]) -> BookDetail:
     )
 
 
+async def _load_detail(db: DbSession, book: Book, user: User) -> BookDetail:
+    """Build the detail view a GET of this book returns."""
+    return _detail(book, user, await _content_counts(db, book.id))
+
+
 async def _content_counts(
     db: DbSession, book_id: uuid.UUID
 ) -> tuple[int, int, int]:
@@ -132,40 +158,6 @@ async def _content_counts(
         )
         counts.append(total or 0)
     return counts[0], counts[1], counts[2]
-
-
-async def _readable_or_404(
-    db: DbSession, book_id: uuid.UUID, user: User
-) -> Book:
-    """Load a book the user may read (owner or public), else 404.
-
-    Private books the user does not own return 404, not 403, so their
-    existence is never revealed.
-    """
-    book = await db.get(Book, book_id)
-    if book is None or not (book.owner_id == user.id or book.is_public):
-        return get_or_404(None, resource="book", identifier=str(book_id))
-    return book
-
-
-async def _writable_or_error(
-    db: DbSession, book_id: uuid.UUID, user: User
-) -> Book:
-    """Load a book the user may modify (owns, not a system book).
-
-    404 if not even readable; 403 if readable (e.g. the public SRD book)
-    but not the user's to change.
-    """
-    book = await _readable_or_404(db, book_id, user)
-    if book.is_system or book.owner_id != user.id:
-        raise AppError(
-            status=status.HTTP_403_FORBIDDEN,
-            developer_message=f"Book '{book_id}' is not owned by the user.",
-            user_message="You can only modify your own books.",
-            error_code="FORBIDDEN",
-            more_info=f"{settings.public_url}/docs",
-        )
-    return book
 
 
 @router.get(
@@ -217,11 +209,19 @@ async def list_books(
     status_code=status.HTTP_201_CREATED,
     summary="Create a book",
     dependencies=[Depends(require_csrf)],
+    responses=CREATED_RESPONSE,
 )
 async def create_book(
-    payload: BookCreate, db: DbSession, user: CurrentUser
+    payload: BookCreate,
+    request: Request,
+    response: Response,
+    db: DbSession,
+    user: CurrentUser,
 ) -> BookDetail:
-    """Create a new, empty book owned by the current user."""
+    """Create a new, empty book owned by the current user.
+
+    The new book's path is in `Location`.
+    """
     book = Book(
         owner_id=user.id, name=payload.name, description=payload.description
     )
@@ -229,6 +229,7 @@ async def create_book(
     await db.flush()
     await db.refresh(book)
     await db.commit()
+    set_created_location(request, response, "get_book", book_id=book.id)
     return _detail(book, user, (0, 0, 0))
 
 
@@ -247,16 +248,23 @@ async def get_book(
     book_id: uuid.UUID, db: DbSession, user: CurrentUser
 ) -> BookDetail:
     """Get a readable book (owner or public) with its content counts."""
-    book = await _readable_or_404(db, book_id, user)
-    return _detail(book, user, await _content_counts(db, book_id))
+    book = await get_readable_book(db, book_id, user)
+    return await _load_detail(db, book, user)
 
 
 @router.patch(
     "/{book_id}",
     response_model=BookDetail,
     summary="Update a book",
-    dependencies=[Depends(require_csrf)],
+    dependencies=[
+        Depends(require_csrf),
+        Depends(require_merge_patch(allow_json=True)),
+    ],
+    openapi_extra=json_alias_request_body("BookUpdate"),
     responses={
+        **PATCHED_RESPONSE,
+        **UNSUPPORTED_PATCH_RESPONSE,
+        **PRECONDITION_FAILED_RESPONSE,
         status.HTTP_403_FORBIDDEN: {
             "model": ErrorResponse,
             "description": "Not the book's owner",
@@ -269,17 +277,30 @@ async def get_book(
 )
 async def update_book(
     book_id: uuid.UUID,
-    payload: BookUpdate,
+    payload: Annotated[BookUpdate, Body(media_type=MERGE_PATCH)],
+    preconditions: WritePreconditions,
+    request: Request,
+    response: Response,
     db: DbSession,
     user: CurrentUser,
 ) -> BookDetail:
-    """Update a book's name and/or description (owner-only)."""
-    book = await _writable_or_error(db, book_id, user)
+    """Update a book's name and/or description with a JSON Merge Patch.
+
+    Owner-only. Send `application/merge-patch+json`: a member left out is
+    unchanged, `description: null` clears it, and `name: null` is a 422.
+    Sending `application/json` still works but is deprecated. Send the
+    book's `ETag` in `If-Match` to update only the version you loaded; the
+    response carries the new one.
+    """
+    book = await get_writable_book(db, book_id, user)
+    await preconditions.check(db, book, lambda: _load_detail(db, book, user))
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(book, field, value)
     await db.commit()
     await db.refresh(book)
-    return _detail(book, user, await _content_counts(db, book_id))
+    detail = await _load_detail(db, book, user)
+    set_updated_validators(request, response, detail)
+    return detail
 
 
 @router.delete(
@@ -288,6 +309,7 @@ async def update_book(
     summary="Delete a book",
     dependencies=[Depends(require_csrf)],
     responses={
+        **PRECONDITION_FAILED_RESPONSE,
         status.HTTP_403_FORBIDDEN: {
             "model": ErrorResponse,
             "description": "Not the book's owner",
@@ -299,14 +321,19 @@ async def update_book(
     },
 )
 async def delete_book(
-    book_id: uuid.UUID, db: DbSession, user: CurrentUser
+    book_id: uuid.UUID,
+    preconditions: WritePreconditions,
+    db: DbSession,
+    user: CurrentUser,
 ) -> None:
     """Delete a book and its content memberships (owner-only).
 
     The owned content itself is untouched; only the collection and its
-    join rows are removed.
+    join rows are removed. Send the book's `ETag` in `If-Match` to delete
+    only the version you loaded.
     """
-    book = await _writable_or_error(db, book_id, user)
+    book = await get_writable_book(db, book_id, user)
+    await preconditions.check(db, book, lambda: _load_detail(db, book, user))
     await db.delete(book)
     await db.commit()
 
@@ -370,6 +397,26 @@ async def _add_content(
         await db.commit()
 
 
+async def _assert_content_linked(
+    db: DbSession,
+    book_id: uuid.UUID,
+    join_model: Any,
+    join_fk: InstrumentedAttribute[Any],
+    content_id: uuid.UUID,
+    resource: str,
+) -> None:
+    """404 unless the content is in the book (a link's GET)."""
+    get_or_404(
+        await db.scalar(
+            select(join_model).where(
+                join_model.book_id == book_id, join_fk == content_id
+            )
+        ),
+        resource=resource,
+        identifier=str(content_id),
+    )
+
+
 async def _remove_content(
     db: DbSession,
     book_id: uuid.UUID,
@@ -401,6 +448,29 @@ _FORBIDDEN_OR_NOT_FOUND: dict[int | str, dict[str, Any]] = {
     },
     **_NOT_FOUND,
 }
+# A content link PUT answers 204 whether or not it created the link. HTTP
+# says a PUT that creates its target answers 201, but these routes shipped
+# in v0.1.3 and a client may check for 204, so the switch goes through the
+# deprecation process (#478): 201 is documented now so clients accept both,
+# and the routes start sending it once the notice window has passed.
+_LINK_PUT_RESPONSES: dict[int | str, dict[str, Any]] = {
+    status.HTTP_201_CREATED: {
+        "description": "The link was created. Not sent yet: a create "
+        "answers 204 until the deprecation window ends, then 201.",
+        "headers": {
+            "Location": {
+                "description": "The link this request created: its own "
+                "path, since a PUT creates its target.",
+                "schema": {"type": "string"},
+            },
+        },
+    },
+    status.HTTP_204_NO_CONTENT: {
+        "description": "The link already existed. Until the deprecation "
+        "window ends, a create answers 204 too (deprecated).",
+    },
+    **_FORBIDDEN_OR_NOT_FOUND,
+}
 
 
 @router.get(
@@ -419,7 +489,7 @@ async def list_book_monsters(
     search: BookMonsterSearch,
 ) -> PaginatedResultset[MonsterSummary]:
     """List the monsters in a readable book."""
-    await _readable_or_404(db, book_id, user)
+    await get_readable_book(db, book_id, user)
     return await _list_content(
         request,
         db,
@@ -434,12 +504,34 @@ async def list_book_monsters(
     )
 
 
+@router.get(
+    "/{book_id}/monsters/{monster_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Check whether a monster is in a book",
+    responses=_NOT_FOUND,
+)
+async def get_book_monster(
+    book_id: uuid.UUID,
+    monster_id: uuid.UUID,
+    db: DbSession,
+    user: CurrentUser,
+) -> None:
+    """204 if the monster is in a book you can read, else 404.
+
+    A link has no content of its own, so a found link answers 204.
+    """
+    await get_readable_book(db, book_id, user)
+    await _assert_content_linked(
+        db, book_id, BookMonster, BookMonster.monster_id, monster_id, "monster"
+    )
+
+
 @router.put(
     "/{book_id}/monsters/{monster_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Add a monster to a book",
     dependencies=[Depends(require_csrf)],
-    responses=_FORBIDDEN_OR_NOT_FOUND,
+    responses=_LINK_PUT_RESPONSES,
 )
 async def add_book_monster(
     book_id: uuid.UUID,
@@ -447,8 +539,13 @@ async def add_book_monster(
     db: DbSession,
     user: CurrentUser,
 ) -> None:
-    """Add a monster to a book the user owns (idempotent)."""
-    book = await _writable_or_error(db, book_id, user)
+    """Add a monster to a book the user owns (idempotent).
+
+    Answers 204 today whether or not the monster was already in the book.
+    A create will answer 201 with `Location` once the deprecation window
+    has passed, so accept both.
+    """
+    book = await get_writable_book(db, book_id, user)
     await _add_content(
         db,
         book.id,
@@ -474,7 +571,7 @@ async def remove_book_monster(
     user: CurrentUser,
 ) -> None:
     """Remove a monster from a book the user owns (idempotent)."""
-    book = await _writable_or_error(db, book_id, user)
+    book = await get_writable_book(db, book_id, user)
     await _remove_content(
         db, book.id, BookMonster, BookMonster.monster_id, monster_id
     )
@@ -496,7 +593,7 @@ async def list_book_spells(
     search: BookSpellSearch,
 ) -> PaginatedResultset[SpellSummary]:
     """List the spells in a readable book."""
-    await _readable_or_404(db, book_id, user)
+    await get_readable_book(db, book_id, user)
     return await _list_content(
         request,
         db,
@@ -511,12 +608,34 @@ async def list_book_spells(
     )
 
 
+@router.get(
+    "/{book_id}/spells/{spell_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Check whether a spell is in a book",
+    responses=_NOT_FOUND,
+)
+async def get_book_spell(
+    book_id: uuid.UUID,
+    spell_id: uuid.UUID,
+    db: DbSession,
+    user: CurrentUser,
+) -> None:
+    """204 if the spell is in a book you can read, else 404.
+
+    A link has no content of its own, so a found link answers 204.
+    """
+    await get_readable_book(db, book_id, user)
+    await _assert_content_linked(
+        db, book_id, BookSpell, BookSpell.spell_id, spell_id, "spell"
+    )
+
+
 @router.put(
     "/{book_id}/spells/{spell_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Add a spell to a book",
     dependencies=[Depends(require_csrf)],
-    responses=_FORBIDDEN_OR_NOT_FOUND,
+    responses=_LINK_PUT_RESPONSES,
 )
 async def add_book_spell(
     book_id: uuid.UUID,
@@ -524,8 +643,13 @@ async def add_book_spell(
     db: DbSession,
     user: CurrentUser,
 ) -> None:
-    """Add a spell to a book the user owns (idempotent)."""
-    book = await _writable_or_error(db, book_id, user)
+    """Add a spell to a book the user owns (idempotent).
+
+    Answers 204 today whether or not the spell was already in the book.
+    A create will answer 201 with `Location` once the deprecation window
+    has passed, so accept both.
+    """
+    book = await get_writable_book(db, book_id, user)
     await _add_content(
         db, book.id, Spell, BookSpell, BookSpell.spell_id, spell_id, "spell"
     )
@@ -545,7 +669,7 @@ async def remove_book_spell(
     user: CurrentUser,
 ) -> None:
     """Remove a spell from a book the user owns (idempotent)."""
-    book = await _writable_or_error(db, book_id, user)
+    book = await get_writable_book(db, book_id, user)
     await _remove_content(db, book.id, BookSpell, BookSpell.spell_id, spell_id)
 
 
@@ -565,7 +689,7 @@ async def list_book_items(
     search: BookItemSearch,
 ) -> PaginatedResultset[ItemSummary]:
     """List the items in a readable book."""
-    await _readable_or_404(db, book_id, user)
+    await get_readable_book(db, book_id, user)
     return await _list_content(
         request,
         db,
@@ -580,12 +704,34 @@ async def list_book_items(
     )
 
 
+@router.get(
+    "/{book_id}/items/{item_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Check whether a item is in a book",
+    responses=_NOT_FOUND,
+)
+async def get_book_item(
+    book_id: uuid.UUID,
+    item_id: uuid.UUID,
+    db: DbSession,
+    user: CurrentUser,
+) -> None:
+    """204 if the item is in a book you can read, else 404.
+
+    A link has no content of its own, so a found link answers 204.
+    """
+    await get_readable_book(db, book_id, user)
+    await _assert_content_linked(
+        db, book_id, BookItem, BookItem.item_id, item_id, "item"
+    )
+
+
 @router.put(
     "/{book_id}/items/{item_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Add an item to a book",
     dependencies=[Depends(require_csrf)],
-    responses=_FORBIDDEN_OR_NOT_FOUND,
+    responses=_LINK_PUT_RESPONSES,
 )
 async def add_book_item(
     book_id: uuid.UUID,
@@ -593,8 +739,13 @@ async def add_book_item(
     db: DbSession,
     user: CurrentUser,
 ) -> None:
-    """Add an item to a book the user owns (idempotent)."""
-    book = await _writable_or_error(db, book_id, user)
+    """Add an item to a book the user owns (idempotent).
+
+    Answers 204 today whether or not the item was already in the book.
+    A create will answer 201 with `Location` once the deprecation window
+    has passed, so accept both.
+    """
+    book = await get_writable_book(db, book_id, user)
     await _add_content(
         db, book.id, Item, BookItem, BookItem.item_id, item_id, "item"
     )
@@ -614,5 +765,5 @@ async def remove_book_item(
     user: CurrentUser,
 ) -> None:
     """Remove an item from a book the user owns (idempotent)."""
-    book = await _writable_or_error(db, book_id, user)
+    book = await get_writable_book(db, book_id, user)
     await _remove_content(db, book.id, BookItem, BookItem.item_id, item_id)

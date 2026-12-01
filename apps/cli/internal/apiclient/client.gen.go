@@ -18,6 +18,186 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for AccountPreferencesPreferredEdition.
+const (
+	AccountPreferencesPreferredEditionN2014 AccountPreferencesPreferredEdition = "2014"
+	AccountPreferencesPreferredEditionN2024 AccountPreferencesPreferredEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the AccountPreferencesPreferredEdition enum.
+func (e AccountPreferencesPreferredEdition) Valid() bool {
+	switch e {
+	case AccountPreferencesPreferredEditionN2014:
+		return true
+	case AccountPreferencesPreferredEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AccountPreferencesPatchPreferredEdition.
+const (
+	AccountPreferencesPatchPreferredEditionN2014 AccountPreferencesPatchPreferredEdition = "2014"
+	AccountPreferencesPatchPreferredEditionN2024 AccountPreferencesPatchPreferredEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the AccountPreferencesPatchPreferredEdition enum.
+func (e AccountPreferencesPatchPreferredEdition) Valid() bool {
+	switch e {
+	case AccountPreferencesPatchPreferredEditionN2014:
+		return true
+	case AccountPreferencesPatchPreferredEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CampaignDetailRole.
+const (
+	CampaignDetailRoleMember CampaignDetailRole = "member"
+	CampaignDetailRoleOwner  CampaignDetailRole = "owner"
+)
+
+// Valid indicates whether the value is a known member of the CampaignDetailRole enum.
+func (e CampaignDetailRole) Valid() bool {
+	switch e {
+	case CampaignDetailRoleMember:
+		return true
+	case CampaignDetailRoleOwner:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CampaignSummaryRole.
+const (
+	CampaignSummaryRoleMember CampaignSummaryRole = "member"
+	CampaignSummaryRoleOwner  CampaignSummaryRole = "owner"
+)
+
+// Valid indicates whether the value is a known member of the CampaignSummaryRole enum.
+func (e CampaignSummaryRole) Valid() bool {
+	switch e {
+	case CampaignSummaryRoleMember:
+		return true
+	case CampaignSummaryRoleOwner:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ItemDetailEdition.
+const (
+	ItemDetailEditionN2014 ItemDetailEdition = "2014"
+	ItemDetailEditionN2024 ItemDetailEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the ItemDetailEdition enum.
+func (e ItemDetailEdition) Valid() bool {
+	switch e {
+	case ItemDetailEditionN2014:
+		return true
+	case ItemDetailEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ItemSummaryEdition.
+const (
+	ItemSummaryEditionN2014 ItemSummaryEdition = "2014"
+	ItemSummaryEditionN2024 ItemSummaryEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the ItemSummaryEdition enum.
+func (e ItemSummaryEdition) Valid() bool {
+	switch e {
+	case ItemSummaryEditionN2014:
+		return true
+	case ItemSummaryEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MonsterDetailEdition.
+const (
+	MonsterDetailEditionN2014 MonsterDetailEdition = "2014"
+	MonsterDetailEditionN2024 MonsterDetailEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the MonsterDetailEdition enum.
+func (e MonsterDetailEdition) Valid() bool {
+	switch e {
+	case MonsterDetailEditionN2014:
+		return true
+	case MonsterDetailEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MonsterSummaryEdition.
+const (
+	MonsterSummaryEditionN2014 MonsterSummaryEdition = "2014"
+	MonsterSummaryEditionN2024 MonsterSummaryEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the MonsterSummaryEdition enum.
+func (e MonsterSummaryEdition) Valid() bool {
+	switch e {
+	case MonsterSummaryEditionN2014:
+		return true
+	case MonsterSummaryEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SpellDetailEdition.
+const (
+	SpellDetailEditionN2014 SpellDetailEdition = "2014"
+	SpellDetailEditionN2024 SpellDetailEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the SpellDetailEdition enum.
+func (e SpellDetailEdition) Valid() bool {
+	switch e {
+	case SpellDetailEditionN2014:
+		return true
+	case SpellDetailEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SpellSummaryEdition.
+const (
+	SpellSummaryEditionN2014 SpellSummaryEdition = "2014"
+	SpellSummaryEditionN2024 SpellSummaryEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the SpellSummaryEdition enum.
+func (e SpellSummaryEdition) Valid() bool {
+	switch e {
+	case SpellSummaryEditionN2014:
+		return true
+	case SpellSummaryEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListBooksV1BooksGetParamsScope.
 const (
 	All   ListBooksV1BooksGetParamsScope = "all"
@@ -30,6 +210,114 @@ func (e ListBooksV1BooksGetParamsScope) Valid() bool {
 	case All:
 		return true
 	case Owned:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListItemsV1ItemsGetParamsEdition.
+const (
+	ListItemsV1ItemsGetParamsEditionN2014 ListItemsV1ItemsGetParamsEdition = "2014"
+	ListItemsV1ItemsGetParamsEditionN2024 ListItemsV1ItemsGetParamsEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the ListItemsV1ItemsGetParamsEdition enum.
+func (e ListItemsV1ItemsGetParamsEdition) Valid() bool {
+	switch e {
+	case ListItemsV1ItemsGetParamsEditionN2014:
+		return true
+	case ListItemsV1ItemsGetParamsEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetItemV1ItemsSlugGetParamsEdition.
+const (
+	GetItemV1ItemsSlugGetParamsEditionN2014 GetItemV1ItemsSlugGetParamsEdition = "2014"
+	GetItemV1ItemsSlugGetParamsEditionN2024 GetItemV1ItemsSlugGetParamsEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the GetItemV1ItemsSlugGetParamsEdition enum.
+func (e GetItemV1ItemsSlugGetParamsEdition) Valid() bool {
+	switch e {
+	case GetItemV1ItemsSlugGetParamsEditionN2014:
+		return true
+	case GetItemV1ItemsSlugGetParamsEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListMonstersV1MonstersGetParamsEdition.
+const (
+	ListMonstersV1MonstersGetParamsEditionN2014 ListMonstersV1MonstersGetParamsEdition = "2014"
+	ListMonstersV1MonstersGetParamsEditionN2024 ListMonstersV1MonstersGetParamsEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the ListMonstersV1MonstersGetParamsEdition enum.
+func (e ListMonstersV1MonstersGetParamsEdition) Valid() bool {
+	switch e {
+	case ListMonstersV1MonstersGetParamsEditionN2014:
+		return true
+	case ListMonstersV1MonstersGetParamsEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetMonsterV1MonstersSlugGetParamsEdition.
+const (
+	GetMonsterV1MonstersSlugGetParamsEditionN2014 GetMonsterV1MonstersSlugGetParamsEdition = "2014"
+	GetMonsterV1MonstersSlugGetParamsEditionN2024 GetMonsterV1MonstersSlugGetParamsEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the GetMonsterV1MonstersSlugGetParamsEdition enum.
+func (e GetMonsterV1MonstersSlugGetParamsEdition) Valid() bool {
+	switch e {
+	case GetMonsterV1MonstersSlugGetParamsEditionN2014:
+		return true
+	case GetMonsterV1MonstersSlugGetParamsEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListSpellsV1SpellsGetParamsEdition.
+const (
+	ListSpellsV1SpellsGetParamsEditionN2014 ListSpellsV1SpellsGetParamsEdition = "2014"
+	ListSpellsV1SpellsGetParamsEditionN2024 ListSpellsV1SpellsGetParamsEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the ListSpellsV1SpellsGetParamsEdition enum.
+func (e ListSpellsV1SpellsGetParamsEdition) Valid() bool {
+	switch e {
+	case ListSpellsV1SpellsGetParamsEditionN2014:
+		return true
+	case ListSpellsV1SpellsGetParamsEditionN2024:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetSpellV1SpellsSlugGetParamsEdition.
+const (
+	GetSpellV1SpellsSlugGetParamsEditionN2014 GetSpellV1SpellsSlugGetParamsEdition = "2014"
+	GetSpellV1SpellsSlugGetParamsEditionN2024 GetSpellV1SpellsSlugGetParamsEdition = "2024"
+)
+
+// Valid indicates whether the value is a known member of the GetSpellV1SpellsSlugGetParamsEdition enum.
+func (e GetSpellV1SpellsSlugGetParamsEdition) Valid() bool {
+	switch e {
+	case GetSpellV1SpellsSlugGetParamsEditionN2014:
+		return true
+	case GetSpellV1SpellsSlugGetParamsEditionN2024:
 		return true
 	default:
 		return false
@@ -101,6 +389,28 @@ type AccountExportBook struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
+// AccountPreferences The account's preferences. Owner-only.
+type AccountPreferences struct {
+	// PreferredEdition The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
+	PreferredEdition *AccountPreferencesPreferredEdition `json:"preferredEdition"`
+}
+
+// AccountPreferencesPreferredEdition The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
+type AccountPreferencesPreferredEdition string
+
+// AccountPreferencesPatch A JSON Merge Patch (RFC 7396) for the account's preferences.
+//
+// Members left out stay unchanged and a member set to null is cleared to
+// its default. Unknown members are rejected rather than ignored, so a
+// typo cannot silently do nothing.
+type AccountPreferencesPatch struct {
+	// PreferredEdition The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
+	PreferredEdition *AccountPreferencesPatchPreferredEdition `json:"preferredEdition,omitempty"`
+}
+
+// AccountPreferencesPatchPreferredEdition The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
+type AccountPreferencesPatchPreferredEdition string
+
 // ActionEntry An action-shaped entry (actions, special_abilities, reactions, etc.).
 //
 // We render `name` + `desc`; everything else (damage, dc, usage,
@@ -121,7 +431,8 @@ type ArmorClass struct {
 
 // ArmorClassEntry One element of the AC array (monsters carry multiple AC sources).
 type ArmorClassEntry struct {
-	Condition            *string                `json:"condition,omitempty"`
+	// Condition An SRD reference link.
+	Condition            *SrdReference          `json:"condition,omitempty"`
 	Type                 string                 `json:"type"`
 	Value                int                    `json:"value"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -244,12 +555,170 @@ type BookSummary struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
-// BookUpdate Payload to update a book. Only the provided fields are changed.
+// BookUpdate A JSON Merge Patch for a book (RFC 7396).
+//
+// A member left out is unchanged. `description: null` clears the
+// description. `name` cannot be removed, so `name: null` is a 422.
+// Members a book does not have are ignored.
 type BookUpdate struct {
-	// Description New description for the book.
+	// Description New description for the book, or null to clear it.
 	Description *string `json:"description,omitempty"`
 
-	// Name New display name for the book.
+	// Name New display name for the book. Cannot be null.
+	Name *string `json:"name,omitempty"`
+}
+
+// CampaignCreate Payload to create a campaign.
+type CampaignCreate struct {
+	// Description Optional longer description of the campaign.
+	Description *string `json:"description,omitempty"`
+
+	// Name Display name for the campaign.
+	Name string `json:"name"`
+}
+
+// CampaignDetail A single campaign with its member and enabled-book counts.
+type CampaignDetail struct {
+	// BookCount Number of books enabled on the campaign.
+	BookCount int `json:"bookCount"`
+
+	// CreatedAt When the campaign was created.
+	CreatedAt time.Time `json:"createdAt"`
+
+	// Description Longer description, if any.
+	Description *string `json:"description"`
+
+	// Id Unique identifier for the campaign.
+	Id openapi_types.UUID `json:"id"`
+
+	// MemberCount Number of members, excluding the owner.
+	MemberCount int `json:"memberCount"`
+
+	// Name Display name of the campaign.
+	Name string `json:"name"`
+
+	// Owner Public author projection -- how a user is shown to *other* users.
+	//
+	// The only user data exposed when homebrew is published (#185, consumed by
+	// #177+). Deliberately carries ``username`` alone: it is a unique,
+	// immutable, stable public handle in Phase 1b, so neither the private
+	// email nor the internal user id ever needs to leave the owner's own view.
+	// Adding fields later (e.g. a stable public id, should usernames ever
+	// become mutable) is an additive, non-breaking change.
+	Owner Author `json:"owner"`
+
+	// Role The viewer's relationship to this campaign.
+	Role CampaignDetailRole `json:"role"`
+
+	// UpdatedAt When the campaign was last updated.
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// CampaignDetailRole The viewer's relationship to this campaign.
+type CampaignDetailRole string
+
+// CampaignInviteCreate Payload to invite a user to a campaign by their public handle.
+//
+// Invites go by handle, never email: the username is the public identity
+// (#185), so this never discloses which private email addresses exist.
+type CampaignInviteCreate struct {
+	// Handle Public handle. Lowercase letters, digits, hyphen, and underscore only; 3-30 characters.
+	Handle string `json:"handle"`
+}
+
+// CampaignInviteSummary A pending invite, as the campaign owner sees it.
+//
+// Carries the invitee's public handle only -- never their email or id.
+type CampaignInviteSummary struct {
+	// CampaignId The campaign the invite is for.
+	CampaignId openapi_types.UUID `json:"campaignId"`
+
+	// CreatedAt When the invite was created.
+	CreatedAt time.Time `json:"createdAt"`
+
+	// ExpiresAt When the invite lapses if not accepted.
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// Id Unique identifier for the invite.
+	Id openapi_types.UUID `json:"id"`
+
+	// Invitee Public author projection -- how a user is shown to *other* users.
+	//
+	// The only user data exposed when homebrew is published (#185, consumed by
+	// #177+). Deliberately carries ``username`` alone: it is a unique,
+	// immutable, stable public handle in Phase 1b, so neither the private
+	// email nor the internal user id ever needs to leave the owner's own view.
+	// Adding fields later (e.g. a stable public id, should usernames ever
+	// become mutable) is an additive, non-breaking change.
+	Invitee Author `json:"invitee"`
+}
+
+// CampaignMemberCreate Payload to join a campaign: the pending invite addressed to you.
+type CampaignMemberCreate struct {
+	// InviteId The invite to accept.
+	InviteId openapi_types.UUID `json:"inviteId"`
+}
+
+// CampaignMemberSummary A member of a campaign, as shown in the roster.
+type CampaignMemberSummary struct {
+	// JoinedAt When the member joined (accepted their invite).
+	JoinedAt time.Time `json:"joinedAt"`
+
+	// User Public author projection -- how a user is shown to *other* users.
+	//
+	// The only user data exposed when homebrew is published (#185, consumed by
+	// #177+). Deliberately carries ``username`` alone: it is a unique,
+	// immutable, stable public handle in Phase 1b, so neither the private
+	// email nor the internal user id ever needs to leave the owner's own view.
+	// Adding fields later (e.g. a stable public id, should usernames ever
+	// become mutable) is an additive, non-breaking change.
+	User Author `json:"user"`
+}
+
+// CampaignSummary A campaign as shown in list views.
+type CampaignSummary struct {
+	// CreatedAt When the campaign was created.
+	CreatedAt time.Time `json:"createdAt"`
+
+	// Description Longer description, if any.
+	Description *string `json:"description"`
+
+	// Id Unique identifier for the campaign.
+	Id openapi_types.UUID `json:"id"`
+
+	// Name Display name of the campaign.
+	Name string `json:"name"`
+
+	// Owner Public author projection -- how a user is shown to *other* users.
+	//
+	// The only user data exposed when homebrew is published (#185, consumed by
+	// #177+). Deliberately carries ``username`` alone: it is a unique,
+	// immutable, stable public handle in Phase 1b, so neither the private
+	// email nor the internal user id ever needs to leave the owner's own view.
+	// Adding fields later (e.g. a stable public id, should usernames ever
+	// become mutable) is an additive, non-breaking change.
+	Owner Author `json:"owner"`
+
+	// Role The viewer's relationship to this campaign.
+	Role CampaignSummaryRole `json:"role"`
+
+	// UpdatedAt When the campaign was last updated.
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// CampaignSummaryRole The viewer's relationship to this campaign.
+type CampaignSummaryRole string
+
+// CampaignUpdate A JSON Merge Patch for a campaign (RFC 7396).
+//
+// A member left out is unchanged. `description: null` clears the
+// description. `name` cannot be removed, so `name: null` is a 422.
+// A member a campaign does not have is a 422.
+type CampaignUpdate struct {
+	// Description New description for the campaign, or null to clear it.
+	Description *string `json:"description,omitempty"`
+
+	// Name New display name for the campaign. Cannot be null.
 	Name *string `json:"name,omitempty"`
 }
 
@@ -360,6 +829,9 @@ type ItemDetail struct {
 	//     data_provider_url: URL to the data provider's source repo.
 	ContentSource ContentSource `json:"contentSource"`
 
+	// Edition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+	Edition *ItemDetailEdition `json:"edition"`
+
 	// Id Unique identifier for the item.
 	Id openapi_types.UUID `json:"id"`
 
@@ -375,12 +847,18 @@ type ItemDetail struct {
 	// Slug URL-safe unique identifier.
 	Slug string `json:"slug"`
 }
+
+// ItemDetailEdition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+type ItemDetailEdition string
 
 // ItemSummary Summary info for an item, used in list endpoints.
 type ItemSummary struct {
 	// BookMemberships The signed-in user's own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.
 	BookMemberships *[]BookMembership `json:"bookMemberships,omitempty"`
 
+	// Edition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+	Edition *ItemSummaryEdition `json:"edition"`
+
 	// Id Unique identifier for the item.
 	Id openapi_types.UUID `json:"id"`
 
@@ -396,6 +874,9 @@ type ItemSummary struct {
 	// Slug URL-safe unique identifier.
 	Slug string `json:"slug"`
 }
+
+// ItemSummaryEdition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+type ItemSummaryEdition string
 
 // Links Prev/next navigation links for a paginated resultset.
 type Links struct {
@@ -455,6 +936,9 @@ type MonsterDetail struct {
 	//     data_provider_url: URL to the data provider's source repo.
 	ContentSource ContentSource `json:"contentSource"`
 
+	// Edition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+	Edition *MonsterDetailEdition `json:"edition"`
+
 	// Id Unique identifier for the monster.
 	Id openapi_types.UUID `json:"id"`
 
@@ -467,6 +951,9 @@ type MonsterDetail struct {
 	// Slug URL-safe unique identifier.
 	Slug string `json:"slug"`
 }
+
+// MonsterDetailEdition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+type MonsterDetailEdition string
 
 // MonsterSummary Summary info for a monster, used in list endpoints.
 type MonsterSummary struct {
@@ -476,6 +963,9 @@ type MonsterSummary struct {
 	// ChallengeRating Challenge rating as a display string (e.g. '1/2', '5').
 	ChallengeRating string `json:"challengeRating"`
 
+	// Edition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+	Edition *MonsterSummaryEdition `json:"edition"`
+
 	// Id Unique identifier for the monster.
 	Id openapi_types.UUID `json:"id"`
 
@@ -489,10 +979,53 @@ type MonsterSummary struct {
 	Slug string `json:"slug"`
 }
 
+// MonsterSummaryEdition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+type MonsterSummaryEdition string
+
+// MyCampaignInvite A pending invite addressed to the current user.
+//
+// Shows the campaign and its owner's public handle so the invitee knows who
+// invited them and to what; no data about other members is exposed.
+type MyCampaignInvite struct {
+	// CampaignId The campaign the invite is for.
+	CampaignId openapi_types.UUID `json:"campaignId"`
+
+	// CampaignName Name of the campaign.
+	CampaignName string `json:"campaignName"`
+
+	// CreatedAt When the invite was created.
+	CreatedAt time.Time `json:"createdAt"`
+
+	// ExpiresAt When the invite lapses if not accepted.
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// Id Unique identifier for the invite.
+	Id openapi_types.UUID `json:"id"`
+
+	// Owner Public author projection -- how a user is shown to *other* users.
+	//
+	// The only user data exposed when homebrew is published (#185, consumed by
+	// #177+). Deliberately carries ``username`` alone: it is a unique,
+	// immutable, stable public handle in Phase 1b, so neither the private
+	// email nor the internal user id ever needs to leave the owner's own view.
+	// Adding fields later (e.g. a stable public id, should usernames ever
+	// become mutable) is an additive, non-breaking change.
+	Owner Author `json:"owner"`
+}
+
 // PaginatedResultsetBookSummary defines model for PaginatedResultset_BookSummary_.
 type PaginatedResultsetBookSummary struct {
 	// Data The records on this page.
 	Data []BookSummary `json:"data"`
+
+	// Metadata Envelopes a paginated resultset with metadata.
+	Metadata MetadataEnvelope `json:"metadata"`
+}
+
+// PaginatedResultsetCampaignSummary defines model for PaginatedResultset_CampaignSummary_.
+type PaginatedResultsetCampaignSummary struct {
+	// Data The records on this page.
+	Data []CampaignSummary `json:"data"`
 
 	// Metadata Envelopes a paginated resultset with metadata.
 	Metadata MetadataEnvelope `json:"metadata"`
@@ -623,6 +1156,9 @@ type SpellDetail struct {
 	//     data_provider_url: URL to the data provider's source repo.
 	ContentSource ContentSource `json:"contentSource"`
 
+	// Edition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+	Edition *SpellDetailEdition `json:"edition"`
+
 	// Id Unique identifier for the spell.
 	Id openapi_types.UUID `json:"id"`
 
@@ -638,12 +1174,18 @@ type SpellDetail struct {
 	// Slug URL-safe unique identifier.
 	Slug string `json:"slug"`
 }
+
+// SpellDetailEdition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+type SpellDetailEdition string
 
 // SpellSummary Summary info for a spell, used in list endpoints.
 type SpellSummary struct {
 	// BookMemberships The signed-in user's own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.
 	BookMemberships *[]BookMembership `json:"bookMemberships,omitempty"`
 
+	// Edition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+	Edition *SpellSummaryEdition `json:"edition"`
+
 	// Id Unique identifier for the spell.
 	Id openapi_types.UUID `json:"id"`
 
@@ -659,6 +1201,9 @@ type SpellSummary struct {
 	// Slug URL-safe unique identifier.
 	Slug string `json:"slug"`
 }
+
+// SpellSummaryEdition SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+type SpellSummaryEdition string
 
 // SrdItemContent SRD item content payload.
 type SrdItemContent struct {
@@ -671,8 +1216,11 @@ type SrdItemContent struct {
 	Cost *Cost `json:"cost,omitempty"`
 
 	// Damage Weapon damage roll (dice + optional flat bonus + damage type).
-	Damage     *Damage         `json:"damage,omitempty"`
-	Desc       *[]string       `json:"desc,omitempty"`
+	Damage *Damage   `json:"damage,omitempty"`
+	Desc   *[]string `json:"desc,omitempty"`
+
+	// Mastery An SRD reference link.
+	Mastery    *SrdReference   `json:"mastery,omitempty"`
 	Name       string          `json:"name"`
 	Properties *[]SrdReference `json:"properties,omitempty"`
 
@@ -695,6 +1243,7 @@ type SrdMonsterContent struct {
 	Actions               []ActionEntry     `json:"actions"`
 	Alignment             string            `json:"alignment"`
 	ArmorClass            []ArmorClassEntry `json:"armorClass"`
+	BonusActions          *[]ActionEntry    `json:"bonusActions,omitempty"`
 	ChallengeRating       float32           `json:"challengeRating"`
 	Charisma              int               `json:"charisma"`
 	ConditionImmunities   []SrdReference    `json:"conditionImmunities"`
@@ -777,6 +1326,9 @@ type UserResponse struct {
 	// PendingEmail A requested new address awaiting confirmation, if any. Owner-only, like ``email``.
 	PendingEmail *openapi_types.Email `json:"pendingEmail,omitempty"`
 
+	// Preferences The account's preferences. Owner-only.
+	Preferences AccountPreferences `json:"preferences"`
+
 	// Username The account's public handle.
 	Username string `json:"username"`
 }
@@ -807,6 +1359,15 @@ type VerifyEmailRequest struct {
 	Token string `json:"token"`
 }
 
+// UpdatePreferencesV1AccountPreferencesPatchParams defines parameters for UpdatePreferencesV1AccountPreferencesPatch.
+type UpdatePreferencesV1AccountPreferencesPatchParams struct {
+	// IfMatch Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// IfNoneMatch Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
 // LogoutV1AuthLogoutPostParams defines parameters for LogoutV1AuthLogoutPost.
 type LogoutV1AuthLogoutPostParams struct {
 	// Everywhere Revoke all of this user's sessions, not just this.
@@ -829,6 +1390,24 @@ type ListBooksV1BooksGetParams struct {
 
 // ListBooksV1BooksGetParamsScope defines parameters for ListBooksV1BooksGet.
 type ListBooksV1BooksGetParamsScope string
+
+// DeleteBookV1BooksBookIdDeleteParams defines parameters for DeleteBookV1BooksBookIdDelete.
+type DeleteBookV1BooksBookIdDeleteParams struct {
+	// IfMatch Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// IfNoneMatch Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// UpdateBookV1BooksBookIdPatchParams defines parameters for UpdateBookV1BooksBookIdPatch.
+type UpdateBookV1BooksBookIdPatchParams struct {
+	// IfMatch Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// IfNoneMatch Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
 
 // ListBookItemsV1BooksBookIdItemsGetParams defines parameters for ListBookItemsV1BooksBookIdItemsGet.
 type ListBookItemsV1BooksBookIdItemsGetParams struct {
@@ -866,8 +1445,53 @@ type ListBookSpellsV1BooksBookIdSpellsGetParams struct {
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
 }
 
+// ListCampaignsV1CampaignsGetParams defines parameters for ListCampaignsV1CampaignsGet.
+type ListCampaignsV1CampaignsGetParams struct {
+	Limit  *int `form:"limit,omitempty" json:"limit,omitempty"`
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// OrderBy Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: created_at, name, updated_at.
+	OrderBy *string `form:"order_by,omitempty" json:"order_by,omitempty"`
+
+	// Search Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones.
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+}
+
+// DeleteCampaignV1CampaignsCampaignIdDeleteParams defines parameters for DeleteCampaignV1CampaignsCampaignIdDelete.
+type DeleteCampaignV1CampaignsCampaignIdDeleteParams struct {
+	// IfMatch Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// IfNoneMatch Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// UpdateCampaignV1CampaignsCampaignIdPatchParams defines parameters for UpdateCampaignV1CampaignsCampaignIdPatch.
+type UpdateCampaignV1CampaignsCampaignIdPatchParams struct {
+	// IfMatch Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.
+	IfMatch *string `json:"If-Match,omitempty"`
+
+	// IfNoneMatch Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// ListCampaignBooksV1CampaignsCampaignIdBooksGetParams defines parameters for ListCampaignBooksV1CampaignsCampaignIdBooksGet.
+type ListCampaignBooksV1CampaignsCampaignIdBooksGetParams struct {
+	Limit  *int `form:"limit,omitempty" json:"limit,omitempty"`
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// OrderBy Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: name.
+	OrderBy *string `form:"order_by,omitempty" json:"order_by,omitempty"`
+
+	// Search Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones.
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+}
+
 // ListItemsV1ItemsGetParams defines parameters for ListItemsV1ItemsGet.
 type ListItemsV1ItemsGetParams struct {
+	// Edition SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.
+	Edition *ListItemsV1ItemsGetParamsEdition `form:"edition,omitempty" json:"edition,omitempty"`
+
 	// ItemCategory Exact match on item category (e.g. 'weapon'). This is not guaranteed to be present for all items, as it depends on the source data.
 	ItemCategory *string `form:"item_category,omitempty" json:"item_category,omitempty"`
 
@@ -889,17 +1513,29 @@ type ListItemsV1ItemsGetParams struct {
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
 }
 
+// ListItemsV1ItemsGetParamsEdition defines parameters for ListItemsV1ItemsGet.
+type ListItemsV1ItemsGetParamsEdition string
+
 // GetItemV1ItemsSlugGetParams defines parameters for GetItemV1ItemsSlugGet.
 type GetItemV1ItemsSlugGetParams struct {
-	// Namespace The source namespace of the item, used to disambiguate items with the same slug from different sources. Known values: 'srd-5.1', 'srd-2024', 'user:{user_id}'.
-	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
-
 	// Include Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
+
+	// Edition SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.
+	Edition *GetItemV1ItemsSlugGetParamsEdition `form:"edition,omitempty" json:"edition,omitempty"`
+
+	// Namespace Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
 }
+
+// GetItemV1ItemsSlugGetParamsEdition defines parameters for GetItemV1ItemsSlugGet.
+type GetItemV1ItemsSlugGetParamsEdition string
 
 // ListMonstersV1MonstersGetParams defines parameters for ListMonstersV1MonstersGet.
 type ListMonstersV1MonstersGetParams struct {
+	// Edition SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.
+	Edition *ListMonstersV1MonstersGetParamsEdition `form:"edition,omitempty" json:"edition,omitempty"`
+
 	// Type Exact match on monster type (e.g. 'undead').
 	Type *string `form:"type,omitempty" json:"type,omitempty"`
 
@@ -928,6 +1564,9 @@ type ListMonstersV1MonstersGetParams struct {
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
 }
 
+// ListMonstersV1MonstersGetParamsEdition defines parameters for ListMonstersV1MonstersGet.
+type ListMonstersV1MonstersGetParamsEdition string
+
 // ListMonstersV1MonstersGetParamsCrMin0 defines parameters for ListMonstersV1MonstersGet.
 type ListMonstersV1MonstersGetParamsCrMin0 = float32
 
@@ -942,15 +1581,24 @@ type ListMonstersV1MonstersGetParamsCrMax1 = string
 
 // GetMonsterV1MonstersSlugGetParams defines parameters for GetMonsterV1MonstersSlugGet.
 type GetMonsterV1MonstersSlugGetParams struct {
-	// Namespace Source namespace to search in. Defaults to the SRD 5.1 namespace. Use 'user:{user_id}' for homebrew content.
-	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
-
 	// Include Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
+
+	// Edition SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.
+	Edition *GetMonsterV1MonstersSlugGetParamsEdition `form:"edition,omitempty" json:"edition,omitempty"`
+
+	// Namespace Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
 }
+
+// GetMonsterV1MonstersSlugGetParamsEdition defines parameters for GetMonsterV1MonstersSlugGet.
+type GetMonsterV1MonstersSlugGetParamsEdition string
 
 // ListSpellsV1SpellsGetParams defines parameters for ListSpellsV1SpellsGet.
 type ListSpellsV1SpellsGetParams struct {
+	// Edition SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.
+	Edition *ListSpellsV1SpellsGetParamsEdition `form:"edition,omitempty" json:"edition,omitempty"`
+
 	// School Exact match on spell school (e.g. 'evocation').
 	School *string `form:"school,omitempty" json:"school,omitempty"`
 
@@ -975,14 +1623,23 @@ type ListSpellsV1SpellsGetParams struct {
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
 }
 
+// ListSpellsV1SpellsGetParamsEdition defines parameters for ListSpellsV1SpellsGet.
+type ListSpellsV1SpellsGetParamsEdition string
+
 // GetSpellV1SpellsSlugGetParams defines parameters for GetSpellV1SpellsSlugGet.
 type GetSpellV1SpellsSlugGetParams struct {
-	// Namespace Source namespace to search in. Defaults to the SRD 5.1 namespace. Use 'user:{user_id}' for homebrew content.
-	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
-
 	// Include Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
+
+	// Edition SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.
+	Edition *GetSpellV1SpellsSlugGetParamsEdition `form:"edition,omitempty" json:"edition,omitempty"`
+
+	// Namespace Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
 }
+
+// GetSpellV1SpellsSlugGetParamsEdition defines parameters for GetSpellV1SpellsSlugGet.
+type GetSpellV1SpellsSlugGetParamsEdition string
 
 // DeleteAccountV1AccountDeleteJSONRequestBody defines body for DeleteAccountV1AccountDelete for application/json ContentType.
 type DeleteAccountV1AccountDeleteJSONRequestBody = AccountDeleteRequest
@@ -992,6 +1649,9 @@ type ChangeEmailV1AccountEmailPutJSONRequestBody = ChangeEmailRequest
 
 // ChangePasswordV1AccountPasswordPutJSONRequestBody defines body for ChangePasswordV1AccountPasswordPut for application/json ContentType.
 type ChangePasswordV1AccountPasswordPutJSONRequestBody = ChangePasswordRequest
+
+// UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody defines body for UpdatePreferencesV1AccountPreferencesPatch for application/merge-patch+json ContentType.
+type UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody = AccountPreferencesPatch
 
 // ConfirmEmailChangeV1AuthEmailChangeConfirmPostJSONRequestBody defines body for ConfirmEmailChangeV1AuthEmailChangeConfirmPost for application/json ContentType.
 type ConfirmEmailChangeV1AuthEmailChangeConfirmPostJSONRequestBody = EmailChangeConfirmRequest
@@ -1016,6 +1676,21 @@ type CreateBookV1BooksPostJSONRequestBody = BookCreate
 
 // UpdateBookV1BooksBookIdPatchJSONRequestBody defines body for UpdateBookV1BooksBookIdPatch for application/json ContentType.
 type UpdateBookV1BooksBookIdPatchJSONRequestBody = BookUpdate
+
+// UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody defines body for UpdateBookV1BooksBookIdPatch for application/merge-patch+json ContentType.
+type UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody = BookUpdate
+
+// CreateCampaignV1CampaignsPostJSONRequestBody defines body for CreateCampaignV1CampaignsPost for application/json ContentType.
+type CreateCampaignV1CampaignsPostJSONRequestBody = CampaignCreate
+
+// UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody defines body for UpdateCampaignV1CampaignsCampaignIdPatch for application/merge-patch+json ContentType.
+type UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody = CampaignUpdate
+
+// InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody defines body for InviteMemberV1CampaignsCampaignIdInvitesPost for application/json ContentType.
+type InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody = CampaignInviteCreate
+
+// JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody defines body for JoinCampaignV1CampaignsCampaignIdMembersPost for application/json ContentType.
+type JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody = CampaignMemberCreate
 
 // Getter for additional properties for ActionEntry. Returns the specified
 // element and whether it was found
@@ -2082,6 +2757,14 @@ func (a *SrdItemContent) UnmarshalJSON(b []byte) error {
 		delete(object, "desc")
 	}
 
+	if raw, found := object["mastery"]; found {
+		err = json.Unmarshal(raw, &a.Mastery)
+		if err != nil {
+			return fmt.Errorf("error reading 'mastery': %w", err)
+		}
+		delete(object, "mastery")
+	}
+
 	if raw, found := object["name"]; found {
 		err = json.Unmarshal(raw, &a.Name)
 		if err != nil {
@@ -2216,6 +2899,13 @@ func (a SrdItemContent) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if a.Mastery != nil {
+		object["mastery"], err = json.Marshal(a.Mastery)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'mastery': %w", err)
+		}
+	}
+
 	object["name"], err = json.Marshal(a.Name)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'name': %w", err)
@@ -2340,6 +3030,14 @@ func (a *SrdMonsterContent) UnmarshalJSON(b []byte) error {
 			return fmt.Errorf("error reading 'armorClass': %w", err)
 		}
 		delete(object, "armorClass")
+	}
+
+	if raw, found := object["bonusActions"]; found {
+		err = json.Unmarshal(raw, &a.BonusActions)
+		if err != nil {
+			return fmt.Errorf("error reading 'bonusActions': %w", err)
+		}
+		delete(object, "bonusActions")
 	}
 
 	if raw, found := object["challengeRating"]; found {
@@ -2585,6 +3283,13 @@ func (a SrdMonsterContent) MarshalJSON() ([]byte, error) {
 		object["armorClass"], err = json.Marshal(a.ArmorClass)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'armorClass': %w", err)
+		}
+	}
+
+	if a.BonusActions != nil {
+		object["bonusActions"], err = json.Marshal(a.BonusActions)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'bonusActions': %w", err)
 		}
 	}
 
@@ -3231,6 +3936,14 @@ type ClientInterface interface {
 
 	ChangePasswordV1AccountPasswordPut(ctx context.Context, body ChangePasswordV1AccountPasswordPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetPreferencesV1AccountPreferencesGet request
+	GetPreferencesV1AccountPreferencesGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdatePreferencesV1AccountPreferencesPatchWithBody request with any body
+	UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBody request with any body
 	ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -3279,21 +3992,26 @@ type ClientInterface interface {
 	CreateBookV1BooksPost(ctx context.Context, body CreateBookV1BooksPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteBookV1BooksBookIdDelete request
-	DeleteBookV1BooksBookIdDelete(ctx context.Context, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+	DeleteBookV1BooksBookIdDelete(ctx context.Context, bookId openapi_types.UUID, params *DeleteBookV1BooksBookIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetBookV1BooksBookIdGet request
 	GetBookV1BooksBookIdGet(ctx context.Context, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateBookV1BooksBookIdPatchWithBody request with any body
-	UpdateBookV1BooksBookIdPatchWithBody(ctx context.Context, bookId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UpdateBookV1BooksBookIdPatchWithBody(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	UpdateBookV1BooksBookIdPatch(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UpdateBookV1BooksBookIdPatch(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListBookItemsV1BooksBookIdItemsGet request
 	ListBookItemsV1BooksBookIdItemsGet(ctx context.Context, bookId openapi_types.UUID, params *ListBookItemsV1BooksBookIdItemsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RemoveBookItemV1BooksBookIdItemsItemIdDelete request
 	RemoveBookItemV1BooksBookIdItemsItemIdDelete(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetBookItemV1BooksBookIdItemsItemIdGet request
+	GetBookItemV1BooksBookIdItemsItemIdGet(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddBookItemV1BooksBookIdItemsItemIdPut request
 	AddBookItemV1BooksBookIdItemsItemIdPut(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3304,6 +4022,9 @@ type ClientInterface interface {
 	// RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDelete request
 	RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDelete(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetBookMonsterV1BooksBookIdMonstersMonsterIdGet request
+	GetBookMonsterV1BooksBookIdMonstersMonsterIdGet(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AddBookMonsterV1BooksBookIdMonstersMonsterIdPut request
 	AddBookMonsterV1BooksBookIdMonstersMonsterIdPut(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -3313,8 +4034,73 @@ type ClientInterface interface {
 	// RemoveBookSpellV1BooksBookIdSpellsSpellIdDelete request
 	RemoveBookSpellV1BooksBookIdSpellsSpellIdDelete(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetBookSpellV1BooksBookIdSpellsSpellIdGet request
+	GetBookSpellV1BooksBookIdSpellsSpellIdGet(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AddBookSpellV1BooksBookIdSpellsSpellIdPut request
 	AddBookSpellV1BooksBookIdSpellsSpellIdPut(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListMyInvitesV1CampaignInvitesGet request
+	ListMyInvitesV1CampaignInvitesGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteInviteV1CampaignInvitesInviteIdDelete request
+	DeleteInviteV1CampaignInvitesInviteIdDelete(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetInviteV1CampaignInvitesInviteIdGet request
+	GetInviteV1CampaignInvitesInviteIdGet(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListCampaignsV1CampaignsGet request
+	ListCampaignsV1CampaignsGet(ctx context.Context, params *ListCampaignsV1CampaignsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateCampaignV1CampaignsPostWithBody request with any body
+	CreateCampaignV1CampaignsPostWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateCampaignV1CampaignsPost(ctx context.Context, body CreateCampaignV1CampaignsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteCampaignV1CampaignsCampaignIdDelete request
+	DeleteCampaignV1CampaignsCampaignIdDelete(ctx context.Context, campaignId openapi_types.UUID, params *DeleteCampaignV1CampaignsCampaignIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetCampaignV1CampaignsCampaignIdGet request
+	GetCampaignV1CampaignsCampaignIdGet(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateCampaignV1CampaignsCampaignIdPatchWithBody request with any body
+	UpdateCampaignV1CampaignsCampaignIdPatchWithBody(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListCampaignBooksV1CampaignsCampaignIdBooksGet request
+	ListCampaignBooksV1CampaignsCampaignIdBooksGet(ctx context.Context, campaignId openapi_types.UUID, params *ListCampaignBooksV1CampaignsCampaignIdBooksGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DisableBookV1CampaignsCampaignIdBooksBookIdDelete request
+	DisableBookV1CampaignsCampaignIdBooksBookIdDelete(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetCampaignBookV1CampaignsCampaignIdBooksBookIdGet request
+	GetCampaignBookV1CampaignsCampaignIdBooksBookIdGet(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// EnableBookV1CampaignsCampaignIdBooksBookIdPut request
+	EnableBookV1CampaignsCampaignIdBooksBookIdPut(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListInvitesV1CampaignsCampaignIdInvitesGet request
+	ListInvitesV1CampaignsCampaignIdInvitesGet(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// InviteMemberV1CampaignsCampaignIdInvitesPostWithBody request with any body
+	InviteMemberV1CampaignsCampaignIdInvitesPostWithBody(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	InviteMemberV1CampaignsCampaignIdInvitesPost(ctx context.Context, campaignId openapi_types.UUID, body InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListMembersV1CampaignsCampaignIdMembersGet request
+	ListMembersV1CampaignsCampaignIdMembersGet(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// JoinCampaignV1CampaignsCampaignIdMembersPostWithBody request with any body
+	JoinCampaignV1CampaignsCampaignIdMembersPostWithBody(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	JoinCampaignV1CampaignsCampaignIdMembersPost(ctx context.Context, campaignId openapi_types.UUID, body JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveMemberV1CampaignsCampaignIdMembersHandleDelete request
+	RemoveMemberV1CampaignsCampaignIdMembersHandleDelete(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMemberV1CampaignsCampaignIdMembersHandleGet request
+	GetMemberV1CampaignsCampaignIdMembersHandleGet(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListItemsV1ItemsGet request
 	ListItemsV1ItemsGet(ctx context.Context, params *ListItemsV1ItemsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3421,6 +4207,42 @@ func (c *Client) ChangePasswordV1AccountPasswordPutWithBody(ctx context.Context,
 
 func (c *Client) ChangePasswordV1AccountPasswordPut(ctx context.Context, body ChangePasswordV1AccountPasswordPutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewChangePasswordV1AccountPasswordPutRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetPreferencesV1AccountPreferencesGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPreferencesV1AccountPreferencesGetRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdatePreferencesV1AccountPreferencesPatchRequestWithApplicationMergePatchPlusJSONBody(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3647,8 +4469,8 @@ func (c *Client) CreateBookV1BooksPost(ctx context.Context, body CreateBookV1Boo
 	return c.Client.Do(req)
 }
 
-func (c *Client) DeleteBookV1BooksBookIdDelete(ctx context.Context, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteBookV1BooksBookIdDeleteRequest(c.Server, bookId)
+func (c *Client) DeleteBookV1BooksBookIdDelete(ctx context.Context, bookId openapi_types.UUID, params *DeleteBookV1BooksBookIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteBookV1BooksBookIdDeleteRequest(c.Server, bookId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -3671,8 +4493,8 @@ func (c *Client) GetBookV1BooksBookIdGet(ctx context.Context, bookId openapi_typ
 	return c.Client.Do(req)
 }
 
-func (c *Client) UpdateBookV1BooksBookIdPatchWithBody(ctx context.Context, bookId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateBookV1BooksBookIdPatchRequestWithBody(c.Server, bookId, contentType, body)
+func (c *Client) UpdateBookV1BooksBookIdPatchWithBody(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBookV1BooksBookIdPatchRequestWithBody(c.Server, bookId, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3683,8 +4505,20 @@ func (c *Client) UpdateBookV1BooksBookIdPatchWithBody(ctx context.Context, bookI
 	return c.Client.Do(req)
 }
 
-func (c *Client) UpdateBookV1BooksBookIdPatch(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateBookV1BooksBookIdPatchRequest(c.Server, bookId, body)
+func (c *Client) UpdateBookV1BooksBookIdPatch(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBookV1BooksBookIdPatchRequest(c.Server, bookId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBookV1BooksBookIdPatchRequestWithApplicationMergePatchPlusJSONBody(c.Server, bookId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3709,6 +4543,18 @@ func (c *Client) ListBookItemsV1BooksBookIdItemsGet(ctx context.Context, bookId 
 
 func (c *Client) RemoveBookItemV1BooksBookIdItemsItemIdDelete(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRemoveBookItemV1BooksBookIdItemsItemIdDeleteRequest(c.Server, bookId, itemId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetBookItemV1BooksBookIdItemsItemIdGet(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBookItemV1BooksBookIdItemsItemIdGetRequest(c.Server, bookId, itemId)
 	if err != nil {
 		return nil, err
 	}
@@ -3755,6 +4601,18 @@ func (c *Client) RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDelete(ctx conte
 	return c.Client.Do(req)
 }
 
+func (c *Client) GetBookMonsterV1BooksBookIdMonstersMonsterIdGet(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBookMonsterV1BooksBookIdMonstersMonsterIdGetRequest(c.Server, bookId, monsterId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AddBookMonsterV1BooksBookIdMonstersMonsterIdPut(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAddBookMonsterV1BooksBookIdMonstersMonsterIdPutRequest(c.Server, bookId, monsterId)
 	if err != nil {
@@ -3791,8 +4649,284 @@ func (c *Client) RemoveBookSpellV1BooksBookIdSpellsSpellIdDelete(ctx context.Con
 	return c.Client.Do(req)
 }
 
+func (c *Client) GetBookSpellV1BooksBookIdSpellsSpellIdGet(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBookSpellV1BooksBookIdSpellsSpellIdGetRequest(c.Server, bookId, spellId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AddBookSpellV1BooksBookIdSpellsSpellIdPut(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAddBookSpellV1BooksBookIdSpellsSpellIdPutRequest(c.Server, bookId, spellId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListMyInvitesV1CampaignInvitesGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListMyInvitesV1CampaignInvitesGetRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteInviteV1CampaignInvitesInviteIdDelete(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteInviteV1CampaignInvitesInviteIdDeleteRequest(c.Server, inviteId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetInviteV1CampaignInvitesInviteIdGet(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetInviteV1CampaignInvitesInviteIdGetRequest(c.Server, inviteId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListCampaignsV1CampaignsGet(ctx context.Context, params *ListCampaignsV1CampaignsGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListCampaignsV1CampaignsGetRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateCampaignV1CampaignsPostWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateCampaignV1CampaignsPostRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateCampaignV1CampaignsPost(ctx context.Context, body CreateCampaignV1CampaignsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateCampaignV1CampaignsPostRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteCampaignV1CampaignsCampaignIdDelete(ctx context.Context, campaignId openapi_types.UUID, params *DeleteCampaignV1CampaignsCampaignIdDeleteParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteCampaignV1CampaignsCampaignIdDeleteRequest(c.Server, campaignId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetCampaignV1CampaignsCampaignIdGet(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetCampaignV1CampaignsCampaignIdGetRequest(c.Server, campaignId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateCampaignV1CampaignsCampaignIdPatchWithBody(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody(c.Server, campaignId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBody(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithApplicationMergePatchPlusJSONBody(c.Server, campaignId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListCampaignBooksV1CampaignsCampaignIdBooksGet(ctx context.Context, campaignId openapi_types.UUID, params *ListCampaignBooksV1CampaignsCampaignIdBooksGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListCampaignBooksV1CampaignsCampaignIdBooksGetRequest(c.Server, campaignId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DisableBookV1CampaignsCampaignIdBooksBookIdDelete(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDisableBookV1CampaignsCampaignIdBooksBookIdDeleteRequest(c.Server, campaignId, bookId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetCampaignBookV1CampaignsCampaignIdBooksBookIdGet(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetCampaignBookV1CampaignsCampaignIdBooksBookIdGetRequest(c.Server, campaignId, bookId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) EnableBookV1CampaignsCampaignIdBooksBookIdPut(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEnableBookV1CampaignsCampaignIdBooksBookIdPutRequest(c.Server, campaignId, bookId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListInvitesV1CampaignsCampaignIdInvitesGet(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListInvitesV1CampaignsCampaignIdInvitesGetRequest(c.Server, campaignId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) InviteMemberV1CampaignsCampaignIdInvitesPostWithBody(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInviteMemberV1CampaignsCampaignIdInvitesPostRequestWithBody(c.Server, campaignId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) InviteMemberV1CampaignsCampaignIdInvitesPost(ctx context.Context, campaignId openapi_types.UUID, body InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInviteMemberV1CampaignsCampaignIdInvitesPostRequest(c.Server, campaignId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListMembersV1CampaignsCampaignIdMembersGet(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListMembersV1CampaignsCampaignIdMembersGetRequest(c.Server, campaignId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) JoinCampaignV1CampaignsCampaignIdMembersPostWithBody(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewJoinCampaignV1CampaignsCampaignIdMembersPostRequestWithBody(c.Server, campaignId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) JoinCampaignV1CampaignsCampaignIdMembersPost(ctx context.Context, campaignId openapi_types.UUID, body JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewJoinCampaignV1CampaignsCampaignIdMembersPostRequest(c.Server, campaignId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RemoveMemberV1CampaignsCampaignIdMembersHandleDelete(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveMemberV1CampaignsCampaignIdMembersHandleDeleteRequest(c.Server, campaignId, handle)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetMemberV1CampaignsCampaignIdMembersHandleGet(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMemberV1CampaignsCampaignIdMembersHandleGetRequest(c.Server, campaignId, handle)
 	if err != nil {
 		return nil, err
 	}
@@ -4045,6 +5179,99 @@ func NewChangePasswordV1AccountPasswordPutRequestWithBody(server string, content
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetPreferencesV1AccountPreferencesGetRequest generates requests for GetPreferencesV1AccountPreferencesGet
+func NewGetPreferencesV1AccountPreferencesGetRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/account/preferences")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdatePreferencesV1AccountPreferencesPatchRequestWithApplicationMergePatchPlusJSONBody calls the generic UpdatePreferencesV1AccountPreferencesPatch builder with application/merge-patch+json body
+func NewUpdatePreferencesV1AccountPreferencesPatchRequestWithApplicationMergePatchPlusJSONBody(server string, params *UpdatePreferencesV1AccountPreferencesPatchParams, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(server, params, "application/merge-patch+json", bodyReader)
+}
+
+// NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody generates requests for UpdatePreferencesV1AccountPreferencesPatch with any type of body
+func NewUpdatePreferencesV1AccountPreferencesPatchRequestWithBody(server string, params *UpdatePreferencesV1AccountPreferencesPatchParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/account/preferences")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.IfNoneMatch != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam1)
+		}
+
+	}
 
 	return req, nil
 }
@@ -4546,7 +5773,7 @@ func NewCreateBookV1BooksPostRequestWithBody(server string, contentType string, 
 }
 
 // NewDeleteBookV1BooksBookIdDeleteRequest generates requests for DeleteBookV1BooksBookIdDelete
-func NewDeleteBookV1BooksBookIdDeleteRequest(server string, bookId openapi_types.UUID) (*http.Request, error) {
+func NewDeleteBookV1BooksBookIdDeleteRequest(server string, bookId openapi_types.UUID, params *DeleteBookV1BooksBookIdDeleteParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -4574,6 +5801,32 @@ func NewDeleteBookV1BooksBookIdDeleteRequest(server string, bookId openapi_types
 	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.IfNoneMatch != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam1)
+		}
+
 	}
 
 	return req, nil
@@ -4614,18 +5867,29 @@ func NewGetBookV1BooksBookIdGetRequest(server string, bookId openapi_types.UUID)
 }
 
 // NewUpdateBookV1BooksBookIdPatchRequest calls the generic UpdateBookV1BooksBookIdPatch builder with application/json body
-func NewUpdateBookV1BooksBookIdPatchRequest(server string, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchJSONRequestBody) (*http.Request, error) {
+func NewUpdateBookV1BooksBookIdPatchRequest(server string, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewUpdateBookV1BooksBookIdPatchRequestWithBody(server, bookId, "application/json", bodyReader)
+	return NewUpdateBookV1BooksBookIdPatchRequestWithBody(server, bookId, params, "application/json", bodyReader)
+}
+
+// NewUpdateBookV1BooksBookIdPatchRequestWithApplicationMergePatchPlusJSONBody calls the generic UpdateBookV1BooksBookIdPatch builder with application/merge-patch+json body
+func NewUpdateBookV1BooksBookIdPatchRequestWithApplicationMergePatchPlusJSONBody(server string, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateBookV1BooksBookIdPatchRequestWithBody(server, bookId, params, "application/merge-patch+json", bodyReader)
 }
 
 // NewUpdateBookV1BooksBookIdPatchRequestWithBody generates requests for UpdateBookV1BooksBookIdPatch with any type of body
-func NewUpdateBookV1BooksBookIdPatchRequestWithBody(server string, bookId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+func NewUpdateBookV1BooksBookIdPatchRequestWithBody(server string, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -4656,6 +5920,32 @@ func NewUpdateBookV1BooksBookIdPatchRequestWithBody(server string, bookId openap
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.IfNoneMatch != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam1)
+		}
+
+	}
 
 	return req, nil
 }
@@ -4798,6 +6088,47 @@ func NewRemoveBookItemV1BooksBookIdItemsItemIdDeleteRequest(server string, bookI
 	}
 
 	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetBookItemV1BooksBookIdItemsItemIdGetRequest generates requests for GetBookItemV1BooksBookIdItemsItemIdGet
+func NewGetBookItemV1BooksBookIdItemsItemIdGetRequest(server string, bookId openapi_types.UUID, itemId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "book_id", bookId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "item_id", itemId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/books/%s/items/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -4991,6 +6322,47 @@ func NewRemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteRequest(server stri
 	return req, nil
 }
 
+// NewGetBookMonsterV1BooksBookIdMonstersMonsterIdGetRequest generates requests for GetBookMonsterV1BooksBookIdMonstersMonsterIdGet
+func NewGetBookMonsterV1BooksBookIdMonstersMonsterIdGetRequest(server string, bookId openapi_types.UUID, monsterId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "book_id", bookId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "monster_id", monsterId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/books/%s/monsters/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewAddBookMonsterV1BooksBookIdMonstersMonsterIdPutRequest generates requests for AddBookMonsterV1BooksBookIdMonstersMonsterIdPut
 func NewAddBookMonsterV1BooksBookIdMonstersMonsterIdPutRequest(server string, bookId openapi_types.UUID, monsterId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -5177,6 +6549,47 @@ func NewRemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteRequest(server string, bo
 	return req, nil
 }
 
+// NewGetBookSpellV1BooksBookIdSpellsSpellIdGetRequest generates requests for GetBookSpellV1BooksBookIdSpellsSpellIdGet
+func NewGetBookSpellV1BooksBookIdSpellsSpellIdGetRequest(server string, bookId openapi_types.UUID, spellId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "book_id", bookId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "spell_id", spellId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/books/%s/spells/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewAddBookSpellV1BooksBookIdSpellsSpellIdPutRequest generates requests for AddBookSpellV1BooksBookIdSpellsSpellIdPut
 func NewAddBookSpellV1BooksBookIdSpellsSpellIdPutRequest(server string, bookId openapi_types.UUID, spellId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -5218,6 +6631,876 @@ func NewAddBookSpellV1BooksBookIdSpellsSpellIdPutRequest(server string, bookId o
 	return req, nil
 }
 
+// NewListMyInvitesV1CampaignInvitesGetRequest generates requests for ListMyInvitesV1CampaignInvitesGet
+func NewListMyInvitesV1CampaignInvitesGetRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaign-invites")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeleteInviteV1CampaignInvitesInviteIdDeleteRequest generates requests for DeleteInviteV1CampaignInvitesInviteIdDelete
+func NewDeleteInviteV1CampaignInvitesInviteIdDeleteRequest(server string, inviteId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "invite_id", inviteId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaign-invites/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetInviteV1CampaignInvitesInviteIdGetRequest generates requests for GetInviteV1CampaignInvitesInviteIdGet
+func NewGetInviteV1CampaignInvitesInviteIdGetRequest(server string, inviteId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "invite_id", inviteId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaign-invites/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListCampaignsV1CampaignsGetRequest generates requests for ListCampaignsV1CampaignsGet
+func NewListCampaignsV1CampaignsGetRequest(server string, params *ListCampaignsV1CampaignsGetParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.OrderBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "order_by", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Search != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "search", *params.Search, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateCampaignV1CampaignsPostRequest calls the generic CreateCampaignV1CampaignsPost builder with application/json body
+func NewCreateCampaignV1CampaignsPostRequest(server string, body CreateCampaignV1CampaignsPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateCampaignV1CampaignsPostRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateCampaignV1CampaignsPostRequestWithBody generates requests for CreateCampaignV1CampaignsPost with any type of body
+func NewCreateCampaignV1CampaignsPostRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteCampaignV1CampaignsCampaignIdDeleteRequest generates requests for DeleteCampaignV1CampaignsCampaignIdDelete
+func NewDeleteCampaignV1CampaignsCampaignIdDeleteRequest(server string, campaignId openapi_types.UUID, params *DeleteCampaignV1CampaignsCampaignIdDeleteParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.IfNoneMatch != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewGetCampaignV1CampaignsCampaignIdGetRequest generates requests for GetCampaignV1CampaignsCampaignIdGet
+func NewGetCampaignV1CampaignsCampaignIdGetRequest(server string, campaignId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithApplicationMergePatchPlusJSONBody calls the generic UpdateCampaignV1CampaignsCampaignIdPatch builder with application/merge-patch+json body
+func NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithApplicationMergePatchPlusJSONBody(server string, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody(server, campaignId, params, "application/merge-patch+json", bodyReader)
+}
+
+// NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody generates requests for UpdateCampaignV1CampaignsCampaignIdPatch with any type of body
+func NewUpdateCampaignV1CampaignsCampaignIdPatchRequestWithBody(server string, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+		if params.IfNoneMatch != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewListCampaignBooksV1CampaignsCampaignIdBooksGetRequest generates requests for ListCampaignBooksV1CampaignsCampaignIdBooksGet
+func NewListCampaignBooksV1CampaignsCampaignIdBooksGetRequest(server string, campaignId openapi_types.UUID, params *ListCampaignBooksV1CampaignsCampaignIdBooksGetParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/books", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.OrderBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "order_by", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Search != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "search", *params.Search, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDisableBookV1CampaignsCampaignIdBooksBookIdDeleteRequest generates requests for DisableBookV1CampaignsCampaignIdBooksBookIdDelete
+func NewDisableBookV1CampaignsCampaignIdBooksBookIdDeleteRequest(server string, campaignId openapi_types.UUID, bookId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "book_id", bookId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/books/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetCampaignBookV1CampaignsCampaignIdBooksBookIdGetRequest generates requests for GetCampaignBookV1CampaignsCampaignIdBooksBookIdGet
+func NewGetCampaignBookV1CampaignsCampaignIdBooksBookIdGetRequest(server string, campaignId openapi_types.UUID, bookId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "book_id", bookId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/books/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewEnableBookV1CampaignsCampaignIdBooksBookIdPutRequest generates requests for EnableBookV1CampaignsCampaignIdBooksBookIdPut
+func NewEnableBookV1CampaignsCampaignIdBooksBookIdPutRequest(server string, campaignId openapi_types.UUID, bookId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "book_id", bookId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/books/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListInvitesV1CampaignsCampaignIdInvitesGetRequest generates requests for ListInvitesV1CampaignsCampaignIdInvitesGet
+func NewListInvitesV1CampaignsCampaignIdInvitesGetRequest(server string, campaignId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/invites", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewInviteMemberV1CampaignsCampaignIdInvitesPostRequest calls the generic InviteMemberV1CampaignsCampaignIdInvitesPost builder with application/json body
+func NewInviteMemberV1CampaignsCampaignIdInvitesPostRequest(server string, campaignId openapi_types.UUID, body InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewInviteMemberV1CampaignsCampaignIdInvitesPostRequestWithBody(server, campaignId, "application/json", bodyReader)
+}
+
+// NewInviteMemberV1CampaignsCampaignIdInvitesPostRequestWithBody generates requests for InviteMemberV1CampaignsCampaignIdInvitesPost with any type of body
+func NewInviteMemberV1CampaignsCampaignIdInvitesPostRequestWithBody(server string, campaignId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/invites", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListMembersV1CampaignsCampaignIdMembersGetRequest generates requests for ListMembersV1CampaignsCampaignIdMembersGet
+func NewListMembersV1CampaignsCampaignIdMembersGetRequest(server string, campaignId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/members", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewJoinCampaignV1CampaignsCampaignIdMembersPostRequest calls the generic JoinCampaignV1CampaignsCampaignIdMembersPost builder with application/json body
+func NewJoinCampaignV1CampaignsCampaignIdMembersPostRequest(server string, campaignId openapi_types.UUID, body JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewJoinCampaignV1CampaignsCampaignIdMembersPostRequestWithBody(server, campaignId, "application/json", bodyReader)
+}
+
+// NewJoinCampaignV1CampaignsCampaignIdMembersPostRequestWithBody generates requests for JoinCampaignV1CampaignsCampaignIdMembersPost with any type of body
+func NewJoinCampaignV1CampaignsCampaignIdMembersPostRequestWithBody(server string, campaignId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/members", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRemoveMemberV1CampaignsCampaignIdMembersHandleDeleteRequest generates requests for RemoveMemberV1CampaignsCampaignIdMembersHandleDelete
+func NewRemoveMemberV1CampaignsCampaignIdMembersHandleDeleteRequest(server string, campaignId openapi_types.UUID, handle string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "handle", handle, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/members/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetMemberV1CampaignsCampaignIdMembersHandleGetRequest generates requests for GetMemberV1CampaignsCampaignIdMembersHandleGet
+func NewGetMemberV1CampaignsCampaignIdMembersHandleGetRequest(server string, campaignId openapi_types.UUID, handle string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "handle", handle, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/campaigns/%s/members/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListItemsV1ItemsGetRequest generates requests for ListItemsV1ItemsGet
 func NewListItemsV1ItemsGetRequest(server string, params *ListItemsV1ItemsGetParams) (*http.Request, error) {
 	var err error
@@ -5239,6 +7522,22 @@ func NewListItemsV1ItemsGetRequest(server string, params *ListItemsV1ItemsGetPar
 
 	if params != nil {
 		queryValues := queryURL.Query()
+
+		if params.Edition != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "edition", *params.Edition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
 
 		if params.ItemCategory != nil {
 
@@ -5408,9 +7707,9 @@ func NewGetItemV1ItemsSlugGetRequest(server string, slug string, params *GetItem
 	if params != nil {
 		queryValues := queryURL.Query()
 
-		if params.Namespace != nil {
+		if params.Include != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -5424,9 +7723,25 @@ func NewGetItemV1ItemsSlugGetRequest(server string, slug string, params *GetItem
 
 		}
 
-		if params.Include != nil {
+		if params.Edition != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "edition", *params.Edition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -5472,6 +7787,22 @@ func NewListMonstersV1MonstersGetRequest(server string, params *ListMonstersV1Mo
 
 	if params != nil {
 		queryValues := queryURL.Query()
+
+		if params.Edition != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "edition", *params.Edition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
 
 		if params.Type != nil {
 
@@ -5657,9 +7988,9 @@ func NewGetMonsterV1MonstersSlugGetRequest(server string, slug string, params *G
 	if params != nil {
 		queryValues := queryURL.Query()
 
-		if params.Namespace != nil {
+		if params.Include != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -5673,9 +8004,25 @@ func NewGetMonsterV1MonstersSlugGetRequest(server string, slug string, params *G
 
 		}
 
-		if params.Include != nil {
+		if params.Edition != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "edition", *params.Edition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -5721,6 +8068,22 @@ func NewListSpellsV1SpellsGetRequest(server string, params *ListSpellsV1SpellsGe
 
 	if params != nil {
 		queryValues := queryURL.Query()
+
+		if params.Edition != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "edition", *params.Edition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
 
 		if params.School != nil {
 
@@ -5906,9 +8269,9 @@ func NewGetSpellV1SpellsSlugGetRequest(server string, slug string, params *GetSp
 	if params != nil {
 		queryValues := queryURL.Query()
 
-		if params.Namespace != nil {
+		if params.Include != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -5922,9 +8285,25 @@ func NewGetSpellV1SpellsSlugGetRequest(server string, slug string, params *GetSp
 
 		}
 
-		if params.Include != nil {
+		if params.Edition != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "edition", *params.Edition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -6013,6 +8392,14 @@ type ClientWithResponsesInterface interface {
 
 	ChangePasswordV1AccountPasswordPutWithResponse(ctx context.Context, body ChangePasswordV1AccountPasswordPutJSONRequestBody, reqEditors ...RequestEditorFn) (*ChangePasswordV1AccountPasswordPutResponse, error)
 
+	// GetPreferencesV1AccountPreferencesGetWithResponse request
+	GetPreferencesV1AccountPreferencesGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetPreferencesV1AccountPreferencesGetResponse, error)
+
+	// UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse request with any body
+	UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error)
+
+	UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error)
+
 	// ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBodyWithResponse request with any body
 	ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmEmailChangeV1AuthEmailChangeConfirmPostResponse, error)
 
@@ -6061,21 +8448,26 @@ type ClientWithResponsesInterface interface {
 	CreateBookV1BooksPostWithResponse(ctx context.Context, body CreateBookV1BooksPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateBookV1BooksPostResponse, error)
 
 	// DeleteBookV1BooksBookIdDeleteWithResponse request
-	DeleteBookV1BooksBookIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteBookV1BooksBookIdDeleteResponse, error)
+	DeleteBookV1BooksBookIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, params *DeleteBookV1BooksBookIdDeleteParams, reqEditors ...RequestEditorFn) (*DeleteBookV1BooksBookIdDeleteResponse, error)
 
 	// GetBookV1BooksBookIdGetWithResponse request
 	GetBookV1BooksBookIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookV1BooksBookIdGetResponse, error)
 
 	// UpdateBookV1BooksBookIdPatchWithBodyWithResponse request with any body
-	UpdateBookV1BooksBookIdPatchWithBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
+	UpdateBookV1BooksBookIdPatchWithBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
 
-	UpdateBookV1BooksBookIdPatchWithResponse(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
+	UpdateBookV1BooksBookIdPatchWithResponse(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
+
+	UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error)
 
 	// ListBookItemsV1BooksBookIdItemsGetWithResponse request
 	ListBookItemsV1BooksBookIdItemsGetWithResponse(ctx context.Context, bookId openapi_types.UUID, params *ListBookItemsV1BooksBookIdItemsGetParams, reqEditors ...RequestEditorFn) (*ListBookItemsV1BooksBookIdItemsGetResponse, error)
 
 	// RemoveBookItemV1BooksBookIdItemsItemIdDeleteWithResponse request
 	RemoveBookItemV1BooksBookIdItemsItemIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*RemoveBookItemV1BooksBookIdItemsItemIdDeleteResponse, error)
+
+	// GetBookItemV1BooksBookIdItemsItemIdGetWithResponse request
+	GetBookItemV1BooksBookIdItemsItemIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookItemV1BooksBookIdItemsItemIdGetResponse, error)
 
 	// AddBookItemV1BooksBookIdItemsItemIdPutWithResponse request
 	AddBookItemV1BooksBookIdItemsItemIdPutWithResponse(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AddBookItemV1BooksBookIdItemsItemIdPutResponse, error)
@@ -6086,6 +8478,9 @@ type ClientWithResponsesInterface interface {
 	// RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteWithResponse request
 	RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteResponse, error)
 
+	// GetBookMonsterV1BooksBookIdMonstersMonsterIdGetWithResponse request
+	GetBookMonsterV1BooksBookIdMonstersMonsterIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse, error)
+
 	// AddBookMonsterV1BooksBookIdMonstersMonsterIdPutWithResponse request
 	AddBookMonsterV1BooksBookIdMonstersMonsterIdPutWithResponse(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse, error)
 
@@ -6095,8 +8490,73 @@ type ClientWithResponsesInterface interface {
 	// RemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteWithResponse request
 	RemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*RemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteResponse, error)
 
+	// GetBookSpellV1BooksBookIdSpellsSpellIdGetWithResponse request
+	GetBookSpellV1BooksBookIdSpellsSpellIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse, error)
+
 	// AddBookSpellV1BooksBookIdSpellsSpellIdPutWithResponse request
 	AddBookSpellV1BooksBookIdSpellsSpellIdPutWithResponse(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AddBookSpellV1BooksBookIdSpellsSpellIdPutResponse, error)
+
+	// ListMyInvitesV1CampaignInvitesGetWithResponse request
+	ListMyInvitesV1CampaignInvitesGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListMyInvitesV1CampaignInvitesGetResponse, error)
+
+	// DeleteInviteV1CampaignInvitesInviteIdDeleteWithResponse request
+	DeleteInviteV1CampaignInvitesInviteIdDeleteWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteInviteV1CampaignInvitesInviteIdDeleteResponse, error)
+
+	// GetInviteV1CampaignInvitesInviteIdGetWithResponse request
+	GetInviteV1CampaignInvitesInviteIdGetWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetInviteV1CampaignInvitesInviteIdGetResponse, error)
+
+	// ListCampaignsV1CampaignsGetWithResponse request
+	ListCampaignsV1CampaignsGetWithResponse(ctx context.Context, params *ListCampaignsV1CampaignsGetParams, reqEditors ...RequestEditorFn) (*ListCampaignsV1CampaignsGetResponse, error)
+
+	// CreateCampaignV1CampaignsPostWithBodyWithResponse request with any body
+	CreateCampaignV1CampaignsPostWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateCampaignV1CampaignsPostResponse, error)
+
+	CreateCampaignV1CampaignsPostWithResponse(ctx context.Context, body CreateCampaignV1CampaignsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateCampaignV1CampaignsPostResponse, error)
+
+	// DeleteCampaignV1CampaignsCampaignIdDeleteWithResponse request
+	DeleteCampaignV1CampaignsCampaignIdDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *DeleteCampaignV1CampaignsCampaignIdDeleteParams, reqEditors ...RequestEditorFn) (*DeleteCampaignV1CampaignsCampaignIdDeleteResponse, error)
+
+	// GetCampaignV1CampaignsCampaignIdGetWithResponse request
+	GetCampaignV1CampaignsCampaignIdGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetCampaignV1CampaignsCampaignIdGetResponse, error)
+
+	// UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWithResponse request with any body
+	UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error)
+
+	UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error)
+
+	// ListCampaignBooksV1CampaignsCampaignIdBooksGetWithResponse request
+	ListCampaignBooksV1CampaignsCampaignIdBooksGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *ListCampaignBooksV1CampaignsCampaignIdBooksGetParams, reqEditors ...RequestEditorFn) (*ListCampaignBooksV1CampaignsCampaignIdBooksGetResponse, error)
+
+	// DisableBookV1CampaignsCampaignIdBooksBookIdDeleteWithResponse request
+	DisableBookV1CampaignsCampaignIdBooksBookIdDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse, error)
+
+	// GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetWithResponse request
+	GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse, error)
+
+	// EnableBookV1CampaignsCampaignIdBooksBookIdPutWithResponse request
+	EnableBookV1CampaignsCampaignIdBooksBookIdPutWithResponse(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*EnableBookV1CampaignsCampaignIdBooksBookIdPutResponse, error)
+
+	// ListInvitesV1CampaignsCampaignIdInvitesGetWithResponse request
+	ListInvitesV1CampaignsCampaignIdInvitesGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListInvitesV1CampaignsCampaignIdInvitesGetResponse, error)
+
+	// InviteMemberV1CampaignsCampaignIdInvitesPostWithBodyWithResponse request with any body
+	InviteMemberV1CampaignsCampaignIdInvitesPostWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InviteMemberV1CampaignsCampaignIdInvitesPostResponse, error)
+
+	InviteMemberV1CampaignsCampaignIdInvitesPostWithResponse(ctx context.Context, campaignId openapi_types.UUID, body InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody, reqEditors ...RequestEditorFn) (*InviteMemberV1CampaignsCampaignIdInvitesPostResponse, error)
+
+	// ListMembersV1CampaignsCampaignIdMembersGetWithResponse request
+	ListMembersV1CampaignsCampaignIdMembersGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListMembersV1CampaignsCampaignIdMembersGetResponse, error)
+
+	// JoinCampaignV1CampaignsCampaignIdMembersPostWithBodyWithResponse request with any body
+	JoinCampaignV1CampaignsCampaignIdMembersPostWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*JoinCampaignV1CampaignsCampaignIdMembersPostResponse, error)
+
+	JoinCampaignV1CampaignsCampaignIdMembersPostWithResponse(ctx context.Context, campaignId openapi_types.UUID, body JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody, reqEditors ...RequestEditorFn) (*JoinCampaignV1CampaignsCampaignIdMembersPostResponse, error)
+
+	// RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteWithResponse request
+	RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse, error)
+
+	// GetMemberV1CampaignsCampaignIdMembersHandleGetWithResponse request
+	GetMemberV1CampaignsCampaignIdMembersHandleGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*GetMemberV1CampaignsCampaignIdMembersHandleGetResponse, error)
 
 	// ListItemsV1ItemsGetWithResponse request
 	ListItemsV1ItemsGetWithResponse(ctx context.Context, params *ListItemsV1ItemsGetParams, reqEditors ...RequestEditorFn) (*ListItemsV1ItemsGetResponse, error)
@@ -6231,6 +8691,56 @@ func (r ChangePasswordV1AccountPasswordPutResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r ChangePasswordV1AccountPasswordPutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetPreferencesV1AccountPreferencesGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AccountPreferences
+	JSON401      *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPreferencesV1AccountPreferencesGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPreferencesV1AccountPreferencesGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type UpdatePreferencesV1AccountPreferencesPatchResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AccountPreferences
+	JSON401      *ErrorResponse
+	JSON403      *ErrorResponse
+	JSON412      *ErrorResponse
+	JSON415      *ErrorResponse
+	JSON422      *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdatePreferencesV1AccountPreferencesPatchResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdatePreferencesV1AccountPreferencesPatchResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -6381,6 +8891,7 @@ func (r ConfirmPasswordResetV1AuthPasswordResetConfirmPostResponse) StatusCode()
 type ResendVerificationV1AuthResendVerificationPostResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	JSON202      *MessageResponse
 	JSON401      *ErrorResponse
 	JSON403      *ErrorResponse
 	JSON429      *ErrorResponse
@@ -6501,6 +9012,7 @@ type DeleteBookV1BooksBookIdDeleteResponse struct {
 	HTTPResponse *http.Response
 	JSON403      *ErrorResponse
 	JSON404      *ErrorResponse
+	JSON412      *ErrorResponse
 	JSON422      *HTTPValidationError
 }
 
@@ -6550,6 +9062,8 @@ type UpdateBookV1BooksBookIdPatchResponse struct {
 	JSON200      *BookDetail
 	JSON403      *ErrorResponse
 	JSON404      *ErrorResponse
+	JSON412      *ErrorResponse
+	JSON415      *ErrorResponse
 	JSON422      *HTTPValidationError
 }
 
@@ -6611,6 +9125,29 @@ func (r RemoveBookItemV1BooksBookIdItemsItemIdDeleteResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r RemoveBookItemV1BooksBookIdItemsItemIdDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetBookItemV1BooksBookIdItemsItemIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetBookItemV1BooksBookIdItemsItemIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetBookItemV1BooksBookIdItemsItemIdGetResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -6689,6 +9226,29 @@ func (r RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteResponse) StatusCod
 	return 0
 }
 
+type GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type AddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -6761,6 +9321,29 @@ func (r RemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteResponse) StatusCode() in
 	return 0
 }
 
+type GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type AddBookSpellV1BooksBookIdSpellsSpellIdPutResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -6779,6 +9362,441 @@ func (r AddBookSpellV1BooksBookIdSpellsSpellIdPutResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AddBookSpellV1BooksBookIdSpellsSpellIdPutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ListMyInvitesV1CampaignInvitesGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *[]MyCampaignInvite
+}
+
+// Status returns HTTPResponse.Status
+func (r ListMyInvitesV1CampaignInvitesGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListMyInvitesV1CampaignInvitesGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DeleteInviteV1CampaignInvitesInviteIdDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteInviteV1CampaignInvitesInviteIdDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteInviteV1CampaignInvitesInviteIdDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetInviteV1CampaignInvitesInviteIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CampaignInviteSummary
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetInviteV1CampaignInvitesInviteIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetInviteV1CampaignInvitesInviteIdGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ListCampaignsV1CampaignsGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PaginatedResultsetCampaignSummary
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r ListCampaignsV1CampaignsGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListCampaignsV1CampaignsGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CreateCampaignV1CampaignsPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *CampaignDetail
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateCampaignV1CampaignsPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateCampaignV1CampaignsPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DeleteCampaignV1CampaignsCampaignIdDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON403      *ErrorResponse
+	JSON404      *ErrorResponse
+	JSON412      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteCampaignV1CampaignsCampaignIdDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteCampaignV1CampaignsCampaignIdDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetCampaignV1CampaignsCampaignIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CampaignDetail
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetCampaignV1CampaignsCampaignIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetCampaignV1CampaignsCampaignIdGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type UpdateCampaignV1CampaignsCampaignIdPatchResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CampaignDetail
+	JSON403      *ErrorResponse
+	JSON404      *ErrorResponse
+	JSON412      *ErrorResponse
+	JSON415      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateCampaignV1CampaignsCampaignIdPatchResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateCampaignV1CampaignsCampaignIdPatchResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ListCampaignBooksV1CampaignsCampaignIdBooksGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PaginatedResultsetBookSummary
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r ListCampaignBooksV1CampaignsCampaignIdBooksGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListCampaignBooksV1CampaignsCampaignIdBooksGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON403      *ErrorResponse
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r DisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type EnableBookV1CampaignsCampaignIdBooksBookIdPutResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON403      *ErrorResponse
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r EnableBookV1CampaignsCampaignIdBooksBookIdPutResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r EnableBookV1CampaignsCampaignIdBooksBookIdPutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ListInvitesV1CampaignsCampaignIdInvitesGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *[]CampaignInviteSummary
+	JSON403      *ErrorResponse
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r ListInvitesV1CampaignsCampaignIdInvitesGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListInvitesV1CampaignsCampaignIdInvitesGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type InviteMemberV1CampaignsCampaignIdInvitesPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *CampaignInviteSummary
+	JSON400      *ErrorResponse
+	JSON403      *ErrorResponse
+	JSON404      *ErrorResponse
+	JSON409      *ErrorResponse
+	JSON422      *HTTPValidationError
+	JSON429      *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r InviteMemberV1CampaignsCampaignIdInvitesPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r InviteMemberV1CampaignsCampaignIdInvitesPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ListMembersV1CampaignsCampaignIdMembersGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *[]CampaignMemberSummary
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r ListMembersV1CampaignsCampaignIdMembersGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListMembersV1CampaignsCampaignIdMembersGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type JoinCampaignV1CampaignsCampaignIdMembersPostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *CampaignMemberSummary
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r JoinCampaignV1CampaignsCampaignIdMembersPostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r JoinCampaignV1CampaignsCampaignIdMembersPostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON403      *ErrorResponse
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetMemberV1CampaignsCampaignIdMembersHandleGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CampaignMemberSummary
+	JSON404      *ErrorResponse
+	JSON422      *HTTPValidationError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMemberV1CampaignsCampaignIdMembersHandleGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMemberV1CampaignsCampaignIdMembersHandleGetResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -6813,7 +9831,7 @@ type GetItemV1ItemsSlugGetResponse struct {
 	HTTPResponse *http.Response
 	JSON200      *ItemDetail
 	JSON404      *ErrorResponse
-	JSON422      *HTTPValidationError
+	JSON422      *ErrorResponse
 }
 
 // Status returns HTTPResponse.Status
@@ -6860,7 +9878,7 @@ type GetMonsterV1MonstersSlugGetResponse struct {
 	HTTPResponse *http.Response
 	JSON200      *MonsterDetail
 	JSON404      *ErrorResponse
-	JSON422      *HTTPValidationError
+	JSON422      *ErrorResponse
 }
 
 // Status returns HTTPResponse.Status
@@ -6907,7 +9925,7 @@ type GetSpellV1SpellsSlugGetResponse struct {
 	HTTPResponse *http.Response
 	JSON200      *SpellDetail
 	JSON404      *ErrorResponse
-	JSON422      *HTTPValidationError
+	JSON422      *ErrorResponse
 }
 
 // Status returns HTTPResponse.Status
@@ -6993,6 +10011,32 @@ func (c *ClientWithResponses) ChangePasswordV1AccountPasswordPutWithResponse(ctx
 		return nil, err
 	}
 	return ParseChangePasswordV1AccountPasswordPutResponse(rsp)
+}
+
+// GetPreferencesV1AccountPreferencesGetWithResponse request returning *GetPreferencesV1AccountPreferencesGetResponse
+func (c *ClientWithResponses) GetPreferencesV1AccountPreferencesGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetPreferencesV1AccountPreferencesGetResponse, error) {
+	rsp, err := c.GetPreferencesV1AccountPreferencesGet(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPreferencesV1AccountPreferencesGetResponse(rsp)
+}
+
+// UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse request with arbitrary body returning *UpdatePreferencesV1AccountPreferencesPatchResponse
+func (c *ClientWithResponses) UpdatePreferencesV1AccountPreferencesPatchWithBodyWithResponse(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error) {
+	rsp, err := c.UpdatePreferencesV1AccountPreferencesPatchWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdatePreferencesV1AccountPreferencesPatchResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, params *UpdatePreferencesV1AccountPreferencesPatchParams, body UpdatePreferencesV1AccountPreferencesPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error) {
+	rsp, err := c.UpdatePreferencesV1AccountPreferencesPatchWithApplicationMergePatchPlusJSONBody(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdatePreferencesV1AccountPreferencesPatchResponse(rsp)
 }
 
 // ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithBodyWithResponse request with arbitrary body returning *ConfirmEmailChangeV1AuthEmailChangeConfirmPostResponse
@@ -7151,8 +10195,8 @@ func (c *ClientWithResponses) CreateBookV1BooksPostWithResponse(ctx context.Cont
 }
 
 // DeleteBookV1BooksBookIdDeleteWithResponse request returning *DeleteBookV1BooksBookIdDeleteResponse
-func (c *ClientWithResponses) DeleteBookV1BooksBookIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteBookV1BooksBookIdDeleteResponse, error) {
-	rsp, err := c.DeleteBookV1BooksBookIdDelete(ctx, bookId, reqEditors...)
+func (c *ClientWithResponses) DeleteBookV1BooksBookIdDeleteWithResponse(ctx context.Context, bookId openapi_types.UUID, params *DeleteBookV1BooksBookIdDeleteParams, reqEditors ...RequestEditorFn) (*DeleteBookV1BooksBookIdDeleteResponse, error) {
+	rsp, err := c.DeleteBookV1BooksBookIdDelete(ctx, bookId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7169,16 +10213,24 @@ func (c *ClientWithResponses) GetBookV1BooksBookIdGetWithResponse(ctx context.Co
 }
 
 // UpdateBookV1BooksBookIdPatchWithBodyWithResponse request with arbitrary body returning *UpdateBookV1BooksBookIdPatchResponse
-func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error) {
-	rsp, err := c.UpdateBookV1BooksBookIdPatchWithBody(ctx, bookId, contentType, body, reqEditors...)
+func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error) {
+	rsp, err := c.UpdateBookV1BooksBookIdPatchWithBody(ctx, bookId, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseUpdateBookV1BooksBookIdPatchResponse(rsp)
 }
 
-func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithResponse(ctx context.Context, bookId openapi_types.UUID, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error) {
-	rsp, err := c.UpdateBookV1BooksBookIdPatch(ctx, bookId, body, reqEditors...)
+func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithResponse(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error) {
+	rsp, err := c.UpdateBookV1BooksBookIdPatch(ctx, bookId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateBookV1BooksBookIdPatchResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, bookId openapi_types.UUID, params *UpdateBookV1BooksBookIdPatchParams, body UpdateBookV1BooksBookIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookV1BooksBookIdPatchResponse, error) {
+	rsp, err := c.UpdateBookV1BooksBookIdPatchWithApplicationMergePatchPlusJSONBody(ctx, bookId, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7201,6 +10253,15 @@ func (c *ClientWithResponses) RemoveBookItemV1BooksBookIdItemsItemIdDeleteWithRe
 		return nil, err
 	}
 	return ParseRemoveBookItemV1BooksBookIdItemsItemIdDeleteResponse(rsp)
+}
+
+// GetBookItemV1BooksBookIdItemsItemIdGetWithResponse request returning *GetBookItemV1BooksBookIdItemsItemIdGetResponse
+func (c *ClientWithResponses) GetBookItemV1BooksBookIdItemsItemIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, itemId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookItemV1BooksBookIdItemsItemIdGetResponse, error) {
+	rsp, err := c.GetBookItemV1BooksBookIdItemsItemIdGet(ctx, bookId, itemId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetBookItemV1BooksBookIdItemsItemIdGetResponse(rsp)
 }
 
 // AddBookItemV1BooksBookIdItemsItemIdPutWithResponse request returning *AddBookItemV1BooksBookIdItemsItemIdPutResponse
@@ -7230,6 +10291,15 @@ func (c *ClientWithResponses) RemoveBookMonsterV1BooksBookIdMonstersMonsterIdDel
 	return ParseRemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteResponse(rsp)
 }
 
+// GetBookMonsterV1BooksBookIdMonstersMonsterIdGetWithResponse request returning *GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse
+func (c *ClientWithResponses) GetBookMonsterV1BooksBookIdMonstersMonsterIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse, error) {
+	rsp, err := c.GetBookMonsterV1BooksBookIdMonstersMonsterIdGet(ctx, bookId, monsterId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse(rsp)
+}
+
 // AddBookMonsterV1BooksBookIdMonstersMonsterIdPutWithResponse request returning *AddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse
 func (c *ClientWithResponses) AddBookMonsterV1BooksBookIdMonstersMonsterIdPutWithResponse(ctx context.Context, bookId openapi_types.UUID, monsterId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse, error) {
 	rsp, err := c.AddBookMonsterV1BooksBookIdMonstersMonsterIdPut(ctx, bookId, monsterId, reqEditors...)
@@ -7257,6 +10327,15 @@ func (c *ClientWithResponses) RemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteWit
 	return ParseRemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteResponse(rsp)
 }
 
+// GetBookSpellV1BooksBookIdSpellsSpellIdGetWithResponse request returning *GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse
+func (c *ClientWithResponses) GetBookSpellV1BooksBookIdSpellsSpellIdGetWithResponse(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse, error) {
+	rsp, err := c.GetBookSpellV1BooksBookIdSpellsSpellIdGet(ctx, bookId, spellId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetBookSpellV1BooksBookIdSpellsSpellIdGetResponse(rsp)
+}
+
 // AddBookSpellV1BooksBookIdSpellsSpellIdPutWithResponse request returning *AddBookSpellV1BooksBookIdSpellsSpellIdPutResponse
 func (c *ClientWithResponses) AddBookSpellV1BooksBookIdSpellsSpellIdPutWithResponse(ctx context.Context, bookId openapi_types.UUID, spellId openapi_types.UUID, reqEditors ...RequestEditorFn) (*AddBookSpellV1BooksBookIdSpellsSpellIdPutResponse, error) {
 	rsp, err := c.AddBookSpellV1BooksBookIdSpellsSpellIdPut(ctx, bookId, spellId, reqEditors...)
@@ -7264,6 +10343,200 @@ func (c *ClientWithResponses) AddBookSpellV1BooksBookIdSpellsSpellIdPutWithRespo
 		return nil, err
 	}
 	return ParseAddBookSpellV1BooksBookIdSpellsSpellIdPutResponse(rsp)
+}
+
+// ListMyInvitesV1CampaignInvitesGetWithResponse request returning *ListMyInvitesV1CampaignInvitesGetResponse
+func (c *ClientWithResponses) ListMyInvitesV1CampaignInvitesGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListMyInvitesV1CampaignInvitesGetResponse, error) {
+	rsp, err := c.ListMyInvitesV1CampaignInvitesGet(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListMyInvitesV1CampaignInvitesGetResponse(rsp)
+}
+
+// DeleteInviteV1CampaignInvitesInviteIdDeleteWithResponse request returning *DeleteInviteV1CampaignInvitesInviteIdDeleteResponse
+func (c *ClientWithResponses) DeleteInviteV1CampaignInvitesInviteIdDeleteWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteInviteV1CampaignInvitesInviteIdDeleteResponse, error) {
+	rsp, err := c.DeleteInviteV1CampaignInvitesInviteIdDelete(ctx, inviteId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteInviteV1CampaignInvitesInviteIdDeleteResponse(rsp)
+}
+
+// GetInviteV1CampaignInvitesInviteIdGetWithResponse request returning *GetInviteV1CampaignInvitesInviteIdGetResponse
+func (c *ClientWithResponses) GetInviteV1CampaignInvitesInviteIdGetWithResponse(ctx context.Context, inviteId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetInviteV1CampaignInvitesInviteIdGetResponse, error) {
+	rsp, err := c.GetInviteV1CampaignInvitesInviteIdGet(ctx, inviteId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetInviteV1CampaignInvitesInviteIdGetResponse(rsp)
+}
+
+// ListCampaignsV1CampaignsGetWithResponse request returning *ListCampaignsV1CampaignsGetResponse
+func (c *ClientWithResponses) ListCampaignsV1CampaignsGetWithResponse(ctx context.Context, params *ListCampaignsV1CampaignsGetParams, reqEditors ...RequestEditorFn) (*ListCampaignsV1CampaignsGetResponse, error) {
+	rsp, err := c.ListCampaignsV1CampaignsGet(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListCampaignsV1CampaignsGetResponse(rsp)
+}
+
+// CreateCampaignV1CampaignsPostWithBodyWithResponse request with arbitrary body returning *CreateCampaignV1CampaignsPostResponse
+func (c *ClientWithResponses) CreateCampaignV1CampaignsPostWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateCampaignV1CampaignsPostResponse, error) {
+	rsp, err := c.CreateCampaignV1CampaignsPostWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateCampaignV1CampaignsPostResponse(rsp)
+}
+
+func (c *ClientWithResponses) CreateCampaignV1CampaignsPostWithResponse(ctx context.Context, body CreateCampaignV1CampaignsPostJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateCampaignV1CampaignsPostResponse, error) {
+	rsp, err := c.CreateCampaignV1CampaignsPost(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateCampaignV1CampaignsPostResponse(rsp)
+}
+
+// DeleteCampaignV1CampaignsCampaignIdDeleteWithResponse request returning *DeleteCampaignV1CampaignsCampaignIdDeleteResponse
+func (c *ClientWithResponses) DeleteCampaignV1CampaignsCampaignIdDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *DeleteCampaignV1CampaignsCampaignIdDeleteParams, reqEditors ...RequestEditorFn) (*DeleteCampaignV1CampaignsCampaignIdDeleteResponse, error) {
+	rsp, err := c.DeleteCampaignV1CampaignsCampaignIdDelete(ctx, campaignId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteCampaignV1CampaignsCampaignIdDeleteResponse(rsp)
+}
+
+// GetCampaignV1CampaignsCampaignIdGetWithResponse request returning *GetCampaignV1CampaignsCampaignIdGetResponse
+func (c *ClientWithResponses) GetCampaignV1CampaignsCampaignIdGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetCampaignV1CampaignsCampaignIdGetResponse, error) {
+	rsp, err := c.GetCampaignV1CampaignsCampaignIdGet(ctx, campaignId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetCampaignV1CampaignsCampaignIdGetResponse(rsp)
+}
+
+// UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWithResponse request with arbitrary body returning *UpdateCampaignV1CampaignsCampaignIdPatchResponse
+func (c *ClientWithResponses) UpdateCampaignV1CampaignsCampaignIdPatchWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error) {
+	rsp, err := c.UpdateCampaignV1CampaignsCampaignIdPatchWithBody(ctx, campaignId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateCampaignV1CampaignsCampaignIdPatchResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *UpdateCampaignV1CampaignsCampaignIdPatchParams, body UpdateCampaignV1CampaignsCampaignIdPatchApplicationMergePatchPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error) {
+	rsp, err := c.UpdateCampaignV1CampaignsCampaignIdPatchWithApplicationMergePatchPlusJSONBody(ctx, campaignId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateCampaignV1CampaignsCampaignIdPatchResponse(rsp)
+}
+
+// ListCampaignBooksV1CampaignsCampaignIdBooksGetWithResponse request returning *ListCampaignBooksV1CampaignsCampaignIdBooksGetResponse
+func (c *ClientWithResponses) ListCampaignBooksV1CampaignsCampaignIdBooksGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, params *ListCampaignBooksV1CampaignsCampaignIdBooksGetParams, reqEditors ...RequestEditorFn) (*ListCampaignBooksV1CampaignsCampaignIdBooksGetResponse, error) {
+	rsp, err := c.ListCampaignBooksV1CampaignsCampaignIdBooksGet(ctx, campaignId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListCampaignBooksV1CampaignsCampaignIdBooksGetResponse(rsp)
+}
+
+// DisableBookV1CampaignsCampaignIdBooksBookIdDeleteWithResponse request returning *DisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse
+func (c *ClientWithResponses) DisableBookV1CampaignsCampaignIdBooksBookIdDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse, error) {
+	rsp, err := c.DisableBookV1CampaignsCampaignIdBooksBookIdDelete(ctx, campaignId, bookId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse(rsp)
+}
+
+// GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetWithResponse request returning *GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse
+func (c *ClientWithResponses) GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse, error) {
+	rsp, err := c.GetCampaignBookV1CampaignsCampaignIdBooksBookIdGet(ctx, campaignId, bookId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse(rsp)
+}
+
+// EnableBookV1CampaignsCampaignIdBooksBookIdPutWithResponse request returning *EnableBookV1CampaignsCampaignIdBooksBookIdPutResponse
+func (c *ClientWithResponses) EnableBookV1CampaignsCampaignIdBooksBookIdPutWithResponse(ctx context.Context, campaignId openapi_types.UUID, bookId openapi_types.UUID, reqEditors ...RequestEditorFn) (*EnableBookV1CampaignsCampaignIdBooksBookIdPutResponse, error) {
+	rsp, err := c.EnableBookV1CampaignsCampaignIdBooksBookIdPut(ctx, campaignId, bookId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseEnableBookV1CampaignsCampaignIdBooksBookIdPutResponse(rsp)
+}
+
+// ListInvitesV1CampaignsCampaignIdInvitesGetWithResponse request returning *ListInvitesV1CampaignsCampaignIdInvitesGetResponse
+func (c *ClientWithResponses) ListInvitesV1CampaignsCampaignIdInvitesGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListInvitesV1CampaignsCampaignIdInvitesGetResponse, error) {
+	rsp, err := c.ListInvitesV1CampaignsCampaignIdInvitesGet(ctx, campaignId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListInvitesV1CampaignsCampaignIdInvitesGetResponse(rsp)
+}
+
+// InviteMemberV1CampaignsCampaignIdInvitesPostWithBodyWithResponse request with arbitrary body returning *InviteMemberV1CampaignsCampaignIdInvitesPostResponse
+func (c *ClientWithResponses) InviteMemberV1CampaignsCampaignIdInvitesPostWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InviteMemberV1CampaignsCampaignIdInvitesPostResponse, error) {
+	rsp, err := c.InviteMemberV1CampaignsCampaignIdInvitesPostWithBody(ctx, campaignId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInviteMemberV1CampaignsCampaignIdInvitesPostResponse(rsp)
+}
+
+func (c *ClientWithResponses) InviteMemberV1CampaignsCampaignIdInvitesPostWithResponse(ctx context.Context, campaignId openapi_types.UUID, body InviteMemberV1CampaignsCampaignIdInvitesPostJSONRequestBody, reqEditors ...RequestEditorFn) (*InviteMemberV1CampaignsCampaignIdInvitesPostResponse, error) {
+	rsp, err := c.InviteMemberV1CampaignsCampaignIdInvitesPost(ctx, campaignId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInviteMemberV1CampaignsCampaignIdInvitesPostResponse(rsp)
+}
+
+// ListMembersV1CampaignsCampaignIdMembersGetWithResponse request returning *ListMembersV1CampaignsCampaignIdMembersGetResponse
+func (c *ClientWithResponses) ListMembersV1CampaignsCampaignIdMembersGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListMembersV1CampaignsCampaignIdMembersGetResponse, error) {
+	rsp, err := c.ListMembersV1CampaignsCampaignIdMembersGet(ctx, campaignId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListMembersV1CampaignsCampaignIdMembersGetResponse(rsp)
+}
+
+// JoinCampaignV1CampaignsCampaignIdMembersPostWithBodyWithResponse request with arbitrary body returning *JoinCampaignV1CampaignsCampaignIdMembersPostResponse
+func (c *ClientWithResponses) JoinCampaignV1CampaignsCampaignIdMembersPostWithBodyWithResponse(ctx context.Context, campaignId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*JoinCampaignV1CampaignsCampaignIdMembersPostResponse, error) {
+	rsp, err := c.JoinCampaignV1CampaignsCampaignIdMembersPostWithBody(ctx, campaignId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseJoinCampaignV1CampaignsCampaignIdMembersPostResponse(rsp)
+}
+
+func (c *ClientWithResponses) JoinCampaignV1CampaignsCampaignIdMembersPostWithResponse(ctx context.Context, campaignId openapi_types.UUID, body JoinCampaignV1CampaignsCampaignIdMembersPostJSONRequestBody, reqEditors ...RequestEditorFn) (*JoinCampaignV1CampaignsCampaignIdMembersPostResponse, error) {
+	rsp, err := c.JoinCampaignV1CampaignsCampaignIdMembersPost(ctx, campaignId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseJoinCampaignV1CampaignsCampaignIdMembersPostResponse(rsp)
+}
+
+// RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteWithResponse request returning *RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse
+func (c *ClientWithResponses) RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteWithResponse(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse, error) {
+	rsp, err := c.RemoveMemberV1CampaignsCampaignIdMembersHandleDelete(ctx, campaignId, handle, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse(rsp)
+}
+
+// GetMemberV1CampaignsCampaignIdMembersHandleGetWithResponse request returning *GetMemberV1CampaignsCampaignIdMembersHandleGetResponse
+func (c *ClientWithResponses) GetMemberV1CampaignsCampaignIdMembersHandleGetWithResponse(ctx context.Context, campaignId openapi_types.UUID, handle string, reqEditors ...RequestEditorFn) (*GetMemberV1CampaignsCampaignIdMembersHandleGetResponse, error) {
+	rsp, err := c.GetMemberV1CampaignsCampaignIdMembersHandleGet(ctx, campaignId, handle, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMemberV1CampaignsCampaignIdMembersHandleGetResponse(rsp)
 }
 
 // ListItemsV1ItemsGetWithResponse request returning *ListItemsV1ItemsGetResponse
@@ -7520,6 +10793,100 @@ func ParseChangePasswordV1AccountPasswordPutResponse(rsp *http.Response) (*Chang
 	return response, nil
 }
 
+// ParseGetPreferencesV1AccountPreferencesGetResponse parses an HTTP response from a GetPreferencesV1AccountPreferencesGetWithResponse call
+func ParseGetPreferencesV1AccountPreferencesGetResponse(rsp *http.Response) (*GetPreferencesV1AccountPreferencesGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPreferencesV1AccountPreferencesGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AccountPreferences
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdatePreferencesV1AccountPreferencesPatchResponse parses an HTTP response from a UpdatePreferencesV1AccountPreferencesPatchWithResponse call
+func ParseUpdatePreferencesV1AccountPreferencesPatchResponse(rsp *http.Response) (*UpdatePreferencesV1AccountPreferencesPatchResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdatePreferencesV1AccountPreferencesPatchResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AccountPreferences
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON415 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseConfirmEmailChangeV1AuthEmailChangeConfirmPostResponse parses an HTTP response from a ConfirmEmailChangeV1AuthEmailChangeConfirmPostWithResponse call
 func ParseConfirmEmailChangeV1AuthEmailChangeConfirmPostResponse(rsp *http.Response) (*ConfirmEmailChangeV1AuthEmailChangeConfirmPostResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -7753,6 +11120,13 @@ func ParseResendVerificationV1AuthResendVerificationPostResponse(rsp *http.Respo
 	}
 
 	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest MessageResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -7953,6 +11327,13 @@ func ParseDeleteBookV1BooksBookIdDeleteResponse(rsp *http.Response) (*DeleteBook
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest HTTPValidationError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -8040,6 +11421,20 @@ func ParseUpdateBookV1BooksBookIdPatchResponse(rsp *http.Response) (*UpdateBookV
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON415 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest HTTPValidationError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -8113,6 +11508,39 @@ func ParseRemoveBookItemV1BooksBookIdItemsItemIdDeleteResponse(rsp *http.Respons
 		}
 		response.JSON403 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetBookItemV1BooksBookIdItemsItemIdGetResponse parses an HTTP response from a GetBookItemV1BooksBookIdItemsItemIdGetWithResponse call
+func ParseGetBookItemV1BooksBookIdItemsItemIdGetResponse(rsp *http.Response) (*GetBookItemV1BooksBookIdItemsItemIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetBookItemV1BooksBookIdItemsItemIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -8252,6 +11680,39 @@ func ParseRemoveBookMonsterV1BooksBookIdMonstersMonsterIdDeleteResponse(rsp *htt
 	return response, nil
 }
 
+// ParseGetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse parses an HTTP response from a GetBookMonsterV1BooksBookIdMonstersMonsterIdGetWithResponse call
+func ParseGetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse(rsp *http.Response) (*GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetBookMonsterV1BooksBookIdMonstersMonsterIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse parses an HTTP response from a AddBookMonsterV1BooksBookIdMonstersMonsterIdPutWithResponse call
 func ParseAddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse(rsp *http.Response) (*AddBookMonsterV1BooksBookIdMonstersMonsterIdPutResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -8372,6 +11833,39 @@ func ParseRemoveBookSpellV1BooksBookIdSpellsSpellIdDeleteResponse(rsp *http.Resp
 	return response, nil
 }
 
+// ParseGetBookSpellV1BooksBookIdSpellsSpellIdGetResponse parses an HTTP response from a GetBookSpellV1BooksBookIdSpellsSpellIdGetWithResponse call
+func ParseGetBookSpellV1BooksBookIdSpellsSpellIdGetResponse(rsp *http.Response) (*GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetBookSpellV1BooksBookIdSpellsSpellIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAddBookSpellV1BooksBookIdSpellsSpellIdPutResponse parses an HTTP response from a AddBookSpellV1BooksBookIdSpellsSpellIdPutWithResponse call
 func ParseAddBookSpellV1BooksBookIdSpellsSpellIdPutResponse(rsp *http.Response) (*AddBookSpellV1BooksBookIdSpellsSpellIdPutResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -8392,6 +11886,747 @@ func ParseAddBookSpellV1BooksBookIdSpellsSpellIdPutResponse(rsp *http.Response) 
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListMyInvitesV1CampaignInvitesGetResponse parses an HTTP response from a ListMyInvitesV1CampaignInvitesGetWithResponse call
+func ParseListMyInvitesV1CampaignInvitesGetResponse(rsp *http.Response) (*ListMyInvitesV1CampaignInvitesGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListMyInvitesV1CampaignInvitesGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []MyCampaignInvite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteInviteV1CampaignInvitesInviteIdDeleteResponse parses an HTTP response from a DeleteInviteV1CampaignInvitesInviteIdDeleteWithResponse call
+func ParseDeleteInviteV1CampaignInvitesInviteIdDeleteResponse(rsp *http.Response) (*DeleteInviteV1CampaignInvitesInviteIdDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteInviteV1CampaignInvitesInviteIdDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetInviteV1CampaignInvitesInviteIdGetResponse parses an HTTP response from a GetInviteV1CampaignInvitesInviteIdGetWithResponse call
+func ParseGetInviteV1CampaignInvitesInviteIdGetResponse(rsp *http.Response) (*GetInviteV1CampaignInvitesInviteIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetInviteV1CampaignInvitesInviteIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CampaignInviteSummary
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListCampaignsV1CampaignsGetResponse parses an HTTP response from a ListCampaignsV1CampaignsGetWithResponse call
+func ParseListCampaignsV1CampaignsGetResponse(rsp *http.Response) (*ListCampaignsV1CampaignsGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListCampaignsV1CampaignsGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PaginatedResultsetCampaignSummary
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateCampaignV1CampaignsPostResponse parses an HTTP response from a CreateCampaignV1CampaignsPostWithResponse call
+func ParseCreateCampaignV1CampaignsPostResponse(rsp *http.Response) (*CreateCampaignV1CampaignsPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateCampaignV1CampaignsPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest CampaignDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteCampaignV1CampaignsCampaignIdDeleteResponse parses an HTTP response from a DeleteCampaignV1CampaignsCampaignIdDeleteWithResponse call
+func ParseDeleteCampaignV1CampaignsCampaignIdDeleteResponse(rsp *http.Response) (*DeleteCampaignV1CampaignsCampaignIdDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteCampaignV1CampaignsCampaignIdDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetCampaignV1CampaignsCampaignIdGetResponse parses an HTTP response from a GetCampaignV1CampaignsCampaignIdGetWithResponse call
+func ParseGetCampaignV1CampaignsCampaignIdGetResponse(rsp *http.Response) (*GetCampaignV1CampaignsCampaignIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetCampaignV1CampaignsCampaignIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CampaignDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateCampaignV1CampaignsCampaignIdPatchResponse parses an HTTP response from a UpdateCampaignV1CampaignsCampaignIdPatchWithResponse call
+func ParseUpdateCampaignV1CampaignsCampaignIdPatchResponse(rsp *http.Response) (*UpdateCampaignV1CampaignsCampaignIdPatchResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateCampaignV1CampaignsCampaignIdPatchResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CampaignDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON415 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListCampaignBooksV1CampaignsCampaignIdBooksGetResponse parses an HTTP response from a ListCampaignBooksV1CampaignsCampaignIdBooksGetWithResponse call
+func ParseListCampaignBooksV1CampaignsCampaignIdBooksGetResponse(rsp *http.Response) (*ListCampaignBooksV1CampaignsCampaignIdBooksGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListCampaignBooksV1CampaignsCampaignIdBooksGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PaginatedResultsetBookSummary
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse parses an HTTP response from a DisableBookV1CampaignsCampaignIdBooksBookIdDeleteWithResponse call
+func ParseDisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse(rsp *http.Response) (*DisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DisableBookV1CampaignsCampaignIdBooksBookIdDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse parses an HTTP response from a GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetWithResponse call
+func ParseGetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse(rsp *http.Response) (*GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseEnableBookV1CampaignsCampaignIdBooksBookIdPutResponse parses an HTTP response from a EnableBookV1CampaignsCampaignIdBooksBookIdPutWithResponse call
+func ParseEnableBookV1CampaignsCampaignIdBooksBookIdPutResponse(rsp *http.Response) (*EnableBookV1CampaignsCampaignIdBooksBookIdPutResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &EnableBookV1CampaignsCampaignIdBooksBookIdPutResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListInvitesV1CampaignsCampaignIdInvitesGetResponse parses an HTTP response from a ListInvitesV1CampaignsCampaignIdInvitesGetWithResponse call
+func ParseListInvitesV1CampaignsCampaignIdInvitesGetResponse(rsp *http.Response) (*ListInvitesV1CampaignsCampaignIdInvitesGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListInvitesV1CampaignsCampaignIdInvitesGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []CampaignInviteSummary
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseInviteMemberV1CampaignsCampaignIdInvitesPostResponse parses an HTTP response from a InviteMemberV1CampaignsCampaignIdInvitesPostWithResponse call
+func ParseInviteMemberV1CampaignsCampaignIdInvitesPostResponse(rsp *http.Response) (*InviteMemberV1CampaignsCampaignIdInvitesPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &InviteMemberV1CampaignsCampaignIdInvitesPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest CampaignInviteSummary
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListMembersV1CampaignsCampaignIdMembersGetResponse parses an HTTP response from a ListMembersV1CampaignsCampaignIdMembersGetWithResponse call
+func ParseListMembersV1CampaignsCampaignIdMembersGetResponse(rsp *http.Response) (*ListMembersV1CampaignsCampaignIdMembersGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListMembersV1CampaignsCampaignIdMembersGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []CampaignMemberSummary
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseJoinCampaignV1CampaignsCampaignIdMembersPostResponse parses an HTTP response from a JoinCampaignV1CampaignsCampaignIdMembersPostWithResponse call
+func ParseJoinCampaignV1CampaignsCampaignIdMembersPostResponse(rsp *http.Response) (*JoinCampaignV1CampaignsCampaignIdMembersPostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &JoinCampaignV1CampaignsCampaignIdMembersPostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest CampaignMemberSummary
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse parses an HTTP response from a RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteWithResponse call
+func ParseRemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse(rsp *http.Response) (*RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveMemberV1CampaignsCampaignIdMembersHandleDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest HTTPValidationError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMemberV1CampaignsCampaignIdMembersHandleGetResponse parses an HTTP response from a GetMemberV1CampaignsCampaignIdMembersHandleGetWithResponse call
+func ParseGetMemberV1CampaignsCampaignIdMembersHandleGetResponse(rsp *http.Response) (*GetMemberV1CampaignsCampaignIdMembersHandleGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMemberV1CampaignsCampaignIdMembersHandleGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CampaignMemberSummary
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -8474,7 +12709,7 @@ func ParseGetItemV1ItemsSlugGetResponse(rsp *http.Response) (*GetItemV1ItemsSlug
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
+		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -8547,7 +12782,7 @@ func ParseGetMonsterV1MonstersSlugGetResponse(rsp *http.Response) (*GetMonsterV1
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
+		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -8620,7 +12855,7 @@ func ParseGetSpellV1SpellsSlugGetResponse(rsp *http.Response) (*GetSpellV1Spells
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest HTTPValidationError
+		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

@@ -1,6 +1,11 @@
 import type { components } from '@delve-moar/api-types';
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import {
+  type QueryClient,
+  queryOptions,
+  useQuery,
+} from '@tanstack/react-query';
 
+import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
 import type { QueryConfig } from '@/lib/react-query';
 
@@ -11,29 +16,40 @@ export type SpellDetailResponse = components['schemas']['SpellDetail'];
 // with Zod.
 export type Spell = SpellDetailResponse;
 
-function getSpell(slug: string): Promise<Spell> {
+function getSpell(slug: string, edition: Edition): Promise<Spell> {
   // book_memberships powers the add-to-book control; the API omits it for
   // anonymous requests.
   return apiClient.get<Spell>(`/v1/spells/${slug}`, {
-    params: { include: 'book_memberships' },
+    params: { edition, include: 'book_memberships' },
   });
 }
 
-export function getSpellQueryOptions(slug: string) {
+export function getSpellQueryOptions(slug: string, edition: Edition) {
   return queryOptions({
-    queryKey: ['spells', 'detail', slug] as const,
-    queryFn: () => getSpell(slug),
+    queryKey: ['spells', 'detail', slug, edition] as const,
+    queryFn: () => getSpell(slug, edition),
   });
+}
+
+export function prefetchSpell(
+  queryClient: QueryClient,
+  slug: string,
+  edition: Edition,
+): void {
+  // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
+  // eslint-disable-next-line @typescript-eslint/no-deprecated
+  void queryClient.prefetchQuery(getSpellQueryOptions(slug, edition));
 }
 
 interface UseSpellOptions {
   slug: string;
+  edition: Edition;
   queryConfig?: QueryConfig<typeof getSpellQueryOptions>;
 }
 
-export function useSpell({ slug, queryConfig }: UseSpellOptions) {
+export function useSpell({ slug, edition, queryConfig }: UseSpellOptions) {
   return useQuery({
-    ...getSpellQueryOptions(slug),
+    ...getSpellQueryOptions(slug, edition),
     ...queryConfig,
   });
 }

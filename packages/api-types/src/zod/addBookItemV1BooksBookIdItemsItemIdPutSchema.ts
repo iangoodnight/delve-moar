@@ -13,7 +13,12 @@ export const addBookItemV1BooksBookIdItemsItemIdPutPathParamsSchema = z.object({
     })
 
 /**
- * @description Successful Response
+ * @description The link was created. Not sent yet: a create answers 204 until the deprecation window ends, then 201.
+ */
+export const addBookItemV1BooksBookIdItemsItemIdPut201Schema = z.any()
+
+/**
+ * @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated).
  */
 export const addBookItemV1BooksBookIdItemsItemIdPut204Schema = z.any()
 
@@ -32,4 +37,4 @@ export const addBookItemV1BooksBookIdItemsItemIdPut404Schema = z.lazy(() => erro
  */
 export const addBookItemV1BooksBookIdItemsItemIdPut422Schema = z.lazy(() => HTTPValidationErrorSchema)
 
-export const addBookItemV1BooksBookIdItemsItemIdPutMutationResponseSchema = z.lazy(() => addBookItemV1BooksBookIdItemsItemIdPut204Schema)
+export const addBookItemV1BooksBookIdItemsItemIdPutMutationResponseSchema = z.union([z.lazy(() => addBookItemV1BooksBookIdItemsItemIdPut201Schema), z.lazy(() => addBookItemV1BooksBookIdItemsItemIdPut204Schema)])

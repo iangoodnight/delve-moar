@@ -124,7 +124,7 @@ describe('SpellDetail route', () => {
 
     expect(
       screen.getByRole('link', { name: /back to spells/i }),
-    ).toHaveAttribute('href', '/spells');
+    ).toHaveAttribute('href', '/spells?edition=2014');
   });
 
   it('renders the loading skeleton (aria-busy) on first load', () => {

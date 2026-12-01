@@ -15,6 +15,8 @@ repos:
       - id: check-toml
         stages: [pre-commit]
       - id: check-added-large-files
+        # the vendored SRD snapshot is large on purpose (#354)
+        exclude: ^apps/api/data/srd/
         stages: [pre-commit]
 
   # ── Shell — lint (shellcheck-py manages its own binary) ───────────────────
@@ -58,21 +60,46 @@ repos:
         pass_filenames: false
         stages: [pre-commit]
 
-  # ── TypeScript / web ──────────────────────────────────────────────────────
+  # ── TypeScript (web + mcp) ────────────────────────────────────────────────
   - repo: local
     hooks:
       - id: eslint-web
         name: eslint (web)
         language: system
-        entry: scripts/precommit-web.sh eslint
+        entry: scripts/precommit-ts.sh apps/web eslint
         files: ^apps/web/src/.*\.(ts|tsx)$
         stages: [pre-commit]
 
       - id: prettier-web
         name: prettier (web)
         language: system
-        entry: scripts/precommit-web.sh prettier
+        entry: scripts/precommit-ts.sh apps/web prettier
         files: ^apps/web/.*\.(ts|tsx|css|json)$
+        stages: [pre-commit]
+
+      - id: eslint-mcp
+        name: eslint (mcp)
+        language: system
+        entry: scripts/precommit-ts.sh apps/mcp eslint
+        files: ^apps/mcp/src/.*\.ts$
+        stages: [pre-commit]
+
+      - id: prettier-mcp
+        name: prettier (mcp)
+        language: system
+        entry: scripts/precommit-ts.sh apps/mcp prettier
+        files: ^apps/mcp/.*\.(ts|json)$
+        stages: [pre-commit]
+
+  # ── Markdown — format (prettier, proseWrap at 80) ─────────────────────────
+  - repo: local
+    hooks:
+      - id: prettier-docs
+        name: prettier (docs)
+        language: system
+        entry: pnpm exec prettier --write
+        files: \.md$
+        exclude: ^planning/
         stages: [pre-commit]
 
   # ── Commit message — commitlint ──────────────────────────────────────────
@@ -98,6 +125,13 @@ repos:
         name: vitest (web)
         language: system
         entry: pnpm --filter @delve-moar/web test
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: test-mcp
+        name: vitest (mcp)
+        language: system
+        entry: pnpm --filter @delve-moar/mcp test
         pass_filenames: false
         stages: [pre-push]
 

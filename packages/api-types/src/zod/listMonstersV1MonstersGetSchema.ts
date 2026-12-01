@@ -8,7 +8,8 @@ import { paginatedResultsetMonsterSummarySchema } from "./paginatedResultsetMons
 import { z } from "zod/v4";
 
 export const listMonstersV1MonstersGetQueryParamsSchema = z.object({
-    "type": z.string().describe("Exact match on monster type (e.g. 'undead').").nullish(),
+    "edition": z.enum(["2014", "2024"]).default("2014").describe("SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'."),
+"type": z.string().describe("Exact match on monster type (e.g. 'undead').").nullish(),
 "cr_min": z.union([z.coerce.number(), z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/)]).describe("Inclusive minimum challenge rating.").nullish(),
 "cr_max": z.union([z.coerce.number(), z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/)]).describe("Inclusive maximum challenge rating.").nullish(),
 "book": z.array(z.uuid()).describe("Filter to monsters in any of these books (repeat for multiple). Each must be a book you can read, else 404.").nullish(),

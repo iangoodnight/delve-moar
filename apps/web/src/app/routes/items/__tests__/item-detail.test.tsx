@@ -103,7 +103,7 @@ describe('ItemDetail route', () => {
 
     expect(
       screen.getByRole('link', { name: /back to items/i }),
-    ).toHaveAttribute('href', '/items');
+    ).toHaveAttribute('href', '/items?edition=2014');
   });
 
   it('renders the loading skeleton (aria-busy) on first load', () => {

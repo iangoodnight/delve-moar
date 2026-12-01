@@ -83,6 +83,34 @@ def _parse_csv_list(value: str | list[str]) -> list[str]:
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
+def _reject_wildcard_origin(origins: list[str]) -> list[str]:
+    """Reject a wildcard CORS origin.
+
+    The API sends credentials (the session and CSRF cookies), so a ``"*"``
+    origin is both invalid per the CORS spec and unsafe: the middleware would
+    reflect *any* requesting origin, defeating cross-site protection. Fail
+    fast at startup rather than shipping a silently permissive config.
+
+    Self-hosters set ``CORS_ALLOWED_ORIGINS`` to their exact web origin(s).
+
+    Args:
+        origins: The parsed list of allowed origins.
+
+    Returns:
+        The same list, unchanged, when it contains no wildcard.
+
+    Raises:
+        ValueError: If ``"*"`` appears among the origins.
+    """
+    if "*" in origins:
+        raise ValueError(
+            'CORS_ALLOWED_ORIGINS cannot be "*": the API sends credentials '
+            "(session + CSRF cookies), so origins must be listed explicitly "
+            "(e.g. https://app.example.com)."
+        )
+    return origins
+
+
 class Settings(BaseSettings):
     """API configuration -- values are read from environment or .env file."""
 
@@ -98,6 +126,7 @@ class Settings(BaseSettings):
         list[str],
         NoDecode,
         BeforeValidator(_parse_csv_list),
+        AfterValidator(_reject_wildcard_origin),
     ] = ["http://localhost:5173"]
     database_url: Annotated[str, AfterValidator(_coerce_database_url)] = (
         "postgresql+asyncpg://UNSET:UNSET@localhost:5432/UNSET"
@@ -154,6 +183,10 @@ class Settings(BaseSettings):
     rate_limit_password_reset: str = "5/hour"  # noqa: S105 (rate, not a secret)
     rate_limit_resend_verification: str = "5/hour"
     rate_limit_email_change: str = "5/hour"
+    # Creating a campaign invite resolves a public handle to an account, so an
+    # IP-keyed cap blunts handle enumeration and invite-spam. Generous: real
+    # DMs invite a table of players, not hundreds.
+    rate_limit_campaign_invite: str = "30/hour"
 
     # Email / mailer (#171). Verification and password-reset links are sent
     # through a provider-agnostic seam. ``mailer_transport`` selects the
@@ -179,6 +212,11 @@ class Settings(BaseSettings):
     # Change-email confirmation link; short since confirming it swaps the
     # account's login identity (#175).
     email_change_ttl_seconds: int = 3_600  # 1 hour
+    # How long a pending campaign invite stays actionable (#176). Longer than
+    # a reset link -- a player may not sign in for days -- but not forever, so
+    # a stale invite eventually lapses instead of lingering as read access
+    # waiting to be accepted.
+    campaign_invite_ttl_seconds: int = 1_209_600  # 14 days
 
     # Observability / error tracking (#167). Sentry is wired through a seam
     # (app/observability.py) that stays inert until sentry_dsn is set, so local

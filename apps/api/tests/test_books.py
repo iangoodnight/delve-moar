@@ -6,6 +6,7 @@ from the ORM metadata, not the migration, so system books are seeded
 explicitly via ``db_session`` rather than backfilled.
 """
 
+import json
 import uuid
 from collections.abc import Callable
 from typing import Any
@@ -15,6 +16,7 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.merge_patch import MERGE_PATCH
 from app.models import Book, Item, Monster, Spell
 
 BOOKS = "/v1/books"
@@ -452,3 +454,136 @@ async def test_book_contents_search_and_order(
         "Monster 1",
         "Frost Worm",
     ]
+
+
+async def test_create_book_points_location_at_the_new_book(
+    db_client: AsyncClient,
+) -> None:
+    """A 201 identifies the new book, and the body is its representation."""
+    await _signup(db_client, "locator")
+    resp = await db_client.post(
+        BOOKS, json={"name": "Located"}, headers=_csrf_header(db_client)
+    )
+    assert resp.status_code == 201
+    path = f"{BOOKS}/{resp.json()['id']}"
+    assert resp.headers["Location"] == path
+    assert resp.headers["Content-Location"] == path
+    read = await db_client.get(path)
+    assert read.status_code == 200
+    assert read.json() == resp.json()
+
+
+# ── merge patch (RFC 7396) ───────────────────────────────────────────────────
+
+
+async def _merge_patch(
+    client: AsyncClient, url: str, patch: object, content_type: str
+) -> Any:
+    return await client.patch(
+        url,
+        content=json.dumps(patch),
+        headers={**_csrf_header(client), "Content-Type": content_type},
+    )
+
+
+async def _book_url(client: AsyncClient, username: str) -> str:
+    await _signup(client, username)
+    created = await client.post(
+        BOOKS,
+        json={"name": "Patchable", "description": "before"},
+        headers=_csrf_header(client),
+    )
+    return f"{BOOKS}/{created.json()['id']}"
+
+
+async def test_merge_patch_updates_a_book(db_client: AsyncClient) -> None:
+    url = await _book_url(db_client, "merger")
+    resp = await _merge_patch(db_client, url, {"name": "After"}, MERGE_PATCH)
+    assert resp.status_code == 200
+    assert resp.json()["name"] == "After"
+    assert resp.json()["description"] == "before"
+
+
+async def test_merge_patch_null_clears_book_description(
+    db_client: AsyncClient,
+) -> None:
+    url = await _book_url(db_client, "eraser")
+    resp = await _merge_patch(
+        db_client, url, {"description": None}, MERGE_PATCH
+    )
+    assert resp.status_code == 200
+    assert resp.json()["description"] is None
+
+
+@pytest.mark.parametrize("content_type", [MERGE_PATCH, "application/json"])
+async def test_null_book_name_is_422_not_500(
+    db_client: AsyncClient, content_type: str
+) -> None:
+    # used to reach the NOT NULL column and fail with an IntegrityError
+    url = await _book_url(db_client, f"null{content_type[-4:]}")
+    resp = await _merge_patch(db_client, url, {"name": None}, content_type)
+    assert resp.status_code == 422
+    assert (await db_client.get(url)).json()["name"] == "Patchable"
+
+
+async def test_plain_json_still_updates_a_book(db_client: AsyncClient) -> None:
+    # deprecated, but served until its removal window ends
+    url = await _book_url(db_client, "legacy")
+    resp = await _merge_patch(
+        db_client, url, {"name": "Legacy"}, "application/json"
+    )
+    assert resp.status_code == 200
+    assert resp.json()["name"] == "Legacy"
+
+
+@pytest.mark.parametrize("content_type", ["text/plain", "application/xml"])
+async def test_other_patch_types_are_415(
+    db_client: AsyncClient, content_type: str
+) -> None:
+    url = await _book_url(db_client, f"wrong{content_type[-3:]}")
+    resp = await _merge_patch(db_client, url, {"name": "x"}, content_type)
+    assert resp.status_code == 415
+    assert resp.headers["Accept-Patch"] == MERGE_PATCH
+    assert (await db_client.get(url)).json()["name"] == "Patchable"
+
+
+async def test_patch_without_a_content_type_is_415(
+    db_client: AsyncClient,
+) -> None:
+    url = await _book_url(db_client, "untyped")
+    resp = await db_client.patch(
+        url, content=b'{"name": "x"}', headers=_csrf_header(db_client)
+    )
+    assert resp.status_code == 415
+
+
+@pytest.mark.parametrize("resource", ["monsters", "spells", "items"])
+async def test_content_link_reads_back(
+    db_session: AsyncSession, db_client: AsyncClient, resource: str
+) -> None:
+    """GET on a link answers 204 while it exists and 404 otherwise."""
+    content_id = await _seed_content(db_session, resource, 7)
+    await _signup(db_client, f"linkreader{resource[:1]}")
+    book_id = await _new_book(db_client)
+    link = f"{BOOKS}/{book_id}/{resource}/{content_id}"
+
+    assert (await db_client.get(link)).status_code == 404
+    await db_client.put(link, headers=_csrf_header(db_client))
+    found = await db_client.get(link)
+    assert found.status_code == 204
+    assert found.content == b""
+    await db_client.delete(link, headers=_csrf_header(db_client))
+    assert (await db_client.get(link)).status_code == 404
+
+
+async def test_content_link_in_a_private_book_is_hidden(
+    db_session: AsyncSession, db_client: AsyncClient
+) -> None:
+    content_id = await _seed_content(db_session, "monsters", 8)
+    await _signup(db_client, "linkowner")
+    book_id = await _new_book(db_client)
+    link = f"{BOOKS}/{book_id}/monsters/{content_id}"
+    await db_client.put(link, headers=_csrf_header(db_client))
+    # re-signup switches the persisted cookies to a different user
+    await _signup(db_client, "linkpeeker")
+    assert (await db_client.get(link)).status_code == 404

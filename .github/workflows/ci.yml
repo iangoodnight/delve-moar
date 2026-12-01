@@ -6,6 +6,16 @@ on:
   pull_request:
     branches: [main, dev]
 
+# A commit that lands on main/dev while also heading an open PR (e.g. a
+# dev -> main release, or a back-merge) fires both `push` and
+# `pull_request`, running every job twice. Key the concurrency group on
+# the source commit SHA so those two events share a group and the
+# redundant run is cancelled. Feature-branch pushes never match the
+# `push` filter above, so their PRs already run once.
+concurrency:
+  group: ci-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   # ── Python API ─────────────────────────────────────────────────────────────
   lint-and-test-api:
@@ -68,7 +78,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6.0.9
+      - uses: pnpm/action-setup@v6.1.1
 
       - name: Set up Node
         uses: actions/setup-node@v7
@@ -94,6 +104,41 @@ jobs:
 
       - name: Build Storybook
         run: pnpm build-storybook
+
+  # ── TypeScript MCP server ──────────────────────────────────────────────────
+  lint-and-test-mcp:
+    name: MCP — lint + test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mcp
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6.1.1
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: .
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: Prettier check
+        run: pnpm prettier --check .
+
+      - name: Vitest
+        run: pnpm test
+
+      - name: Build (tsc)
+        run: pnpm build
 
   # ── Go CLI ─────────────────────────────────────────────────────────────────
   lint-and-test-cli:
@@ -132,7 +177,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up Bats
-        uses: bats-core/bats-action@4.0.0
+        uses: bats-core/bats-action@4.1.0
         with:
           support-install: false
           assert-install: false
@@ -157,7 +202,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: apps/api/uv.lock
 
-      - uses: pnpm/action-setup@v6.0.9
+      - uses: pnpm/action-setup@v6.1.1
 
       - name: Set up Node
         uses: actions/setup-node@v7
@@ -221,7 +266,7 @@ jobs:
           curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh \
             | sh -s -- -b /usr/local/bin
 
-      - uses: pnpm/action-setup@v6.0.9
+      - uses: pnpm/action-setup@v6.1.1
 
       - name: Set up Node
         uses: actions/setup-node@v7

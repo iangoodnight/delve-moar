@@ -142,6 +142,17 @@ async def test_me_requires_authentication(db_client: AsyncClient) -> None:
     assert resp.json()["errorCode"] == "UNAUTHENTICATED"
 
 
+async def test_unauthenticated_401_carries_challenge(
+    db_client: AsyncClient,
+) -> None:
+    resp = await db_client.get(ME)
+    assert resp.status_code == 401
+    assert resp.headers["WWW-Authenticate"] == (
+        'Cookie realm="DelveMoar", form-action="/v1/auth/login", '
+        f"cookie-name={settings.session_cookie_name}"
+    )
+
+
 async def test_me_returns_current_user_after_signup(
     db_client: AsyncClient,
 ) -> None:
@@ -196,6 +207,7 @@ async def test_login_rejects_unknown_identifier(db_client: AsyncClient) -> None:
     )
     assert resp.status_code == 401
     assert resp.json()["errorCode"] == "INVALID_CREDENTIALS"
+    assert resp.headers["WWW-Authenticate"].startswith("Cookie ")
 
 
 async def test_login_rejects_unknown_username(db_client: AsyncClient) -> None:
@@ -281,3 +293,18 @@ def test_author_projection_excludes_email() -> None:
     dumped = author.model_dump()
     assert dumped == {"username": "publicdm"}
     assert "email" not in dumped
+
+
+async def test_signup_points_location_at_the_account(
+    db_client: AsyncClient,
+) -> None:
+    """The new account reads back at /v1/auth/me, named by Location."""
+    resp = await db_client.post(
+        SIGNUP, json=_signup("located", "located@example.com")
+    )
+    assert resp.status_code == 201
+    assert resp.headers["Location"] == ME
+    assert resp.headers["Content-Location"] == ME
+    read = await db_client.get(ME)
+    assert read.status_code == 200
+    assert read.json() == resp.json()

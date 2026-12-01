@@ -1,14 +1,18 @@
 import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { TestAuthProviders } from '@/testing/auth-providers';
 
 import { useSpellFilters } from '../use-spell-filters';
 
 function makeWrapper(initialEntry: string) {
   function Wrapper({ children }: { readonly children: ReactNode }) {
     return (
-      <MemoryRouter initialEntries={[initialEntry]}>{children}</MemoryRouter>
+      <TestAuthProviders>
+        <MemoryRouter initialEntries={[initialEntry]}>{children}</MemoryRouter>
+      </TestAuthProviders>
     );
   }
   return Wrapper;
@@ -154,5 +158,38 @@ describe('useSpellFilters — setters', () => {
     });
     expect(result.current.filters.levelMin).toBe(3);
     expect(result.current.filters.levelMax).toBe(5);
+  });
+});
+
+describe('useSpellFilters — edition', () => {
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('reads the edition from the URL', () => {
+    const { result } = renderHook(() => useSpellFilters(), {
+      wrapper: makeWrapper('/spells?edition=2024'),
+    });
+    expect(result.current.filters.edition).toBe('2024');
+  });
+
+  it("falls back to the viewer's remembered edition", () => {
+    window.localStorage.setItem('delve-moar:edition', JSON.stringify('2024'));
+    const { result } = renderHook(() => useSpellFilters(), {
+      wrapper: makeWrapper('/spells?edition=bogus'),
+    });
+    expect(result.current.filters.edition).toBe('2024');
+  });
+
+  it('setEdition writes the edition to the URL', () => {
+    const { result } = renderHook(() => useSpellFilters(), {
+      wrapper: makeWrapper('/spells'),
+    });
+    expect(result.current.filters.edition).toBe('2014');
+
+    act(() => {
+      result.current.setEdition('2024');
+    });
+    expect(result.current.filters.edition).toBe('2024');
   });
 });

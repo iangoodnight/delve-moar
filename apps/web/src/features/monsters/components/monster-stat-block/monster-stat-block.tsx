@@ -1,6 +1,7 @@
 import type { components } from '@delve-moar/api-types';
 import type { ReactNode } from 'react';
 
+import { EditionBadge } from '@/components/srd';
 import { Column, Flex, Grid, Row, Section } from '@/components/ui/layout';
 import { H1, Strong, Text } from '@/components/ui/typography';
 import type { Monster } from '@/features/monsters/api';
@@ -18,14 +19,15 @@ interface ContentBlockProps {
 }
 
 interface IdentityBlockProps {
-  readonly content: SrdMonsterContent;
+  readonly monster: Monster;
   readonly headerAction?: ReactNode;
 }
 
 function IdentityBlock({
-  content,
+  monster,
   headerAction,
 }: Readonly<IdentityBlockProps>) {
+  const { content } = monster;
   return (
     <Row
       align="start"
@@ -38,9 +40,12 @@ function IdentityBlock({
     >
       <Column>
         <H1>{content.name}</H1>
-        <Text as="p" color="gray" size="2">
-          {content.size} {content.type}, {content.alignment}
-        </Text>
+        <Row align="center" gap="2">
+          <Text as="p" color="gray" size="2">
+            {content.size} {content.type}, {content.alignment}
+          </Text>
+          <EditionBadge edition={monster.edition} />
+        </Row>
       </Column>
       {headerAction && (
         <Flex align="center" className="h1-line-min">
@@ -99,7 +104,7 @@ export function MonsterStatBlock({
   const { content } = monster;
   return (
     <Column>
-      <IdentityBlock content={content} headerAction={headerAction} />
+      <IdentityBlock headerAction={headerAction} monster={monster} />
       <Section size="1">
         <Column gap="4">
           <CombatBlock content={content} />
@@ -118,6 +123,9 @@ export function MonsterStatBlock({
         />
       )}
       <ActionsBlock entries={content.actions} title="Actions" />
+      {content.bonusActions && (
+        <ActionsBlock entries={content.bonusActions} title="Bonus Actions" />
+      )}
       {content.reactions && (
         <ActionsBlock entries={content.reactions} title="Reactions" />
       )}

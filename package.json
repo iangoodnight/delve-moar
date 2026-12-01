@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "engines": {
-    "node": ">=24",
+    "node": ">=26",
     "pnpm": ">=11"
   },
   "packageManager": "pnpm@11.10.0",
@@ -14,8 +14,9 @@
     "format": "turbo run format"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.1",
-    "@commitlint/config-conventional": "^21.2.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "prettier": "^3.10.1",
     "turbo": "^2"
   }
 }

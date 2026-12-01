@@ -21,7 +21,8 @@ class ArmorClassEntry(ContentBase):
 
     type: str
     value: int
-    condition: str | None = None
+    # set on type="condition" entries (Ankheg: AC 11 while prone)
+    condition: SrdReference | None = None
 
 
 class Speed(ContentBase):
@@ -110,3 +111,5 @@ class SrdMonsterContent(ContentBase):
     # Optional blocks (omitted when the monster has none)
     reactions: list[ActionEntry] | None = None
     legendary_actions: list[ActionEntry] | None = None
+    # 2024 stat blocks list bonus actions on their own
+    bonus_actions: list[ActionEntry] | None = None

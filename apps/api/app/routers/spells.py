@@ -7,21 +7,23 @@ from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy import select
 
 from app.auth.dependencies import OptionalCurrentUser
-from app.books_access import (
+from app.authz import (
     assert_books_readable,
     attach_book_memberships,
     book_memberships_for,
 )
-from app.constants import SRD_NAMESPACE
 from app.db import DbSession
 from app.dependencies import (
     INCLUDE_BOOK_MEMBERSHIPS,
+    EditionQuery,
     Include,
     Pagination,
     SearchFilter,
+    SourceNamespace,
     ordering_dep,
     search_dep,
 )
+from app.editions import DEFAULT_EDITION, EDITIONS
 from app.exceptions import get_or_404
 from app.models import BookSpell, Spell
 from app.schemas.errors import ErrorResponse
@@ -66,6 +68,7 @@ async def list_spells(
     ordering: SpellOrdering,
     search: SpellSearch,
     include: Include,
+    edition: EditionQuery = DEFAULT_EDITION,
     school: Annotated[
         str | None,
         Query(description="Exact match on spell school (e.g. 'evocation')."),
@@ -96,8 +99,10 @@ async def list_spells(
         ),
     ] = None,
 ) -> PaginatedResultset[SpellSummary]:
-    """List spells with optional school, level-range, and book filters."""
-    stmt = select(Spell).where(Spell.source_namespace == SRD_NAMESPACE)
+    """List one SRD edition's spells, with school, level, and book filters."""
+    stmt = select(Spell).where(
+        Spell.source_namespace == EDITIONS[edition].namespace
+    )
 
     if search.where is not None:
         stmt = stmt.where(search.where)
@@ -139,6 +144,10 @@ async def list_spells(
     response_model=SpellDetail,
     summary="Get spell",
     responses={
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "model": ErrorResponse,
+            "description": "Validation error (e.g. both edition and namespace)",
+        },
         status.HTTP_404_NOT_FOUND: {
             "model": ErrorResponse,
             "description": "Spell not found",
@@ -150,17 +159,9 @@ async def get_spell(
     session: DbSession,
     user: OptionalCurrentUser,
     include: Include,
-    namespace: Annotated[
-        str,
-        Query(
-            description=(
-                "Source namespace to search in. Defaults to the SRD 5.1 "
-                "namespace. Use 'user:{user_id}' for homebrew content."
-            ),
-        ),
-    ] = SRD_NAMESPACE,
+    namespace: SourceNamespace,
 ) -> SpellDetail:
-    """Get a single spell by slug within a source namespace."""
+    """Get a single spell by slug, from an SRD edition or homebrew."""
     result = await session.scalar(
         select(Spell).where(
             Spell.slug == slug,

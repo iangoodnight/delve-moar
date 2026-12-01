@@ -70,6 +70,8 @@ class SrdItemContent(ContentBase):
     two_handed_damage: Damage | None = None
     properties: list[SrdReference] | None = None
     range: Range | None = None
+    # 2024 weapons carry a mastery property
+    mastery: SrdReference | None = None
 
     # Armor
     armor_category: str | None = None

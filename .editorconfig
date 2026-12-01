@@ -21,7 +21,8 @@ indent_size = 4
 [Makefile]
 indent_style = tab
 
-# Markdown: allow trailing whitespace (two spaces = line break)
+# Markdown: keep trailing whitespace (two spaces = a line break). Prose wraps
+# at 80, enforced by Prettier (proseWrap: always) via task format:docs and CI.
 [*.md]
 trim_trailing_whitespace = false
-max_line_length = off
+max_line_length = 80

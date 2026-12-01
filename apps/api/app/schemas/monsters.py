@@ -9,6 +9,7 @@ from app.display import cr_display
 from app.schemas.base import AppSchema
 from app.schemas.book_membership import BookMembership
 from app.schemas.content_source import ContentSource
+from app.schemas.edition import EditionField
 from app.schemas.monster_content import SrdMonsterContent
 
 
@@ -18,6 +19,7 @@ class MonsterSummary(AppSchema):
     id: uuid.UUID = Field(description="Unique identifier for the monster.")
     slug: str = Field(description="URL-safe unique identifier.")
     name: str = Field(description="The monster's name.")
+    edition: EditionField
     monster_type: str | None = Field(
         description="Type or category (e.g. 'dragon')."
     )

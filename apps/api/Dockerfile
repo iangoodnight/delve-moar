@@ -20,6 +20,12 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --frozen --no-dev --no-install-project
 
+# Every `uv run` (the CMD, the CD migration and seed steps, the compose dev
+# command) runs on the venv synced above. The image has no uv.lock, so a
+# syncing `uv run` would re-resolve from pyproject.toml at startup: newer,
+# untested versions plus the dev group, downloaded on every new container.
+ENV UV_NO_SYNC=1
+
 # ---------------------------------------------------------------------------
 # Application source
 # ---------------------------------------------------------------------------
@@ -36,6 +42,10 @@ COPY alembic/ ./alembic/
 # scripts/ ships in the image so the SRD seed (and other ops scripts) can run
 # inside the deployed container via `fly ssh`, instead of from a local tunnel.
 COPY scripts/ ./scripts/
+
+# The vendored SRD snapshot the seed loads. The CD workflow runs the seed from
+# this image after migrations, so content changes ship with the release.
+COPY data/ ./data/
 
 EXPOSE 8000
 

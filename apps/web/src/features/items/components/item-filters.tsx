@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
 
-import { TextField } from '@/components/ui/field';
+import { EditionToggle } from '@/components/srd';
 import { Column, Row } from '@/components/ui/layout';
+import { SearchField } from '@/components/ui/search-field';
 import { Select } from '@/components/ui/select';
 import { Label } from '@/components/ui/typography';
-import { VisuallyHidden } from '@/components/ui/utils';
+import {
+  FILTER_GROUP_BASIS,
+  FILTER_ROW_WRAP,
+  SEARCH_GROUP_BASIS,
+} from '@/constants/filter-layout';
 import { isRarityCapable, ITEM_CATEGORIES } from '@/constants/item-categories';
 import { ITEM_RARITIES } from '@/constants/item-rarities';
 import { useItemFilters } from '@/features/items/hooks';
+import { useRememberEdition } from '@/hooks/use-preferred-edition';
 
 import styles from './item-filters.module.css';
 
@@ -15,7 +21,9 @@ const ALL_VALUE = '__all__';
 const SEARCH_DEBOUNCE_MS = 300;
 
 export function ItemFilters() {
-  const { filters, setSearch, setCategory, setRarity } = useItemFilters();
+  const { filters, setEdition, setSearch, setCategory, setRarity } =
+    useItemFilters();
+  const rememberEdition = useRememberEdition();
   const urlSearch = filters.search ?? '';
   const [searchInput, setSearchInput] = useState<string>(urlSearch);
   const [prevUrlSearch, setPrevUrlSearch] = useState<string>(urlSearch);
@@ -24,18 +32,6 @@ export function ItemFilters() {
     setPrevUrlSearch(urlSearch);
     setSearchInput(urlSearch);
   }
-
-  const handleSearchKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      document.querySelector<HTMLElement>('[data-item]')?.focus();
-    }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      setSearchInput('');
-      setSearch('');
-    }
-  };
 
   useEffect(() => {
     if (searchInput === urlSearch) return;
@@ -50,26 +46,30 @@ export function ItemFilters() {
   const rarityEnabled = isRarityCapable(filters.category);
 
   return (
-    <Row
-      align="end"
-      gap="3"
-      pb="1"
-      wrap={{ initial: 'wrap-reverse', sm: 'nowrap' }}
-    >
-      <Column flexBasis={{ initial: '100%', sm: '40%' }}>
-        <Label>
-          <VisuallyHidden>Search items</VisuallyHidden>
-          <TextField.Root
-            onChange={(event) => {
-              setSearchInput(event.currentTarget.value);
+    <Row align="end" gap="3" pb="1" wrap={FILTER_ROW_WRAP}>
+      <Row align="end" flexBasis={SEARCH_GROUP_BASIS} gap="3">
+        <Column flexGrow="1">
+          <SearchField
+            aria-label="Search items"
+            focusOnSlash
+            onChange={setSearchInput}
+            onSubmit={() => {
+              document.querySelector<HTMLElement>('[data-item]')?.focus();
             }}
-            onKeyDown={handleSearchKeyDown}
             placeholder="Search items..."
             value={searchInput}
           />
-        </Label>
-      </Column>
-      <Column flexBasis={{ initial: '100%', sm: 'calc(60% - var(--space-3))' }}>
+        </Column>
+        <EditionToggle
+          label="Edition"
+          onChange={(edition) => {
+            setEdition(edition);
+            rememberEdition(edition);
+          }}
+          value={filters.edition}
+        />
+      </Row>
+      <Column flexBasis={FILTER_GROUP_BASIS}>
         <Row
           gap={{ initial: '1', xs: '3' }}
           wrap={{ initial: 'wrap', xs: 'nowrap' }}

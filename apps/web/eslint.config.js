@@ -8,10 +8,10 @@ import checkFile from 'eslint-plugin-check-file';
 import boundaries from 'eslint-plugin-boundaries';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import react from 'eslint-plugin-react';
-import reactCompiler from 'eslint-plugin-react-compiler';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
+import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
@@ -133,10 +133,9 @@ export default tseslint.config(
       reactRefresh.configs.vite,
       jsxA11y.flatConfigs.strict,
     ],
-    plugins: { 'react-compiler': reactCompiler, react },
+    plugins: { react },
     settings: { react: { version: 'detect' } },
     rules: {
-      'react-compiler/react-compiler': 'error',
       // Sort JSX props alphabetically (case-sensitive, so capitalized props
       // sort first); `key` is pinned ahead of the sort.
       'react/jsx-sort-props': ['error', { reservedFirst: ['key'] }],
@@ -166,7 +165,14 @@ export default tseslint.config(
   }, // CODE STYLE
   {
     files: ['**/*.{ts,tsx}'],
+    plugins: { unicorn },
     rules: {
+      // cyclomatic cap; bump if a legitimately branchy function outgrows it.
+      complexity: ['error', 15],
+      'unicorn/numeric-separators-style': [
+        'error',
+        { number: { minimumDigits: 4 } },
+      ],
       'no-restricted-syntax': [
         'error',
         {
@@ -174,6 +180,11 @@ export default tseslint.config(
             'Program > VariableDeclaration > VariableDeclarator[init.type="ArrowFunctionExpression"]',
           message:
             'Prefer a function declaration at the module level. Use `function foo() {}` instead of `const foo = () => {}`.',
+        },
+        {
+          selector: 'TSEnumDeclaration',
+          message:
+            'Avoid `enum`; use an `as const` object or string-literal union instead (no runtime emit, real literal types).',
         },
       ],
     },

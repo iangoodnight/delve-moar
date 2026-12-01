@@ -57,13 +57,18 @@ describe('getMonsterQueryOptions', () => {
   });
 
   it('keys the cache by slug', () => {
-    const opts = getMonsterQueryOptions('adult-red-dragon');
-    expect(opts.queryKey).toEqual(['monsters', 'detail', 'adult-red-dragon']);
+    const opts = getMonsterQueryOptions('adult-red-dragon', '2014');
+    expect(opts.queryKey).toEqual([
+      'monsters',
+      'detail',
+      'adult-red-dragon',
+      '2014',
+    ]);
   });
 
   it('fetches the monster from the API and returns the typed response', async () => {
     mock.onGet('/v1/monsters/test-monster').reply(200, minimalResponse);
-    const opts = getMonsterQueryOptions('test-monster');
+    const opts = getMonsterQueryOptions('test-monster', '2014');
     if (!opts.queryFn) throw new Error('queryFn must be defined');
     const monster = await opts.queryFn({
       queryKey: opts.queryKey,
@@ -74,5 +79,17 @@ describe('getMonsterQueryOptions', () => {
     expect(monster.slug).toBe('test-monster');
     expect(monster.content.name).toBe('Test Monster');
     expect(monster.content.armorClass[0]?.value).toBe(12);
+  });
+  it('asks the API for the requested edition', async () => {
+    mock.onGet('/v1/monsters/test-monster').reply(200, minimalResponse);
+    const opts = getMonsterQueryOptions('test-monster', '2024');
+    if (!opts.queryFn) throw new Error('queryFn must be defined');
+    await opts.queryFn({
+      queryKey: opts.queryKey,
+      signal: new AbortController().signal,
+      meta: undefined,
+      client: undefined as never,
+    });
+    expect(mock.history.get[0]?.params).toMatchObject({ edition: '2024' });
   });
 });

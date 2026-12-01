@@ -8,6 +8,7 @@ export const longswordItem: Item = {
   id: 'ae5fa840-c1c6-4639-9ae7-cbf31c9c701c',
   slug: 'longsword',
   name: 'Longsword',
+  edition: '2014',
   itemCategory: 'weapon',
   rarity: null,
   content: {

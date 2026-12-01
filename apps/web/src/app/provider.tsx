@@ -1,5 +1,6 @@
 import '@radix-ui/themes/styles.css';
 import '@/styles/typography.css';
+import { useTheme } from '@goodnight-dev/react-hooks';
 import { Theme, ThemePanel } from '@radix-ui/themes';
 import {
   MutationCache,
@@ -21,13 +22,19 @@ import {
 import { AuthProvider } from '@/lib/auth';
 import { captureError } from '@/lib/monitoring';
 import { notify } from '@/lib/notifications';
+import { PrefetchRegistryProvider } from '@/lib/prefetch';
 import { queryConfig } from '@/lib/react-query';
+
+import { navPrefetch } from './prefetch';
 
 interface AppProviderProps {
   readonly children: Readonly<ReactNode>;
 }
 
 export function AppProvider({ children }: Readonly<AppProviderProps>) {
+  // follow the system light/dark setting for now; an account preference
+  // will override it later (#508).
+  const { theme } = useTheme();
   const [queryClient] = useState(() => {
     return new QueryClient({
       defaultOptions: queryConfig,
@@ -65,9 +72,13 @@ export function AppProvider({ children }: Readonly<AppProviderProps>) {
         <HelmetProvider>
           <QueryClientProvider client={queryClient}>
             {import.meta.env.DEV && <ReactQueryDevtools />}
-            <Theme>
+            <Theme appearance={theme ?? 'inherit'}>
               {import.meta.env.DEV && <ThemePanel defaultOpen={false} />}
-              <AuthProvider>{children}</AuthProvider>
+              <AuthProvider>
+                <PrefetchRegistryProvider registry={navPrefetch}>
+                  {children}
+                </PrefetchRegistryProvider>
+              </AuthProvider>
               <AppToaster />
             </Theme>
           </QueryClientProvider>

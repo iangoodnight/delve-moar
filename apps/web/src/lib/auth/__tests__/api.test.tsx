@@ -14,6 +14,7 @@ import {
   useRequestPasswordReset,
   useResetPassword,
   useSignup,
+  useUpdatePreferences,
   useVerifyEmail,
 } from '../api';
 
@@ -24,6 +25,7 @@ const USER: User = {
   username: 'mara',
   email: 'mara@example.com',
   emailVerified: false,
+  preferences: { preferredEdition: null },
   createdAt: '2026-01-01T00:00:00Z',
 };
 
@@ -141,5 +143,59 @@ describe('lib/auth api hooks', () => {
       expect(result.current.isSuccess).toBe(true);
     });
     expect(queryClient.getQueryData(USER_QUERY_KEY)).toBeNull();
+  });
+});
+
+describe('useUpdatePreferences', () => {
+  afterEach(() => {
+    mock.reset();
+  });
+
+  it('switches the cached user right away and keeps the saved result', async () => {
+    mock
+      .onPatch('/v1/account/preferences')
+      .reply(200, { preferredEdition: '2024' });
+    const { queryClient, Wrapper } = createWrapper();
+    queryClient.setQueryData(USER_QUERY_KEY, USER);
+    const { result } = renderHook(() => useUpdatePreferences(), {
+      wrapper: Wrapper,
+    });
+
+    result.current.mutate({ preferredEdition: '2024' });
+
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryData<User>(USER_QUERY_KEY)?.preferences
+          .preferredEdition,
+      ).toBe('2024');
+    });
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+    expect(JSON.parse(mock.history.patch[0]?.data as string)).toEqual({
+      preferredEdition: '2024',
+    });
+    expect(mock.history.patch[0]?.headers?.['Content-Type']).toBe(
+      'application/merge-patch+json',
+    );
+  });
+
+  it('rolls the cached user back when the save fails', async () => {
+    mock.onPatch('/v1/account/preferences').reply(500);
+    const { queryClient, Wrapper } = createWrapper();
+    queryClient.setQueryData(USER_QUERY_KEY, USER);
+    const { result } = renderHook(() => useUpdatePreferences(), {
+      wrapper: Wrapper,
+    });
+
+    result.current.mutate({ preferredEdition: '2024' });
+
+    await waitFor(() => {
+      expect(result.current.isError).toBe(true);
+    });
+    expect(
+      queryClient.getQueryData<User>(USER_QUERY_KEY)?.preferences
+        .preferredEdition,
+    ).toBeNull();
   });
 });

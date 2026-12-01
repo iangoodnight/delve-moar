@@ -3,18 +3,49 @@ version: "3"
 vars:
   API_DIR: apps/api
   CLI_DIR: apps/cli
+  MCP_DIR: apps/mcp
   WEB_DIR: apps/web
+  COMPOSE: docker compose -f infra/docker-compose.yml --env-file .env
 
 tasks:
   # ── Development ────────────────────────────────────────────────────────────
 
   dev:
-    desc: Start all services via Docker Compose
-    cmd: docker compose -f infra/docker-compose.yml --env-file .env up --build
+    desc: Start the full stack (postgres, api, web, mcp) in the foreground
+    cmd: "{{.COMPOSE}} up --build"
 
   dev:api:
-    desc: Start only postgres + API (no web — useful while the UI Dockerfile is absent)
-    cmd: docker compose -f infra/docker-compose.yml --env-file .env up api --build
+    desc: Start only postgres + API (skip the web and MCP dev servers)
+    cmd: "{{.COMPOSE}} up api --build"
+
+  dev:mcp:
+    desc: "Run the MCP server on the host against a running local API (task dev:api), recompiling and restarting on change"
+    dir: "{{.MCP_DIR}}"
+    # dotenv reaches the shell, not templates, so the shell fills defaults.
+    dotenv: ["{{.ROOT_DIR}}/.env"]
+    cmd: >-
+      DELVE_MOAR_API_URL="http://localhost:${API_PORT:-8000}"
+      PORT="${MCP_PORT:-8080}"
+      pnpm dev
+
+  up:
+    desc: Start the full stack in the background and wait until it is up (stop it with task down)
+    cmd: "{{.COMPOSE}} up --build --detach --wait"
+
+  down:
+    desc: "Stop and remove the full stack, keeping the database volume (task down -- --volumes also wipes it)"
+    cmd: "{{.COMPOSE}} down {{.CLI_ARGS}}"
+
+  logs:
+    desc: "Follow logs for the full stack, or for some services: task logs -- api mcp"
+    cmd: "{{.COMPOSE}} logs --follow --tail 100 {{.CLI_ARGS}}"
+
+  bootstrap:
+    desc: Migrate the database and load the SRD inside the api container (needs only Docker; safe to re-run)
+    # the same commands the deploy workflows run against the image
+    cmds:
+      - "{{.COMPOSE}} run --rm api uv run alembic upgrade head"
+      - "{{.COMPOSE}} run --rm api uv run python -m scripts.seed_srd all"
 
   # ── Linting ────────────────────────────────────────────────────────────────
 
@@ -30,20 +61,63 @@ tasks:
     dir: "{{.WEB_DIR}}"
     cmd: pnpm lint
 
+  lint:mcp:
+    desc: Lint the MCP server
+    dir: "{{.MCP_DIR}}"
+    cmd: pnpm lint
+
   lint:cli:
     desc: Lint the Go CLI
     dir: "{{.CLI_DIR}}"
     cmd: golangci-lint run ./...
 
   lint:shell:
-    desc: Lint and format shell scripts
+    desc: Lint shell scripts (shellcheck + shfmt check)
     cmds:
       - shellcheck scripts/*.sh
-      - shfmt --indent 2 --case-indent --binary-next-line --write scripts/*.sh
+      - shfmt --indent 2 --case-indent --binary-next-line --diff scripts/*.sh
+
+  lint:docs:
+    desc: Check Markdown formatting (prettier)
+    cmd: "git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 pnpm exec prettier --check"
 
   lint:
     desc: Lint all services in parallel
-    deps: [lint:api, lint:web, lint:cli, lint:shell]
+    deps: [lint:api, lint:web, lint:mcp, lint:cli, lint:shell, lint:docs]
+
+  # ── Formatting ─────────────────────────────────────────────────────────────
+
+  format:api:
+    desc: Format the Python API (ruff)
+    dir: "{{.API_DIR}}"
+    cmd: uv run ruff format .
+
+  format:web:
+    desc: Format the TypeScript web app (prettier)
+    dir: "{{.WEB_DIR}}"
+    cmd: pnpm format
+
+  format:mcp:
+    desc: Format the MCP server (prettier)
+    dir: "{{.MCP_DIR}}"
+    cmd: pnpm format
+
+  format:cli:
+    desc: Format the Go CLI (gofmt + goimports)
+    dir: "{{.CLI_DIR}}"
+    cmd: golangci-lint fmt ./...
+
+  format:shell:
+    desc: Format shell scripts (shfmt)
+    cmd: shfmt --indent 2 --case-indent --binary-next-line --write scripts/*.sh
+
+  format:docs:
+    desc: Format Markdown (prettier)
+    cmd: "git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 pnpm exec prettier --write"
+
+  format:
+    desc: Format all services in parallel
+    deps: [format:api, format:web, format:mcp, format:cli, format:shell, format:docs]
 
   # ── Testing ────────────────────────────────────────────────────────────────
 
@@ -57,6 +131,11 @@ tasks:
     dir: "{{.WEB_DIR}}"
     cmd: pnpm test
 
+  test:mcp:
+    desc: Run MCP server tests
+    dir: "{{.MCP_DIR}}"
+    cmd: pnpm test
+
   test:cli:
     desc: Run Go CLI tests (with race detector)
     dir: "{{.CLI_DIR}}"
@@ -68,7 +147,7 @@ tasks:
 
   test:
     desc: Run all tests in parallel
-    deps: [test:api, test:web, test:cli, test:shell]
+    deps: [test:api, test:web, test:mcp, test:cli, test:shell]
 
   # ── Building ───────────────────────────────────────────────────────────────
 
@@ -81,6 +160,11 @@ tasks:
     dir: "{{.WEB_DIR}}"
     cmd: pnpm build
 
+  build:mcp:
+    desc: Build the MCP server (tsc)
+    dir: "{{.MCP_DIR}}"
+    cmd: pnpm build
+
   build:cli:
     desc: Build the CLI binary
     dir: "{{.CLI_DIR}}"
@@ -88,7 +172,7 @@ tasks:
 
   build:
     desc: Build all services in parallel
-    deps: [build:api, build:web, build:cli]
+    deps: [build:api, build:web, build:mcp, build:cli]
 
   # ── Code generation ────────────────────────────────────────────────────────
 
@@ -100,11 +184,11 @@ tasks:
 
   db:up:
     desc: Start only the PostgreSQL container
-    cmd: docker compose -f infra/docker-compose.yml --env-file .env up postgres -d
+    cmd: "{{.COMPOSE}} up postgres -d"
 
   db:down:
-    desc: Stop and remove the PostgreSQL container
-    cmd: docker compose -f infra/docker-compose.yml --env-file .env down postgres
+    desc: Stop and remove the PostgreSQL container (task down stops the full stack)
+    cmd: "{{.COMPOSE}} down postgres"
 
   db:migrate:
     desc: Apply all pending Alembic migrations
@@ -133,32 +217,29 @@ tasks:
     cmd: bash scripts/db_backup.sh restore {{.CLI_ARGS}}
 
   seed:srd:monsters:
-    desc: Seed SRD monsters from dnd5eapi.co
+    desc: Load SRD monsters from the vendored snapshot (offline)
     dir: "{{.API_DIR}}"
-    env:
-      PYTHONPATH: "."
-    cmd: uv run python scripts/seed_srd.py monsters
+    cmd: uv run python -m scripts.seed_srd monsters
 
   seed:srd:spells:
-    desc: Seed SRD spells from dnd5eapi.co
+    desc: Load SRD spells from the vendored snapshot (offline)
     dir: "{{.API_DIR}}"
-    env:
-      PYTHONPATH: "."
-    cmd: uv run python scripts/seed_srd.py spells
+    cmd: uv run python -m scripts.seed_srd spells
 
   seed:srd:items:
-    desc: Seed SRD items (equipment + magic items) from dnd5eapi.co
+    desc: Load SRD items (equipment + magic items) from the vendored snapshot (offline)
     dir: "{{.API_DIR}}"
-    env:
-      PYTHONPATH: "."
-    cmd: uv run python scripts/seed_srd.py items
+    cmd: uv run python -m scripts.seed_srd items
 
   seed:srd:
-    desc: Seed all SRD data — monsters, spells, and items
+    desc: Load all SRD data from the vendored snapshot (offline) -- monsters, spells, and items
     dir: "{{.API_DIR}}"
-    env:
-      PYTHONPATH: "."
-    cmd: uv run python scripts/seed_srd.py all
+    cmd: uv run python -m scripts.seed_srd all
+
+  srd:refresh:
+    desc: "Re-fetch the vendored SRD snapshot from dnd5eapi.co (maintainers; review + commit the diff): task srd:refresh [-- monsters spells ...]"
+    dir: "{{.API_DIR}}"
+    cmd: uv run python -m scripts.refresh_srd {{.CLI_ARGS}}
 
   # ── Developer setup ────────────────────────────────────────────────────────
 
@@ -181,6 +262,7 @@ tasks:
       - pre-commit install
       - pre-commit install --hook-type pre-push
       - pre-commit install --hook-type commit-msg
+      - git config commit.template .gitmessage
       - go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.6.0
       - pnpm install
       - cd {{.API_DIR}} && uv sync --group dev
@@ -227,6 +309,22 @@ tasks:
       - flyctl auth docker
       - docker push registry.fly.io/delvemoar-api:{{.SHA}}
       - flyctl deploy --config apps/api/fly.toml --image registry.fly.io/delvemoar-api:{{.SHA}} --ha=false
+
+  fly:deploy:mcp:
+    desc: "Manual MCP deploy: build current HEAD, push, and deploy to Fly.io"
+    vars:
+      SHA:
+        sh: git rev-parse HEAD
+    cmds:
+      # Root build context (-f), since the MCP image is a workspace member.
+      - docker build --platform linux/amd64 -f apps/mcp/Dockerfile -t registry.fly.io/delvemoar-mcp:{{.SHA}} .
+      - flyctl auth docker
+      - docker push registry.fly.io/delvemoar-mcp:{{.SHA}}
+      - flyctl deploy --config apps/mcp/fly.toml --image registry.fly.io/delvemoar-mcp:{{.SHA}} --ha=false
+
+  fly:logs:mcp:
+    desc: Stream live logs from the production MCP server
+    cmd: fly logs -a delvemoar-mcp
 
   fly:migrate:
     desc: Run Alembic upgrade head on the production database via fly ssh

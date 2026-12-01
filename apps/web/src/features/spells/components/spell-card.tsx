@@ -1,10 +1,14 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Link as ReactRouterLink } from 'react-router-dom';
 
+import { EditionBadge } from '@/components/srd';
 import { Card } from '@/components/ui/card';
 import { Column, Row } from '@/components/ui/layout';
 import { Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
-import type { SpellSummary } from '@/features/spells/api';
+import { DEFAULT_EDITION, withDetailEdition } from '@/constants/editions';
+import { prefetchSpell, type SpellSummary } from '@/features/spells/api';
+import { useHoverPrefetch } from '@/hooks/use-hover-prefetch';
 
 import styles from './spell-card.module.css';
 
@@ -13,12 +17,22 @@ interface SpellCardProps {
 }
 
 export function SpellCard({ spell }: Readonly<SpellCardProps>) {
+  const queryClient = useQueryClient();
+  const edition = spell.edition ?? DEFAULT_EDITION;
+  const hover = useHoverPrefetch(() => {
+    prefetchSpell(queryClient, spell.slug, edition);
+  });
+
   return (
     <Card asChild>
       <ReactRouterLink
         className={styles['spell-card']}
         data-spell={spell.slug}
-        to={paths.spellDetail.getHref(spell.slug)}
+        to={withDetailEdition(
+          paths.spellDetail.getHref(spell.slug),
+          spell.edition,
+        )}
+        {...hover}
       >
         <Row gap="3" justify="between">
           <Column gap="1">
@@ -27,9 +41,12 @@ export function SpellCard({ spell }: Readonly<SpellCardProps>) {
             </Text>
             <Text size="2">{spell.school ?? 'Unknown'}</Text>
           </Column>
-          <Text color="gray" size="2">
-            {spell.level}
-          </Text>
+          <Column align="end" gap="1">
+            <Text color="gray" size="2">
+              {spell.level}
+            </Text>
+            <EditionBadge edition={spell.edition} />
+          </Column>
         </Row>
       </ReactRouterLink>
     </Card>

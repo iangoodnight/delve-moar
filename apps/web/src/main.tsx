@@ -4,12 +4,15 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { env } from '@/config/env';
+import { initAnalytics } from '@/lib/analytics';
 import { initMonitoring } from '@/lib/monitoring';
 
 import { App } from './app';
 
-// initialize error tracking before the app renders; no-op until a DSN is set
+// initialize error tracking + analytics before the app renders; each is a
+// no-op until its env var is set
 initMonitoring();
+initAnalytics();
 
 if (env.FONT_SOURCE === 'google') {
   await import('@/styles/fonts.google.css');
@@ -36,5 +39,5 @@ if (import.meta.env.DEV) {
   const { default: axe } = await import('@axe-core/react');
   const { default: React } = await import('react');
   const { default: ReactDOM } = await import('react-dom');
-  await axe(React, ReactDOM, 1000);
+  await axe(React, ReactDOM, 1_000);
 }

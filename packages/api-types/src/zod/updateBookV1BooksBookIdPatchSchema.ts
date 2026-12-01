@@ -13,6 +13,11 @@ export const updateBookV1BooksBookIdPatchPathParamsSchema = z.object({
     "book_id": z.uuid()
     })
 
+export const updateBookV1BooksBookIdPatchHeaderParamsSchema = z.object({
+    "If-Match": z.string().describe("Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.").nullish(),
+"If-None-Match": z.string().describe("Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.").nullish()
+    }).optional()
+
 /**
  * @description Successful Response
  */
@@ -29,10 +34,20 @@ export const updateBookV1BooksBookIdPatch403Schema = z.lazy(() => errorResponseS
 export const updateBookV1BooksBookIdPatch404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
 
 /**
+ * @description An If-Match or If-None-Match condition was false
+ */
+export const updateBookV1BooksBookIdPatch412Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+
+/**
+ * @description Content is not application/merge-patch+json
+ */
+export const updateBookV1BooksBookIdPatch415Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+
+/**
  * @description Validation Error
  */
 export const updateBookV1BooksBookIdPatch422Schema = z.lazy(() => HTTPValidationErrorSchema)
 
-export const updateBookV1BooksBookIdPatchMutationRequestSchema = z.lazy(() => bookUpdateSchema).describe("Payload to update a book. Only the provided fields are changed.")
+export const updateBookV1BooksBookIdPatchMutationRequestSchema = z.lazy(() => bookUpdateSchema).describe("A JSON Merge Patch for a book (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nMembers a book does not have are ignored.")
 
 export const updateBookV1BooksBookIdPatchMutationResponseSchema = z.lazy(() => updateBookV1BooksBookIdPatch200Schema)

@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import 'vitest-axe/extend-expect';
+import { QueryClient } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { expect } from 'vitest';
 import * as axeMatchers from 'vitest-axe/matchers';
@@ -69,8 +70,11 @@ function stubMatchMedia(query: string): MediaQueryList {
     onchange: null,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
+    // legacy MQL listener API: deprecated, but the MediaQueryList type still requires it
+    /* eslint-disable @typescript-eslint/no-deprecated */
     addListener: () => undefined,
     removeListener: () => undefined,
+    /* eslint-enable @typescript-eslint/no-deprecated */
     dispatchEvent: () => false,
   };
 }
@@ -101,4 +105,9 @@ Object.defineProperty(Element.prototype, 'scrollIntoView', {
 
 export function renderWithProvider(ui: React.ReactElement) {
   return render(ui, { wrapper: AppProvider });
+}
+
+// retry-free client for tests that need one in context without AppProvider
+export function createTestQueryClient(): QueryClient {
+  return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }

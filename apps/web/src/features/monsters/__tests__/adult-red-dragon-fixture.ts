@@ -7,6 +7,7 @@ export const adultRedDragonMonster: Monster = {
   id: '7c2ed6d9-fad8-45d1-b39c-840992fb36c3',
   slug: 'adult-red-dragon',
   name: 'Adult Red Dragon',
+  edition: '2014',
   monsterType: 'dragon',
   challengeRating: '17',
   content: {
@@ -66,7 +67,7 @@ export const adultRedDragonMonster: Monster = {
     },
     languages: 'Common, Draconic',
     challengeRating: 17,
-    xp: 18000,
+    xp: 18_000,
     proficiencyBonus: 6,
     actions: [
       { name: 'Bite', desc: 'Melee Weapon Attack: +14 to hit.' },

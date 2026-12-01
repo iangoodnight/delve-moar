@@ -17,6 +17,7 @@ import (
 // ---------------------------------------------------------------------------
 
 var monsterListOpts struct {
+	edition     string
 	monsterType string
 	crMin       float64
 	crMax       float64
@@ -27,6 +28,7 @@ var monsterListOpts struct {
 }
 
 var monsterGetOpts struct {
+	edition   string
 	namespace string
 }
 
@@ -61,7 +63,10 @@ func init() {
 	monsterListCmd.Flags().IntVar(&monsterListOpts.limit, "limit", 20, "Maximum number of results to return")
 	monsterListCmd.Flags().IntVar(&monsterListOpts.offset, "offset", 0, "Number of results to skip")
 
-	monsterGetCmd.Flags().StringVar(&monsterGetOpts.namespace, "namespace", "", "Source namespace (default: srd-5.1)")
+	monsterListCmd.Flags().StringVar(&monsterListOpts.edition, "edition", "", editionFlagHelp)
+
+	monsterGetCmd.Flags().StringVar(&monsterGetOpts.edition, "edition", "", editionFlagHelp)
+	monsterGetCmd.Flags().StringVar(&monsterGetOpts.namespace, "namespace", "", namespaceFlagHelp)
 
 	monsterCmd.AddCommand(monsterListCmd, monsterGetCmd)
 	rootCmd.AddCommand(monsterCmd)
@@ -80,6 +85,13 @@ func runMonsterList(cmd *cobra.Command, _ []string) error {
 	params := &apiclient.ListMonstersV1MonstersGetParams{
 		Limit:  ptrInt(monsterListOpts.limit),
 		Offset: ptrInt(monsterListOpts.offset),
+	}
+	if monsterListOpts.edition != "" {
+		e := apiclient.ListMonstersV1MonstersGetParamsEdition(monsterListOpts.edition)
+		if !e.Valid() {
+			return errInvalidEdition(monsterListOpts.edition)
+		}
+		params.Edition = &e
 	}
 	if cmd.Flags().Changed("type") {
 		params.Type = ptrStr(monsterListOpts.monsterType)
@@ -161,6 +173,13 @@ func runMonsterGet(_ *cobra.Command, args []string) error {
 
 	slug := args[0]
 	params := &apiclient.GetMonsterV1MonstersSlugGetParams{}
+	if monsterGetOpts.edition != "" {
+		e := apiclient.GetMonsterV1MonstersSlugGetParamsEdition(monsterGetOpts.edition)
+		if !e.Valid() {
+			return errInvalidEdition(monsterGetOpts.edition)
+		}
+		params.Edition = &e
+	}
 	if monsterGetOpts.namespace != "" {
 		params.Namespace = ptrStr(monsterGetOpts.namespace)
 	}
@@ -172,6 +191,9 @@ func runMonsterGet(_ *cobra.Command, args []string) error {
 	if resp.JSON404 != nil {
 		fmt.Fprintf(os.Stderr, "error: %s\n", resp.JSON404.UserMessage)
 		os.Exit(1)
+	}
+	if resp.JSON422 != nil {
+		return fmt.Errorf("validation error: %s", resp.JSON422.UserMessage)
 	}
 	if resp.JSON200 == nil {
 		return fmt.Errorf("unexpected status %s", resp.Status())
@@ -186,6 +208,7 @@ func runMonsterGet(_ *cobra.Command, args []string) error {
 	w := newTabW(os.Stdout)
 	w.printf("%s\n", m.Name)
 	w.printf("Slug:\t%s\n", m.Slug)
+	w.printf("Edition:\t%s\n", editionLabel(m.Edition))
 	w.printf("Type:\t%s\n", typ)
 	w.printf("CR:\t%s\n", m.ChallengeRating)
 	if err := w.flush(); err != nil {

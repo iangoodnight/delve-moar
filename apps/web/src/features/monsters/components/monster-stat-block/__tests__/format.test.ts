@@ -36,8 +36,8 @@ describe('formatXp', () => {
   it('groups thousands with commas (en-US)', () => {
     expect(formatXp(0)).toBe('0');
     expect(formatXp(450)).toBe('450');
-    expect(formatXp(18000)).toBe('18,000');
-    expect(formatXp(155000)).toBe('155,000');
+    expect(formatXp(18_000)).toBe('18,000');
+    expect(formatXp(155_000)).toBe('155,000');
   });
 });
 
@@ -56,9 +56,22 @@ describe('formatArmorClass', () => {
     expect(
       formatArmorClass([
         { type: 'natural', value: 17 },
-        { type: 'with shield', value: 19, condition: 'wielding shield' },
+        { type: 'armor', value: 19 },
       ]),
-    ).toBe('17 (natural), 19 (with shield, wielding shield)');
+    ).toBe('17 (natural), 19 (armor)');
+  });
+
+  it('phrases a condition entry as "while <condition>"', () => {
+    expect(
+      formatArmorClass([
+        { type: 'natural', value: 14 },
+        {
+          type: 'condition',
+          value: 11,
+          condition: { index: 'prone', name: 'Prone' },
+        },
+      ]),
+    ).toBe('14 (natural), 11 (while prone)');
   });
 });
 

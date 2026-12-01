@@ -124,6 +124,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/account/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the current account's preferences
+         * @description Return the account's preferences.
+         *
+         *     The response advertises the patch format PATCH accepts in
+         *     ``Accept-Patch``.
+         */
+        get: operations["get_preferences_v1_account_preferences_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update the current account's preferences
+         * @description Apply a JSON Merge Patch (RFC 7396) and return the updated preferences.
+         *
+         *     Send only the preferences to change: members left out stay as they are,
+         *     and null clears one. The preferred edition is the one clients show by
+         *     default; it does not change what the API serves to a request that names
+         *     no edition. Send the preferences' `ETag` in `If-Match` to update only
+         *     the version you loaded; the response carries the new one.
+         */
+        patch: operations["update_preferences_v1_account_preferences_patch"];
+        trace?: never;
+    };
     "/v1/auth/signup": {
         parameters: {
             query?: never;
@@ -136,6 +169,8 @@ export interface paths {
         /**
          * Create an account
          * @description Create an account, start a session, and email a verification link.
+         *
+         *     `Location` points at `/v1/auth/me`, where the new account reads back.
          */
         post: operations["signup_v1_auth_signup_post"];
         delete?: never;
@@ -269,8 +304,11 @@ export interface paths {
          * Resend the verification email
          * @description Send a fresh verification email to the signed-in user.
          *
-         *     A no-op (still 204) when already verified. Takes no email input, so
-         *     it cannot be used to probe account existence.
+         *     Answers 204 today. A resend that queues an email will answer 202 with
+         *     a message, like password-reset, once the deprecation window has
+         *     passed, so accept both. Already verified stays 204, since nothing is
+         *     sent. Takes no email input, so it cannot be used to probe account
+         *     existence.
          */
         post: operations["resend_verification_v1_auth_resend_verification_post"];
         delete?: never;
@@ -344,6 +382,8 @@ export interface paths {
         /**
          * Create a book
          * @description Create a new, empty book owned by the current user.
+         *
+         *     The new book's path is in `Location`.
          */
         post: operations["create_book_v1_books_post"];
         delete?: never;
@@ -371,14 +411,21 @@ export interface paths {
          * @description Delete a book and its content memberships (owner-only).
          *
          *     The owned content itself is untouched; only the collection and its
-         *     join rows are removed.
+         *     join rows are removed. Send the book's `ETag` in `If-Match` to delete
+         *     only the version you loaded.
          */
         delete: operations["delete_book_v1_books__book_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update a book
-         * @description Update a book's name and/or description (owner-only).
+         * @description Update a book's name and/or description with a JSON Merge Patch.
+         *
+         *     Owner-only. Send `application/merge-patch+json`: a member left out is
+         *     unchanged, `description: null` clears it, and `name: null` is a 422.
+         *     Sending `application/json` still works but is deprecated. Send the
+         *     book's `ETag` in `If-Match` to update only the version you loaded; the
+         *     response carries the new one.
          */
         patch: operations["update_book_v1_books__book_id__patch"];
         trace?: never;
@@ -410,10 +457,20 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Check whether a monster is in a book
+         * @description 204 if the monster is in a book you can read, else 404.
+         *
+         *     A link has no content of its own, so a found link answers 204.
+         */
+        get: operations["get_book_monster_v1_books__book_id__monsters__monster_id__get"];
         /**
          * Add a monster to a book
          * @description Add a monster to a book the user owns (idempotent).
+         *
+         *     Answers 204 today whether or not the monster was already in the book.
+         *     A create will answer 201 with `Location` once the deprecation window
+         *     has passed, so accept both.
          */
         put: operations["add_book_monster_v1_books__book_id__monsters__monster_id__put"];
         post?: never;
@@ -454,10 +511,20 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Check whether a spell is in a book
+         * @description 204 if the spell is in a book you can read, else 404.
+         *
+         *     A link has no content of its own, so a found link answers 204.
+         */
+        get: operations["get_book_spell_v1_books__book_id__spells__spell_id__get"];
         /**
          * Add a spell to a book
          * @description Add a spell to a book the user owns (idempotent).
+         *
+         *     Answers 204 today whether or not the spell was already in the book.
+         *     A create will answer 201 with `Location` once the deprecation window
+         *     has passed, so accept both.
          */
         put: operations["add_book_spell_v1_books__book_id__spells__spell_id__put"];
         post?: never;
@@ -498,10 +565,20 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Check whether a item is in a book
+         * @description 204 if the item is in a book you can read, else 404.
+         *
+         *     A link has no content of its own, so a found link answers 204.
+         */
+        get: operations["get_book_item_v1_books__book_id__items__item_id__get"];
         /**
          * Add an item to a book
          * @description Add an item to a book the user owns (idempotent).
+         *
+         *     Answers 204 today whether or not the item was already in the book.
+         *     A create will answer 201 with `Location` once the deprecation window
+         *     has passed, so accept both.
          */
         put: operations["add_book_item_v1_books__book_id__items__item_id__put"];
         post?: never;
@@ -510,6 +587,275 @@ export interface paths {
          * @description Remove an item from a book the user owns (idempotent).
          */
         delete: operations["remove_book_item_v1_books__book_id__items__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List campaigns
+         * @description List the campaigns the user owns or is a member of.
+         */
+        get: operations["list_campaigns_v1_campaigns_get"];
+        put?: never;
+        /**
+         * Create a campaign
+         * @description Create a new campaign owned by the current user.
+         *
+         *     The new campaign's path is in `Location`.
+         */
+        post: operations["create_campaign_v1_campaigns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/campaigns/{campaign_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a campaign
+         * @description Get a campaign the user owns or is a member of, with its counts.
+         */
+        get: operations["get_campaign_v1_campaigns__campaign_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a campaign
+         * @description Delete a campaign (owner-only).
+         *
+         *     Its membership and enabled-book links cascade; the books themselves and
+         *     their owned content are untouched. Send the campaign's `ETag` in
+         *     `If-Match` to delete only the version you loaded.
+         */
+        delete: operations["delete_campaign_v1_campaigns__campaign_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a campaign
+         * @description Update a campaign's name and/or description with a JSON Merge Patch.
+         *
+         *     Owner-only. Send `application/merge-patch+json`: a member left out is
+         *     unchanged, `description: null` clears it, and `name: null` or a member
+         *     the campaign does not have is a 422. Send the campaign's `ETag` in
+         *     `If-Match` to update only the version you loaded; the response carries
+         *     the new one.
+         */
+        patch: operations["update_campaign_v1_campaigns__campaign_id__patch"];
+        trace?: never;
+    };
+    "/v1/campaigns/{campaign_id}/books": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List a campaign's enabled books
+         * @description List the books enabled on a campaign the user can read.
+         */
+        get: operations["list_campaign_books_v1_campaigns__campaign_id__books_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/campaigns/{campaign_id}/books/{book_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check whether a book is enabled on a campaign
+         * @description 204 if the book is enabled on a campaign you can read, else 404.
+         *
+         *     A link has no content of its own, so a found link answers 204.
+         */
+        get: operations["get_campaign_book_v1_campaigns__campaign_id__books__book_id__get"];
+        /**
+         * Enable a book on a campaign
+         * @description Enable a book you own on a campaign you own (idempotent).
+         *
+         *     201 when this enables the book, 204 when it was already enabled.
+         *
+         *     Sharing flows owner-to-members, so you may only enable books you own: a
+         *     book merely shared *to* you through another campaign is not re-shareable.
+         *     ``get_writable_book`` enforces owner-only (404 if you can't read it, 403
+         *     if you can read but do not own it).
+         */
+        put: operations["enable_book_v1_campaigns__campaign_id__books__book_id__put"];
+        post?: never;
+        /**
+         * Disable a book on a campaign
+         * @description Disable a book on a campaign you own (idempotent).
+         */
+        delete: operations["disable_book_v1_campaigns__campaign_id__books__book_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/campaigns/{campaign_id}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List a campaign's pending invites
+         * @description List a campaign's pending, unexpired invites (owner-only).
+         */
+        get: operations["list_invites_v1_campaigns__campaign_id__invites_get"];
+        put?: never;
+        /**
+         * Invite a user to a campaign
+         * @description Invite a user to a campaign by their public handle (owner-only).
+         *
+         *     Invites go by handle, never email, so this never reveals which private
+         *     addresses are registered. An unknown handle is 404; inviting yourself, an
+         *     existing member, or an already-invited handle is rejected. The invite
+         *     grants nothing until the invitee accepts it. Its path, readable by the
+         *     owner and the invitee, is in `Location`.
+         */
+        post: operations["invite_member_v1_campaigns__campaign_id__invites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/campaigns/{campaign_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List a campaign's members
+         * @description List the members of a campaign you can read (owner or member).
+         *
+         *     The roster carries public handles only. The owner is not a membership
+         *     row, so they are not listed here.
+         */
+        get: operations["list_members_v1_campaigns__campaign_id__members_get"];
+        put?: never;
+        /**
+         * Join a campaign with an invite
+         * @description Accept an invite addressed to you, becoming a member of the campaign.
+         *
+         *     Creates the membership (granting read access to the campaign's enabled
+         *     books) and consumes the invite, atomically. The new membership's path is
+         *     in `Location`. An invite that is unknown, expired, addressed to someone
+         *     else, or for another campaign is a 404, so this never confirms that a
+         *     campaign or an invite exists.
+         */
+        post: operations["join_campaign_v1_campaigns__campaign_id__members_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/campaigns/{campaign_id}/members/{handle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a campaign member
+         * @description Get one member of a campaign you can read (owner or member).
+         *
+         *     A handle that is not a member, or a campaign you cannot read, is a 404.
+         */
+        get: operations["get_member_v1_campaigns__campaign_id__members__handle__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Remove a member, or leave a campaign
+         * @description Remove a member from a campaign, or leave one (idempotent).
+         *
+         *     Members are addressed by their public handle. The owner may remove any
+         *     member; a member may remove only themselves. Removing a member revokes the
+         *     read access their membership granted. Removing a non-member (or an unknown
+         *     handle) is a no-op.
+         */
+        delete: operations["remove_member_v1_campaigns__campaign_id__members__handle__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/campaign-invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my pending invites
+         * @description List the current user's pending, unexpired campaign invites.
+         *
+         *     Each carries the campaign name and its owner's public handle, so the
+         *     invitee knows who invited them and to what; no data about other members
+         *     is exposed.
+         */
+        get: operations["list_my_invites_v1_campaign_invites_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/campaign-invites/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an invite
+         * @description Get a pending invite, as its invitee or its campaign's owner.
+         *
+         *     The same view the owner gets when creating the invite. Anyone else, or
+         *     an expired or unknown invite, is a 404.
+         */
+        get: operations["get_invite_v1_campaign_invites__invite_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Decline or revoke an invite
+         * @description Delete a pending invite: the invitee declines it, the owner revokes it.
+         *
+         *     Anyone else, or an unknown or expired invite, is a 404, so deleting
+         *     never confirms another user's invite exists.
+         */
+        delete: operations["delete_invite_v1_campaign_invites__invite_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -524,7 +870,7 @@ export interface paths {
         };
         /**
          * List items
-         * @description List items with optional category, rarity, and book filters.
+         * @description List one SRD edition's items, with category, rarity, and book filters.
          */
         get: operations["list_items_v1_items_get"];
         put?: never;
@@ -544,7 +890,7 @@ export interface paths {
         };
         /**
          * Get item details
-         * @description Get a single item by slug within a source namespace.
+         * @description Get a single item by slug, from an SRD edition or homebrew.
          */
         get: operations["get_item_v1_items__slug__get"];
         put?: never;
@@ -564,7 +910,7 @@ export interface paths {
         };
         /**
          * List monsters
-         * @description List monsters with optional type, challenge-rating, and book filters.
+         * @description List one SRD edition's monsters, with type, CR, and book filters.
          */
         get: operations["list_monsters_v1_monsters_get"];
         put?: never;
@@ -584,7 +930,7 @@ export interface paths {
         };
         /**
          * Get monster
-         * @description Get a single monster by slug within a source namespace.
+         * @description Get a single monster by slug, from an SRD edition or homebrew.
          */
         get: operations["get_monster_v1_monsters__slug__get"];
         put?: never;
@@ -604,7 +950,7 @@ export interface paths {
         };
         /**
          * List spells
-         * @description List spells with optional school, level-range, and book filters.
+         * @description List one SRD edition's spells, with school, level, and book filters.
          */
         get: operations["list_spells_v1_spells_get"];
         put?: never;
@@ -624,7 +970,7 @@ export interface paths {
         };
         /**
          * Get spell
-         * @description Get a single spell by slug within a source namespace.
+         * @description Get a single spell by slug, from an SRD edition or homebrew.
          */
         get: operations["get_spell_v1_spells__slug__get"];
         put?: never;
@@ -741,6 +1087,34 @@ export interface components {
             itemIds: string[];
         };
         /**
+         * AccountPreferences
+         * @description The account's preferences. Owner-only.
+         */
+        AccountPreferences: {
+            /**
+             * Preferrededition
+             * @description The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
+             * @enum {string|null}
+             */
+            preferredEdition: "2014" | "2024" | null;
+        };
+        /**
+         * AccountPreferencesPatch
+         * @description A JSON Merge Patch (RFC 7396) for the account's preferences.
+         *
+         *     Members left out stay unchanged and a member set to null is cleared to
+         *     its default. Unknown members are rejected rather than ignored, so a
+         *     typo cannot silently do nothing.
+         */
+        AccountPreferencesPatch: {
+            /**
+             * Preferrededition
+             * @description The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
+             * @enum {string|null}
+             */
+            preferredEdition?: "2014" | "2024" | null;
+        };
+        /**
          * ActionEntry
          * @description An action-shaped entry (actions, special_abilities, reactions, etc.).
          *
@@ -778,8 +1152,7 @@ export interface components {
             type: string;
             /** Value */
             value: number;
-            /** Condition */
-            condition?: string | null;
+            condition?: components["schemas"]["SrdReference"];
         } & {
             [key: string]: unknown;
         };
@@ -958,17 +1331,225 @@ export interface components {
         };
         /**
          * BookUpdate
-         * @description Payload to update a book. Only the provided fields are changed.
+         * @description A JSON Merge Patch for a book (RFC 7396).
+         *
+         *     A member left out is unchanged. `description: null` clears the
+         *     description. `name` cannot be removed, so `name: null` is a 422.
+         *     Members a book does not have are ignored.
          */
         BookUpdate: {
             /**
              * Name
-             * @description New display name for the book.
+             * @description New display name for the book. Cannot be null.
              */
-            name?: string | null;
+            name?: string;
             /**
              * Description
-             * @description New description for the book.
+             * @description New description for the book, or null to clear it.
+             */
+            description?: string | null;
+        };
+        /**
+         * CampaignCreate
+         * @description Payload to create a campaign.
+         */
+        CampaignCreate: {
+            /**
+             * Name
+             * @description Display name for the campaign.
+             */
+            name: string;
+            /**
+             * Description
+             * @description Optional longer description of the campaign.
+             */
+            description?: string | null;
+        };
+        /**
+         * CampaignDetail
+         * @description A single campaign with its member and enabled-book counts.
+         */
+        CampaignDetail: {
+            /**
+             * Id
+             * Format: uuid
+             * @description Unique identifier for the campaign.
+             */
+            id: string;
+            /**
+             * Name
+             * @description Display name of the campaign.
+             */
+            name: string;
+            /**
+             * Description
+             * @description Longer description, if any.
+             */
+            description: string | null;
+            /** @description Public author projection of the campaign's owner. */
+            owner: components["schemas"]["Author"];
+            /**
+             * Role
+             * @description The viewer's relationship to this campaign.
+             * @enum {string}
+             */
+            role: "owner" | "member";
+            /**
+             * Createdat
+             * Format: date-time
+             * @description When the campaign was created.
+             */
+            createdAt: string;
+            /**
+             * Updatedat
+             * Format: date-time
+             * @description When the campaign was last updated.
+             */
+            updatedAt: string;
+            /**
+             * Membercount
+             * @description Number of members, excluding the owner.
+             */
+            memberCount: number;
+            /**
+             * Bookcount
+             * @description Number of books enabled on the campaign.
+             */
+            bookCount: number;
+        };
+        /**
+         * CampaignInviteCreate
+         * @description Payload to invite a user to a campaign by their public handle.
+         *
+         *     Invites go by handle, never email: the username is the public identity
+         *     (#185), so this never discloses which private email addresses exist.
+         */
+        CampaignInviteCreate: {
+            /**
+             * Handle
+             * @description Public handle. Lowercase letters, digits, hyphen, and underscore only; 3-30 characters.
+             */
+            handle: string;
+        };
+        /**
+         * CampaignInviteSummary
+         * @description A pending invite, as the campaign owner sees it.
+         *
+         *     Carries the invitee's public handle only -- never their email or id.
+         */
+        CampaignInviteSummary: {
+            /**
+             * Id
+             * Format: uuid
+             * @description Unique identifier for the invite.
+             */
+            id: string;
+            /**
+             * Campaignid
+             * Format: uuid
+             * @description The campaign the invite is for.
+             */
+            campaignId: string;
+            /** @description Public author projection of the invited user. */
+            invitee: components["schemas"]["Author"];
+            /**
+             * Expiresat
+             * Format: date-time
+             * @description When the invite lapses if not accepted.
+             */
+            expiresAt: string;
+            /**
+             * Createdat
+             * Format: date-time
+             * @description When the invite was created.
+             */
+            createdAt: string;
+        };
+        /**
+         * CampaignMemberCreate
+         * @description Payload to join a campaign: the pending invite addressed to you.
+         */
+        CampaignMemberCreate: {
+            /**
+             * Inviteid
+             * Format: uuid
+             * @description The invite to accept.
+             */
+            inviteId: string;
+        };
+        /**
+         * CampaignMemberSummary
+         * @description A member of a campaign, as shown in the roster.
+         */
+        CampaignMemberSummary: {
+            /** @description Public author projection of the member. */
+            user: components["schemas"]["Author"];
+            /**
+             * Joinedat
+             * Format: date-time
+             * @description When the member joined (accepted their invite).
+             */
+            joinedAt: string;
+        };
+        /**
+         * CampaignSummary
+         * @description A campaign as shown in list views.
+         */
+        CampaignSummary: {
+            /**
+             * Id
+             * Format: uuid
+             * @description Unique identifier for the campaign.
+             */
+            id: string;
+            /**
+             * Name
+             * @description Display name of the campaign.
+             */
+            name: string;
+            /**
+             * Description
+             * @description Longer description, if any.
+             */
+            description: string | null;
+            /** @description Public author projection of the campaign's owner. */
+            owner: components["schemas"]["Author"];
+            /**
+             * Role
+             * @description The viewer's relationship to this campaign.
+             * @enum {string}
+             */
+            role: "owner" | "member";
+            /**
+             * Createdat
+             * Format: date-time
+             * @description When the campaign was created.
+             */
+            createdAt: string;
+            /**
+             * Updatedat
+             * Format: date-time
+             * @description When the campaign was last updated.
+             */
+            updatedAt: string;
+        };
+        /**
+         * CampaignUpdate
+         * @description A JSON Merge Patch for a campaign (RFC 7396).
+         *
+         *     A member left out is unchanged. `description: null` clears the
+         *     description. `name` cannot be removed, so `name: null` is a 422.
+         *     A member a campaign does not have is a 422.
+         */
+        CampaignUpdate: {
+            /**
+             * Name
+             * @description New display name for the campaign. Cannot be null.
+             */
+            name?: string;
+            /**
+             * Description
+             * @description New description for the campaign, or null to clear it.
              */
             description?: string | null;
         };
@@ -1129,6 +1710,12 @@ export interface components {
              */
             name: string;
             /**
+             * Edition
+             * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+             * @enum {string|null}
+             */
+            edition: "2014" | "2024" | null;
+            /**
              * Itemcategory
              * @description Category (e.g. 'weapon', 'potion'), if available.
              */
@@ -1169,6 +1756,12 @@ export interface components {
              * @description The item's name.
              */
             name: string;
+            /**
+             * Edition
+             * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+             * @enum {string|null}
+             */
+            edition: "2014" | "2024" | null;
             /**
              * Itemcategory
              * @description Category (e.g. 'weapon', 'potion'), if available.
@@ -1263,6 +1856,12 @@ export interface components {
              */
             name: string;
             /**
+             * Edition
+             * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+             * @enum {string|null}
+             */
+            edition: "2014" | "2024" | null;
+            /**
              * Monstertype
              * @description Type or category (e.g. 'dragon').
              */
@@ -1304,6 +1903,12 @@ export interface components {
              */
             name: string;
             /**
+             * Edition
+             * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+             * @enum {string|null}
+             */
+            edition: "2014" | "2024" | null;
+            /**
              * Monstertype
              * @description Type or category (e.g. 'dragon').
              */
@@ -1319,6 +1924,46 @@ export interface components {
              */
             bookMemberships?: components["schemas"]["BookMembership"][] | null;
         };
+        /**
+         * MyCampaignInvite
+         * @description A pending invite addressed to the current user.
+         *
+         *     Shows the campaign and its owner's public handle so the invitee knows who
+         *     invited them and to what; no data about other members is exposed.
+         */
+        MyCampaignInvite: {
+            /**
+             * Id
+             * Format: uuid
+             * @description Unique identifier for the invite.
+             */
+            id: string;
+            /**
+             * Campaignid
+             * Format: uuid
+             * @description The campaign the invite is for.
+             */
+            campaignId: string;
+            /**
+             * Campaignname
+             * @description Name of the campaign.
+             */
+            campaignName: string;
+            /** @description Public author projection of the campaign's owner. */
+            owner: components["schemas"]["Author"];
+            /**
+             * Expiresat
+             * Format: date-time
+             * @description When the invite lapses if not accepted.
+             */
+            expiresAt: string;
+            /**
+             * Createdat
+             * Format: date-time
+             * @description When the invite was created.
+             */
+            createdAt: string;
+        };
         /** PaginatedResultset[BookSummary] */
         PaginatedResultset_BookSummary_: {
             /** @description Pagination metadata and links. */
@@ -1328,6 +1973,16 @@ export interface components {
              * @description The records on this page.
              */
             data: components["schemas"]["BookSummary"][];
+        };
+        /** PaginatedResultset[CampaignSummary] */
+        PaginatedResultset_CampaignSummary_: {
+            /** @description Pagination metadata and links. */
+            metadata: components["schemas"]["MetadataEnvelope"];
+            /**
+             * Data
+             * @description The records on this page.
+             */
+            data: components["schemas"]["CampaignSummary"][];
         };
         /** PaginatedResultset[ItemSummary] */
         PaginatedResultset_ItemSummary_: {
@@ -1516,6 +2171,12 @@ export interface components {
              */
             name: string;
             /**
+             * Edition
+             * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+             * @enum {string|null}
+             */
+            edition: "2014" | "2024" | null;
+            /**
              * Level
              * @description Level as a display string (e.g. 'Cantrip', '1st').
              */
@@ -1557,6 +2218,12 @@ export interface components {
              */
             name: string;
             /**
+             * Edition
+             * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
+             * @enum {string|null}
+             */
+            edition: "2014" | "2024" | null;
+            /**
              * Level
              * @description Level as a display string (e.g. 'Cantrip', '1st').
              */
@@ -1593,6 +2260,7 @@ export interface components {
             /** Properties */
             properties?: components["schemas"]["SrdReference"][] | null;
             range?: components["schemas"]["Range"];
+            mastery?: components["schemas"]["SrdReference"];
             /** Armorcategory */
             armorCategory?: string | null;
             armorClass?: components["schemas"]["ArmorClass"];
@@ -1666,6 +2334,8 @@ export interface components {
             reactions?: components["schemas"]["ActionEntry"][] | null;
             /** Legendaryactions */
             legendaryActions?: components["schemas"]["ActionEntry"][] | null;
+            /** Bonusactions */
+            bonusActions?: components["schemas"]["ActionEntry"][] | null;
         } & {
             [key: string]: unknown;
         };
@@ -1753,6 +2423,8 @@ export interface components {
              * @description Whether the email has been verified.
              */
             emailVerified: boolean;
+            /** @description The account's preferences. Owner-only, like ``email``. */
+            preferences: components["schemas"]["AccountPreferences"];
             /**
              * Createdat
              * Format: date-time
@@ -1834,6 +2506,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -1865,6 +2539,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -1914,6 +2590,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -1965,6 +2643,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2009,6 +2689,119 @@ export interface operations {
             };
         };
     };
+    get_preferences_v1_account_preferences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountPreferences"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_preferences_v1_account_preferences_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
+                "If-Match"?: string | null;
+                /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
+                "If-None-Match"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/merge-patch+json": components["schemas"]["AccountPreferencesPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description The updated representation's entity tag, the same one a GET now returns. */
+                    ETag?: string;
+                    /** @description The target's own path: the body is its updated representation. */
+                    "Content-Location"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountPreferences"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description CSRF token invalid */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An If-Match or If-None-Match condition was false */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Content is not application/merge-patch+json */
+            415: {
+                headers: {
+                    /** @description The patch media type this route takes. */
+                    "Accept-Patch"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     signup_v1_auth_signup_post: {
         parameters: {
             query?: never;
@@ -2025,6 +2818,10 @@ export interface operations {
             /** @description Successful Response */
             201: {
                 headers: {
+                    /** @description Path of the resource this request created. */
+                    Location?: string;
+                    /** @description The same path: the body is that resource's representation. */
+                    "Content-Location"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2085,6 +2882,8 @@ export interface operations {
             /** @description Invalid credentials */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2162,6 +2961,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2268,7 +3069,16 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description The email is queued. Not sent yet: a resend answers 204 until the deprecation window ends, then 202. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Already verified, so nothing was sent. Until the deprecation window ends, a queued resend answers 204 too (deprecated). */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2278,6 +3088,8 @@ export interface operations {
             /** @description Not authenticated */
             401: {
                 headers: {
+                    /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2440,6 +3252,10 @@ export interface operations {
             /** @description Successful Response */
             201: {
                 headers: {
+                    /** @description Path of the resource this request created. */
+                    Location?: string;
+                    /** @description The same path: the body is that resource's representation. */
+                    "Content-Location"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2500,7 +3316,12 @@ export interface operations {
     delete_book_v1_books__book_id__delete: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
+                "If-Match"?: string | null;
+                /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
+                "If-None-Match"?: string | null;
+            };
             path: {
                 book_id: string;
             };
@@ -2533,6 +3354,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description An If-Match or If-None-Match condition was false */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2547,7 +3377,12 @@ export interface operations {
     update_book_v1_books__book_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
+                "If-Match"?: string | null;
+                /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
+                "If-None-Match"?: string | null;
+            };
             path: {
                 book_id: string;
             };
@@ -2555,6 +3390,7 @@ export interface operations {
         };
         requestBody: {
             content: {
+                "application/merge-patch+json": components["schemas"]["BookUpdate"];
                 "application/json": components["schemas"]["BookUpdate"];
             };
         };
@@ -2562,6 +3398,10 @@ export interface operations {
             /** @description Successful Response */
             200: {
                 headers: {
+                    /** @description The updated representation's entity tag, the same one a GET now returns. */
+                    ETag?: string;
+                    /** @description The target's own path: the body is its updated representation. */
+                    "Content-Location"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2580,6 +3420,26 @@ export interface operations {
             /** @description Book not found */
             404: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An If-Match or If-None-Match condition was false */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Content is not application/merge-patch+json */
+            415: {
+                headers: {
+                    /** @description The patch media type this route takes. */
+                    "Accept-Patch"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2644,7 +3504,7 @@ export interface operations {
             };
         };
     };
-    add_book_monster_v1_books__book_id__monsters__monster_id__put: {
+    get_book_monster_v1_books__book_id__monsters__monster_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -2657,6 +3517,54 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Book or content not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_book_monster_v1_books__book_id__monsters__monster_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+                monster_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link was created. Not sent yet: a create answers 204 until the deprecation window ends, then 201. */
+            201: {
+                headers: {
+                    /** @description The link this request created: its own path, since a PUT creates its target. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2787,7 +3695,7 @@ export interface operations {
             };
         };
     };
-    add_book_spell_v1_books__book_id__spells__spell_id__put: {
+    get_book_spell_v1_books__book_id__spells__spell_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -2800,6 +3708,54 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Book or content not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_book_spell_v1_books__book_id__spells__spell_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+                spell_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link was created. Not sent yet: a create answers 204 until the deprecation window ends, then 201. */
+            201: {
+                headers: {
+                    /** @description The link this request created: its own path, since a PUT creates its target. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2930,7 +3886,7 @@ export interface operations {
             };
         };
     };
-    add_book_item_v1_books__book_id__items__item_id__put: {
+    get_book_item_v1_books__book_id__items__item_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -2943,6 +3899,54 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Book or content not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_book_item_v1_books__book_id__items__item_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link was created. Not sent yet: a create answers 204 until the deprecation window ends, then 201. */
+            201: {
+                headers: {
+                    /** @description The link this request created: its own path, since a PUT creates its target. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3026,9 +4030,866 @@ export interface operations {
             };
         };
     };
+    list_campaigns_v1_campaigns_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: created_at, name, updated_at. */
+                order_by?: string | null;
+                /** @description Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones. */
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResultset_CampaignSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_campaign_v1_campaigns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    /** @description Path of the resource this request created. */
+                    Location?: string;
+                    /** @description The same path: the body is that resource's representation. */
+                    "Content-Location"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_campaign_v1_campaigns__campaign_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDetail"];
+                };
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_campaign_v1_campaigns__campaign_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
+                "If-Match"?: string | null;
+                /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
+                "If-None-Match"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the campaign's owner */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An If-Match or If-None-Match condition was false */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_campaign_v1_campaigns__campaign_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
+                "If-Match"?: string | null;
+                /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
+                "If-None-Match"?: string | null;
+            };
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/merge-patch+json": components["schemas"]["CampaignUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    /** @description The updated representation's entity tag, the same one a GET now returns. */
+                    ETag?: string;
+                    /** @description The target's own path: the body is its updated representation. */
+                    "Content-Location"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDetail"];
+                };
+            };
+            /** @description Not the campaign's owner */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description An If-Match or If-None-Match condition was false */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Content is not application/merge-patch+json */
+            415: {
+                headers: {
+                    /** @description The patch media type this route takes. */
+                    "Accept-Patch"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_campaign_books_v1_campaigns__campaign_id__books_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: name. */
+                order_by?: string | null;
+                /** @description Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones. */
+                search?: string | null;
+            };
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResultset_BookSummary_"];
+                };
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_campaign_book_v1_campaigns__campaign_id__books__book_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enable_book_v1_campaigns__campaign_id__books__book_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The book was enabled */
+            201: {
+                headers: {
+                    /** @description The link this request created: its own path, since a PUT creates its target. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already enabled */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the campaign's owner */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disable_book_v1_campaigns__campaign_id__books__book_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the campaign's owner */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_invites_v1_campaigns__campaign_id__invites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignInviteSummary"][];
+                };
+            };
+            /** @description Not the campaign's owner */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invite_member_v1_campaigns__campaign_id__invites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignInviteCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    /** @description Path of the resource this request created. */
+                    Location?: string;
+                    /** @description The same path: the body is that resource's representation. */
+                    "Content-Location"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignInviteSummary"];
+                };
+            };
+            /** @description Cannot invite yourself */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not the campaign's owner */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Campaign or user not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description That user is already a member or already invited */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too many invites */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_members_v1_campaigns__campaign_id__members_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignMemberSummary"][];
+                };
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join_campaign_v1_campaigns__campaign_id__members_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignMemberCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    /** @description Path of the resource this request created. */
+                    Location?: string;
+                    /** @description The same path: the body is that resource's representation. */
+                    "Content-Location"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignMemberSummary"];
+                };
+            };
+            /** @description Invite not found, expired, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_member_v1_campaigns__campaign_id__members__handle__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignMemberSummary"];
+                };
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_member_v1_campaigns__campaign_id__members__handle__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the campaign's owner */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Campaign not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_invites_v1_campaign_invites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyCampaignInvite"][];
+                };
+            };
+        };
+    };
+    get_invite_v1_campaign_invites__invite_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignInviteSummary"];
+                };
+            };
+            /** @description Invite not found, expired, or not yours to see */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_invite_v1_campaign_invites__invite_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invite not found, expired, or not addressed to you */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_items_v1_items_get: {
         parameters: {
             query?: {
+                /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
+                edition?: "2014" | "2024";
                 /** @description Exact match on item category (e.g. 'weapon'). This is not guaranteed to be present for all items, as it depends on the source data. */
                 item_category?: string | null;
                 /** @description Exact match on item rarity (e.g. 'common'). This is not guaranteed to be present for all items, as it depends on the source data. Set to 'none' to filter for items with no rarity (equipment). */
@@ -3073,10 +4934,12 @@ export interface operations {
     get_item_v1_items__slug__get: {
         parameters: {
             query?: {
-                /** @description The source namespace of the item, used to disambiguate items with the same slug from different sources. Known values: 'srd-5.1', 'srd-2024', 'user:{user_id}'. */
-                namespace?: string;
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
                 include?: string | null;
+                /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
+                edition?: "2014" | "2024" | null;
+                /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
+                namespace?: string | null;
             };
             header?: never;
             path: {
@@ -3104,13 +4967,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Validation error (e.g. both edition and namespace) */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3118,6 +4981,8 @@ export interface operations {
     list_monsters_v1_monsters_get: {
         parameters: {
             query?: {
+                /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
+                edition?: "2014" | "2024";
                 /** @description Exact match on monster type (e.g. 'undead'). */
                 type?: string | null;
                 /** @description Inclusive minimum challenge rating. */
@@ -3164,10 +5029,12 @@ export interface operations {
     get_monster_v1_monsters__slug__get: {
         parameters: {
             query?: {
-                /** @description Source namespace to search in. Defaults to the SRD 5.1 namespace. Use 'user:{user_id}' for homebrew content. */
-                namespace?: string;
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
                 include?: string | null;
+                /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
+                edition?: "2014" | "2024" | null;
+                /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
+                namespace?: string | null;
             };
             header?: never;
             path: {
@@ -3195,13 +5062,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Validation error (e.g. both edition and namespace) */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3209,6 +5076,8 @@ export interface operations {
     list_spells_v1_spells_get: {
         parameters: {
             query?: {
+                /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
+                edition?: "2014" | "2024";
                 /** @description Exact match on spell school (e.g. 'evocation'). */
                 school?: string | null;
                 /** @description Inclusive minimum spell level (0-9). */
@@ -3255,10 +5124,12 @@ export interface operations {
     get_spell_v1_spells__slug__get: {
         parameters: {
             query?: {
-                /** @description Source namespace to search in. Defaults to the SRD 5.1 namespace. Use 'user:{user_id}' for homebrew content. */
-                namespace?: string;
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
                 include?: string | null;
+                /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
+                edition?: "2014" | "2024" | null;
+                /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
+                namespace?: string | null;
             };
             header?: never;
             path: {
@@ -3286,13 +5157,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Validation error (e.g. both edition and namespace) */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

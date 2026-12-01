@@ -5,6 +5,8 @@ import { MemoryRouter, useSearchParams } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
+import { TestAuthProviders } from '@/testing/auth-providers';
+
 import { SpellFilters } from '../spell-filters';
 
 function SearchParamsProbe() {
@@ -14,12 +16,14 @@ function SearchParamsProbe() {
 
 function renderFilters(initialEntry = '/spells') {
   return render(
-    <Theme>
-      <MemoryRouter initialEntries={[initialEntry]}>
-        <SpellFilters />
-        <SearchParamsProbe />
-      </MemoryRouter>
-    </Theme>,
+    <TestAuthProviders>
+      <Theme>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <SpellFilters />
+          <SearchParamsProbe />
+        </MemoryRouter>
+      </Theme>
+    </TestAuthProviders>,
   );
 }
 
