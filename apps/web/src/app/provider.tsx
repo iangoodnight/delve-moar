@@ -1,5 +1,6 @@
 import '@radix-ui/themes/styles.css';
 import '@/styles/typography.css';
+import { useTheme } from '@goodnight-dev/react-hooks';
 import { Theme, ThemePanel } from '@radix-ui/themes';
 import {
   MutationCache,
@@ -31,6 +32,9 @@ interface AppProviderProps {
 }
 
 export function AppProvider({ children }: Readonly<AppProviderProps>) {
+  // follow the system light/dark setting for now; an account preference
+  // will override it later (#508).
+  const { theme } = useTheme();
   const [queryClient] = useState(() => {
     return new QueryClient({
       defaultOptions: queryConfig,
@@ -68,7 +72,7 @@ export function AppProvider({ children }: Readonly<AppProviderProps>) {
         <HelmetProvider>
           <QueryClientProvider client={queryClient}>
             {import.meta.env.DEV && <ReactQueryDevtools />}
-            <Theme>
+            <Theme appearance={theme ?? 'inherit'}>
               {import.meta.env.DEV && <ThemePanel defaultOpen={false} />}
               <AuthProvider>
                 <PrefetchRegistryProvider registry={navPrefetch}>
