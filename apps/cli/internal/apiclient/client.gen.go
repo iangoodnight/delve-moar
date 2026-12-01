@@ -8891,6 +8891,7 @@ func (r ConfirmPasswordResetV1AuthPasswordResetConfirmPostResponse) StatusCode()
 type ResendVerificationV1AuthResendVerificationPostResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	JSON202      *MessageResponse
 	JSON401      *ErrorResponse
 	JSON403      *ErrorResponse
 	JSON429      *ErrorResponse
@@ -11119,6 +11120,13 @@ func ParseResendVerificationV1AuthResendVerificationPostResponse(rsp *http.Respo
 	}
 
 	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest MessageResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {

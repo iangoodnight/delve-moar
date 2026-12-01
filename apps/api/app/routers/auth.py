@@ -386,7 +386,22 @@ async def confirm_email_change(
         Depends(require_csrf),
         Depends(enforce_resend_verification_rate_limit),
     ],
+    # The email goes out in a background task after the response, so a
+    # resend that queues one should answer 202 like password-reset. The
+    # route shipped in v0.1.3 answering 204, so the switch goes through the
+    # deprecation process (#485): 202 is documented now so clients accept
+    # both, and the route starts sending it once the notice window passes.
     responses={
+        status.HTTP_202_ACCEPTED: {
+            "model": MessageResponse,
+            "description": "The email is queued. Not sent yet: a resend "
+            "answers 204 until the deprecation window ends, then 202.",
+        },
+        status.HTTP_204_NO_CONTENT: {
+            "description": "Already verified, so nothing was sent. Until "
+            "the deprecation window ends, a queued resend answers 204 too "
+            "(deprecated).",
+        },
         status.HTTP_401_UNAUTHORIZED: {
             "model": ErrorResponse,
             "description": "Not authenticated",
@@ -406,8 +421,11 @@ async def resend_verification(
 ) -> None:
     """Send a fresh verification email to the signed-in user.
 
-    A no-op (still 204) when already verified. Takes no email input, so
-    it cannot be used to probe account existence.
+    Answers 204 today. A resend that queues an email will answer 202 with
+    a message, like password-reset, once the deprecation window has
+    passed, so accept both. Already verified stays 204, since nothing is
+    sent. Takes no email input, so it cannot be used to probe account
+    existence.
     """
     if user.email_verified_at is not None:
         return

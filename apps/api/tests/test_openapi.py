@@ -367,3 +367,28 @@ def test_every_patch_takes_merge_patch() -> None:
         assert MERGE_PATCH in operation["requestBody"]["content"], path
         unsupported = operation["responses"]["415"]
         assert "Accept-Patch" in unsupported["headers"], path
+
+
+def test_deprecated_success_statuses_document_both() -> None:
+    """Routes moving to a new success status document both until they switch.
+
+    Book content link PUTs move from 204 to 201 on create (#478), and
+    resend-verification moves from 204 to 202 when it queues an email
+    (#485). Both statuses stay in the schema through the deprecation window,
+    so generated clients accept either; the switch drops the old one.
+    """
+    paths = app.openapi()["paths"]
+    for content, param in (
+        ("monsters", "monster_id"),
+        ("spells", "spell_id"),
+        ("items", "item_id"),
+    ):
+        path = f"/v1/books/{{book_id}}/{content}/{{{param}}}"
+        responses = paths[path]["put"]["responses"]
+        assert {"201", "204"} <= set(responses), path
+        assert "Location" in responses["201"]["headers"], path
+
+    resend = paths["/v1/auth/resend-verification"]["post"]["responses"]
+    assert {"202", "204"} <= set(resend)
+    schema = resend["202"]["content"]["application/json"]["schema"]
+    assert schema["$ref"].endswith("/MessageResponse")
