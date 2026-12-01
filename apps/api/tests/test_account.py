@@ -459,9 +459,8 @@ async def test_preferences_cannot_be_replaced_with_put(
         json={"preferredEdition": "2024"},
         headers=_csrf_header(db_client),
     )
-    # Allow should list GET and PATCH, but the router names only the first
-    # matching route's methods; the RFC 9110 audit tracks that app-wide
     assert resp.status_code == 405
+    assert resp.headers["Allow"] == "GET, HEAD, OPTIONS, PATCH"
 
 
 async def test_preferences_require_csrf(db_client: AsyncClient) -> None:
