@@ -304,8 +304,11 @@ export interface paths {
          * Resend the verification email
          * @description Send a fresh verification email to the signed-in user.
          *
-         *     A no-op (still 204) when already verified. Takes no email input, so
-         *     it cannot be used to probe account existence.
+         *     Answers 204 today. A resend that queues an email will answer 202 with
+         *     a message, like password-reset, once the deprecation window has
+         *     passed, so accept both. Already verified stays 204, since nothing is
+         *     sent. Takes no email input, so it cannot be used to probe account
+         *     existence.
          */
         post: operations["resend_verification_v1_auth_resend_verification_post"];
         delete?: never;
@@ -464,6 +467,10 @@ export interface paths {
         /**
          * Add a monster to a book
          * @description Add a monster to a book the user owns (idempotent).
+         *
+         *     Answers 204 today whether or not the monster was already in the book.
+         *     A create will answer 201 with `Location` once the deprecation window
+         *     has passed, so accept both.
          */
         put: operations["add_book_monster_v1_books__book_id__monsters__monster_id__put"];
         post?: never;
@@ -514,6 +521,10 @@ export interface paths {
         /**
          * Add a spell to a book
          * @description Add a spell to a book the user owns (idempotent).
+         *
+         *     Answers 204 today whether or not the spell was already in the book.
+         *     A create will answer 201 with `Location` once the deprecation window
+         *     has passed, so accept both.
          */
         put: operations["add_book_spell_v1_books__book_id__spells__spell_id__put"];
         post?: never;
@@ -564,6 +575,10 @@ export interface paths {
         /**
          * Add an item to a book
          * @description Add an item to a book the user owns (idempotent).
+         *
+         *     Answers 204 today whether or not the item was already in the book.
+         *     A create will answer 201 with `Location` once the deprecation window
+         *     has passed, so accept both.
          */
         put: operations["add_book_item_v1_books__book_id__items__item_id__put"];
         post?: never;
@@ -3054,7 +3069,16 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description The email is queued. Not sent yet: a resend answers 204 until the deprecation window ends, then 202. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Already verified, so nothing was sent. Until the deprecation window ends, a queued resend answers 204 too (deprecated). */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3531,7 +3555,16 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description The link was created. Not sent yet: a create answers 204 until the deprecation window ends, then 201. */
+            201: {
+                headers: {
+                    /** @description The link this request created: its own path, since a PUT creates its target. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3713,7 +3746,16 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description The link was created. Not sent yet: a create answers 204 until the deprecation window ends, then 201. */
+            201: {
+                headers: {
+                    /** @description The link this request created: its own path, since a PUT creates its target. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3895,7 +3937,16 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description The link was created. Not sent yet: a create answers 204 until the deprecation window ends, then 201. */
+            201: {
+                headers: {
+                    /** @description The link this request created: its own path, since a PUT creates its target. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
             204: {
                 headers: {
                     [name: string]: unknown;

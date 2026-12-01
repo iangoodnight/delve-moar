@@ -448,6 +448,29 @@ _FORBIDDEN_OR_NOT_FOUND: dict[int | str, dict[str, Any]] = {
     },
     **_NOT_FOUND,
 }
+# A content link PUT answers 204 whether or not it created the link. HTTP
+# says a PUT that creates its target answers 201, but these routes shipped
+# in v0.1.3 and a client may check for 204, so the switch goes through the
+# deprecation process (#478): 201 is documented now so clients accept both,
+# and the routes start sending it once the notice window has passed.
+_LINK_PUT_RESPONSES: dict[int | str, dict[str, Any]] = {
+    status.HTTP_201_CREATED: {
+        "description": "The link was created. Not sent yet: a create "
+        "answers 204 until the deprecation window ends, then 201.",
+        "headers": {
+            "Location": {
+                "description": "The link this request created: its own "
+                "path, since a PUT creates its target.",
+                "schema": {"type": "string"},
+            },
+        },
+    },
+    status.HTTP_204_NO_CONTENT: {
+        "description": "The link already existed. Until the deprecation "
+        "window ends, a create answers 204 too (deprecated).",
+    },
+    **_FORBIDDEN_OR_NOT_FOUND,
+}
 
 
 @router.get(
@@ -508,7 +531,7 @@ async def get_book_monster(
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Add a monster to a book",
     dependencies=[Depends(require_csrf)],
-    responses=_FORBIDDEN_OR_NOT_FOUND,
+    responses=_LINK_PUT_RESPONSES,
 )
 async def add_book_monster(
     book_id: uuid.UUID,
@@ -516,7 +539,12 @@ async def add_book_monster(
     db: DbSession,
     user: CurrentUser,
 ) -> None:
-    """Add a monster to a book the user owns (idempotent)."""
+    """Add a monster to a book the user owns (idempotent).
+
+    Answers 204 today whether or not the monster was already in the book.
+    A create will answer 201 with `Location` once the deprecation window
+    has passed, so accept both.
+    """
     book = await get_writable_book(db, book_id, user)
     await _add_content(
         db,
@@ -607,7 +635,7 @@ async def get_book_spell(
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Add a spell to a book",
     dependencies=[Depends(require_csrf)],
-    responses=_FORBIDDEN_OR_NOT_FOUND,
+    responses=_LINK_PUT_RESPONSES,
 )
 async def add_book_spell(
     book_id: uuid.UUID,
@@ -615,7 +643,12 @@ async def add_book_spell(
     db: DbSession,
     user: CurrentUser,
 ) -> None:
-    """Add a spell to a book the user owns (idempotent)."""
+    """Add a spell to a book the user owns (idempotent).
+
+    Answers 204 today whether or not the spell was already in the book.
+    A create will answer 201 with `Location` once the deprecation window
+    has passed, so accept both.
+    """
     book = await get_writable_book(db, book_id, user)
     await _add_content(
         db, book.id, Spell, BookSpell, BookSpell.spell_id, spell_id, "spell"
@@ -698,7 +731,7 @@ async def get_book_item(
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Add an item to a book",
     dependencies=[Depends(require_csrf)],
-    responses=_FORBIDDEN_OR_NOT_FOUND,
+    responses=_LINK_PUT_RESPONSES,
 )
 async def add_book_item(
     book_id: uuid.UUID,
@@ -706,7 +739,12 @@ async def add_book_item(
     db: DbSession,
     user: CurrentUser,
 ) -> None:
-    """Add an item to a book the user owns (idempotent)."""
+    """Add an item to a book the user owns (idempotent).
+
+    Answers 204 today whether or not the item was already in the book.
+    A create will answer 201 with `Location` once the deprecation window
+    has passed, so accept both.
+    """
     book = await get_writable_book(db, book_id, user)
     await _add_content(
         db, book.id, Item, BookItem, BookItem.item_id, item_id, "item"

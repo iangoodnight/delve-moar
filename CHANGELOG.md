@@ -138,14 +138,6 @@ For the per-PR convention and the manual release ritual, see the
   `Location` naming the link, when it enables the book and 204 when the book was
   already enabled, as HTTP requires of a PUT that creates its target. (#478)
 
-### Deprecated
-
-- Books (API): sending `Content-Type: application/json` to
-  `PATCH /v1/books/{id}` is deprecated. Send the same body as
-  `application/merge-patch+json` instead. Plain JSON keeps working for at least
-  90 days and one release; after that it will be a 415, and fields a book does
-  not have will be a 422 instead of being ignored. (#475)
-
 - API errors: the errors the framework raises itself, a 404 for an unknown route
   and a 405 for a method a route does not support, now use the same
   `ErrorResponse` envelope as every other error (`status`, `developerMessage`,
@@ -154,9 +146,29 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Deprecated
 
+- Books (API): sending `Content-Type: application/json` to
+  `PATCH /v1/books/{id}` is deprecated. Send the same body as
+  `application/merge-patch+json` instead. Plain JSON keeps working for at least
+  90 days and one release; after that it will be a 415, and fields a book does
+  not have will be a 422 instead of being ignored. (#475)
+
 - API errors: the `detail` field on framework 404 and 405 errors is deprecated;
   read the `ErrorResponse` fields instead. It stays for at least 90 days and one
   release. (#484)
+
+- Books (API): a `PUT /v1/books/{id}/monsters/{monsterId}` (or
+  `/spells/{spellId}`, `/items/{itemId}`) that adds content to a book answers
+  204 today. After at least 90 days and one release it will answer 201, with
+  `Location` naming the link, as HTTP requires of a PUT that creates its target.
+  Adding content that is already in the book stays 204. Both statuses are
+  documented now; accept either. (#478)
+
+- Email verification (API): `POST /v1/auth/resend-verification` answers 204
+  today when it queues a verification email. After at least 90 days and one
+  release it will answer 202 with a `message`, like
+  `POST /v1/auth/password-reset`, since the email goes out after the response.
+  An account that is already verified still gets 204. Both statuses are
+  documented now; accept either. (#485)
 
 ### Removed
 
