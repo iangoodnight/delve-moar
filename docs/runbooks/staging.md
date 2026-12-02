@@ -148,8 +148,9 @@ Run after the first staging deploy.
 
 - [ ] **API up.** `curl https://api.staging.delvemoar.com/health` returns 200,
       and its `commit` is the `dev` SHA the workflow deployed.
-- [ ] **Migrations applied.** The "Deploy to Fly.io (staging)" step's log shows
-      `release: done` from the release command, and the staging DB is at head
+- [ ] **Migrations applied.** The "Deploy to Fly.io (staging)" step reports the
+      release command completed, `fly logs -a delvemoar-api-staging` shows
+      `release: done` from the release machine, and the staging DB is at head
       (`fly ssh console -a delvemoar-api-staging -C "uv run alembic current"`).
 - [ ] **Web up and protected.** `https://staging.delvemoar.com` loads behind the
       deployment-protection gate and reaches the staging API (no CORS errors in
