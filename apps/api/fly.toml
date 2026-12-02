@@ -7,6 +7,16 @@ primary_region = 'iad'
 [env]
   PORT = '8000'
 
+[deploy]
+  # Migrations, then the SRD load, gate every deploy (#513). Fly runs this once,
+  # in a temporary machine on the new image in primary_region, before any app
+  # machine is updated; a non-zero exit stops the deploy and the running version
+  # keeps serving. The machine inherits the app's [[vm]] size. The timeout
+  # doubles Fly's 5-minute default, for a load into an empty database or a
+  # large SRD change.
+  release_command = 'sh scripts/release.sh'
+  release_command_timeout = '10m'
+
 [http_service]
   internal_port = 8000
   force_https = true

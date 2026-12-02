@@ -300,7 +300,7 @@ tasks:
     cmd: fly ssh console -a delvemoar-api
 
   fly:deploy:
-    desc: "Manual API deploy: build current HEAD, push, and deploy to Fly.io"
+    desc: "Manual API deploy: build current HEAD, push, and deploy to Fly.io (the release command migrates and loads the SRD first)"
     vars:
       SHA:
         sh: git rev-parse HEAD
