@@ -29,8 +29,8 @@ ENV UV_NO_SYNC=1
 # ---------------------------------------------------------------------------
 # Application source
 # ---------------------------------------------------------------------------
-# pyproject.toml is read by config.py to seed the default version string.
-# The VERSION env var (set by docker-compose) takes precedence at runtime.
+# pyproject.toml is read by config.py to seed the fallback version string.
+# The VERSION env var (baked in below, or set by docker-compose) wins.
 COPY pyproject.toml ./
 COPY app/ ./app/
 
@@ -46,6 +46,16 @@ COPY scripts/ ./scripts/
 # The vendored SRD snapshot the seed loads. The CD workflow runs the seed from
 # this image after migrations, so content changes ship with the release.
 COPY data/ ./data/
+
+# Release identity (#516). The deploy workflows and `task fly:deploy` pass the
+# repo VERSION file and the commit SHA, so /health, the OpenAPI document, and
+# the Sentry release name the running build. A build without them (compose,
+# `task build:api`) leaves both empty, which config.py treats as unset. Declared
+# last so a new SHA does not invalidate the cached layers above.
+ARG VERSION=""
+ARG GIT_SHA=""
+ENV VERSION=${VERSION} \
+    GIT_SHA=${GIT_SHA}
 
 EXPOSE 8000
 

@@ -806,7 +806,11 @@ type HTTPValidationError struct {
 
 // HealthResponse Response schema for the health check endpoint.
 type HealthResponse struct {
-	Status  string `json:"status"`
+	// Commit Full git commit SHA the running build was made from, or null when the build did not record one (local runs).
+	Commit *string `json:"commit"`
+	Status string  `json:"status"`
+
+	// Version Release version of the running build.
 	Version string `json:"version"`
 }
 

@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Health Check
-         * @description Return API status and current version.
+         * @description Return API status and the running build's release version and commit.
          */
         get: operations["health_check_health_get"];
         put?: never;
@@ -1685,8 +1685,16 @@ export interface components {
         HealthResponse: {
             /** Status */
             status: string;
-            /** Version */
+            /**
+             * Version
+             * @description Release version of the running build.
+             */
             version: string;
+            /**
+             * Commit
+             * @description Full git commit SHA the running build was made from, or null when the build did not record one (local runs).
+             */
+            commit: string | null;
         };
         /**
          * ItemDetail

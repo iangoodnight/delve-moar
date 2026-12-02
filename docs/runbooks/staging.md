@@ -145,7 +145,8 @@ automatically.
 
 Run after the first staging deploy.
 
-- [ ] **API up.** `curl https://api.staging.delvemoar.com/health` returns 200.
+- [ ] **API up.** `curl https://api.staging.delvemoar.com/health` returns 200,
+      and its `commit` is the `dev` SHA the workflow deployed.
 - [ ] **Migrations applied.** The deploy's "Run database migrations" step
       succeeded, and the staging DB is at head
       (`fly ssh console -a delvemoar-api-staging -C "uv run alembic current"`).

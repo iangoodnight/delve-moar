@@ -22,15 +22,65 @@ _ENV_FILES = [_PROJECT_ROOT / ".env", _API_ROOT / ".env"]
 def _read_version() -> str:
     """Read version from pyproject.toml when present, fall back to 'dev'.
 
-    The container sets VERSION via the environment; pyproject.toml is only
-    present during local development.  Either source is fine — pydantic-settings
-    will prefer the env var over this default when VERSION is set.
+    This is only the fallback. The deploy workflows bake the release version
+    into the image as ``VERSION`` (a build argument read from the repo
+    ``VERSION`` file, #516), and docker-compose sets it for the local stack;
+    pydantic-settings prefers the env var over this default. pyproject.toml's
+    own version is not bumped on release, so a bare ``uv run`` reports it.
     """
     pyproject = _API_ROOT / "pyproject.toml"
     if pyproject.is_file():
         with pyproject.open("rb") as fh:
             return str(tomllib.load(fh)["project"]["version"])
     return "dev"
+
+
+def _version_or_default(value: str) -> str:
+    """Fall back to the pyproject version when ``VERSION`` is set but blank.
+
+    The Dockerfile declares ``ENV VERSION=${VERSION}`` from a build argument,
+    so an image built without ``--build-arg VERSION`` (compose, ``task
+    build:api``) carries an empty string rather than an unset variable.
+    Treat that the same as unset instead of reporting an empty version.
+
+    Args:
+        value: The raw ``VERSION`` value, or the default when unset.
+
+    Returns:
+        The trimmed value, or the pyproject version when it is blank.
+
+    Examples:
+        >>> _version_or_default("0.1.5")
+        '0.1.5'
+        >>> _version_or_default("  ") == _read_version()
+        True
+    """
+    return value.strip() or _read_version()
+
+
+def _blank_to_none(value: str | None) -> str | None:
+    """Treat a blank optional setting as unset.
+
+    Like ``VERSION``, ``GIT_SHA`` comes from a build argument that is empty
+    when the build does not pass it, so an empty string means "unknown".
+
+    Args:
+        value: The raw env value, or ``None`` when unset.
+
+    Returns:
+        The trimmed value, or ``None`` when it is missing or blank.
+
+    Examples:
+        >>> _blank_to_none("abc123")
+        'abc123'
+        >>> _blank_to_none("") is None
+        True
+        >>> _blank_to_none(None) is None
+        True
+    """
+    if value is None:
+        return None
+    return value.strip() or None
 
 
 def _coerce_database_url(value: str) -> str:
@@ -132,7 +182,14 @@ class Settings(BaseSettings):
         "postgresql+asyncpg://UNSET:UNSET@localhost:5432/UNSET"
     )
     env: str = "development"
-    version: str = _read_version()
+    # Release identity of the running build (#516). Both come from build
+    # arguments in the deploy workflows, so /health, the OpenAPI document,
+    # and the Sentry release name the deployed version; git_sha is the full
+    # commit the image was built from (matches the Fly image tag).
+    version: Annotated[str, BeforeValidator(_version_or_default)] = (
+        _read_version()
+    )
+    git_sha: Annotated[str | None, BeforeValidator(_blank_to_none)] = None
     public_url: str = "http://localhost:8000"
 
     # Database connection pool. On Fly the API reaches Postgres over the

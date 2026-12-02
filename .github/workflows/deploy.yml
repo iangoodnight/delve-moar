@@ -30,8 +30,14 @@ jobs:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
       - name: Build API image
+        # Bakes the release identity into the image so /health, the OpenAPI
+        # document, and the Sentry release name the running build (#516).
         working-directory: apps/api
-        run: docker build --tag "$IMAGE" .
+        run: |
+          docker build \
+            --build-arg VERSION="$(cat ../../VERSION)" \
+            --build-arg GIT_SHA="${{ github.sha }}" \
+            --tag "$IMAGE" .
 
       - name: Push image to Fly registry
         run: docker push "$IMAGE"
