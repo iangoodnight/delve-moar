@@ -69,7 +69,8 @@ Scope:
 - An authorization layer, rate limiting, and the operational prep (backup and
   restore, monitoring, analytics, a staging environment) that user data
   requires.
-- CLI parity for the new endpoints.
+- Read-only CLI access: sign in, then list and view your books, campaigns, and
+  homebrew. Authoring stays in the web app for this phase.
 
 The architecture is settled in three ADRs: authentication
 ([0010](decisions/0010-authentication.md)), the campaign model
@@ -85,8 +86,18 @@ IP-keyed rate limiting on the auth endpoints, books (owned content collections
 layered over the SRD), the 2024 SRD alongside 2014 with a per-account edition
 preference, the campaign API (membership, invites, and enabled books), a
 read-only MCP server, privacy-friendly analytics, and a staging environment.
-Still ahead in this phase: homebrew authoring, the campaign web UI and the rest
-of the visibility model, and CLI parity.
+Still ahead in this phase, in the order we expect to ship it:
+
+1. **Campaigns in the web app.** Create and manage campaigns, enable books on
+   them, invite players by handle, and accept or decline an invite. Deploys also
+   stop if a database migration fails.
+2. **Homebrew monsters**, end to end, and automated release cuts.
+3. **Homebrew spells and items**, built on the monster groundwork.
+4. **Sharing and access:** campaign-shared books in My Books, browsing all
+   books, read-only CLI access, and rate limits on the public read API.
+
+We are aiming for 0.2.0, the end of Phase 1b, in Q2 2027. Search indexing (the
+site is `noindex` during the soft launch) turns on with it.
 
 What will be true at the end of Phase 1b: a logged-in DM can create their own
 homebrew content, organize it into campaigns, and share a campaign's content
@@ -96,19 +107,27 @@ with invited players, all private by default.
 
 Not committed. Campaign-scoped content and campaign-based player sharing, once
 slated for here, moved forward into Phase 1b. What remains is the more
-speculative, higher-effort work. The order below is current best guess, and
-could be re-prioritized once Phase 1 lands and we see how the product is
-actually used.
+speculative, higher-effort work, and could be re-prioritized once Phase 1 lands
+and we see how the product is actually used.
 
-- **Encounter builder.** Build encounters from SRD plus homebrew, calculate XP
-  budgets, run initiative.
-- **Public sharing and forking.** A public homebrew gallery and fork-to-modify,
-  gated on a moderation and safety story.
-- **Account-to-account sharing.** Invites and sharing outside a single campaign.
+The **encounter builder** leads Phase 2: build encounters from SRD plus
+homebrew, calculate XP budgets, and run initiative, in the web app and in the
+CLI's Bubble Tea TUI. It builds on everything Phase 1b adds: SRD and homebrew
+content, organized by campaign.
+
+After that, in no fixed order:
+
+- **Public sharing.** A public homebrew gallery, fork-to-modify, single-item
+  share links, and sharing between accounts outside a campaign. Gated on a
+  moderation and safety story.
+- **Integrations.** API tokens for third-party tools, an MCP server that can
+  read your own homebrew and campaigns (not just the SRD), webhooks, and OAuth
+  sign-in, starting with Discord.
+- **Self-hosting and portability.** A production self-host profile with a
+  platform-agnostic deploy guide, and import and export (JSON statblocks and
+  common virtual tabletop formats).
 - **Richer player-facing surfaces.** Beyond Phase 1b's campaign read access:
   player dashboards and notifications.
-- **Mobile-friendly TUI surfaces.** The CLI already uses Bubble Tea. Could
-  expand to an encounter run UI.
 
 When a phase opens, the first issue in that phase is usually "flesh out the
 roadmap for this phase and partially define the next one".
