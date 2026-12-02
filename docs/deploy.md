@@ -29,7 +29,10 @@ published on `main`. Steps in order:
    machine on the new image in the primary region (`iad`):
    `apps/api/scripts/release.sh` applies `alembic upgrade head`, then loads the
    SRD. If either fails, the deploy stops, the job fails, and the running
-   version keeps serving. The release command's output streams into the job log.
+   version keeps serving. On success the job log shows only that the release
+   command completed; its own output (the migrations and the per-resource SRD
+   counts, ending in `release: done`) is in `fly logs -a delvemoar-api`. On a
+   failure flyctl also prints the last lines of that output into the job log.
 
 `task fly:deploy` (a manual deploy of the current HEAD) goes through the same
 release command.
