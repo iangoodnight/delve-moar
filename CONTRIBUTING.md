@@ -348,6 +348,9 @@ after the release PR merges.
    manual reseed. Check the `Load SRD content` step in the CD log for the
    expected inserted / updated counts.
 
+   Confirm the swap with `curl https://api.delvemoar.com/health`: `version`
+   should read `X.Y.Z` and `commit` the tagged SHA.
+
 7. **Back-merge `main` into `dev`.** Once the deploy is verified healthy, merge
    `main` back into `dev` so `main` stays an ancestor of `dev` and the next
    release is a plain `dev` → `main` PR with no conflicts (retiring the

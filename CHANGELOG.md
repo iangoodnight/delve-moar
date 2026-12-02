@@ -23,6 +23,11 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Fixed
 
+- API: `GET /health` now reports the release that is actually running. It
+  answered `"version": "0.0.1"` on every deploy; it now gives the release
+  version and a new `commit` field with the full commit SHA the build came from
+  (`null` for local runs). Error reports carry the same release version. (#516)
+
 ### Security
 
 ## [0.1.5] - 2026-12-01
