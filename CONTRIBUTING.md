@@ -328,8 +328,8 @@ after the release PR merges.
    git tag vX.Y.Z && git push origin vX.Y.Z
    ```
 5. **If the release runs an Alembic migration, back up production first.** The
-   CD workflow runs `alembic upgrade head` before traffic swaps, so take a
-   logical backup so a bad migration is recoverable:
+   deploy's release command runs `alembic upgrade head` before any machine is
+   updated, so take a logical backup so a bad migration is recoverable:
    ```bash
    export PROD_DATABASE_URL=$(fly ssh console -a delvemoar-api -C 'printenv DATABASE_URL')
    task db:dump
@@ -345,8 +345,8 @@ after the release PR merges.
    The deploy loads the vendored SRD snapshot right after migrations, so a
    release that changes the snapshot (`apps/api/data/srd/`) or the seed's
    content derivation (`scripts/seed_srd.py`) applies on its own; there is no
-   manual reseed. Check the `Load SRD content` step in the CD log for the
-   expected inserted / updated counts.
+   manual reseed. Check the release command's output in the CD log's
+   `Deploy to Fly.io` step for the expected inserted / updated counts.
 
    Confirm the swap with `curl https://api.delvemoar.com/health`: `version`
    should read `X.Y.Z` and `commit` the tagged SHA.

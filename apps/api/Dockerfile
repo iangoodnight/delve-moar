@@ -20,10 +20,11 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --frozen --no-dev --no-install-project
 
-# Every `uv run` (the CMD, the CD migration and seed steps, the compose dev
-# command) runs on the venv synced above. The image has no uv.lock, so a
-# syncing `uv run` would re-resolve from pyproject.toml at startup: newer,
-# untested versions plus the dev group, downloaded on every new container.
+# Every `uv run` (the CMD, the release command's migration and seed steps, the
+# compose dev command) runs on the venv synced above. The image has no
+# uv.lock, so a syncing `uv run` would re-resolve from pyproject.toml at
+# startup: newer, untested versions plus the dev group, downloaded on every new
+# container.
 ENV UV_NO_SYNC=1
 
 # ---------------------------------------------------------------------------
@@ -34,17 +35,18 @@ ENV UV_NO_SYNC=1
 COPY pyproject.toml ./
 COPY app/ ./app/
 
-# alembic.ini + alembic/ are required so the CD workflow can run
+# alembic.ini + alembic/ are required so the release command can run
 # `uv run alembic upgrade head` against production from this same image.
 COPY alembic.ini ./
 COPY alembic/ ./alembic/
 
-# scripts/ ships in the image so the SRD seed (and other ops scripts) can run
-# inside the deployed container via `fly ssh`, instead of from a local tunnel.
+# scripts/ ships in the image for the Fly release command (scripts/release.sh)
+# and so the SRD seed (and other ops scripts) can run inside the deployed
+# container via `fly ssh`, instead of from a local tunnel.
 COPY scripts/ ./scripts/
 
-# The vendored SRD snapshot the seed loads. The CD workflow runs the seed from
-# this image after migrations, so content changes ship with the release.
+# The vendored SRD snapshot the seed loads. The release command runs the seed
+# from this image after migrations, so content changes ship with the release.
 COPY data/ ./data/
 
 # Release identity (#516). The deploy workflows and `task fly:deploy` pass the

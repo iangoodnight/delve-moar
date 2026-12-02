@@ -24,10 +24,15 @@ published on `main`. Steps in order:
 1. Build the Docker image from `apps/api/Dockerfile`, tagged with the git SHA
    (`registry.fly.io/delvemoar-api:<sha>`). Never `latest`.
 2. Push the image to the Fly registry.
-3. Run `alembic upgrade head` in an ephemeral Fly machine using the new image.
-   If migrations fail the workflow exits non-zero and the deploy is aborted
-   before traffic swaps over.
-4. Deploy via `flyctl deploy --image <sha>`.
+3. Deploy via `flyctl deploy --image <sha>`. Before any machine is updated, Fly
+   runs the `release_command` from `apps/api/fly.toml` once, in a temporary
+   machine on the new image in the primary region (`iad`):
+   `apps/api/scripts/release.sh` applies `alembic upgrade head`, then loads the
+   SRD. If either fails, the deploy stops, the job fails, and the running
+   version keeps serving. The release command's output streams into the job log.
+
+`task fly:deploy` (a manual deploy of the current HEAD) goes through the same
+release command.
 
 The CD workflow requires one secret in the `production` GitHub environment:
 `FLY_API_TOKEN`.
@@ -72,20 +77,28 @@ vercel rollback --scope delvemoar
 ### API rollback
 
 Re-deploy a previous image SHA. The prior SHA is visible in the GitHub release
-history or the Fly deployment log.
+history, the Fly deployment log, or the `commit` field of `/health`.
+
+If the rollback crosses a migration, reverse it **first**, while the current
+image is still serving: an older image's Alembic does not know revisions added
+after it, so it cannot downgrade them. The current code then runs briefly
+against the older schema, so keep the gap to the redeploy short.
+
+```bash
+fly ssh console --app delvemoar-api \
+  -C "uv run alembic downgrade -1"
+```
+
+Then deploy the previous image, skipping the release command. An image older
+than the release command has no `scripts/release.sh`, and on any older image
+`alembic upgrade head` fails against a database that is ahead of it.
 
 ```bash
 flyctl deploy \
   --config apps/api/fly.toml \
   --image registry.fly.io/delvemoar-api:<previous-sha> \
-  --ha=false
-```
-
-If the rollback requires reversing a migration, run a down migration manually:
-
-```bash
-fly ssh console --app delvemoar-api \
-  -C "uv run alembic downgrade -1"
+  --ha=false \
+  --skip-release-command
 ```
 
 ## Backup and restore
@@ -104,10 +117,11 @@ vendored in the repo as a JSON snapshot under `apps/api/data/srd/` and loaded by
 deploy path), idempotent (rows whose content is unchanged are left alone), and
 runs in a single transaction.
 
-**Every deploy loads it.** The CD workflow runs the seed from the new image in
-an ephemeral machine right after migrations, so a release that changes the
-snapshot or the seed's content derivation applies on its own, with no manual
-reseed. A failed load rolls back and aborts the deploy, like a failed migration.
+**Every deploy loads it.** The release command (`apps/api/scripts/release.sh`)
+runs the seed from the new image right after migrations, before any machine is
+updated, so a release that changes the snapshot or the seed's content derivation
+applies on its own, with no manual reseed. A failed load rolls back and stops
+the deploy, like a failed migration.
 
 To load by hand (first-deploy seeding, disaster-recovery reseeding, or a re-run
 outside a release), run it inside the deployed container over `fly ssh`:

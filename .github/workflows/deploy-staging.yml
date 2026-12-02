@@ -49,32 +49,10 @@ jobs:
       - name: Push image to Fly registry
         run: docker push "$IMAGE"
 
-      - name: Run database migrations
-        # Runs alembic in an ephemeral machine using the new image, so
-        # migrations execute against the STAGING database before traffic swaps
-        # over. Exits non-zero on migration failure, aborting the deploy.
-        run: |
-          flyctl machine run "$IMAGE" \
-            --app delvemoar-api-staging \
-            --restart no \
-            --rm \
-            -- uv run alembic upgrade head
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-
-      - name: Load SRD content
-        # Same vendored-snapshot load as production: idempotent, offline,
-        # transactional; a failure aborts the deploy.
-        run: |
-          flyctl machine run "$IMAGE" \
-            --app delvemoar-api-staging \
-            --restart no \
-            --rm \
-            -- uv run python -m scripts.seed_srd all
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-
       - name: Deploy to Fly.io (staging)
+        # Same gate as production: fly.staging.toml's release_command runs the
+        # migrations, then the SRD load, against the STAGING database before
+        # any machine is updated, and a failure fails this job (#513).
         working-directory: apps/api
         run: flyctl deploy --config fly.staging.toml --image "$IMAGE" --ha=false
         env:

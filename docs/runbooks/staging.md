@@ -116,11 +116,12 @@ In the Vercel project, scoped to the `dev` / Preview environment:
 ## Deploying
 
 Staging deploys manually for now. In the GitHub Actions tab, run the **Deploy
-(staging)** workflow against `dev` ("Run workflow"). It builds the image, runs
-`alembic upgrade head` against the staging database in an ephemeral machine
-(aborting the deploy on a migration failure), then `flyctl deploy`, exactly like
-prod. The web side redeploys itself from `dev` through Vercel, so the workflow
-covers the API only.
+(staging)** workflow against `dev` ("Run workflow"). It builds the image and
+runs `flyctl deploy`; first, `fly.staging.toml`'s release command applies
+`alembic upgrade head` and the SRD load to the staging database, and a failure
+stops the deploy with the running version still serving, exactly like prod. The
+web side redeploys itself from `dev` through Vercel, so the workflow covers the
+API only.
 
 Once staging has proven itself, switch the workflow's trigger from
 `workflow_dispatch` to `push: [dev]` (the comment at the top of
@@ -147,8 +148,8 @@ Run after the first staging deploy.
 
 - [ ] **API up.** `curl https://api.staging.delvemoar.com/health` returns 200,
       and its `commit` is the `dev` SHA the workflow deployed.
-- [ ] **Migrations applied.** The deploy's "Run database migrations" step
-      succeeded, and the staging DB is at head
+- [ ] **Migrations applied.** The "Deploy to Fly.io (staging)" step's log shows
+      `release: done` from the release command, and the staging DB is at head
       (`fly ssh console -a delvemoar-api-staging -C "uv run alembic current"`).
 - [ ] **Web up and protected.** `https://staging.delvemoar.com` loads behind the
       deployment-protection gate and reaches the staging API (no CORS errors in
