@@ -3,9 +3,10 @@ packages:
   - 'apps/mcp'
   - 'packages/*'
 
-# The settings below moved out of package.json's `pnpm` field, which pnpm 11 no
-# longer reads (https://pnpm.io/settings). The override values are unchanged
-# from the old location, so resolution and the lockfile are identical.
+# allowBuilds and overrides moved here from package.json's `pnpm` field, which
+# pnpm 11 no longer reads (https://pnpm.io/settings). The override values are
+# unchanged from the old location, so resolution and the lockfile are
+# identical.
 
 # Dependencies allowed to run install scripts (pnpm blocks them by default).
 # @sentry/cli, esbuild, and unrs-resolver fetch native binaries; es5-ext runs a
@@ -17,9 +18,31 @@ allowBuilds:
   esbuild: true
   unrs-resolver: true
 
-# Our own @goodnight-dev packages skip pnpm's new-release cooldown, so a
-# release can be consumed the day it is published. Every other dependency
-# still waits out the default window.
+# Fail the install when a new release of a package has a weaker trust level
+# than its earlier releases, such as a release that lost its provenance
+# attestation.
+trustPolicy: no-downgrade
+
+# Exact versions exempt from trustPolicy. Any other version of these packages
+# must still pass the check. Remove an entry once a compliant release is in
+# use.
+trustPolicyExclude:
+  # No solid-js 1.x release has trusted-publishing evidence, and 1.9.20 comes
+  # in through @tanstack/react-query-devtools.
+  - 'solid-js@1.9.20'
+  # The CVE override pin below. No later release exists.
+  - '@joshwooding/vite-plugin-react-docgen-typescript@0.9.1'
+
+# New releases wait three days before they can be installed, the same cooldown
+# .github/dependabot.yml gives Dependabot. When nothing old enough satisfies a
+# range, resolution fails instead of falling back to a younger release, and so
+# does a package whose registry metadata has no publish times to check.
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
+
+# Our own @goodnight-dev packages skip the wait, so a release can be used the
+# day it is published.
 minimumReleaseAgeExclude:
   - '@goodnight-dev/*'
 
