@@ -37,7 +37,7 @@ separately:
   repo root. The Brewfile intentionally does not manage Node, so a Homebrew
   install cannot drift from the pinned major.
 
-Or install everything manually: Node.js 26 (`.nvmrc`), pnpm 11+, Python 3.12 +
+Or install everything manually: Node.js 26 (`.nvmrc`), pnpm 12+, Python 3.12 +
 [uv](https://docs.astral.sh/uv/), Go 1.26+, Docker + Docker Compose,
 [go-task](https://taskfile.dev), [pre-commit](https://pre-commit.com),
 `golangci-lint`, `shellcheck`, `shfmt`.
