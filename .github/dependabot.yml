@@ -18,14 +18,12 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    # pnpm 11 enables a 1-day `minimumReleaseAge` by default, so a bump to a
-    # release published in the prior ~24h fails CI on
-    # `pnpm install --frozen-lockfile` (ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION).
-    # Hold npm version-update PRs a couple of days so the grouped bump lands
-    # green. npm-only: `minimumReleaseAge` does not apply to the uv / gomod /
-    # github-actions / docker ecosystems, so their entries need no cooldown.
+    # Wait three days before proposing a new version, matching
+    # `minimumReleaseAge` in pnpm-workspace.yaml. Security updates ignore the
+    # cooldown. The uv / gomod / github-actions / docker entries get
+    # Dependabot's default three-day cooldown without a setting.
     cooldown:
-      default-days: 2
+      default-days: 3
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore
