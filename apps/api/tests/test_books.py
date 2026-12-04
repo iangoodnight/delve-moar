@@ -20,6 +20,9 @@ from app.merge_patch import MERGE_PATCH
 from app.models import Book, Item, Monster, Spell
 
 BOOKS = "/v1/books"
+# the deprecation headers every running deprecation sends (#524)
+DEPRECATION = "@1796083200"
+SUNSET = "Mon, 01 Mar 2027 00:00:00 GMT"
 
 # resource path -> (ORM model, row factory keyed by index, detail count key)
 _CONTENT: dict[
@@ -355,9 +358,13 @@ async def test_add_list_remove_content(
 
     added = await db_client.put(member, headers=_csrf_header(db_client))
     assert added.status_code == 204
+    # a create answering 204 is deprecated (#478), and says so
+    assert added.headers["Deprecation"] == DEPRECATION
+    assert 'rel="deprecation"' in added.headers["Link"]
     # Adding again is idempotent.
     again = await db_client.put(member, headers=_csrf_header(db_client))
     assert again.status_code == 204
+    assert "Deprecation" not in again.headers
 
     listed = await db_client.get(f"{BOOKS}/{book_id}/{resource}")
     assert listed.status_code == 200
@@ -502,6 +509,7 @@ async def test_merge_patch_updates_a_book(db_client: AsyncClient) -> None:
     assert resp.status_code == 200
     assert resp.json()["name"] == "After"
     assert resp.json()["description"] == "before"
+    assert "Deprecation" not in resp.headers
 
 
 async def test_merge_patch_null_clears_book_description(
@@ -534,6 +542,10 @@ async def test_plain_json_still_updates_a_book(db_client: AsyncClient) -> None:
     )
     assert resp.status_code == 200
     assert resp.json()["name"] == "Legacy"
+    # ...and the response says so (#524)
+    assert resp.headers["Deprecation"] == DEPRECATION
+    assert resp.headers["Sunset"] == SUNSET
+    assert 'rel="deprecation"' in resp.headers["Link"]
 
 
 @pytest.mark.parametrize("content_type", ["text/plain", "application/xml"])

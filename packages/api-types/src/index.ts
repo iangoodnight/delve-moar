@@ -3089,6 +3089,12 @@ export interface operations {
             /** @description Already verified, so nothing was sent. Until the deprecation window ends, a queued resend answers 204 too (deprecated). */
             204: {
                 headers: {
+                    /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the resend queued an email, which will answer 202 once the deprecation window ends. */
+                    Deprecation?: string;
+                    /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the resend queued an email, which will answer 202 once the deprecation window ends. */
+                    Sunset?: string;
+                    /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the resend queued an email, which will answer 202 once the deprecation window ends. */
+                    Link?: string;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -3410,6 +3416,12 @@ export interface operations {
                     ETag?: string;
                     /** @description The target's own path: the body is its updated representation. */
                     "Content-Location"?: string;
+                    /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the update was sent as the deprecated `application/json`. */
+                    Deprecation?: string;
+                    /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the update was sent as the deprecated `application/json`. */
+                    Sunset?: string;
+                    /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the update was sent as the deprecated `application/json`. */
+                    Link?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3575,6 +3587,12 @@ export interface operations {
             /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
             204: {
                 headers: {
+                    /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Deprecation?: string;
+                    /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Sunset?: string;
+                    /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Link?: string;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -3766,6 +3784,12 @@ export interface operations {
             /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
             204: {
                 headers: {
+                    /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Deprecation?: string;
+                    /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Sunset?: string;
+                    /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Link?: string;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -3957,6 +3981,12 @@ export interface operations {
             /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
             204: {
                 headers: {
+                    /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Deprecation?: string;
+                    /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Sunset?: string;
+                    /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Link?: string;
                     [name: string]: unknown;
                 };
                 content?: never;

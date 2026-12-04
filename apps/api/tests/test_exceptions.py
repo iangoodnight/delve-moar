@@ -187,6 +187,10 @@ async def test_unknown_route_uses_the_envelope(client: AsyncClient) -> None:
     assert body["errorCode"] == "NOT_FOUND"
     # the old shape stays alongside until its deprecation window ends
     assert body["detail"] == "Not Found"
+    # ...and the headers say so (#524)
+    assert resp.headers["Deprecation"] == "@1796083200"
+    assert resp.headers["Sunset"] == "Mon, 01 Mar 2027 00:00:00 GMT"
+    assert 'rel="deprecation"' in resp.headers["Link"]
 
 
 async def test_wrong_method_uses_the_envelope_and_keeps_allow(
@@ -198,6 +202,7 @@ async def test_wrong_method_uses_the_envelope_and_keeps_allow(
     body = resp.json()
     assert body["errorCode"] == "METHOD_NOT_ALLOWED"
     assert body["detail"] == "Method Not Allowed"
+    assert resp.headers["Deprecation"] == "@1796083200"
 
 
 async def test_other_framework_errors_get_a_generic_code() -> None:
@@ -213,6 +218,21 @@ async def test_bodyless_framework_status_stays_empty() -> None:
     assert response.status_code == 304
     assert bytes(response.body) == b""
     assert response.headers["ETag"] == '"x"'
+    # no body, so no deprecated detail field to signal
+    assert "Deprecation" not in response.headers
+
+
+async def test_app_errors_carry_no_deprecation_headers() -> None:
+    exc = AppError(
+        status=404,
+        developer_message="No such spell.",
+        user_message="Not found.",
+        error_code="NOT_FOUND",
+        more_info="http://test/docs",
+    )
+    response = await _handle_app_error(_bare_request(), exc)
+    assert response.status_code == 404
+    assert "Deprecation" not in response.headers
 
 
 async def test_http_exception_handler_rejects_other_errors() -> None:
