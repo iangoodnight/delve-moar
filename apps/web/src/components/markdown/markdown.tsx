@@ -1,10 +1,13 @@
 import type { Components } from 'react-markdown';
 import ReactMarkdown from 'react-markdown';
 
+import { Table } from '@/components/ui/table';
 import {
   Blockquote,
   Code,
   Em,
+  H3,
+  H4,
   Link,
   Paragraph,
   Strong,
@@ -12,6 +15,8 @@ import {
 import { classNames } from '@/utils/style/class-names';
 
 import styles from './markdown.module.css';
+import { remarkGfmTable } from './remark-gfm-table';
+import { remarkHeadingLevels } from './remark-heading-levels';
 
 const ALLOWED_ELEMENTS = [
   'a',
@@ -19,12 +24,22 @@ const ALLOWED_ELEMENTS = [
   'br',
   'code',
   'em',
+  'h3',
+  'h4',
   'li',
   'ol',
   'p',
   'strong',
+  'table',
+  'tbody',
+  'td',
+  'th',
+  'thead',
+  'tr',
   'ul',
 ];
+
+const REMARK_PLUGINS = [remarkGfmTable, remarkHeadingLevels];
 
 const COMPONENTS: Components = {
   a: ({ children, href }) => (
@@ -35,8 +50,25 @@ const COMPONENTS: Components = {
   blockquote: ({ children }) => <Blockquote>{children}</Blockquote>,
   code: ({ children }) => <Code>{children}</Code>,
   em: ({ children }) => <Em>{children}</Em>,
+  h3: ({ children }) => <H3>{children}</H3>,
+  h4: ({ children }) => <H4>{children}</H4>,
   p: ({ children }) => <Paragraph>{children}</Paragraph>,
   strong: ({ children }) => <Strong>{children}</Strong>,
+  table: ({ children }) => (
+    <Table.Root className={styles['table']} size="1" variant="surface">
+      {children}
+    </Table.Root>
+  ),
+  thead: ({ children }) => <Table.Header>{children}</Table.Header>,
+  tbody: ({ children }) => <Table.Body>{children}</Table.Body>,
+  tr: ({ children }) => <Table.Row>{children}</Table.Row>,
+  // style only ever carries the column's text-align
+  th: ({ children, style }) => (
+    <Table.ColumnHeaderCell style={style}>{children}</Table.ColumnHeaderCell>
+  ),
+  td: ({ children, style }) => (
+    <Table.Cell style={style}>{children}</Table.Cell>
+  ),
 };
 
 export interface MarkdownProps {
@@ -50,6 +82,7 @@ export function Markdown({ children, className }: Readonly<MarkdownProps>) {
       <ReactMarkdown
         allowedElements={ALLOWED_ELEMENTS}
         components={COMPONENTS}
+        remarkPlugins={REMARK_PLUGINS}
         unwrapDisallowed
       >
         {children}

@@ -18,3 +18,17 @@
 .markdown li + li {
   margin-top: var(--space-1);
 }
+
+/* A heading belongs to what follows it, so it sits closer to that. */
+.markdown > * + :is(h3, h4) {
+  margin-top: var(--space-5);
+}
+
+.markdown > :is(h3, h4) + * {
+  margin-top: var(--space-2);
+}
+
+/* Keep a wide table from widening the page; it scrolls in its own frame. */
+.table {
+  contain: inline-size;
+}
