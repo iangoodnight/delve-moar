@@ -129,6 +129,9 @@ async def test_resend_verification_invalidates_the_old_link(
 
     resp = await db_client.post(RESEND, headers=_csrf_header(db_client))
     assert resp.status_code == 204
+    # a queued resend answering 204 is deprecated (#485), and says so
+    assert resp.headers["Deprecation"] == "@1796083200"
+    assert 'rel="deprecation"' in resp.headers["Link"]
     assert len(sent_emails) == 2
     second_token = sent_emails[1][2]
     assert second_token != first_token
@@ -154,6 +157,8 @@ async def test_resend_verification_is_noop_when_already_verified(
     resp = await db_client.post(RESEND, headers=_csrf_header(db_client))
     assert resp.status_code == 204
     assert sent_emails == []  # nothing re-sent
+    # already verified stays a plain 204, not deprecated
+    assert "Deprecation" not in resp.headers
 
 
 async def test_resend_verification_requires_csrf(

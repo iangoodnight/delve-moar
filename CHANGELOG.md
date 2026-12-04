@@ -15,6 +15,15 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Added
 
+- API: a response to a request that uses a deprecated behavior now says so in
+  its headers: `Deprecation` with the date the deprecation took effect, `Sunset`
+  with the earliest date the behavior may stop, and a `Link` to the changelog
+  entry (`rel="deprecation"`). The four running deprecations send them: a book
+  PATCH sent as `application/json` (#475), a framework 404 or 405 with the
+  `detail` field (#484), a book content link PUT that creates the link (#478),
+  and a resend-verification that queues an email (#485). Responses that do not
+  use a deprecated behavior are unchanged. (#524)
+
 ### Changed
 
 ### Deprecated

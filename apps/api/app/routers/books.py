@@ -26,6 +26,12 @@ from app.dependencies import (
     ordering_dep,
     search_dep,
 )
+from app.deprecations import (
+    BOOK_PATCH_JSON,
+    LINK_PUT_CREATED_204,
+    mark_deprecated,
+    with_deprecation_headers,
+)
 from app.exceptions import get_or_404
 from app.merge_patch import (
     MERGE_PATCH,
@@ -258,22 +264,26 @@ async def get_book(
     summary="Update a book",
     dependencies=[
         Depends(require_csrf),
-        Depends(require_merge_patch(allow_json=True)),
+        Depends(require_merge_patch(deprecated_json=BOOK_PATCH_JSON)),
     ],
     openapi_extra=json_alias_request_body("BookUpdate"),
-    responses={
-        **PATCHED_RESPONSE,
-        **UNSUPPORTED_PATCH_RESPONSE,
-        **PRECONDITION_FAILED_RESPONSE,
-        status.HTTP_403_FORBIDDEN: {
-            "model": ErrorResponse,
-            "description": "Not the book's owner",
+    responses=with_deprecation_headers(
+        {
+            **PATCHED_RESPONSE,
+            **UNSUPPORTED_PATCH_RESPONSE,
+            **PRECONDITION_FAILED_RESPONSE,
+            status.HTTP_403_FORBIDDEN: {
+                "model": ErrorResponse,
+                "description": "Not the book's owner",
+            },
+            status.HTTP_404_NOT_FOUND: {
+                "model": ErrorResponse,
+                "description": "Book not found",
+            },
         },
-        status.HTTP_404_NOT_FOUND: {
-            "model": ErrorResponse,
-            "description": "Book not found",
-        },
-    },
+        status.HTTP_200_OK,
+        "the update was sent as the deprecated `application/json`",
+    ),
 )
 async def update_book(
     book_id: uuid.UUID,
@@ -380,8 +390,21 @@ async def _add_content(
     join_fk: InstrumentedAttribute[Any],
     content_id: uuid.UUID,
     resource: str,
-) -> None:
-    """Add a content row to a book (idempotent); 404 if content is missing."""
+) -> bool:
+    """Add a content row to a book (idempotent); 404 if content is missing.
+
+    Args:
+        db: The request's database session.
+        book_id: The book to add the content to.
+        content_model: The content's model (``Monster``, ``Spell``, ...).
+        join_model: The book-to-content join model.
+        join_fk: The join model's foreign key to the content.
+        content_id: The content to add.
+        resource: The content's name for a 404 (``"monster"``, ...).
+
+    Returns:
+        True if this call created the link, False if it already existed.
+    """
     get_or_404(
         await db.get(content_model, content_id),
         resource=resource,
@@ -392,9 +415,11 @@ async def _add_content(
             join_model.book_id == book_id, join_fk == content_id
         )
     )
-    if existing is None:
-        db.add(join_model(book_id=book_id, **{join_fk.key: content_id}))
-        await db.commit()
+    if existing is not None:
+        return False
+    db.add(join_model(book_id=book_id, **{join_fk.key: content_id}))
+    await db.commit()
+    return True
 
 
 async def _assert_content_linked(
@@ -453,24 +478,29 @@ _FORBIDDEN_OR_NOT_FOUND: dict[int | str, dict[str, Any]] = {
 # in v0.1.3 and a client may check for 204, so the switch goes through the
 # deprecation process (#478): 201 is documented now so clients accept both,
 # and the routes start sending it once the notice window has passed.
-_LINK_PUT_RESPONSES: dict[int | str, dict[str, Any]] = {
-    status.HTTP_201_CREATED: {
-        "description": "The link was created. Not sent yet: a create "
-        "answers 204 until the deprecation window ends, then 201.",
-        "headers": {
-            "Location": {
-                "description": "The link this request created: its own "
-                "path, since a PUT creates its target.",
-                "schema": {"type": "string"},
+_LINK_PUT_RESPONSES = with_deprecation_headers(
+    {
+        status.HTTP_201_CREATED: {
+            "description": "The link was created. Not sent yet: a create "
+            "answers 204 until the deprecation window ends, then 201.",
+            "headers": {
+                "Location": {
+                    "description": "The link this request created: its own "
+                    "path, since a PUT creates its target.",
+                    "schema": {"type": "string"},
+                },
             },
         },
+        status.HTTP_204_NO_CONTENT: {
+            "description": "The link already existed. Until the deprecation "
+            "window ends, a create answers 204 too (deprecated).",
+        },
+        **_FORBIDDEN_OR_NOT_FOUND,
     },
-    status.HTTP_204_NO_CONTENT: {
-        "description": "The link already existed. Until the deprecation "
-        "window ends, a create answers 204 too (deprecated).",
-    },
-    **_FORBIDDEN_OR_NOT_FOUND,
-}
+    status.HTTP_204_NO_CONTENT,
+    "the PUT created the link, which will answer 201 once the deprecation "
+    "window ends",
+)
 
 
 @router.get(
@@ -536,6 +566,7 @@ async def get_book_monster(
 async def add_book_monster(
     book_id: uuid.UUID,
     monster_id: uuid.UUID,
+    response: Response,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
@@ -546,7 +577,7 @@ async def add_book_monster(
     has passed, so accept both.
     """
     book = await get_writable_book(db, book_id, user)
-    await _add_content(
+    created = await _add_content(
         db,
         book.id,
         Monster,
@@ -555,6 +586,8 @@ async def add_book_monster(
         monster_id,
         "monster",
     )
+    if created:
+        mark_deprecated(response, LINK_PUT_CREATED_204)
 
 
 @router.delete(
@@ -640,6 +673,7 @@ async def get_book_spell(
 async def add_book_spell(
     book_id: uuid.UUID,
     spell_id: uuid.UUID,
+    response: Response,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
@@ -650,9 +684,11 @@ async def add_book_spell(
     has passed, so accept both.
     """
     book = await get_writable_book(db, book_id, user)
-    await _add_content(
+    created = await _add_content(
         db, book.id, Spell, BookSpell, BookSpell.spell_id, spell_id, "spell"
     )
+    if created:
+        mark_deprecated(response, LINK_PUT_CREATED_204)
 
 
 @router.delete(
@@ -736,6 +772,7 @@ async def get_book_item(
 async def add_book_item(
     book_id: uuid.UUID,
     item_id: uuid.UUID,
+    response: Response,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
@@ -746,9 +783,11 @@ async def add_book_item(
     has passed, so accept both.
     """
     book = await get_writable_book(db, book_id, user)
-    await _add_content(
+    created = await _add_content(
         db, book.id, Item, BookItem, BookItem.item_id, item_id, "item"
     )
+    if created:
+        mark_deprecated(response, LINK_PUT_CREATED_204)
 
 
 @router.delete(
