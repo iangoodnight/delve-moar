@@ -32,3 +32,17 @@
 .table {
   contain: inline-size;
 }
+
+/* A border has none of the leading that pads text, so tables get more
+   room than paragraphs: a step more above, a section's worth below. */
+.markdown > * + .table {
+  margin-top: var(--space-4);
+}
+
+.markdown > :is(h3, h4) + .table {
+  margin-top: var(--space-3);
+}
+
+.markdown > .table + * {
+  margin-top: var(--space-5);
+}
