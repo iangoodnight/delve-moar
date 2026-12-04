@@ -1,7 +1,7 @@
 import type { components } from '@delve-moar/api-types';
 import type { ReactNode } from 'react';
 
-import { Markdown } from '@/components/markdown';
+import { joinMarkdownBlocks, Markdown } from '@/components/markdown';
 import { EditionBadge } from '@/components/srd';
 import { Badge } from '@/components/ui/badge';
 import { Box, Column, Flex, Grid, Row, Section } from '@/components/ui/layout';
@@ -194,7 +194,7 @@ export function ItemDetailBlock({
           <Column gap="2">
             <H2>Description</H2>
             <Box className="text-constraint" ml={{ initial: '0', sm: '4' }}>
-              <Markdown>{content.desc.join('\n\n')}</Markdown>
+              <Markdown>{joinMarkdownBlocks(content.desc)}</Markdown>
             </Box>
           </Column>
         </Section>

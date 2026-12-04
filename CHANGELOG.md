@@ -28,6 +28,13 @@ For the per-PR convention and the manual release ritual, see the
   version and a new `commit` field with the full commit SHA the build came from
   (`null` for local runs). Error reports carry the same release version. (#516)
 
+- Web: tables in spell and magic item descriptions, such as Animate Objects'
+  statistics or a Bag of Tricks' roll table, now render as tables instead of
+  lines of raw pipes and dashes. On a narrow screen, a wide table scrolls
+  sideways. Headings in descriptions, such as the titles over Control Weather's
+  tables, render as headings screen readers can navigate by, instead of bare
+  text. (#529)
+
 ### Security
 
 ## [0.1.5] - 2026-12-01
