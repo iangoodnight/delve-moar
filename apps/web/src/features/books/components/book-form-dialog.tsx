@@ -1,7 +1,5 @@
 import { BookIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
-import { useEffect } from 'react';
-import type { UseFormReturn } from 'react-hook-form';
 
 import { FormTextArea, FormTextField } from '@/components/ui/form';
 import { FormDialog } from '@/components/ui/form-dialog';
@@ -11,20 +9,7 @@ import { useCreateBook } from '../api/create-book';
 import type { Book } from '../api/get-book';
 import type { BookSummary } from '../api/get-books';
 import { useUpdateBook } from '../api/update-book';
-import type { BookFormValues } from '../schemas';
 import { bookFormSchema } from '../schemas';
-
-interface EditFieldSeedProps {
-  readonly book: BookSummary | Book;
-  readonly methods: UseFormReturn<BookFormValues, unknown, BookFormValues>;
-}
-// seeds the fields from an existing book on open
-function EditFieldSeed({ book, methods }: Readonly<EditFieldSeedProps>) {
-  useEffect(() => {
-    methods.reset({ name: book.name, description: book.description ?? '' });
-  }, [book, methods]);
-  return null;
-}
 
 interface BookFormDialogProps {
   // present -> edit that book; absent -> create a new one
@@ -46,6 +31,11 @@ export function BookFormDialog({
 
   return (
     <FormDialog
+      defaultValues={
+        isEdit
+          ? { name: book.name, description: book.description ?? '' }
+          : undefined
+      }
       description={
         isEdit
           ? 'Rename this book or update its description.'
@@ -86,9 +76,8 @@ export function BookFormDialog({
       trigger={children}
       triggerTooltip={tooltip}
     >
-      {(methods) => (
+      {() => (
         <>
-          {isEdit && <EditFieldSeed book={book} methods={methods} />}
           <FormTextField
             helpText="This is the name of your book. You can change it later."
             label="Name"

@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { AddCard } from '@/components/ui/add-card';
 import { Column } from '@/components/ui/layout';
 
 import type { BookSummary } from '../api/get-books';
 
-import { AddBookCard } from './add-book-card';
 import { BookCard } from './book-card';
 import { BookCardSkeleton } from './book-card-skeleton';
+import { BookFormDialog } from './book-form-dialog';
 import { DEMO_BOOK, withQueryClient } from './book-story-helpers';
 
 const meta: Meta<typeof BookCard> = {
@@ -70,7 +71,9 @@ export const WithAddCard: Story = {
   render: () => (
     <>
       <BookCard book={DEMO_BOOK} />
-      <AddBookCard />
+      <BookFormDialog>
+        <AddCard label="New book" />
+      </BookFormDialog>
     </>
   ),
 };

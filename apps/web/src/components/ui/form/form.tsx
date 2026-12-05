@@ -1,6 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ReactNode } from 'react';
-import type { FieldValues, UseFormReturn } from 'react-hook-form';
+import type {
+  DefaultValues,
+  FieldValues,
+  UseFormReturn,
+} from 'react-hook-form';
 import { FormProvider, useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
@@ -23,6 +27,8 @@ interface FormProps<TOutput extends FieldValues, TInput extends FieldValues> {
   // Render-prop exposing the RHF methods. Fields subscribe to their own state
   // via context, so reactive form state is never read here.
   readonly children: (methods: FormMethods<TOutput, TInput>) => ReactNode;
+  // read once, when the form mounts
+  readonly defaultValues?: DefaultValues<TInput> | undefined;
   readonly id?: string;
   readonly className?: string;
 }
@@ -36,11 +42,13 @@ export function Form<TOutput extends FieldValues, TInput extends FieldValues>({
   schema,
   onSubmit,
   children,
+  defaultValues,
   id,
   className,
 }: Readonly<FormProps<TOutput, TInput>>) {
   const methods = useForm<TInput, unknown, TOutput>({
     resolver: zodResolver(schema),
+    ...(defaultValues !== undefined && { defaultValues }),
   });
 
   return (
