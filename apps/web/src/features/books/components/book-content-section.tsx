@@ -3,12 +3,13 @@ import {
   SortDescendingIcon,
   XIcon,
 } from '@phosphor-icons/react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { IconButton } from '@/components/ui/button';
 import { Callout } from '@/components/ui/callout';
 import { ConfirmDestructive } from '@/components/ui/confirm-destructive';
 import { Box, Column, Row } from '@/components/ui/layout';
+import { LoadMoreSentinel } from '@/components/ui/load-more-sentinel';
 import { Spinner } from '@/components/ui/loading';
 import { SearchField } from '@/components/ui/search-field';
 import { Select } from '@/components/ui/select';
@@ -19,8 +20,6 @@ import type { BookSortOption, SortDirection } from '../constants';
 import type { BookContentRowData } from './book-content-row';
 import { BookContentRow } from './book-content-row';
 import styles from './book-content-section.module.css';
-
-const SENTINEL_ROOT_MARGIN = '200px';
 
 interface SearchControl {
   readonly value: string;
@@ -66,7 +65,6 @@ export function BookContentSection({
   list,
   onRemoveRow,
 }: Readonly<BookContentSectionProps>) {
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const [pendingRemoval, setPendingRemoval] = useState<{
     id: string;
     name: string;
@@ -82,27 +80,6 @@ export function BookContentSection({
   } = list;
   const lowerTitle = title.toLowerCase();
   const isAscending = sort.direction === 'asc';
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) {
-            onLoadMore();
-          }
-        });
-      },
-      { rootMargin: SENTINEL_ROOT_MARGIN },
-    );
-
-    observer.observe(sentinel);
-    return () => {
-      observer.disconnect();
-    };
-  }, [hasNextPage, isFetchingNextPage, onLoadMore]);
 
   return (
     <Column gap="3">
@@ -199,7 +176,11 @@ export function BookContentSection({
           </Column>
         )}
 
-        <div aria-hidden="true" ref={sentinelRef} />
+        <LoadMoreSentinel
+          hasMore={hasNextPage}
+          isLoading={isFetchingNextPage}
+          onLoadMore={onLoadMore}
+        />
 
         {isFetchingNextPage && (
           <Row justify="center" py="2">
