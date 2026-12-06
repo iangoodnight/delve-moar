@@ -283,8 +283,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@goodnight-dev/react-hooks':
-        specifier: ^0.9.0
-        version: 0.9.0(react@19.3.1)
+        specifier: ^0.18.0
+        version: 0.18.0(react@19.3.1)
       '@goodnight-dev/string':
         specifier: ^0.5.0
         version: 0.5.0
@@ -1067,8 +1067,8 @@ packages:
   '@fontsource/major-mono-display@5.3.0':
     resolution: {integrity: sha512-l7iMdIbp7S6WGrqnfJNZ4BQ1ERvnGwILh+hNG1QHksQ8c+JVFIyROjGu9naOlNW0XMn8Ykx7tL4lNe4ETwFXGw==}
 
-  '@goodnight-dev/react-hooks@0.9.0':
-    resolution: {integrity: sha512-zY5TsowNPu/QbJNoeiD3tQhe3qTJvUPS6y3aLPeL3BimIndDsoAMcO5HvCldTtLcoAohLA+RRDHjYVSs92fi/Q==}
+  '@goodnight-dev/react-hooks@0.18.0':
+    resolution: {integrity: sha512-4fJC268ck3PDvO9glAUMLDmGUb6Kv52qIm4RkgL/R0C/kd+UajmzxecEP5c3XnygeOuSzQcSdEMmCpAvhcrf3g==}
     engines: {node: '>=22'}
     peerDependencies:
       react: '>=19.0.0'
@@ -7051,7 +7051,7 @@ snapshots:
 
   '@fontsource/major-mono-display@5.3.0': {}
 
-  '@goodnight-dev/react-hooks@0.9.0(react@19.3.1)':
+  '@goodnight-dev/react-hooks@0.18.0(react@19.3.1)':
     dependencies:
       react: 19.3.1
 

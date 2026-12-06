@@ -1,8 +1,8 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
 
 import { Callout } from '@/components/ui/callout';
 import { Column, Grid, Row } from '@/components/ui/layout';
+import { LoadMoreSentinel } from '@/components/ui/load-more-sentinel';
 import { Spinner } from '@/components/ui/loading';
 import { Paragraph } from '@/components/ui/typography';
 import { getSpellsInfiniteQueryOptions } from '@/features/spells/api';
@@ -12,12 +12,10 @@ import { SpellCard } from './spell-card';
 import { SpellCardSkeleton } from './spell-card-skeleton';
 
 const GRID_COLUMNS = 'repeat(auto-fill, minmax(28rem, 1fr))';
-const SENTINEL_ROOT_MARGIN = '200px';
 const SKELETON_COUNT = 8;
 
 export function SpellGrid() {
   const { filters } = useSpellFilters();
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const {
     data,
@@ -28,27 +26,6 @@ export function SpellGrid() {
     isLoading,
     hasNextPage,
   } = useInfiniteQuery(getSpellsInfiniteQueryOptions(filters));
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) {
-            void fetchNextPage();
-          }
-        });
-      },
-      { rootMargin: SENTINEL_ROOT_MARGIN },
-    );
-
-    observer.observe(sentinel);
-    return () => {
-      observer.disconnect();
-    };
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   if (isLoading) {
     return (
@@ -87,7 +64,11 @@ export function SpellGrid() {
           <SpellCard key={spell.slug} spell={spell} />
         ))}
       </Grid>
-      <div aria-hidden="true" ref={sentinelRef} />
+      <LoadMoreSentinel
+        hasMore={hasNextPage}
+        isLoading={isFetchingNextPage}
+        onLoadMore={() => void fetchNextPage()}
+      />
       {isFetchingNextPage && (
         <Row gap="2" justify="center" py="4">
           <Spinner />
