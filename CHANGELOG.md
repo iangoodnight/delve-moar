@@ -50,6 +50,11 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Fixed
 
+- Web: on an iPhone, tapping into a text field, such as a page's search box, no
+  longer zooms the page in and leaves it zoomed until you pinch out. On touch
+  screens, text in fields is slightly larger (16px), the size below which Safari
+  zooms in. (#549)
+
 - API: `GET /health` now reports the release that is actually running. It
   answered `"version": "0.0.1"` on every deploy; it now gives the release
   version and a new `commit` field with the full commit SHA the build came from
