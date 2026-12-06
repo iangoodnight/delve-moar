@@ -1,0 +1,22 @@
+.back-to-top {
+  position: fixed;
+  /* bottom-left keeps it out from under the toasts, which stack bottom-right;
+     the env() insets clear the home indicator and rounded corners where a
+     browser reports them */
+  inset-block-end: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  inset-inline-start: calc(var(--space-4) + env(safe-area-inset-left, 0px));
+  z-index: 1;
+  box-shadow: var(--shadow-3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .back-to-top {
+    animation: back-to-top-fade-in var(--transition-fast);
+  }
+}
+
+@keyframes back-to-top-fade-in {
+  from {
+    opacity: 0;
+  }
+}
