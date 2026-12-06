@@ -67,6 +67,10 @@ For the per-PR convention and the manual release ritual, see the
   up, signing out, resetting a password, and deleting an account now clear
   everything the app had loaded for the previous account. (#176)
 
+- Web: on an iPhone held sideways, scrolling to the end of the Monsters, Items,
+  or Spells page now loads more results instead of stopping after the first
+  twenty, including after turning the phone mid-scroll. (#544)
+
 ### Security
 
 ## [0.1.5] - 2026-12-01
