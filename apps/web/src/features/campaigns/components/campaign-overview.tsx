@@ -8,6 +8,7 @@ import type { CampaignVersion } from '../api/get-campaign';
 
 import { CampaignFormDialog } from './campaign-form-dialog';
 import { DeleteCampaignDialog } from './delete-campaign-dialog';
+import { LeaveCampaignDialog } from './leave-campaign-dialog';
 import { RoleBadge } from './role-badge';
 
 function countOf(count: number, noun: string): string {
@@ -16,10 +17,13 @@ function countOf(count: number, noun: string): string {
 
 interface CampaignOverviewProps {
   readonly campaign: CampaignVersion;
+  // who is reading: a player leaves under their own handle
+  readonly viewerHandle?: string | undefined;
 }
 
 export function CampaignOverview({
   campaign: version,
+  viewerHandle,
 }: Readonly<CampaignOverviewProps>) {
   const campaign = version.body;
   const isOwner = campaign.role === 'owner';
@@ -44,6 +48,13 @@ export function CampaignOverview({
               </Button>
             </DeleteCampaignDialog>
           </Row>
+        )}
+        {!isOwner && viewerHandle !== undefined && (
+          <LeaveCampaignDialog
+            campaignId={campaign.id}
+            campaignName={campaign.name}
+            handle={viewerHandle}
+          />
         )}
       </Row>
 

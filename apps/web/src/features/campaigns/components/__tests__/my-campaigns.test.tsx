@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
-import { afterEach, assert, describe, expect, it } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
@@ -12,18 +12,40 @@ import {
   MEMBER_CAMPAIGN,
   OWNED_CAMPAIGN,
   page,
+  TOMB_INVITE,
   toSummary,
 } from '../../__tests__/campaign-fixtures';
 import { MyCampaigns } from '../my-campaigns';
 
 const mock = new MockAdapter(apiClient);
 const CAMPAIGNS = [toSummary(OWNED_CAMPAIGN), toSummary(MEMBER_CAMPAIGN)];
+const MY_INVITES_URL = '/v1/campaign-invites';
+
+beforeEach(() => {
+  // most readers have no invites waiting; tests that need some override this
+  mock.onGet(MY_INVITES_URL).reply(200, []);
+});
 
 afterEach(() => {
   mock.reset();
 });
 
 describe('MyCampaigns', () => {
+  it('shows the invites waiting on the reader above their campaigns', async () => {
+    mock.onGet(MY_INVITES_URL).reply(200, [TOMB_INVITE]);
+    mock.onGet('/v1/campaigns').reply(200, page(CAMPAIGNS));
+    renderRouted(<MyCampaigns />);
+
+    const invites = await screen.findByRole('region', { name: 'Invites' });
+    const firstCampaign = await screen.findByRole('link', {
+      name: 'Curse of Strahd',
+    });
+    expect(
+      invites.compareDocumentPosition(firstCampaign) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('shows the empty state when the user has no campaigns', async () => {
     mock.onGet('/v1/campaigns').reply(200, page([]));
     renderRouted(<MyCampaigns />);

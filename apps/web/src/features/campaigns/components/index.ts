@@ -6,3 +6,4 @@ export { CampaignPlayers } from './campaign-players';
 export { CampaignsEmptyState } from './campaigns-empty-state';
 export { DeleteCampaignDialog } from './delete-campaign-dialog';
 export { MyCampaigns } from './my-campaigns';
+export { MyInvites } from './my-invites';

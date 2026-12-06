@@ -15,6 +15,7 @@ import {
 } from '@/features/campaigns';
 import { useCampaign } from '@/features/campaigns/api';
 import { ApiError } from '@/lib/api-client';
+import { useUser } from '@/lib/auth';
 
 interface OwnerCampaignBooksProps {
   readonly campaignId: string;
@@ -35,6 +36,7 @@ function OwnerCampaignBooks({ campaignId }: Readonly<OwnerCampaignBooksProps>) {
 export default function AccountCampaignDetail() {
   const { campaignId } = useParams<{ campaignId: string }>();
   const safeId = campaignId ?? '';
+  const user = useUser();
 
   const {
     data: campaign,
@@ -69,13 +71,16 @@ export default function AccountCampaignDetail() {
 
       {campaign && (
         <>
-          <CampaignOverview campaign={campaign} />
+          <CampaignOverview campaign={campaign} viewerHandle={user?.username} />
           {campaign.body.role === 'owner' ? (
             <OwnerCampaignBooks campaignId={campaign.body.id} />
           ) : (
             <CampaignBooks campaignId={campaign.body.id} />
           )}
-          <CampaignPlayers campaignId={campaign.body.id} />
+          <CampaignPlayers
+            campaignId={campaign.body.id}
+            canManage={campaign.body.role === 'owner'}
+          />
         </>
       )}
 

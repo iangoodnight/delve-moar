@@ -1,14 +1,10 @@
-import { Theme } from '@radix-ui/themes';
-import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
-import { HelmetProvider } from 'react-helmet-async';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
-import { createTestQueryClient } from '@/testing/setup';
+import { renderRouted } from '@/testing/render-routed';
 
 import AccountCampaignDetail from '../campaign-detail';
 
@@ -26,6 +22,17 @@ const OWNED = {
   bookCount: 0,
 };
 
+const PLAYED = { ...OWNED, role: 'member', owner: { username: 'theo' } };
+
+const USER = {
+  id: '11111111-1111-1111-1111-111111111111',
+  username: 'mara',
+  email: 'mara@example.com',
+  emailVerified: true,
+  preferences: { preferredEdition: null },
+  createdAt: '2026-01-01T00:00:00Z',
+};
+
 const EMPTY_PAGE = {
   data: [],
   metadata: {
@@ -34,41 +41,47 @@ const EMPTY_PAGE = {
   },
 };
 
-const MEMBERS_URL = `/v1/campaigns/${CAMPAIGN_ID}/members`;
+const DETAIL_URL = `/v1/campaigns/${CAMPAIGN_ID}`;
+const MEMBERS_URL = `${DETAIL_URL}/members`;
+const INVITES_URL = `${DETAIL_URL}/invites`;
 
 const mock = new MockAdapter(apiClient);
 
 function renderDetail() {
-  return render(
-    <QueryClientProvider client={createTestQueryClient()}>
-      <HelmetProvider>
-        <Theme>
-          <MemoryRouter initialEntries={[`/account/campaigns/${CAMPAIGN_ID}`]}>
-            <Routes>
-              <Route
-                element={<AccountCampaignDetail />}
-                path="/account/campaigns/:campaignId"
-              />
-            </Routes>
-          </MemoryRouter>
-        </Theme>
-      </HelmetProvider>
-    </QueryClientProvider>,
-  );
+  return renderRouted(<AccountCampaignDetail />, {
+    path: `/account/campaigns/${CAMPAIGN_ID}`,
+    route: '/account/campaigns/:campaignId',
+  });
+}
+
+// the DM's page also asks for their own books and the pending invites
+function mockOwnedCampaign() {
+  mock.onGet(DETAIL_URL).reply(200, OWNED, { ETag: '"v1"' });
+  mock.onGet(`${DETAIL_URL}/books`).reply(200, EMPTY_PAGE);
+  mock.onGet(MEMBERS_URL).reply(200, []);
+  mock.onGet(INVITES_URL).reply(200, []);
+  mock.onGet('/v1/books').reply(200, EMPTY_PAGE);
+}
+
+function mockPlayedCampaign() {
+  mock.onGet(DETAIL_URL).reply(200, PLAYED, { ETag: '"v1"' });
+  mock.onGet(`${DETAIL_URL}/books`).reply(200, EMPTY_PAGE);
+  mock.onGet(MEMBERS_URL).reply(200, []);
+}
+
+function signIn() {
+  document.cookie = 'dm_csrf=token';
+  mock.onGet('/v1/auth/me').reply(200, USER);
 }
 
 afterEach(() => {
   mock.reset();
+  document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
 });
 
 describe('AccountCampaignDetail', () => {
   it("offers the owner's own books for the campaign", async () => {
-    mock
-      .onGet(`/v1/campaigns/${CAMPAIGN_ID}`)
-      .reply(200, OWNED, { ETag: '"v1"' });
-    mock.onGet(`/v1/campaigns/${CAMPAIGN_ID}/books`).reply(200, EMPTY_PAGE);
-    mock.onGet(MEMBERS_URL).reply(200, []);
-    mock.onGet('/v1/books').reply(200, EMPTY_PAGE);
+    mockOwnedCampaign();
     renderDetail();
 
     expect(
@@ -85,11 +98,7 @@ describe('AccountCampaignDetail', () => {
   });
 
   it("never asks for a player's own books", async () => {
-    mock
-      .onGet(`/v1/campaigns/${CAMPAIGN_ID}`)
-      .reply(200, { ...OWNED, role: 'member', owner: { username: 'theo' } });
-    mock.onGet(`/v1/campaigns/${CAMPAIGN_ID}/books`).reply(200, EMPTY_PAGE);
-    mock.onGet(MEMBERS_URL).reply(200, []);
+    mockPlayedCampaign();
     renderDetail();
 
     expect(
@@ -99,11 +108,7 @@ describe('AccountCampaignDetail', () => {
   });
 
   it('shows the DM who has joined', async () => {
-    mock
-      .onGet(`/v1/campaigns/${CAMPAIGN_ID}`)
-      .reply(200, OWNED, { ETag: '"v1"' });
-    mock.onGet(`/v1/campaigns/${CAMPAIGN_ID}/books`).reply(200, EMPTY_PAGE);
-    mock.onGet('/v1/books').reply(200, EMPTY_PAGE);
+    mockOwnedCampaign();
     mock
       .onGet(MEMBERS_URL)
       .reply(200, [
@@ -115,8 +120,35 @@ describe('AccountCampaignDetail', () => {
     expect(await within(players).findByText('sable')).toBeInTheDocument();
   });
 
+  it('gives the DM a way to invite players', async () => {
+    mockOwnedCampaign();
+    renderDetail();
+
+    const players = await screen.findByRole('region', { name: 'Players' });
+    expect(
+      within(players).getByLabelText('Invite a player by username'),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mock.history.get.map(({ url }) => url)).toContain(INVITES_URL);
+    });
+  });
+
+  it('gives a signed-in player a way to leave, and no invite field', async () => {
+    signIn();
+    mockPlayedCampaign();
+    renderDetail();
+
+    expect(
+      await screen.findByRole('button', { name: 'Leave' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText('Invite a player by username'),
+    ).not.toBeInTheDocument();
+    expect(mock.history.get.map(({ url }) => url)).not.toContain(INVITES_URL);
+  });
+
   it('says so when the campaign does not exist or is not shared', async () => {
-    mock.onGet(`/v1/campaigns/${CAMPAIGN_ID}`).reply(404, {
+    mock.onGet(DETAIL_URL).reply(404, {
       status: 404,
       errorCode: 'NOT_FOUND',
       developerMessage: 'campaign not found',
@@ -132,12 +164,7 @@ describe('AccountCampaignDetail', () => {
   });
 
   it('has no accessibility violations', async () => {
-    mock
-      .onGet(`/v1/campaigns/${CAMPAIGN_ID}`)
-      .reply(200, OWNED, { ETag: '"v1"' });
-    mock.onGet(`/v1/campaigns/${CAMPAIGN_ID}/books`).reply(200, EMPTY_PAGE);
-    mock.onGet(MEMBERS_URL).reply(200, []);
-    mock.onGet('/v1/books').reply(200, EMPTY_PAGE);
+    mockOwnedCampaign();
     const { container } = renderDetail();
 
     await screen.findByRole('button', { name: /manage books/i });
