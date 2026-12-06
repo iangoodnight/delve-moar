@@ -1,6 +1,8 @@
 import { useIntersectionObserver } from '@goodnight-dev/react-hooks';
 import { useEffect } from 'react';
 
+import styles from './load-more-sentinel.module.css';
+
 // starts the next page before the reader reaches the end
 const ROOT_MARGIN = '200px';
 
@@ -32,5 +34,5 @@ export function LoadMoreSentinel({
     return null;
   }
 
-  return <div aria-hidden="true" ref={ref} />;
+  return <div aria-hidden="true" className={styles['sentinel']} ref={ref} />;
 }
