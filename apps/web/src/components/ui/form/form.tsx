@@ -30,7 +30,8 @@ interface FormProps<TOutput extends FieldValues, TInput extends FieldValues> {
   // read once, when the form mounts
   readonly defaultValues?: DefaultValues<TInput> | undefined;
   readonly id?: string;
-  readonly className?: string;
+  // a css module's class reads as possibly undefined
+  readonly className?: string | undefined;
 }
 
 // Thin wrapper that binds react-hook-form to a zod schema and shares the form

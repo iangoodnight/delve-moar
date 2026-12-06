@@ -1,28 +1,11 @@
 import { z } from 'zod';
 
-// Mirror the server's rules (apps/api/app/schemas/auth.py) for fast client
-// feedback. The server stays the source of truth; it also enforces a reserved
-// username denylist we deliberately do not replicate here.
-export const USERNAME_MIN_LENGTH = 3;
-export const USERNAME_MAX_LENGTH = 30;
+import { usernameSchema } from '@/lib/auth';
+
+// Mirror the server's password rules (apps/api/app/schemas/auth.py) for fast
+// client feedback. The server stays the source of truth.
 export const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 128;
-const USERNAME_PATTERN = /^[a-z0-9_-]+$/;
-
-const username = z
-  .string()
-  .min(
-    USERNAME_MIN_LENGTH,
-    `Use at least ${String(USERNAME_MIN_LENGTH)} characters.`,
-  )
-  .max(
-    USERNAME_MAX_LENGTH,
-    `Use at most ${String(USERNAME_MAX_LENGTH)} characters.`,
-  )
-  .regex(
-    USERNAME_PATTERN,
-    'Use lowercase letters, numbers, hyphen, and underscore only.',
-  );
 
 const newPassword = z
   .string()
@@ -56,7 +39,7 @@ export type LoginValues = z.infer<typeof loginSchema>;
 
 export const signupSchema = z
   .object({
-    username,
+    username: usernameSchema,
     email: z.email('Enter a valid email address.'),
     password: newPassword,
     confirmPassword: z.string(),

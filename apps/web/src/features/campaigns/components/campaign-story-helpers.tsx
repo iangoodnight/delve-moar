@@ -5,8 +5,10 @@ import { useState } from 'react';
 import type {
   Campaign,
   CampaignBook,
+  CampaignInvite,
   CampaignMember,
   CampaignSummary,
+  MyCampaignInvite,
 } from '../api';
 
 // Campaign components read queries and mount mutation hooks. Seeding a fresh
@@ -105,6 +107,44 @@ export const DEMO_MEMBERS: readonly CampaignMember[] = [
   { user: { username: 'sable' }, joinedAt: '2026-01-09T19:00:00Z' },
   { user: { username: 'theo' }, joinedAt: '2026-01-09T20:30:00Z' },
   { user: { username: 'wren' }, joinedAt: '2026-03-03T18:15:00Z' },
+];
+
+// the DM's view of invites still waiting, sorted by handle
+export const DEMO_INVITES: readonly CampaignInvite[] = [
+  {
+    id: '66666666-6666-6666-6666-666666666666',
+    campaignId: DEMO_CAMPAIGN_ID,
+    invitee: { username: 'bram' },
+    createdAt: '2026-06-20T19:00:00Z',
+    expiresAt: '2026-07-04T19:00:00Z',
+  },
+  {
+    id: '77777777-7777-7777-7777-777777777777',
+    campaignId: DEMO_CAMPAIGN_ID,
+    invitee: { username: 'ondine' },
+    createdAt: '2026-06-25T19:00:00Z',
+    expiresAt: '2026-07-09T19:00:00Z',
+  },
+];
+
+// a reader's own invites, newest first
+export const DEMO_MY_INVITES: readonly MyCampaignInvite[] = [
+  {
+    id: '88888888-8888-8888-8888-888888888888',
+    campaignId: '99999999-9999-9999-9999-999999999999',
+    campaignName: 'Heroes of the Sunken Road',
+    owner: { username: 'wren' },
+    createdAt: '2026-06-26T19:00:00Z',
+    expiresAt: '2026-07-10T19:00:00Z',
+  },
+  {
+    id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    campaignId: DEMO_PLAYER_CAMPAIGN.id,
+    campaignName: DEMO_PLAYER_CAMPAIGN.name,
+    owner: DEMO_PLAYER_CAMPAIGN.owner,
+    createdAt: '2026-06-21T19:00:00Z',
+    expiresAt: '2026-07-05T19:00:00Z',
+  },
 ];
 
 export function demoPage<T>(data: readonly T[]) {

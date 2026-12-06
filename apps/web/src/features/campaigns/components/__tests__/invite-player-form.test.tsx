@@ -1,0 +1,118 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import MockAdapter from 'axios-mock-adapter';
+import { afterEach, describe, expect, it } from 'vitest';
+import { axe } from 'vitest-axe';
+
+import { apiClient } from '@/lib/api-client';
+import { renderRouted } from '@/testing/render-routed';
+
+import {
+  CAMPAIGN_ID,
+  errorBody,
+  QUILL_INVITE,
+} from '../../__tests__/campaign-fixtures';
+import { InvitePlayerForm } from '../invite-player-form';
+
+const INVITES_URL = `/v1/campaigns/${CAMPAIGN_ID}/invites`;
+const FIELD = 'Invite a player by username';
+
+const mock = new MockAdapter(apiClient);
+
+function renderForm() {
+  return renderRouted(<InvitePlayerForm campaignId={CAMPAIGN_ID} />);
+}
+
+function postedHandle(): unknown {
+  const body = JSON.parse(String(mock.history.post[0]?.data)) as {
+    handle?: unknown;
+  };
+  return body.handle;
+}
+
+afterEach(() => {
+  mock.reset();
+});
+
+describe('InvitePlayerForm', () => {
+  it('invites a player by username, then clears the field for the next', async () => {
+    const user = userEvent.setup();
+    mock.onPost(INVITES_URL).reply(201, QUILL_INVITE);
+    renderForm();
+
+    await user.type(screen.getByLabelText(FIELD), 'quill');
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
+
+    expect(await screen.findByText(/^Invited quill\./)).toBeInTheDocument();
+    expect(postedHandle()).toBe('quill');
+    expect(screen.getByLabelText(FIELD)).toHaveValue('');
+  });
+
+  it('takes a username the way people tend to write it', async () => {
+    const user = userEvent.setup();
+    mock.onPost(INVITES_URL).reply(201, QUILL_INVITE);
+    renderForm();
+
+    await user.type(screen.getByLabelText(FIELD), ' @Quill ');
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
+
+    await waitFor(() => {
+      expect(mock.history.post).toHaveLength(1);
+    });
+    expect(postedHandle()).toBe('quill');
+  });
+
+  it('checks the username before asking the server', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.type(screen.getByLabelText(FIELD), 'no spaces');
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
+
+    expect(
+      await screen.findByText(
+        'Use lowercase letters, numbers, hyphen, and underscore only.',
+      ),
+    ).toBeInTheDocument();
+    expect(mock.history.post).toHaveLength(0);
+  });
+
+  it.each([
+    [404, 'RESOURCE_NOT_FOUND', 'No one has the username quill.'],
+    [
+      400,
+      'CANNOT_INVITE_SELF',
+      "That's your own username. Invite your players by theirs.",
+    ],
+    [409, 'ALREADY_MEMBER', 'quill is already a player in this campaign.'],
+    [409, 'ALREADY_INVITED', 'quill already has an invite waiting.'],
+    [
+      429,
+      'RATE_LIMITED',
+      'Too many invites at once. Wait a moment and try again.',
+    ],
+  ])(
+    'explains a %i %s next to the field instead of in a toast',
+    async (status, errorCode, message) => {
+      const user = userEvent.setup();
+      mock.onPost(INVITES_URL).reply(status, errorBody(status, errorCode));
+      renderForm();
+
+      await user.type(screen.getByLabelText(FIELD), 'quill');
+      await user.click(screen.getByRole('button', { name: 'Invite' }));
+
+      expect(await screen.findByText(message)).toBeInTheDocument();
+      // the envelope's generic wording is what a toast would show
+      expect(
+        screen.queryByText('Something went wrong.'),
+      ).not.toBeInTheDocument();
+      expect(screen.getByLabelText(FIELD)).toHaveValue('quill');
+    },
+  );
+
+  it('has no accessibility violations', async () => {
+    const { container } = renderForm();
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

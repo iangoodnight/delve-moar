@@ -16,15 +16,27 @@ import { useHoverPrefetch } from '@/hooks/use-hover-prefetch';
 import { useAuth, useLogout } from '@/lib/auth';
 import { usePathPrefetch } from '@/lib/prefetch';
 
+import {
+  PendingInvitesBadge,
+  PendingInvitesDot,
+  pendingInvitesText,
+  useNavCounts,
+} from '../nav-counts';
+
+import styles from './auth-menu.module.css';
+
 export function AuthMenu() {
   const navigate = useNavigate();
   const { status, user } = useAuth();
   const logout = useLogout();
+  const { pendingInvites } = useNavCounts();
   const isAuthenticated = status === 'authenticated' && user !== null;
   const booksHover = useHoverPrefetch(usePathPrefetch(paths.accountBooks.path));
   const campaignsHover = useHoverPrefetch(
     usePathPrefetch(paths.accountCampaigns.path),
   );
+  const invitesNote =
+    pendingInvites > 0 ? `, ${pendingInvitesText(pendingInvites)}` : '';
 
   return (
     <DropdownMenu.Root>
@@ -32,9 +44,10 @@ export function AuthMenu() {
         <IconButton
           aria-label={
             isAuthenticated
-              ? `Account menu, signed in as ${user.username}`
+              ? `Account menu, signed in as ${user.username}${invitesNote}`
               : 'Account menu'
           }
+          className={styles['trigger']}
           radius="full"
           size="3"
           variant="soft"
@@ -44,6 +57,7 @@ export function AuthMenu() {
             size={26}
             weight={isAuthenticated ? 'fill' : 'regular'}
           />
+          {isAuthenticated && <PendingInvitesDot count={pendingInvites} />}
         </IconButton>
       </DropdownMenu.Trigger>
       <DropdownMenu.Content align="end" variant="soft">
@@ -62,7 +76,8 @@ export function AuthMenu() {
             </DropdownMenu.Item>
             <DropdownMenu.Item asChild>
               <Link to={paths.accountCampaigns.getHref()} {...campaignsHover}>
-                <UsersThreeIcon aria-hidden="true" /> Campaigns
+                <UsersThreeIcon aria-hidden="true" /> Campaigns{' '}
+                <PendingInvitesBadge count={pendingInvites} />
               </Link>
             </DropdownMenu.Item>
             <DropdownMenu.Separator />

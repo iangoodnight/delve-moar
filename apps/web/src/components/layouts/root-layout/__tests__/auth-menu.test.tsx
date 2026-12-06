@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { apiClient } from '@/lib/api-client';
 import { renderWithProvider } from '@/testing/setup';
 
+import { NavCountsContext } from '../../nav-counts';
 import { AuthMenu } from '../auth-menu';
 
 const mock = new MockAdapter(apiClient);
@@ -20,11 +21,13 @@ const USER = {
   createdAt: '2026-01-01T00:00:00Z',
 };
 
-function renderAuthMenu() {
+function renderAuthMenu(pendingInvites = 0) {
   return renderWithProvider(
-    <MemoryRouter>
-      <AuthMenu />
-    </MemoryRouter>,
+    <NavCountsContext value={{ pendingInvites }}>
+      <MemoryRouter>
+        <AuthMenu />
+      </MemoryRouter>
+    </NavCountsContext>,
   );
 }
 
@@ -32,6 +35,25 @@ describe('AuthMenu', () => {
   afterEach(() => {
     mock.reset();
     document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+  });
+
+  it('says how many invites are waiting, on the trigger and on Campaigns', async () => {
+    const user = userEvent.setup();
+    document.cookie = 'dm_csrf=token';
+    mock.onGet('/v1/auth/me').reply(200, USER);
+    renderAuthMenu(1);
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Account menu, signed in as mara, 1 pending invite',
+      }),
+    );
+
+    expect(
+      await screen.findByRole('menuitem', {
+        name: 'Campaigns (1 pending invite)',
+      }),
+    ).toHaveAttribute('href', '/account/campaigns');
   });
 
   it('opens sign-in options when anonymous', async () => {

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { usernameSchema } from '@/lib/auth';
+
 // Mirror the server's rules (apps/api/app/schemas/campaigns.py) for fast
 // client feedback. The server stays the source of truth.
 export const CAMPAIGN_NAME_MAX_LENGTH = 255;
@@ -23,3 +25,15 @@ export const campaignFormSchema = z.object({
     ),
 });
 export type CampaignFormValues = z.infer<typeof campaignFormSchema>;
+
+export const invitePlayerSchema = z.object({
+  // forgive how people write a handle: " @Sable " is sable
+  handle: z
+    .string()
+    .trim()
+    .overwrite((value) => value.replace(/^@/, ''))
+    .toLowerCase()
+    .min(1, "Enter your player's username.")
+    .pipe(usernameSchema),
+});
+export type InvitePlayerValues = z.infer<typeof invitePlayerSchema>;

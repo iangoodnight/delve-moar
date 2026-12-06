@@ -13,6 +13,7 @@ import { CampaignCard } from './campaign-card';
 import { CampaignCardSkeleton } from './campaign-card-skeleton';
 import { CampaignFormDialog } from './campaign-form-dialog';
 import { CampaignsEmptyState } from './campaigns-empty-state';
+import { MyInvites } from './my-invites';
 
 const GRID_COLUMNS = { initial: '1', xs: '2', md: '3' } as const;
 const SKELETON_COUNT = 3;
@@ -38,6 +39,8 @@ export function MyCampaigns() {
         Campaigns you run or play in. Turn on your books in a campaign to share
         them with its players.
       </Text>
+
+      <MyInvites />
 
       {isLoading && (
         <Grid aria-busy="true" columns={GRID_COLUMNS} gap="4">

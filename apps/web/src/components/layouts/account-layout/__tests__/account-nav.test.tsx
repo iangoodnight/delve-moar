@@ -5,17 +5,39 @@ import { axe } from 'vitest-axe';
 
 import { renderWithProvider } from '@/testing/setup';
 
+import { NavCountsContext } from '../../nav-counts';
 import { AccountNav } from '../account-nav';
 
-function renderNav(path = '/account') {
+function renderNav(path = '/account', pendingInvites = 0) {
   return renderWithProvider(
-    <MemoryRouter initialEntries={[path]}>
-      <AccountNav />
-    </MemoryRouter>,
+    <NavCountsContext value={{ pendingInvites }}>
+      <MemoryRouter initialEntries={[path]}>
+        <AccountNav />
+      </MemoryRouter>
+    </NavCountsContext>,
   );
 }
 
 describe('AccountNav', () => {
+  it('counts the invites waiting on the reader on Campaigns', () => {
+    renderNav('/account', 2);
+
+    expect(
+      screen.getByRole('link', { name: 'Campaigns (2 pending invites)' }),
+    ).toHaveAttribute('href', '/account/campaigns');
+  });
+
+  it('marks nothing on Campaigns when no invites are waiting', () => {
+    renderNav();
+
+    expect(screen.getByRole('link', { name: 'Campaigns' })).toBeInTheDocument();
+  });
+
+  it('has no accessibility violations with a count', async () => {
+    const { container } = renderNav('/account', 1);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it('links to the account, books, and campaigns sections', () => {
     renderNav();
 

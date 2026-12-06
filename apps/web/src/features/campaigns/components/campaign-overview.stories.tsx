@@ -16,7 +16,8 @@ const meta = {
       description: {
         component:
           "The head of a campaign's page: its name, who runs it, how many " +
-          'players and books it has, and, for the DM, edit and delete.',
+          'players and books it has, edit and delete for the DM, and leave ' +
+          'for a player.',
       },
     },
   },
@@ -30,5 +31,8 @@ type Story = StoryObj<typeof meta>;
 export const AsTheDm: Story = {};
 
 export const AsAPlayer: Story = {
-  args: { campaign: { body: DEMO_PLAYER_CAMPAIGN, etag: '"demo"' } },
+  args: {
+    campaign: { body: DEMO_PLAYER_CAMPAIGN, etag: '"demo"' },
+    viewerHandle: 'sable',
+  },
 };

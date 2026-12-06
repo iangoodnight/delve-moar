@@ -5,6 +5,8 @@ import { Flex } from '@/components/ui/layout';
 import { paths } from '@/config/paths';
 import { classNames } from '@/utils/style/class-names';
 
+import { PendingInvitesBadge, useNavCounts } from '../nav-counts';
+
 import styles from './account-nav.module.css';
 
 function linkClass({ isActive }: { isActive: boolean }) {
@@ -12,6 +14,8 @@ function linkClass({ isActive }: { isActive: boolean }) {
 }
 
 export function AccountNav() {
+  const { pendingInvites } = useNavCounts();
+
   return (
     <Flex asChild direction={{ initial: 'row', md: 'column' }} gap="1">
       <nav aria-label="Account">
@@ -22,7 +26,8 @@ export function AccountNav() {
           <BooksIcon aria-hidden="true" /> My books
         </NavLink>
         <NavLink className={linkClass} to={paths.accountCampaigns.getHref()}>
-          <UsersThreeIcon aria-hidden="true" /> Campaigns
+          <UsersThreeIcon aria-hidden="true" /> Campaigns{' '}
+          <PendingInvitesBadge count={pendingInvites} />
         </NavLink>
       </nav>
     </Flex>

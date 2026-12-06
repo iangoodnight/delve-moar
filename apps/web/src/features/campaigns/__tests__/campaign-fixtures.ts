@@ -1,8 +1,10 @@
 import type {
   Campaign,
   CampaignBook,
+  CampaignInvite,
   CampaignMember,
   CampaignSummary,
+  MyCampaignInvite,
 } from '../api';
 
 export const CAMPAIGN_ID = '22222222-2222-2222-2222-222222222222';
@@ -59,6 +61,46 @@ export const VAMPIRE_BOOK: CampaignBook = {
 export const MEMBERS: readonly CampaignMember[] = [
   { user: { username: 'sable' }, joinedAt: '2026-07-02T12:00:00Z' },
   { user: { username: 'theo' }, joinedAt: '2026-06-30T12:00:00Z' },
+];
+
+export const QUILL_INVITE: CampaignInvite = {
+  id: '66666666-6666-6666-6666-666666666666',
+  campaignId: CAMPAIGN_ID,
+  invitee: { username: 'quill' },
+  createdAt: '2026-07-02T12:00:00Z',
+  expiresAt: '2026-07-16T12:00:00Z',
+};
+
+// the owner's view of who is invited, sorted by handle like the API
+export const CAMPAIGN_INVITES: readonly CampaignInvite[] = [
+  QUILL_INVITE,
+  {
+    ...QUILL_INVITE,
+    id: '77777777-7777-7777-7777-777777777777',
+    invitee: { username: 'wren' },
+  },
+];
+
+export const TOMB_INVITE: MyCampaignInvite = {
+  id: '88888888-8888-8888-8888-888888888888',
+  campaignId: MEMBER_CAMPAIGN.id,
+  campaignName: MEMBER_CAMPAIGN.name,
+  owner: MEMBER_CAMPAIGN.owner,
+  createdAt: '2026-07-03T12:00:00Z',
+  expiresAt: '2026-07-17T12:00:00Z',
+};
+
+// the invitee's own invites, newest first like the API
+export const MY_INVITES: readonly MyCampaignInvite[] = [
+  TOMB_INVITE,
+  {
+    id: '99999999-9999-9999-9999-999999999999',
+    campaignId: '55555555-5555-5555-5555-555555555555',
+    campaignName: 'Heroes of the Sunken Road',
+    owner: { username: 'wren' },
+    createdAt: '2026-07-01T12:00:00Z',
+    expiresAt: '2026-07-15T12:00:00Z',
+  },
 ];
 
 export function page<T>(data: readonly T[]) {

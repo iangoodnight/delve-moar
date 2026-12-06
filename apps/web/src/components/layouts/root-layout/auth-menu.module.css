@@ -1,0 +1,4 @@
+/* anchors the pending-invites dot to the trigger's corner */
+.trigger {
+  position: relative;
+}

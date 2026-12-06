@@ -1,7 +1,10 @@
-import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import MockAdapter from 'axios-mock-adapter';
+import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
+import { apiClient } from '@/lib/api-client';
 import { renderRouted } from '@/testing/render-routed';
 
 import {
@@ -11,11 +14,21 @@ import {
 import type { Campaign } from '../../api';
 import { CampaignOverview } from '../campaign-overview';
 
-function renderOverview(campaign: Campaign) {
+const mock = new MockAdapter(apiClient);
+
+function renderOverview(campaign: Campaign, viewerHandle?: string) {
   return renderRouted(
-    <CampaignOverview campaign={{ body: campaign, etag: '"v1"' }} />,
+    <CampaignOverview
+      campaign={{ body: campaign, etag: '"v1"' }}
+      viewerHandle={viewerHandle}
+    />,
+    { destinations: { '/account/campaigns': <p>Campaigns page</p> } },
   );
 }
+
+afterEach(() => {
+  mock.reset();
+});
 
 describe('CampaignOverview', () => {
   it('heads the page with the name and gives the owner edit and delete', () => {
@@ -42,6 +55,42 @@ describe('CampaignOverview', () => {
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /delete/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('lets a player leave once they confirm, back to the list', async () => {
+    const user = userEvent.setup();
+    mock
+      .onDelete(`/v1/campaigns/${MEMBER_CAMPAIGN.id}/members/mara`)
+      .reply(204);
+    renderOverview(MEMBER_CAMPAIGN, 'mara');
+
+    await user.click(screen.getByRole('button', { name: 'Leave' }));
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Leave campaign' }));
+
+    expect(await screen.findByText('Campaigns page')).toBeInTheDocument();
+    expect(mock.history.delete).toHaveLength(1);
+  });
+
+  it('keeps a player in when they cancel leaving', async () => {
+    const user = userEvent.setup();
+    renderOverview(MEMBER_CAMPAIGN, 'mara');
+
+    await user.click(screen.getByRole('button', { name: 'Leave' }));
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    });
+    expect(mock.history.delete).toHaveLength(0);
+  });
+
+  it('gives the DM no way to leave their own campaign', () => {
+    renderOverview(OWNED_CAMPAIGN, 'mara');
+
+    expect(
+      screen.queryByRole('button', { name: 'Leave' }),
     ).not.toBeInTheDocument();
   });
 
