@@ -40,7 +40,7 @@ const BOUNDARY_ELEMENTS = [
   { type: 'app', pattern: 'src/app/**' },
   { type: 'pages', pattern: 'src/pages/**' },
   // capture: ['featureName'] lets the cross-feature rule reference
-  // {{from.captured.featureName}}
+  // {{ from.element.captured.featureName }}
   { type: 'features', pattern: 'src/features/*/**', capture: ['featureName'] },
   { type: 'components', pattern: 'src/components/**' },
   { type: 'hooks', pattern: 'src/hooks/**' },
@@ -221,35 +221,42 @@ export default tseslint.config(
       },
     },
     rules: {
-      'boundaries/no-unknown': 'error',
+      'boundaries/no-unknown-dependencies': 'error',
       'boundaries/dependencies': [
         'error',
         {
           default: 'disallow',
-          rules: [
+          policies: [
             // app + pages: may import from any layer (they orchestrate)
             {
-              from: [{ type: 'app' }, { type: 'pages' }],
+              from: [
+                { element: { type: 'app' } },
+                { element: { type: 'pages' } },
+              ],
               allow: ['features', ...SHARED_LAYERS].map((type) => ({
-                to: { type },
+                to: { element: { type } },
               })),
             },
             // features: shared layers + same-feature files only
             {
-              from: { type: 'features' },
+              from: { element: { type: 'features' } },
               allow: [
-                ...SHARED_LAYERS.map((type) => ({ to: { type } })),
+                ...SHARED_LAYERS.map((type) => ({ to: { element: { type } } })),
                 {
                   to: {
-                    type: 'features',
-                    captured: { featureName: '{{from.captured.featureName}}' },
+                    element: {
+                      type: 'features',
+                      captured: {
+                        featureName: '{{ from.element.captured.featureName }}',
+                      },
+                    },
                   },
                 },
               ],
             },
             // components: hooks and below
             {
-              from: { type: 'components' },
+              from: { element: { type: 'components' } },
               allow: [
                 'hooks',
                 'lib',
@@ -258,37 +265,40 @@ export default tseslint.config(
                 'types',
                 'assets',
                 'constants',
-              ].map((type) => ({ to: { type } })),
+              ].map((type) => ({ to: { element: { type } } })),
             },
             // hooks: lib and below
             {
-              from: { type: 'hooks' },
+              from: { element: { type: 'hooks' } },
               allow: ['lib', 'utils', 'config', 'types', 'constants'].map(
-                (type) => ({ to: { type } }),
+                (type) => ({ to: { element: { type } } }),
               ),
             },
             // lib + utils: config, types, constants
             {
-              from: [{ type: 'lib' }, { type: 'utils' }],
+              from: [
+                { element: { type: 'lib' } },
+                { element: { type: 'utils' } },
+              ],
               allow: ['config', 'types', 'constants'].map((type) => ({
-                to: { type },
+                to: { element: { type } },
               })),
             },
             // config: types only
             {
-              from: { type: 'config' },
-              allow: [{ to: { type: 'types' } }],
+              from: { element: { type: 'config' } },
+              allow: [{ to: { element: { type: 'types' } } }],
             },
             // constants: types only (leaf node, no internal imports otherwise)
             {
-              from: { type: 'constants' },
-              allow: [{ to: { type: 'types' } }],
+              from: { element: { type: 'constants' } },
+              allow: [{ to: { element: { type: 'types' } } }],
             },
             // testing: unrestricted access (never imported by app code)
             {
-              from: { type: 'testing' },
+              from: { element: { type: 'testing' } },
               allow: ['app', 'pages', 'features', ...SHARED_LAYERS].map(
-                (type) => ({ to: { type } }),
+                (type) => ({ to: { element: { type } } }),
               ),
             },
           ],
@@ -299,7 +309,7 @@ export default tseslint.config(
   {
     files: ['**/*.test.{ts,tsx}'],
     rules: {
-      'boundaries/no-unknown': 'off',
+      'boundaries/no-unknown-dependencies': 'off',
       'boundaries/dependencies': 'off',
     },
   }, // UI-PRIMITIVE IMPORT GUARD (#208)
