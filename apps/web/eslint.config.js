@@ -5,6 +5,7 @@ import storybook from 'eslint-plugin-storybook';
 import js from '@eslint/js';
 import globals from 'globals';
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
+import vitest from '@vitest/eslint-plugin';
 import checkFile from 'eslint-plugin-check-file';
 import boundaries from 'eslint-plugin-boundaries';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
@@ -355,6 +356,31 @@ export default tseslint.config(
     rules: {
       // a disable says why: `// eslint-disable-next-line <rule> -- <reason>`
       '@eslint-community/eslint-comments/require-description': 'error',
+    },
+  }, // TESTS
+  {
+    files: ['**/*.test.{ts,tsx}'],
+    extends: [vitest.configs.recommended],
+    rules: {
+      'vitest/consistent-test-it': [
+        'error',
+        { fn: 'it', withinDescribe: 'it' },
+      ],
+      // type-level tests assert with expectTypeOf, which tsc -b checks
+      'vitest/expect-expect': [
+        'error',
+        {
+          assertFunctionNames: [
+            'expect',
+            'assert',
+            'expectTypeOf',
+            'assertType',
+          ],
+        },
+      ],
+      // recommended only warns on a skipped test
+      'vitest/no-disabled-tests': 'error',
+      'vitest/no-focused-tests': 'error',
     },
   }, // PRETTIER
   // prettier must be last

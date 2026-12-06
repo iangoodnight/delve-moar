@@ -66,6 +66,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/eslint-plugin": "^1.6.28",
     "@vitest/ui": "^5.1.2",
     "axe-core": "^4.14.1",
     "axios-mock-adapter": "^2.1.0",
