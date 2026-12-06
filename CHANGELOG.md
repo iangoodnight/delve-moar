@@ -42,6 +42,12 @@ For the per-PR convention and the manual release ritual, see the
   from its page. Revoking, declining, removing, and leaving each ask for
   confirmation first. (#543)
 
+- Web: a back-to-top button. Once you are a couple of screens down any page,
+  such as a long monster list or a big statblock, a round arrow button appears
+  in the bottom-left corner. It takes you back to the top, without the smooth
+  scroll if your device is set to reduce motion, and moves keyboard focus to the
+  start of the page. (#550)
+
 ### Changed
 
 ### Deprecated
