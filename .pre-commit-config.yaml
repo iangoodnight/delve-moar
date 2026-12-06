@@ -77,7 +77,7 @@ repos:
         name: eslint (web)
         language: system
         entry: scripts/precommit-ts.sh apps/web eslint
-        files: ^apps/web/src/.*\.(ts|tsx)$
+        files: ^apps/web/.*\.([cm]?js|tsx?)$
         stages: [pre-commit]
 
       - id: prettier-web
@@ -91,7 +91,7 @@ repos:
         name: eslint (mcp)
         language: system
         entry: scripts/precommit-ts.sh apps/mcp eslint
-        files: ^apps/mcp/src/.*\.ts$
+        files: ^apps/mcp/.*\.([cm]?js|ts)$
         stages: [pre-commit]
 
       - id: prettier-mcp

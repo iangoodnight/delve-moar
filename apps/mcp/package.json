@@ -13,9 +13,11 @@
     "dev": "pnpm run build && pnpm run \"/^dev:/\"",
     "dev:tsc": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "dev:server": "node --watch --watch-preserve-output dist/http.js",
-    "lint": "eslint . --fix",
+    "lint": "eslint --max-warnings 0 .",
+    "lint:fix": "eslint --max-warnings 0 --fix .",
     "test": "vitest run",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@delve-moar/api-types": "workspace:*",

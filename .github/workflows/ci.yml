@@ -95,7 +95,7 @@ jobs:
         run: pnpm lint
 
       - name: Prettier check
-        run: pnpm prettier --check .
+        run: pnpm format:check
 
       - name: Vitest
         run: pnpm test
@@ -133,7 +133,7 @@ jobs:
         run: pnpm lint
 
       - name: Prettier check
-        run: pnpm prettier --check .
+        run: pnpm format:check
 
       - name: Vitest
         run: pnpm test

@@ -20,7 +20,7 @@ cd "${app_dir}"
 
 case "${tool}" in
   eslint)
-    exec pnpm exec eslint --fix --no-warn-ignored "${paths[@]}"
+    exec pnpm exec eslint --fix --max-warnings 0 --no-warn-ignored "${paths[@]}"
     ;;
   prettier)
     exec pnpm exec prettier --write --ignore-unknown "${paths[@]}"

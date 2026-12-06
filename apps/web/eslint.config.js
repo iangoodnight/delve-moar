@@ -136,6 +136,12 @@ export default tseslint.config(
     plugins: { react },
     settings: { react: { version: 'detect' } },
     rules: {
+      // recommended only warns on these three. with the compiler on, a stale
+      // dependency list or a component the compiler has to skip is a bug, so
+      // they fail whatever warning budget a run allows
+      'react-hooks/exhaustive-deps': 'error',
+      'react-hooks/incompatible-library': 'error',
+      'react-hooks/unsupported-syntax': 'error',
       // Sort JSX props alphabetically (case-sensitive, so capitalized props
       // sort first); `key` is pinned ahead of the sort.
       'react/jsx-sort-props': ['error', { reservedFirst: ['key'] }],
