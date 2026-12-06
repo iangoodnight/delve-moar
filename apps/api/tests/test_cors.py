@@ -51,6 +51,26 @@ async def test_preflight_advertises_narrowed_methods_and_headers(
     assert "x-csrf-token" in headers
 
 
+async def test_preflight_allows_if_match_for_conditional_writes(
+    client: AsyncClient,
+) -> None:
+    # The SPA sends If-Match on a campaign PATCH; it is not a safelisted
+    # header, so the preflight must allow it or the browser blocks the write.
+    response = await client.options(
+        "/health",
+        headers={
+            "Origin": ALLOWED_ORIGIN,
+            "Access-Control-Request-Method": "PATCH",
+            "Access-Control-Request-Headers": (
+                "content-type,if-match,x-csrf-token"
+            ),
+        },
+    )
+    assert response.status_code == 200
+    headers = response.headers["access-control-allow-headers"].lower()
+    assert "if-match" in headers
+
+
 async def test_preflight_rejects_unconfigured_origin(
     client: AsyncClient,
 ) -> None:

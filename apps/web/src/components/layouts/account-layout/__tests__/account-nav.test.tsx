@@ -16,7 +16,7 @@ function renderNav(path = '/account') {
 }
 
 describe('AccountNav', () => {
-  it('links to the account and books sections', () => {
+  it('links to the account, books, and campaigns sections', () => {
     renderNav();
 
     expect(screen.getByRole('link', { name: /account/i })).toHaveAttribute(
@@ -26,6 +26,19 @@ describe('AccountNav', () => {
     expect(screen.getByRole('link', { name: /my books/i })).toHaveAttribute(
       'href',
       '/account/books',
+    );
+    expect(screen.getByRole('link', { name: /campaigns/i })).toHaveAttribute(
+      'href',
+      '/account/campaigns',
+    );
+  });
+
+  it('keeps Campaigns active on a campaign page', () => {
+    renderNav('/account/campaigns/22222222-2222-2222-2222-222222222222');
+
+    expect(screen.getByRole('link', { name: /campaigns/i })).toHaveAttribute(
+      'aria-current',
+      'page',
     );
   });
 

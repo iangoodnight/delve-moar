@@ -1,0 +1,16 @@
+.card {
+  height: 100%;
+}
+
+.description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.name-link {
+  /* let a long name wrap rather than push the badge out of the card */
+  min-width: 0;
+}

@@ -24,6 +24,16 @@ For the per-PR convention and the manual release ritual, see the
   and a resend-verification that queues an email (#485). Responses that do not
   use a deprecated behavior are unchanged. (#524)
 
+- Web: campaigns. A Campaigns page in your account lists the campaigns you run
+  or play in, each marked DM or Player. Each campaign has its own page showing
+  who runs it, the books it shares, and the players who have joined. As the DM,
+  you can create a campaign, rename it, edit its description, delete it, and
+  choose which of your books it shares; players see the same page without those
+  controls. If the campaign changes while you edit it, for example in another
+  tab, saving does not overwrite that change: the form says so, shows the latest
+  version in the fields you left alone, and keeps your edits to save on top.
+  Inviting players from the browser is planned (#543). (#176)
+
 ### Changed
 
 ### Deprecated
@@ -43,6 +53,11 @@ For the per-PR convention and the manual release ritual, see the
   sideways. Headings in descriptions, such as the titles over Control Weather's
   tables, render as headings screen readers can navigate by, instead of bare
   text. (#529)
+
+- Web: after signing out, signing in as someone else in the same tab no longer
+  shows the previous account's books for up to five minutes. Signing in, signing
+  up, signing out, resetting a password, and deleting an account now clear
+  everything the app had loaded for the previous account. (#176)
 
 ### Security
 

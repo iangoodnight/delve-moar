@@ -1,0 +1,18 @@
+/* the ruled list the campaign page's books and players share */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--gray-a5);
+
+  &:first-child {
+    border-top: 1px solid var(--gray-a5);
+  }
+}

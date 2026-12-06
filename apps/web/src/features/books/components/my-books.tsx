@@ -1,6 +1,7 @@
 import { PlusIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 
+import { AddCard } from '@/components/ui/add-card';
 import { Button } from '@/components/ui/button';
 import { Callout } from '@/components/ui/callout';
 import { Column, Grid, Row } from '@/components/ui/layout';
@@ -8,7 +9,6 @@ import { H1, Text } from '@/components/ui/typography';
 
 import { getOwnedBooksQueryOptions } from '../api/get-books';
 
-import { AddBookCard } from './add-book-card';
 import { BookCard } from './book-card';
 import { BookCardSkeleton } from './book-card-skeleton';
 import { BookFormDialog } from './book-form-dialog';
@@ -62,7 +62,9 @@ export function MyBooks() {
           {books.map((book) => (
             <BookCard key={book.id} book={book} />
           ))}
-          <AddBookCard />
+          <BookFormDialog>
+            <AddCard label="New book" />
+          </BookFormDialog>
         </Grid>
       )}
     </Column>

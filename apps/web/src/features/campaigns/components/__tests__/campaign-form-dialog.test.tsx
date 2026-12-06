@@ -1,0 +1,279 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import MockAdapter from 'axios-mock-adapter';
+import { afterEach, describe, expect, it } from 'vitest';
+import { axe } from 'vitest-axe';
+
+import { apiClient } from '@/lib/api-client';
+import { renderRouted } from '@/testing/render-routed';
+
+import {
+  CAMPAIGN_ID,
+  errorBody,
+  OWNED_CAMPAIGN,
+} from '../../__tests__/campaign-fixtures';
+import type { CampaignVersion } from '../../api';
+import { CampaignFormDialog } from '../campaign-form-dialog';
+
+const URL = `/v1/campaigns/${CAMPAIGN_ID}`;
+const VERSION: CampaignVersion = { body: OWNED_CAMPAIGN, etag: '"v1"' };
+
+const mock = new MockAdapter(apiClient);
+
+function renderDialog(campaign?: CampaignVersion) {
+  return renderRouted(
+    <CampaignFormDialog {...(campaign !== undefined && { campaign })}>
+      <button type="button">Open</button>
+    </CampaignFormDialog>,
+    {
+      destinations: {
+        '/account/campaigns/:campaignId': <p>Campaign page</p>,
+      },
+    },
+  );
+}
+
+async function open(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Open' }));
+  return within(await screen.findByRole('dialog'));
+}
+
+function patchBody(index: number): unknown {
+  return JSON.parse(mock.history.patch[index]?.data as string);
+}
+
+afterEach(() => {
+  mock.reset();
+});
+
+describe('CampaignFormDialog (create)', () => {
+  it('creates the campaign and opens its page', async () => {
+    const user = userEvent.setup();
+    mock.onPost('/v1/campaigns').reply(201, OWNED_CAMPAIGN);
+    renderDialog();
+
+    const dialog = await open(user);
+    await user.type(dialog.getByLabelText('Name'), 'Curse of Strahd');
+    await user.type(dialog.getByLabelText('Description'), 'Barovia.');
+    await user.click(dialog.getByRole('button', { name: 'Create campaign' }));
+
+    expect(await screen.findByText('Campaign page')).toBeInTheDocument();
+    expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
+      name: 'Curse of Strahd',
+      description: 'Barovia.',
+    });
+  });
+
+  it('sends a blank description as null', async () => {
+    const user = userEvent.setup();
+    mock.onPost('/v1/campaigns').reply(201, OWNED_CAMPAIGN);
+    renderDialog();
+
+    const dialog = await open(user);
+    await user.type(dialog.getByLabelText('Name'), 'Curse of Strahd');
+    await user.click(dialog.getByRole('button', { name: 'Create campaign' }));
+
+    await waitFor(() => {
+      expect(mock.history.post).toHaveLength(1);
+    });
+    expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
+      name: 'Curse of Strahd',
+      description: null,
+    });
+  });
+
+  it('blocks a nameless campaign with a validation error', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    const dialog = await open(user);
+    await user.click(dialog.getByRole('button', { name: 'Create campaign' }));
+
+    expect(await screen.findByText('Enter a name.')).toBeInTheDocument();
+    expect(mock.history.post).toHaveLength(0);
+  });
+
+  it('has no accessibility violations when open', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    await open(user);
+    expect(await axe(screen.getByRole('dialog'))).toHaveNoViolations();
+  });
+});
+
+describe('CampaignFormDialog (edit)', () => {
+  // opens the dialog and renames the campaign, the usual edit in these tests
+  async function rename(user: ReturnType<typeof userEvent.setup>, to: string) {
+    const dialog = await open(user);
+    const name = dialog.getByLabelText('Name');
+    await user.clear(name);
+    await user.type(name, to);
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+    return dialog;
+  }
+
+  it('pre-fills the fields and saves on the ETag it opened with', async () => {
+    const user = userEvent.setup();
+    mock
+      .onPatch(URL)
+      .reply(200, { ...OWNED_CAMPAIGN, name: 'Renamed' }, { ETag: '"v2"' });
+    renderDialog(VERSION);
+
+    const dialog = await open(user);
+    const name = dialog.getByLabelText('Name');
+    expect(name).toHaveValue('Curse of Strahd');
+    expect(dialog.getByLabelText('Description')).toHaveValue(
+      'Gothic horror in Barovia.',
+    );
+    await user.clear(name);
+    await user.type(name, 'Renamed');
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    const headers = mock.history.patch[0]?.headers;
+    expect(headers?.['If-Match']).toBe('"v1"');
+    expect(headers?.['Content-Type']).toBe('application/merge-patch+json');
+  });
+
+  it('sends only the fields the user changed', async () => {
+    const user = userEvent.setup();
+    mock
+      .onPatch(URL)
+      .reply(200, { ...OWNED_CAMPAIGN, name: 'Renamed' }, { ETag: '"v2"' });
+    renderDialog(VERSION);
+
+    await rename(user, 'Renamed');
+
+    await waitFor(() => {
+      expect(mock.history.patch).toHaveLength(1);
+    });
+    expect(patchBody(0)).toEqual({ name: 'Renamed' });
+  });
+
+  it('clears the description with null', async () => {
+    const user = userEvent.setup();
+    mock
+      .onPatch(URL)
+      .reply(200, { ...OWNED_CAMPAIGN, description: null }, { ETag: '"v2"' });
+    renderDialog(VERSION);
+
+    const dialog = await open(user);
+    await user.clear(dialog.getByLabelText('Description'));
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect(mock.history.patch).toHaveLength(1);
+    });
+    expect(patchBody(0)).toEqual({ description: null });
+  });
+
+  it('closes without a request when nothing changed', async () => {
+    const user = userEvent.setup();
+    renderDialog(VERSION);
+
+    const dialog = await open(user);
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(mock.history.patch).toHaveLength(0);
+  });
+
+  it('merges quietly when another tab changed a field this edit leaves alone', async () => {
+    const user = userEvent.setup();
+    const theirs = {
+      ...OWNED_CAMPAIGN,
+      description: 'Changed in another tab.',
+    };
+    mock
+      .onPatch(URL)
+      .replyOnce(412, errorBody(412, 'PRECONDITION_FAILED'))
+      .onPatch(URL)
+      .replyOnce(200, { ...theirs, name: 'Mine' }, { ETag: '"v3"' });
+    mock.onGet(URL).reply(200, theirs, { ETag: '"v2"' });
+    renderDialog(VERSION);
+
+    await rename(user, 'Mine');
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(mock.history.patch).toHaveLength(2);
+    expect(mock.history.patch[1]?.headers?.['If-Match']).toBe('"v2"');
+    expect(patchBody(1)).toEqual({ name: 'Mine' });
+  });
+
+  it('explains a clash on the same field, refreshes the rest, and saves on request', async () => {
+    const user = userEvent.setup();
+    const theirs = {
+      ...OWNED_CAMPAIGN,
+      name: 'Renamed in another tab',
+      description: 'Their description.',
+    };
+    mock
+      .onPatch(URL)
+      .replyOnce(412, errorBody(412, 'PRECONDITION_FAILED'))
+      .onPatch(URL)
+      .replyOnce(200, { ...theirs, name: 'Mine' }, { ETag: '"v3"' });
+    mock.onGet(URL).reply(200, theirs, { ETag: '"v2"' });
+    renderDialog(VERSION);
+
+    const dialog = await rename(user, 'Mine');
+
+    expect(
+      await dialog.findByText(/changed while you were editing/i),
+    ).toBeInTheDocument();
+    expect(dialog.getByLabelText('Name')).toHaveValue('Mine');
+    expect(dialog.getByLabelText('Description')).toHaveValue(
+      'Their description.',
+    );
+    expect(mock.history.patch).toHaveLength(1);
+
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(mock.history.patch[1]?.headers?.['If-Match']).toBe('"v2"');
+    expect(patchBody(1)).toEqual({ name: 'Mine' });
+  });
+
+  it('clears the conflict notice when the dialog is reopened', async () => {
+    const user = userEvent.setup();
+    mock.onPatch(URL).reply(412, errorBody(412, 'PRECONDITION_FAILED'));
+    mock
+      .onGet(URL)
+      .reply(200, { ...OWNED_CAMPAIGN, name: 'Theirs' }, { ETag: '"v2"' });
+    renderDialog(VERSION);
+
+    const first = await rename(user, 'Mine');
+    await first.findByText(/changed while you were editing/i);
+    await user.click(first.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    const second = await open(user);
+    expect(
+      second.queryByText(/changed while you were editing/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it('has no accessibility violations with the conflict notice showing', async () => {
+    const user = userEvent.setup();
+    mock.onPatch(URL).reply(412, errorBody(412, 'PRECONDITION_FAILED'));
+    mock
+      .onGet(URL)
+      .reply(200, { ...OWNED_CAMPAIGN, name: 'Theirs' }, { ETag: '"v2"' });
+    renderDialog(VERSION);
+
+    const dialog = await rename(user, 'Mine');
+    await dialog.findByText(/changed while you were editing/i);
+
+    expect(await axe(screen.getByRole('dialog'))).toHaveNoViolations();
+  });
+});

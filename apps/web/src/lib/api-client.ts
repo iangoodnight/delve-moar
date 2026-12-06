@@ -1,5 +1,11 @@
 import type { components } from '@delve-moar/api-types';
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import axios, {
+  type AxiosError,
+  AxiosHeaders,
+  type AxiosRequestConfig,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from 'axios';
 
 import { env } from '@/config/env';
 
@@ -44,13 +50,15 @@ export function getApiErrorMessage(error: unknown): string {
   return FALLBACK_ERROR_MESSAGE;
 }
 
-// Error codes that the forms surface inline at the field, so the global error
-// toast skips them to avoid showing the same problem twice.
-export const INLINE_FIELD_ERROR_CODES = new Set([
+// Error codes that forms surface inline, so the global error toast skips them
+// to avoid showing the same problem twice. Most bind to a field; a 412 is the
+// edit conflict a form that sent If-Match explains in place.
+export const INLINE_ERROR_CODES = new Set([
   'USERNAME_TAKEN',
   'EMAIL_TAKEN',
   'EMAIL_UNCHANGED',
   'INVALID_PASSWORD',
+  'PRECONDITION_FAILED',
   'validation_error',
 ]);
 
@@ -152,12 +160,29 @@ export const apiClient = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+// a response body with the ETag it came with, for a later If-Match
+export interface WithEtag<T> {
+  readonly body: T;
+  readonly etag: string | undefined;
+}
+
+function readEtag({ headers }: AxiosResponse): string | undefined {
+  // axios hands back AxiosHeaders, whose get() ignores the name's case
+  const etag =
+    headers instanceof AxiosHeaders ? headers.get('etag') : headers['etag'];
+  return typeof etag === 'string' ? etag : undefined;
+}
+
 apiClient.interceptors.request.use(onRequest);
 apiClient.interceptors.response.use(
-  // axios.d.ts augments AxiosInstance.get<T> etc. to return Promise<T>
-  // (the unwrapped body). The T contract is established at call sites.
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  (response) => response.data,
+  // axios.d.ts augments AxiosInstance.get<T> etc. to return Promise<T>: the
+  // unwrapped body, or { body, etag } for a withEtag request. The T contract
+  // is established at call sites.
+  (response) =>
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    response.config.withEtag === true
+      ? { body: response.data as unknown, etag: readEtag(response) }
+      : response.data,
   (error: unknown) => {
     if (axios.isAxiosError(error)) {
       return Promise.reject(toApiError(error));
@@ -175,3 +200,11 @@ apiClient.interceptors.response.use(
     );
   },
 );
+
+// for a resource the caller will write back conditionally: send the returned
+// etag as If-Match so the write fails (412) if someone changed it meanwhile
+export function requestWithEtag<T>(
+  config: AxiosRequestConfig,
+): Promise<WithEtag<T>> {
+  return apiClient.request<WithEtag<T>>({ ...config, withEtag: true });
+}

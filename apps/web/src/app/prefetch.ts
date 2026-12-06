@@ -1,5 +1,6 @@
 import { paths } from '@/config/paths';
 import { prefetchOwnedBooks } from '@/features/books/api';
+import { prefetchCampaigns } from '@/features/campaigns/api';
 import { prefetchItems } from '@/features/items/api';
 import { prefetchMonsters } from '@/features/monsters/api';
 import { prefetchSpells } from '@/features/spells/api';
@@ -22,4 +23,5 @@ export const navPrefetch: PrefetchRegistry = {
     prefetchSpells(queryClient, { edition: getPreferredEdition(queryClient) });
   },
   [paths.accountBooks.path]: prefetchOwnedBooks,
+  [paths.accountCampaigns.path]: prefetchCampaigns,
 };
