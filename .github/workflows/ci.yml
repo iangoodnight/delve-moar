@@ -257,6 +257,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      # the Ruff hooks run through `uv run`, at the version apps/api/uv.lock pins
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+
       - name: Install shfmt
         run: |
           go install mvdan.cc/sh/v3/cmd/shfmt@latest

@@ -48,15 +48,27 @@ repos:
         stages: [pre-commit]
 
   # ── Python — ruff handles both lint and format ────────────────────────────
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.9
+  # Runs the Ruff that apps/api/uv.lock resolves (requires uv), the same
+  # release the API CI job runs, so the hooks and CI cannot gate the API with
+  # different Ruff versions. --locked fails instead of re-locking when the
+  # lockfile is out of date with pyproject.toml.
+  - repo: local
     hooks:
-      - id: ruff
-        args: [--fix]
+      - id: ruff-check
+        name: ruff check (api)
+        language: system
+        entry: uv run --project apps/api --locked ruff check --force-exclude --fix
+        types_or: [python, pyi, jupyter]
         files: ^apps/api/
+        require_serial: true
         stages: [pre-commit]
       - id: ruff-format
+        name: ruff format (api)
+        language: system
+        entry: uv run --project apps/api --locked ruff format --force-exclude
+        types_or: [python, pyi, jupyter]
         files: ^apps/api/
+        require_serial: true
         stages: [pre-commit]
 
   # ── Go — lint (requires golangci-lint in PATH) ────────────────────────────
