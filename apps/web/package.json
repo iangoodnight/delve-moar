@@ -48,6 +48,7 @@
   "devDependencies": {
     "@axe-core/react": "^4.14.1",
     "@babel/core": "^8.1.4",
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint/js": "^10.0.1",
     "@rolldown/plugin-babel": "^0.3.2",
     "@sentry/vite-plugin": "^11.21.0",

@@ -4,6 +4,7 @@ import storybook from 'eslint-plugin-storybook';
 // @ts-check
 import js from '@eslint/js';
 import globals from 'globals';
+import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import checkFile from 'eslint-plugin-check-file';
 import boundaries from 'eslint-plugin-boundaries';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
@@ -96,7 +97,15 @@ const SONNER_RESTRICTED = { group: ['sonner'], message: SONNER_IMPORT_MESSAGE };
 
 export default tseslint.config(
   // IGNORED PATHS
-  { ignores: ['dist/**', 'coverage/**', 'storybook-static/**'] }, // TYPESCRIPT
+  { ignores: ['dist/**', 'coverage/**', 'storybook-static/**'] }, // LINTER OPTIONS
+  {
+    // a disable directive or inline config that no longer changes anything
+    // fails the run instead of lingering
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
+    },
+  }, // TYPESCRIPT
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -339,6 +348,13 @@ export default tseslint.config(
         'error',
         { 'src/**/': '@(__tests__|+([a-z0-9])*(-+([a-z0-9])))' },
       ],
+    },
+  }, // DIRECTIVE COMMENTS
+  comments.recommended,
+  {
+    rules: {
+      // a disable says why: `// eslint-disable-next-line <rule> -- <reason>`
+      '@eslint-community/eslint-comments/require-description': 'error',
     },
   }, // PRETTIER
   // prettier must be last
