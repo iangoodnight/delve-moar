@@ -164,6 +164,20 @@ function createAppRouter(queryClient: QueryClientType) {
                   convert(queryClient),
                 ),
             },
+            {
+              path: paths.accountCampaigns.path,
+              HydrateFallback: DefaultHydrateFallback,
+              lazy: () =>
+                import('./routes/account/campaigns').then(convert(queryClient)),
+            },
+            {
+              path: paths.accountCampaignDetail.path,
+              HydrateFallback: DefaultHydrateFallback,
+              lazy: () =>
+                import('./routes/account/campaign-detail').then(
+                  convert(queryClient),
+                ),
+            },
           ],
         },
         {

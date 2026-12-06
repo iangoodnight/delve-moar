@@ -64,6 +64,10 @@ describe('AuthMenu', () => {
     expect(
       await screen.findByRole('menuitem', { name: 'Account' }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Campaigns' })).toHaveAttribute(
+      'href',
+      '/account/campaigns',
+    );
     expect(
       screen.getByRole('menuitem', { name: 'Log out' }),
     ).toBeInTheDocument();

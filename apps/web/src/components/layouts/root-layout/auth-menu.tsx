@@ -5,6 +5,7 @@ import {
   SwordIcon,
   UserCircleIcon,
   UserIcon,
+  UsersThreeIcon,
 } from '@phosphor-icons/react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -21,6 +22,9 @@ export function AuthMenu() {
   const logout = useLogout();
   const isAuthenticated = status === 'authenticated' && user !== null;
   const booksHover = useHoverPrefetch(usePathPrefetch(paths.accountBooks.path));
+  const campaignsHover = useHoverPrefetch(
+    usePathPrefetch(paths.accountCampaigns.path),
+  );
 
   return (
     <DropdownMenu.Root>
@@ -54,6 +58,11 @@ export function AuthMenu() {
             <DropdownMenu.Item asChild>
               <Link to={paths.accountBooks.getHref()} {...booksHover}>
                 <BooksIcon aria-hidden="true" /> My books
+              </Link>
+            </DropdownMenu.Item>
+            <DropdownMenu.Item asChild>
+              <Link to={paths.accountCampaigns.getHref()} {...campaignsHover}>
+                <UsersThreeIcon aria-hidden="true" /> Campaigns
               </Link>
             </DropdownMenu.Item>
             <DropdownMenu.Separator />

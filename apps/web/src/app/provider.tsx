@@ -17,7 +17,7 @@ import { AppToaster } from '@/components/ui/toaster';
 import {
   ApiError,
   getApiErrorMessage,
-  INLINE_FIELD_ERROR_CODES,
+  INLINE_ERROR_CODES,
 } from '@/lib/api-client';
 import { AuthProvider } from '@/lib/auth';
 import { captureError } from '@/lib/monitoring';
@@ -47,7 +47,7 @@ export function AppProvider({ children }: Readonly<AppProviderProps>) {
           }
           if (
             error instanceof ApiError &&
-            INLINE_FIELD_ERROR_CODES.has(error.errorCode)
+            INLINE_ERROR_CODES.has(error.errorCode)
           ) {
             return;
           }

@@ -1,0 +1,170 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import MockAdapter from 'axios-mock-adapter';
+import { afterEach, describe, expect, it } from 'vitest';
+import { axe } from 'vitest-axe';
+
+import { apiClient } from '@/lib/api-client';
+import { renderRouted } from '@/testing/render-routed';
+
+import {
+  CAMPAIGN_ID,
+  errorBody,
+  page,
+  STRAHD_BOOK,
+  VAMPIRE_BOOK,
+} from '../../__tests__/campaign-fixtures';
+import type { CampaignBook } from '../../api';
+import { CampaignBooks } from '../campaign-books';
+
+const BOOKS_URL = `/v1/campaigns/${CAMPAIGN_ID}/books`;
+
+const mock = new MockAdapter(apiClient);
+
+function renderAsPlayer() {
+  return renderRouted(<CampaignBooks campaignId={CAMPAIGN_ID} />);
+}
+
+function renderAsOwner(ownedBooks: readonly CampaignBook[] | undefined) {
+  return renderRouted(
+    <CampaignBooks campaignId={CAMPAIGN_ID} manage={{ ownedBooks }} />,
+  );
+}
+
+afterEach(() => {
+  mock.reset();
+});
+
+describe('CampaignBooks (player)', () => {
+  it('lists the shared books by name, without links or controls', async () => {
+    mock.onGet(BOOKS_URL).reply(200, page([STRAHD_BOOK]));
+    renderAsPlayer();
+
+    expect(await screen.findByText('Curse of Strahd prep')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /manage books/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('says so when the DM has shared nothing yet', async () => {
+    mock.onGet(BOOKS_URL).reply(200, page([]));
+    renderAsPlayer();
+
+    expect(
+      await screen.findByText("Your DM hasn't shared any books yet."),
+    ).toBeInTheDocument();
+  });
+
+  it('shows an error state when the request fails', async () => {
+    mock.onGet(BOOKS_URL).reply(500, errorBody(500, 'INTERNAL'));
+    renderAsPlayer();
+
+    expect(
+      await screen.findByText(/could not load this campaign's books/i),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('CampaignBooks (owner)', () => {
+  it("links each enabled book to the owner's book page", async () => {
+    mock.onGet(BOOKS_URL).reply(200, page([STRAHD_BOOK]));
+    renderAsOwner([STRAHD_BOOK, VAMPIRE_BOOK]);
+
+    expect(
+      await screen.findByRole('link', { name: 'Curse of Strahd prep' }),
+    ).toHaveAttribute('href', `/account/books/${STRAHD_BOOK.id}`);
+  });
+
+  it('turns a book on from the menu, and the list follows', async () => {
+    const user = userEvent.setup();
+    // the reconcile after the toggle sees the server's new list
+    mock
+      .onGet(BOOKS_URL)
+      .replyOnce(200, page([STRAHD_BOOK]))
+      .onGet(BOOKS_URL)
+      .reply(200, page([STRAHD_BOOK, VAMPIRE_BOOK]));
+    mock.onPut(`${BOOKS_URL}/${VAMPIRE_BOOK.id}`).reply(204);
+    renderAsOwner([STRAHD_BOOK, VAMPIRE_BOOK]);
+
+    await user.click(
+      await screen.findByRole('button', { name: /manage books/i }),
+    );
+    expect(
+      await screen.findByRole('menuitemcheckbox', {
+        name: 'Curse of Strahd prep',
+      }),
+    ).toBeChecked();
+    await user.click(
+      screen.getByRole('menuitemcheckbox', {
+        name: 'Vampire spawn and friends',
+      }),
+    );
+    // the menu stays open for more toggles and hides the page behind it
+    await user.keyboard('{Escape}');
+
+    expect(
+      await screen.findByRole('link', { name: 'Vampire spawn and friends' }),
+    ).toBeInTheDocument();
+    expect(mock.history.put).toHaveLength(1);
+  });
+
+  it('turns a book off from the menu', async () => {
+    const user = userEvent.setup();
+    mock.onGet(BOOKS_URL).reply(200, page([STRAHD_BOOK]));
+    mock.onDelete(`${BOOKS_URL}/${STRAHD_BOOK.id}`).reply(204);
+    renderAsOwner([STRAHD_BOOK]);
+
+    await user.click(
+      await screen.findByRole('button', { name: /manage books/i }),
+    );
+    await user.click(
+      await screen.findByRole('menuitemcheckbox', {
+        name: 'Curse of Strahd prep',
+      }),
+    );
+
+    await waitFor(() => {
+      expect(mock.history.delete).toHaveLength(1);
+    });
+  });
+
+  it('points an owner with no books at My books', async () => {
+    mock.onGet(BOOKS_URL).reply(200, page([]));
+    renderAsOwner([]);
+
+    expect(
+      await screen.findByRole('link', { name: 'Create one in My books' }),
+    ).toHaveAttribute('href', '/account/books');
+  });
+
+  it('nudges an owner with books toward the menu when none are on', async () => {
+    mock.onGet(BOOKS_URL).reply(200, page([]));
+    renderAsOwner([STRAHD_BOOK]);
+
+    expect(
+      await screen.findByText(/no books are turned on yet/i),
+    ).toBeInTheDocument();
+  });
+
+  it('shows a loading entry while the owner books load', async () => {
+    const user = userEvent.setup();
+    mock.onGet(BOOKS_URL).reply(200, page([]));
+    renderAsOwner(undefined);
+
+    await user.click(
+      await screen.findByRole('button', { name: /manage books/i }),
+    );
+    expect(
+      await screen.findByRole('menuitem', { name: 'Loading...' }),
+    ).toBeInTheDocument();
+  });
+
+  it('has no accessibility violations', async () => {
+    mock.onGet(BOOKS_URL).reply(200, page([STRAHD_BOOK, VAMPIRE_BOOK]));
+    const { container } = renderAsOwner([STRAHD_BOOK, VAMPIRE_BOOK]);
+
+    await screen.findByRole('link', { name: 'Curse of Strahd prep' });
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

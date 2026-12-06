@@ -1,0 +1,19 @@
+.description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* keep a long book name from ballooning the menu; entries truncate */
+.menu {
+  max-width: 30rem;
+}
+
+.menu-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

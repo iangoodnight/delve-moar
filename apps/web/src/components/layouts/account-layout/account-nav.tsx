@@ -1,4 +1,4 @@
-import { BooksIcon, UserIcon } from '@phosphor-icons/react';
+import { BooksIcon, UserIcon, UsersThreeIcon } from '@phosphor-icons/react';
 import { NavLink } from 'react-router-dom';
 
 import { Flex } from '@/components/ui/layout';
@@ -20,6 +20,9 @@ export function AccountNav() {
         </NavLink>
         <NavLink className={linkClass} to={paths.accountBooks.getHref()}>
           <BooksIcon aria-hidden="true" /> My books
+        </NavLink>
+        <NavLink className={linkClass} to={paths.accountCampaigns.getHref()}>
+          <UsersThreeIcon aria-hidden="true" /> Campaigns
         </NavLink>
       </nav>
     </Flex>

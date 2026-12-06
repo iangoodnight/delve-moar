@@ -5,9 +5,13 @@
 // These overloads make the declared return types match runtime: `Promise<T>`
 // instead of `Promise<AxiosResponse<T>>`. Augmentation overloads are merged
 // before axios's originals, so TypeScript picks ours first when both match.
-import type { AxiosRequestConfig } from 'axios';
-
+// Inside the block, `AxiosRequestConfig` is axios's own, merged with ours.
 declare module 'axios' {
+  interface AxiosRequestConfig {
+    // resolve to { body, etag } (WithEtag) instead of the bare body
+    withEtag?: boolean;
+  }
+
   interface AxiosInstance {
     request<T = unknown, D = unknown>(
       config: AxiosRequestConfig<D>,
@@ -33,3 +37,6 @@ declare module 'axios' {
     ): Promise<T>;
   }
 }
+
+// a module, so the block above augments axios instead of replacing it
+export {};
