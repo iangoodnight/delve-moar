@@ -32,7 +32,15 @@ For the per-PR convention and the manual release ritual, see the
   controls. If the campaign changes while you edit it, for example in another
   tab, saving does not overwrite that change: the form says so, shows the latest
   version in the fields you left alone, and keeps your edits to save on top.
-  Inviting players from the browser is planned (#543). (#176)
+  (#176)
+
+- Web: campaign invites. On a campaign's page, the DM invites a player by their
+  username, sees the invites still waiting and can revoke them, and can remove a
+  player. Invited players see their invites at the top of the Campaigns page,
+  with a count on the Campaigns links in the account menus, and can accept or
+  decline each one; accepting opens the campaign. A player can leave a campaign
+  from its page. Revoking, declining, removing, and leaving each ask for
+  confirmation first. (#543)
 
 ### Changed
 
