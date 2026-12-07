@@ -1,11 +1,11 @@
 name: Main branch guard
 
-# GitHub's native branch protection cannot enforce "PRs must come from a
-# specific branch." ADR 0009 commits us to a model where main accepts only
-# release merges from dev (the normal path) or a release/* branch when we
-# need to merge dev + main together to side-step a prior squash-merge
-# divergence. This workflow rejects any other head ref. Required as a
-# status check on main via branch protection.
+# Neither rulesets nor branch protection can require that "PRs must come
+# from a specific branch." ADR 0018 commits us to a model where main
+# accepts only release merges from dev (the normal path) or a release/*
+# branch when we need to merge dev + main together to side-step a
+# divergence left by an older squashed release. This workflow rejects any
+# other head ref. The `release branch` ruleset on main requires it.
 
 on:
   pull_request:
@@ -24,7 +24,7 @@ jobs:
               echo "PR head ref is '$head'. OK."
               ;;
             *)
-              echo "::error::PRs to main must come from 'dev' or a 'release/*' branch (got: $head). See ADR 0009."
+              echo "::error::PRs to main must come from 'dev' or a 'release/*' branch (got: $head). See ADR 0018."
               exit 1
               ;;
           esac
