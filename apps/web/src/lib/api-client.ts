@@ -179,7 +179,8 @@ apiClient.interceptors.response.use(
   // unwrapped body, or { body, etag } for a withEtag request. The T contract
   // is established at call sites.
   (response) =>
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    /* eslint-disable-next-line @typescript-eslint/no-unsafe-return -- axios
+       types response.data as any; each call site's T gives it its type */
     response.config.withEtag === true
       ? { body: response.data as unknown, etag: readEtag(response) }
       : response.data,

@@ -95,7 +95,7 @@ jobs:
         run: pnpm lint
 
       - name: Prettier check
-        run: pnpm prettier --check .
+        run: pnpm format:check
 
       - name: Vitest
         run: pnpm test
@@ -133,7 +133,7 @@ jobs:
         run: pnpm lint
 
       - name: Prettier check
-        run: pnpm prettier --check .
+        run: pnpm format:check
 
       - name: Vitest
         run: pnpm test
@@ -256,6 +256,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+
+      # the Ruff hooks run through `uv run`, at the version apps/api/uv.lock pins
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
 
       - name: Install shfmt
         run: |

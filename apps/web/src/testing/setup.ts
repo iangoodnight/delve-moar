@@ -72,11 +72,11 @@ function stubMatchMedia(query: string): MediaQueryList {
     onchange: null,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
-    // legacy MQL listener API: deprecated, but the MediaQueryList type still requires it
-    /* eslint-disable @typescript-eslint/no-deprecated */
+    /* eslint-disable @typescript-eslint/no-deprecated -- legacy MQL listener
+       API: deprecated, but the MediaQueryList type still requires it */
     addListener: () => undefined,
     removeListener: () => undefined,
-    /* eslint-enable @typescript-eslint/no-deprecated */
+    /* eslint-enable @typescript-eslint/no-deprecated -- end of legacy API */
     dispatchEvent: () => false,
   };
 }

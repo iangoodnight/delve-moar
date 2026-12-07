@@ -209,28 +209,42 @@ The compiler and StrictMode are on. Three failure modes they introduce:
 
 Caught before the diff lands:
 
-- **Pre-commit** (lint-staged): Prettier formats; ESLint auto-fixes.
+- **Pre-commit** hooks: Prettier formats and ESLint auto-fixes the staged files;
+  anything ESLint cannot fix, warnings included, blocks the commit.
 - **tsc** (`tsc -b`) with `strict`, `exactOptionalPropertyTypes`,
   `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`,
   `verbatimModuleSyntax`.
-- **CI** on every PR: lint (no `--fix`), type-check, tests, coverage.
+- **CI** on every PR: lint (no `--fix`, zero warnings), type-check, tests,
+  coverage.
 
-| Rule                           | Enforced by                        |
-| ------------------------------ | ---------------------------------- |
-| kebab files and folders        | `check-file`                       |
-| import order                   | `simple-import-sort`               |
-| `import type`, inlined         | `consistent-type-imports`          |
-| module-level function decls    | `no-restricted-syntax`             |
-| no `enum`                      | `no-restricted-syntax`             |
-| no `any`                       | `no-explicit-any` (strict preset)  |
-| floating promises (use `void`) | `no-floating-promises` (strict)    |
-| accessibility                  | `jsx-a11y` (strict)                |
-| hooks rules, compiler          | `react-hooks`, `react-compiler`    |
-| sorted JSX props               | `jsx-sort-props`                   |
-| feature boundaries             | `boundaries/dependencies`          |
-| Radix/sonner via barrels       | `no-restricted-imports`            |
-| numeric separators             | `unicorn/numeric-separators-style` |
-| cyclomatic complexity <= 15    | `complexity`                       |
+`pnpm lint` only reports; `pnpm lint:fix` applies ESLint's fixes. `pnpm format`
+writes Prettier's formatting; `pnpm format:check` only reports.
+
+| Rule                               | Enforced by                                    |
+| ---------------------------------- | ---------------------------------------------- |
+| kebab files and folders            | `check-file`                                   |
+| import order                       | `simple-import-sort`                           |
+| `import type`, inlined             | `consistent-type-imports`                      |
+| module-level function decls        | `no-restricted-syntax`                         |
+| no `enum`                          | `no-restricted-syntax`                         |
+| no `any`                           | `no-explicit-any` (strict preset)              |
+| floating promises (use `void`)     | `no-floating-promises` (strict)                |
+| accessibility                      | `jsx-a11y` (strict)                            |
+| hooks rules, compiler              | `react-hooks` (every rule an error)            |
+| sorted JSX props                   | `jsx-sort-props`                               |
+| feature boundaries                 | `boundaries/dependencies`                      |
+| Radix/sonner via barrels           | `no-restricted-imports`                        |
+| numeric separators                 | `unicorn/numeric-separators-style`             |
+| cyclomatic complexity <= 15        | `complexity`                                   |
+| a disable comment says why         | `eslint-comments/require-description`          |
+| no disable that suppresses nothing | `reportUnusedDisableDirectives`                |
+| no focused or skipped tests        | `vitest/no-focused-tests`, `no-disabled-tests` |
+| every test asserts something       | `vitest/expect-expect`                         |
+
+A disable comment names the rule and gives the reason after `--`:
+`// eslint-disable-next-line <rule> -- <reason>`. A reason too long for one line
+goes in a block comment, `/* eslint-disable-next-line <rule> -- <reason> */`,
+which may wrap.
 
 Review-enforced (no rule): boolean/handler/generic naming, reduce-before-
 introducing, `Readonly<>` on props, the React Compiler traps, no inline styles.

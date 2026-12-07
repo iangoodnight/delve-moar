@@ -31,7 +31,7 @@ export function getMyInvitesQueryOptions() {
 // account-scoped; an anonymous hover just no-ops on the 401
 export function prefetchMyInvites(queryClient: QueryClient): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
-  // eslint-disable-next-line @typescript-eslint/no-deprecated
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
   void queryClient.prefetchQuery(getMyInvitesQueryOptions());
 }
 

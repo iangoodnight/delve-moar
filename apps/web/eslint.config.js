@@ -4,6 +4,8 @@ import storybook from 'eslint-plugin-storybook';
 // @ts-check
 import js from '@eslint/js';
 import globals from 'globals';
+import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
+import vitest from '@vitest/eslint-plugin';
 import checkFile from 'eslint-plugin-check-file';
 import boundaries from 'eslint-plugin-boundaries';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
@@ -38,7 +40,7 @@ const BOUNDARY_ELEMENTS = [
   { type: 'app', pattern: 'src/app/**' },
   { type: 'pages', pattern: 'src/pages/**' },
   // capture: ['featureName'] lets the cross-feature rule reference
-  // {{from.captured.featureName}}
+  // {{ from.element.captured.featureName }}
   { type: 'features', pattern: 'src/features/*/**', capture: ['featureName'] },
   { type: 'components', pattern: 'src/components/**' },
   { type: 'hooks', pattern: 'src/hooks/**' },
@@ -96,7 +98,15 @@ const SONNER_RESTRICTED = { group: ['sonner'], message: SONNER_IMPORT_MESSAGE };
 
 export default tseslint.config(
   // IGNORED PATHS
-  { ignores: ['dist/**', 'coverage/**', 'storybook-static/**'] }, // TYPESCRIPT
+  { ignores: ['dist/**', 'coverage/**', 'storybook-static/**'] }, // LINTER OPTIONS
+  {
+    // a disable directive or inline config that no longer changes anything
+    // fails the run instead of lingering
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
+    },
+  }, // TYPESCRIPT
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -136,6 +146,12 @@ export default tseslint.config(
     plugins: { react },
     settings: { react: { version: 'detect' } },
     rules: {
+      // recommended only warns on these three. with the compiler on, a stale
+      // dependency list or a component the compiler has to skip is a bug, so
+      // they fail whatever warning budget a run allows
+      'react-hooks/exhaustive-deps': 'error',
+      'react-hooks/incompatible-library': 'error',
+      'react-hooks/unsupported-syntax': 'error',
       // Sort JSX props alphabetically (case-sensitive, so capitalized props
       // sort first); `key` is pinned ahead of the sort.
       'react/jsx-sort-props': ['error', { reservedFirst: ['key'] }],
@@ -205,35 +221,42 @@ export default tseslint.config(
       },
     },
     rules: {
-      'boundaries/no-unknown': 'error',
+      'boundaries/no-unknown-dependencies': 'error',
       'boundaries/dependencies': [
         'error',
         {
           default: 'disallow',
-          rules: [
+          policies: [
             // app + pages: may import from any layer (they orchestrate)
             {
-              from: [{ type: 'app' }, { type: 'pages' }],
+              from: [
+                { element: { type: 'app' } },
+                { element: { type: 'pages' } },
+              ],
               allow: ['features', ...SHARED_LAYERS].map((type) => ({
-                to: { type },
+                to: { element: { type } },
               })),
             },
             // features: shared layers + same-feature files only
             {
-              from: { type: 'features' },
+              from: { element: { type: 'features' } },
               allow: [
-                ...SHARED_LAYERS.map((type) => ({ to: { type } })),
+                ...SHARED_LAYERS.map((type) => ({ to: { element: { type } } })),
                 {
                   to: {
-                    type: 'features',
-                    captured: { featureName: '{{from.captured.featureName}}' },
+                    element: {
+                      type: 'features',
+                      captured: {
+                        featureName: '{{ from.element.captured.featureName }}',
+                      },
+                    },
                   },
                 },
               ],
             },
             // components: hooks and below
             {
-              from: { type: 'components' },
+              from: { element: { type: 'components' } },
               allow: [
                 'hooks',
                 'lib',
@@ -242,37 +265,40 @@ export default tseslint.config(
                 'types',
                 'assets',
                 'constants',
-              ].map((type) => ({ to: { type } })),
+              ].map((type) => ({ to: { element: { type } } })),
             },
             // hooks: lib and below
             {
-              from: { type: 'hooks' },
+              from: { element: { type: 'hooks' } },
               allow: ['lib', 'utils', 'config', 'types', 'constants'].map(
-                (type) => ({ to: { type } }),
+                (type) => ({ to: { element: { type } } }),
               ),
             },
             // lib + utils: config, types, constants
             {
-              from: [{ type: 'lib' }, { type: 'utils' }],
+              from: [
+                { element: { type: 'lib' } },
+                { element: { type: 'utils' } },
+              ],
               allow: ['config', 'types', 'constants'].map((type) => ({
-                to: { type },
+                to: { element: { type } },
               })),
             },
             // config: types only
             {
-              from: { type: 'config' },
-              allow: [{ to: { type: 'types' } }],
+              from: { element: { type: 'config' } },
+              allow: [{ to: { element: { type: 'types' } } }],
             },
             // constants: types only (leaf node, no internal imports otherwise)
             {
-              from: { type: 'constants' },
-              allow: [{ to: { type: 'types' } }],
+              from: { element: { type: 'constants' } },
+              allow: [{ to: { element: { type: 'types' } } }],
             },
             // testing: unrestricted access (never imported by app code)
             {
-              from: { type: 'testing' },
+              from: { element: { type: 'testing' } },
               allow: ['app', 'pages', 'features', ...SHARED_LAYERS].map(
-                (type) => ({ to: { type } }),
+                (type) => ({ to: { element: { type } } }),
               ),
             },
           ],
@@ -283,7 +309,7 @@ export default tseslint.config(
   {
     files: ['**/*.test.{ts,tsx}'],
     rules: {
-      'boundaries/no-unknown': 'off',
+      'boundaries/no-unknown-dependencies': 'off',
       'boundaries/dependencies': 'off',
     },
   }, // UI-PRIMITIVE IMPORT GUARD (#208)
@@ -333,6 +359,38 @@ export default tseslint.config(
         'error',
         { 'src/**/': '@(__tests__|+([a-z0-9])*(-+([a-z0-9])))' },
       ],
+    },
+  }, // DIRECTIVE COMMENTS
+  comments.recommended,
+  {
+    rules: {
+      // a disable says why: `// eslint-disable-next-line <rule> -- <reason>`
+      '@eslint-community/eslint-comments/require-description': 'error',
+    },
+  }, // TESTS
+  {
+    files: ['**/*.test.{ts,tsx}'],
+    extends: [vitest.configs.recommended],
+    rules: {
+      'vitest/consistent-test-it': [
+        'error',
+        { fn: 'it', withinDescribe: 'it' },
+      ],
+      // type-level tests assert with expectTypeOf, which tsc -b checks
+      'vitest/expect-expect': [
+        'error',
+        {
+          assertFunctionNames: [
+            'expect',
+            'assert',
+            'expectTypeOf',
+            'assertType',
+          ],
+        },
+      ],
+      // recommended only warns on a skipped test
+      'vitest/no-disabled-tests': 'error',
+      'vitest/no-focused-tests': 'error',
     },
   }, // PRETTIER
   // prettier must be last

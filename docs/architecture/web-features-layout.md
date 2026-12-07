@@ -142,10 +142,10 @@ one that matters most:
 }
 ```
 
-The `capture` mechanism lets the rule reference `{{from.captured.featureName}}`
-when allowing imports between feature files. So a file under
-`src/features/monsters/` may import from other files under
-`src/features/monsters/`, but not from `src/features/spells/`.
+The `capture` mechanism lets the rule reference
+`{{ from.element.captured.featureName }}` when allowing imports between feature
+files. So a file under `src/features/monsters/` may import from other files
+under `src/features/monsters/`, but not from `src/features/spells/`.
 
 If two features genuinely need to share something, the right move is to lift it.
 Three good destinations, in order of preference:
@@ -294,10 +294,10 @@ The full list lives in `apps/web/eslint.config.js`. Run `pnpm lint` (or
 ## Tests
 
 Files matching `**/*.test.{ts,tsx}` get a blanket exemption from
-`boundaries/no-unknown`, `boundaries/dependencies`, and the Radix/sonner import
-guard. This is intentional: test files often need to reach into private layers
-of whatever they are testing, and test render helpers wrap components in
-`<Theme>` imported directly from `@radix-ui/themes`.
+`boundaries/no-unknown-dependencies`, `boundaries/dependencies`, and the
+Radix/sonner import guard. This is intentional: test files often need to reach
+into private layers of whatever they are testing, and test render helpers wrap
+components in `<Theme>` imported directly from `@radix-ui/themes`.
 
 Test files live next to the code they test, inside a `__tests__/` directory:
 
