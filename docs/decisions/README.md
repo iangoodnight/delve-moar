@@ -79,22 +79,23 @@ updates as part of the lifecycle above).
 
 ## Index
 
-| #                                             | Title                                                                                         | Status   |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------- | -------- |
-| [0001](0001-openapi-as-source-of-truth.md)    | OpenAPI is the single source of truth for the API contract                                    | accepted |
-| [0002](0002-web-features-layout.md)           | Web architecture: bulletproof-react features layout with enforced boundaries                  | accepted |
-| [0003](0003-per-pr-session-model.md)          | Per-PR session model with a local planning workspace                                          | accepted |
-| [0004](0004-versioning-model.md)              | Versioning: per-app semver plus monorepo `0.x.y` at phase milestones                          | accepted |
-| [0005](0005-openapi-30-downgrade.md)          | Serve OpenAPI 3.0.3 from a 3.1 source until oapi-codegen catches up                           | accepted |
-| [0006](0006-changelog-convention.md)          | Changelog convention: Keep a Changelog, inline edits, manual release cuts                     | accepted |
-| [0007](0007-web-typography-system.md)         | Web typography system: token layering, scoped Radix overrides, design-system contract         | proposed |
-| [0008](0008-frontend-coverage-policy.md)      | Front-end coverage policy under React Compiler                                                | proposed |
-| [0009](0009-branch-model.md)                  | Branch model: `dev` for integration, `main` for tagged releases                               | accepted |
-| [0010](0010-authentication.md)                | Authentication: roll our own with argon2id and server-side sessions                           | accepted |
-| [0011](0011-campaign-model.md)                | Campaign model: user-owned content, many-to-many to campaigns                                 | accepted |
-| [0012](0012-visibility-and-sharing.md)        | Visibility and sharing: private by default, campaign-based sharing, link sharing as a stretch | accepted |
-| [0013](0013-stateful-side-effecting-hooks.md) | Stateful, side-effecting hooks are single-consumer; URL filters are pure adapters             | accepted |
-| [0014](0014-book-model.md)                    | Book model: content collections, SRD as a system book                                         | accepted |
-| [0015](0015-staging-environment.md)           | Staging environment: a parallel Fly + Vercel stack deployed from `dev`                        | accepted |
-| [0016](0016-srd-editions.md)                  | SRD editions: `edition` is the public axis, namespaces stay internal                          | accepted |
-| [0017](0017-http-semantics.md)                | HTTP semantics: RFC 9110 as written, White House standards where it is silent                 | accepted |
+| #                                             | Title                                                                                         | Status             |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------ |
+| [0001](0001-openapi-as-source-of-truth.md)    | OpenAPI is the single source of truth for the API contract                                    | accepted           |
+| [0002](0002-web-features-layout.md)           | Web architecture: bulletproof-react features layout with enforced boundaries                  | accepted           |
+| [0003](0003-per-pr-session-model.md)          | Per-PR session model with a local planning workspace                                          | accepted           |
+| [0004](0004-versioning-model.md)              | Versioning: per-app semver plus monorepo `0.x.y` at phase milestones                          | accepted           |
+| [0005](0005-openapi-30-downgrade.md)          | Serve OpenAPI 3.0.3 from a 3.1 source until oapi-codegen catches up                           | accepted           |
+| [0006](0006-changelog-convention.md)          | Changelog convention: Keep a Changelog, inline edits, manual release cuts                     | accepted           |
+| [0007](0007-web-typography-system.md)         | Web typography system: token layering, scoped Radix overrides, design-system contract         | proposed           |
+| [0008](0008-frontend-coverage-policy.md)      | Front-end coverage policy under React Compiler                                                | proposed           |
+| [0009](0009-branch-model.md)                  | Branch model: `dev` for integration, `main` for tagged releases                               | superseded by 0018 |
+| [0010](0010-authentication.md)                | Authentication: roll our own with argon2id and server-side sessions                           | accepted           |
+| [0011](0011-campaign-model.md)                | Campaign model: user-owned content, many-to-many to campaigns                                 | accepted           |
+| [0012](0012-visibility-and-sharing.md)        | Visibility and sharing: private by default, campaign-based sharing, link sharing as a stretch | accepted           |
+| [0013](0013-stateful-side-effecting-hooks.md) | Stateful, side-effecting hooks are single-consumer; URL filters are pure adapters             | accepted           |
+| [0014](0014-book-model.md)                    | Book model: content collections, SRD as a system book                                         | accepted           |
+| [0015](0015-staging-environment.md)           | Staging environment: a parallel Fly + Vercel stack deployed from `dev`                        | accepted           |
+| [0016](0016-srd-editions.md)                  | SRD editions: `edition` is the public axis, namespaces stay internal                          | accepted           |
+| [0017](0017-http-semantics.md)                | HTTP semantics: RFC 9110 as written, White House standards where it is silent                 | accepted           |
+| [0018](0018-merge-commits-and-rulesets.md)    | Branch model: merge commits for every pull request, and a ruleset on each branch              | accepted           |
