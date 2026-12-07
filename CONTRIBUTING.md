@@ -122,16 +122,22 @@ DelveMoar uses two long-lived branches:
 
 - **`dev`** is the integration branch and the repo default. All PRs target
   `dev`. CI runs on every PR; merges happen once review is approved and CI is
-  green.
+  green, always with a merge commit.
 - **`main`** is the release branch. It receives merges from `dev` only at
   release moments, via a `dev` → `main` Release PR. Tags (`v0.1.0`, etc.) live
   on `main`, and the production CD workflow watches for those tags (see
   [Cutting a release](#cutting-a-release-manual)).
 
+A ruleset on each branch enforces the model, with no bypass: changes arrive
+through PRs merged with a merge commit, every commit is signed, every required
+check passes on a branch that is up to date with its base, and every review
+thread is resolved.
+
 This split keeps `main` deployable at every commit while `dev` carries
 day-to-day integration. The decision is recorded in
-[ADR 0009](docs/decisions/0009-branch-model.md). Future automation of the
-release ritual is tracked in
+[ADR 0018](docs/decisions/0018-merge-commits-and-rulesets.md), which carries
+forward the model from [ADR 0009](docs/decisions/0009-branch-model.md). Future
+automation of the release ritual is tracked in
 [#102](https://github.com/iangoodnight/delve-moar/issues/102).
 
 ## Branching
@@ -185,10 +191,17 @@ trailer is prefilled.
 2. The PR template fills in automatically. Walk every checkbox honestly.
 3. CODEOWNERS auto-requests reviewers for the paths you touched.
 4. CI runs lint, tests, and the type-generation diff check on every push.
-5. Merge once checks are green and review is approved. **Squash merge by default
-   for feature/fix PRs into `dev`.** See
-   [Cutting a release](#cutting-a-release-manual) for the different rule on
-   `dev → main` release PRs.
+5. Merge once checks are green and review is approved, with **Create a merge
+   commit**, the only method the repository allows. Every commit on the branch
+   lands on `dev` as it is, so keep each one clean, with its `refs:` trailer.
+
+The `dev` ruleset requires every commit to be signed and all eight checks to
+pass on a branch that is up to date with `dev`
+([ADR 0018](docs/decisions/0018-merge-commits-and-rulesets.md)). Set up
+[commit signing](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits)
+before your first PR: an unsigned commit blocks the merge. If `dev` moves while
+your PR is open, bring the branch up to date (**Update branch**, or merge `dev`
+in locally) before merging.
 
 If your PR changes the API:
 
@@ -213,9 +226,10 @@ CI is green and the review is satisfied.
   type-generation diff job.
 - **CODEOWNERS approval** is present for the paths the PR touches. Merge only
   once checks are green and the review is approved.
-- **Conventional-commit title and scope.** Squash-merge feature and fix PRs into
-  `dev`; a `dev` to `main` release PR uses a merge commit or rebase, never a
-  squash (see [Cutting a release](#cutting-a-release-manual)).
+- **Conventional-commit title and clean commits.** The PR title is a
+  conventional header, since it becomes the body of the merge commit. Every PR,
+  a Release PR included, merges with a merge commit, so each commit on the
+  branch lands as it is: fold fixups in before merging.
 - **API changes:** `task gen:types` was run and the regenerated files
   (`packages/api-types/` and the Go client in `apps/cli/internal/apiclient/`)
   are committed in the same PR, and the drift check passes.
@@ -303,24 +317,28 @@ after the release PR merges.
    adopts the PR title as its subject, or the commitlint back-merge guard is
    later removed, a conventional title still passes when the release commit is
    re-linted during a back-merge.
-3. **Merge the Release PR with "Create a merge commit" or "Rebase and merge",
-   never Squash.** Two reasons:
-   - **Ancestry.** Squashing collapses every commit on `dev` into a single new
-     commit on `main` with no shared ancestry, so the next release sees every
-     touched file as a conflict against the squashed history. A real merge or
-     rebase keeps `main`'s lineage (and keeps `main` an ancestor of `dev`, per
-     the back-merge in step 7).
+3. **Merge the Release PR with "Create a merge commit"**, the only method the
+   `main` ruleset allows. A merge commit matters here for two reasons:
+   - **Ancestry.** A squash would collapse every commit on `dev` into a single
+     new commit on `main` with no shared ancestry, so the next release would see
+     every touched file as a conflict against the squashed history. A real merge
+     keeps `main`'s lineage (and keeps `main` an ancestor of `dev`, per the
+     back-merge in step 7).
    - **Commitlint.** A merge commit's `Merge ...` subject is ignored by
      commitlint, but a squash produces a normal subject that gets re-linted when
      `main` is later back-merged into `dev`. The v0.1.0 / v0.1.2
      `Release vX.Y.Z` squashes are exactly the commits that broke that check.
 
-   If `dev` and `main` have already diverged from a prior squash (you will see
-   conflicts on `VERSION`, `CHANGELOG.md`, etc.), branch from `main` to
-   `release/vX.Y.Z`, merge `dev` into it (resolving conflicts in `dev`'s favor),
-   and open the Release PR from that branch instead. The `Main branch guard`
-   workflow accepts `dev` or `release/*` heads. Once step 7's back-merge is part
-   of the ritual, this divergence should not recur.
+   The `main` ruleset also requires the Release PR to be up to date with `main`,
+   so the previous release's back-merge (step 7) must be in `dev` first. Do not
+   use **Update branch** on a Release PR: it would push a merge commit straight
+   to `dev`, which the `dev` ruleset lets change only through PRs.
+
+   If `dev` and `main` ever diverge again, as the squashed v0.1.0 and v0.1.2
+   releases left them (you will see conflicts on `VERSION`, `CHANGELOG.md`,
+   etc.), branch from `main` to `release/vX.Y.Z`, merge `dev` into it (resolving
+   conflicts in `dev`'s favor), and open the Release PR from that branch
+   instead. The `Main branch guard` workflow accepts `dev` or `release/*` heads.
 
 4. **Tag the merge commit on `main`:**
    ```bash
@@ -366,13 +384,17 @@ after the release PR merges.
    gh pr create --base dev --head chore/backmerge-vX.Y.Z \
      --title "chore: back-merge vX.Y.Z into dev"
    ```
-   Merge it as a **merge commit** (same reasons as step 3). Two hazards this
-   avoids:
+   Merge it with a **merge commit** (the only method, and the right one for the
+   reasons in step 3). The PR goes through the `dev` ruleset like any other: all
+   eight checks, on a branch that is up to date with `dev`. If `dev` moved after
+   the release, use **Update branch** on the back-merge PR first; the update
+   lands on the throwaway branch, not on `dev`. The dedicated branch avoids two
+   hazards:
    - **`main` deletion.** The repo's "automatically delete head branches"
      setting deletes the PR head on merge. With `main` as the head it deletes
      `main` (it did during v0.1.3; `main` had to be restored by hand). The
-     throwaway branch is what gets deleted instead. Confirm `main`'s branch
-     protection restricts deletions as a backstop.
+     throwaway branch is what gets deleted instead. `main`'s ruleset also
+     refuses deletion, as a backstop.
    - **Commitlint.** The dedicated-branch back-merge is not covered by the
      `head == main` skip in
      [`commitlint.yml`](.github/workflows/commitlint.yml), but it stays green
