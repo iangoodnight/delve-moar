@@ -121,7 +121,7 @@ repos:
         language: system
         entry: pnpm exec prettier --write
         files: \.md$
-        exclude: ^planning/
+        exclude: ^\.planning/
         stages: [pre-commit]
 
   # ── Commit message — commitlint ──────────────────────────────────────────
