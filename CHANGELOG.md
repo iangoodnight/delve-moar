@@ -42,6 +42,12 @@ For the per-PR convention and the manual release ritual, see the
   from its page. Revoking, declining, removing, and leaving each ask for
   confirmation first. (#543)
 
+- Web: a back-to-top button. Once you are a couple of screens down any page,
+  such as a long monster list or a big statblock, a round arrow button appears
+  in the bottom-left corner. It takes you back to the top, without the smooth
+  scroll if your device is set to reduce motion, and moves keyboard focus to the
+  start of the page. (#550)
+
 ### Changed
 
 ### Deprecated
@@ -49,6 +55,11 @@ For the per-PR convention and the manual release ritual, see the
 ### Removed
 
 ### Fixed
+
+- Web: on an iPhone, tapping into a text field, such as a page's search box, no
+  longer zooms the page in and leaves it zoomed until you pinch out. On touch
+  screens, text in fields is slightly larger (16px), the size below which Safari
+  zooms in. (#549)
 
 - API: `GET /health` now reports the release that is actually running. It
   answered `"version": "0.0.1"` on every deploy; it now gives the release
@@ -66,6 +77,10 @@ For the per-PR convention and the manual release ritual, see the
   shows the previous account's books for up to five minutes. Signing in, signing
   up, signing out, resetting a password, and deleting an account now clear
   everything the app had loaded for the previous account. (#176)
+
+- Web: on an iPhone held sideways, scrolling to the end of the Monsters, Items,
+  or Spells page now loads more results instead of stopping after the first
+  twenty, including after turning the phone mid-scroll. (#544)
 
 ### Security
 

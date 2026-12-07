@@ -17,9 +17,10 @@ Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
 });
 
 // jsdom does not implement IntersectionObserver. Components that use it
-// (e.g., MonsterGrid's bottom sentinel for infinite scroll) crash on mount
-// without this stub.  observe/unobserve/disconnect are no-ops; tests that
-// need to drive intersection events should mock more specifically.
+// (e.g., LoadMoreSentinel under the infinite lists) crash on mount without
+// this stub. observe/unobserve/disconnect are no-ops; tests that need to
+// drive intersection events swap in their own with vi.stubGlobal, which is
+// why the property stays configurable.
 class StubIntersectionObserver {
   observe() {
     /* no-op */
@@ -36,6 +37,7 @@ class StubIntersectionObserver {
 }
 
 Object.defineProperty(globalThis, 'IntersectionObserver', {
+  configurable: true,
   writable: true,
   value: StubIntersectionObserver,
 });
