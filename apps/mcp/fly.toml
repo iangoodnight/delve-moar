@@ -8,6 +8,9 @@ primary_region = 'iad'
   PORT = '8080'
   DELVE_MOAR_API_URL = 'https://api.delvemoar.com'
   ALLOWED_HOSTS = 'mcp.delvemoar.com'
+  # Error tracking turns on with the SENTRY_DSN secret (see
+  # docs/runbooks/monitoring.md).
+  SENTRY_ENVIRONMENT = 'production'
 
 [http_service]
   internal_port = 8080

@@ -1,4 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 
 import {
@@ -9,6 +10,7 @@ import {
   listMonsters,
   listSpells,
 } from './api.js';
+import { captureError } from './monitoring.js';
 
 interface PagedResult {
   metadata: { resultset: { count: number; offset: number; limit: number } };
@@ -28,6 +30,21 @@ function listResult(list: PagedResult) {
     limit: list.metadata.resultset.limit,
     results: list.data,
   });
+}
+
+// the SDK turns the rethrow into an isError result for the caller
+function reported<Args>(
+  tool: string,
+  handler: (args: Args) => Promise<CallToolResult>,
+): (args: Args) => Promise<CallToolResult> {
+  return async (args) => {
+    try {
+      return await handler(args);
+    } catch (error) {
+      captureError(error, tool);
+      throw error;
+    }
+  };
 }
 
 const limit = z
@@ -83,7 +100,7 @@ export function registerTools(server: McpServer): void {
         offset,
       },
     },
-    async (args) =>
+    reported('search_monsters', async (args) =>
       listResult(
         await listMonsters({
           search: args.query,
@@ -95,6 +112,7 @@ export function registerTools(server: McpServer): void {
           offset: args.offset,
         }),
       ),
+    ),
   );
 
   server.registerTool(
@@ -108,7 +126,9 @@ export function registerTools(server: McpServer): void {
         edition,
       },
     },
-    async (args) => jsonResult(await getMonster(args.slug, args.edition)),
+    reported('get_monster', async (args) =>
+      jsonResult(await getMonster(args.slug, args.edition)),
+    ),
   );
 
   server.registerTool(
@@ -142,7 +162,7 @@ export function registerTools(server: McpServer): void {
         offset,
       },
     },
-    async (args) =>
+    reported('search_spells', async (args) =>
       listResult(
         await listSpells({
           search: args.query,
@@ -154,6 +174,7 @@ export function registerTools(server: McpServer): void {
           offset: args.offset,
         }),
       ),
+    ),
   );
 
   server.registerTool(
@@ -167,7 +188,9 @@ export function registerTools(server: McpServer): void {
         edition,
       },
     },
-    async (args) => jsonResult(await getSpell(args.slug, args.edition)),
+    reported('get_spell', async (args) =>
+      jsonResult(await getSpell(args.slug, args.edition)),
+    ),
   );
 
   server.registerTool(
@@ -193,7 +216,7 @@ export function registerTools(server: McpServer): void {
         offset,
       },
     },
-    async (args) =>
+    reported('search_items', async (args) =>
       listResult(
         await listItems({
           search: args.query,
@@ -204,6 +227,7 @@ export function registerTools(server: McpServer): void {
           offset: args.offset,
         }),
       ),
+    ),
   );
 
   server.registerTool(
@@ -217,6 +241,8 @@ export function registerTools(server: McpServer): void {
         edition,
       },
     },
-    async (args) => jsonResult(await getItem(args.slug, args.edition)),
+    reported('get_item', async (args) =>
+      jsonResult(await getItem(args.slug, args.edition)),
+    ),
   );
 }

@@ -3,6 +3,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import type { Express, Request, Response } from 'express';
 import express from 'express';
 
+import { captureError } from './monitoring.js';
 import { createServer } from './server.js';
 
 // Hostname allowlist for DNS-rebinding protection, enforced as middleware on
@@ -40,6 +41,7 @@ export function createApp(): Express {
   app.post('/mcp', hostHeaderValidation(ALLOWED_HOSTS), (req, res) => {
     void handleMcp(req, res).catch((error: unknown) => {
       console.error(error);
+      captureError(error);
       if (!res.headersSent) {
         res.status(500).json({ error: 'internal server error' });
       }
