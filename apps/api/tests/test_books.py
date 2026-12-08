@@ -19,7 +19,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.main import app
 from app.merge_patch import MERGE_PATCH
-from app.models import Book, CampaignMember, Item, Monster, Spell, User
+from app.models import (
+    Book,
+    BookMonster,
+    CampaignMember,
+    Item,
+    Monster,
+    Spell,
+    User,
+)
 
 BOOKS = "/v1/books"
 CAMPAIGNS = "/v1/campaigns"
@@ -117,16 +125,6 @@ def _other_client() -> AsyncClient:
     return AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
 
 
-async def _create_book(client: AsyncClient, name: str) -> str:
-    """Create a book on the client's account and return its id."""
-    resp = await client.post(
-        BOOKS, json={"name": name}, headers=_csrf_header(client)
-    )
-    assert resp.status_code == 201
-    book_id: str = resp.json()["id"]
-    return book_id
-
-
 async def _campaign_sharing(
     client: AsyncClient, name: str, *book_ids: str
 ) -> str:
@@ -163,7 +161,7 @@ async def test_list_requires_auth(db_client: AsyncClient) -> None:
     assert resp.status_code == 401
 
 
-async def test_create_book(db_client: AsyncClient) -> None:
+async def test_new_book(db_client: AsyncClient) -> None:
     await _signup(db_client, "creator")
     resp = await db_client.post(
         BOOKS,
@@ -238,12 +236,12 @@ async def test_list_scope_shared_lists_books_shared_through_a_campaign(
 ) -> None:
     await _seed_system_book(db_session)
     await _signup(db_client, "sharingdm")
-    shared = await _create_book(db_client, "Shared Lore")
-    await _create_book(db_client, "DM Notes")  # never enabled anywhere
+    shared = await _new_book(db_client, "Shared Lore")
+    await _new_book(db_client, "DM Notes")  # never enabled anywhere
     campaign_id = await _campaign_sharing(db_client, "Weekly Game", shared)
     async with _other_client() as player:
         await _signup(player, "sharedplayer")
-        await _create_book(player, "My Own")
+        await _new_book(player, "My Own")
         await _join(db_session, campaign_id, "sharedplayer")
 
         resp = await player.get(BOOKS, params={"scope": "shared"})
@@ -262,7 +260,7 @@ async def test_list_scope_shared_lists_a_book_on_two_campaigns_once(
     db_session: AsyncSession, db_client: AsyncClient
 ) -> None:
     await _signup(db_client, "twicedm")
-    book_id = await _create_book(db_client, "Bestiary")
+    book_id = await _new_book(db_client, "Bestiary")
     monday = await _campaign_sharing(db_client, "Monday Game", book_id)
     friday = await _campaign_sharing(db_client, "Friday Game", book_id)
     async with _other_client() as player:
@@ -280,7 +278,7 @@ async def test_list_scope_shared_needs_a_membership(
 ) -> None:
     # a book on a campaign you never joined, or have left, is not shared
     await _signup(db_client, "otherdm")
-    book_id = await _create_book(db_client, "Secret Plans")
+    book_id = await _new_book(db_client, "Secret Plans")
     campaign_id = await _campaign_sharing(db_client, "Their Game", book_id)
     async with _other_client() as player:
         await _signup(player, "outsideplayer")
@@ -303,7 +301,7 @@ async def test_list_scope_shared_leaves_out_your_own_books(
     # the DM's enabled book is theirs, not shared with them, even if they
     # somehow ended up on their own campaign's roster
     await _signup(db_client, "ownbookdm")
-    book_id = await _create_book(db_client, "House Rules")
+    book_id = await _new_book(db_client, "House Rules")
     campaign_id = await _campaign_sharing(db_client, "Home Game", book_id)
     resp = await db_client.get(BOOKS, params={"scope": "shared"})
     assert resp.json()["data"] == []
@@ -318,12 +316,12 @@ async def test_role_says_whether_you_own_the_book(
 ) -> None:
     await _seed_system_book(db_session)
     await _signup(db_client, "roledm")
-    shared = await _create_book(db_client, "Shared Lore")
+    shared = await _new_book(db_client, "Shared Lore")
     campaign_id = await _campaign_sharing(db_client, "Role Game", shared)
     assert (await db_client.get(f"{BOOKS}/{shared}")).json()["role"] == "owner"
     async with _other_client() as player:
         await _signup(player, "roleplayer")
-        await _create_book(player, "My Own")
+        await _new_book(player, "My Own")
         await _join(db_session, campaign_id, "roleplayer")
 
         listed = (await player.get(BOOKS)).json()["data"]
@@ -343,11 +341,11 @@ async def test_owner_names_the_author_of_a_shared_book(
     # book, not only for the viewer's own
     await _seed_system_book(db_session)
     await _signup(db_client, "authordm")
-    shared = await _create_book(db_client, "Shared Lore")
+    shared = await _new_book(db_client, "Shared Lore")
     campaign_id = await _campaign_sharing(db_client, "Author Game", shared)
     async with _other_client() as player:
         await _signup(player, "authorplayer")
-        await _create_book(player, "My Own")
+        await _new_book(player, "My Own")
         await _join(db_session, campaign_id, "authorplayer")
 
         listed = (await player.get(BOOKS)).json()["data"]
@@ -362,6 +360,48 @@ async def test_owner_names_the_author_of_a_shared_book(
         ]
         detail = await player.get(f"{BOOKS}/{shared}")
         assert detail.json()["owner"] == {"username": "authordm"}
+
+
+async def test_campaign_member_cannot_change_a_shared_book(
+    db_session: AsyncSession, db_client: AsyncClient
+) -> None:
+    # the web hides a reader's controls, but the API is the guard: a member
+    # can read the DM's book and nothing more
+    in_book = await _seed_content(db_session, "monsters", 1)
+    not_in_book = await _seed_content(db_session, "monsters", 2)
+    await _signup(db_client, "guarddm")
+    book_id = await _new_book(db_client, "Guarded")
+    db_session.add(BookMonster(book_id=uuid.UUID(book_id), monster_id=in_book))
+    await db_session.flush()
+    campaign_id = await _campaign_sharing(db_client, "Guarded Game", book_id)
+    async with _other_client() as player:
+        await _signup(player, "guardplayer")
+        await _join(db_session, campaign_id, "guardplayer")
+        csrf = _csrf_header(player)
+        assert (await player.get(f"{BOOKS}/{book_id}")).status_code == 200
+
+        renamed = await player.patch(
+            f"{BOOKS}/{book_id}",
+            content=json.dumps({"name": "Mine now"}),
+            headers={**csrf, "Content-Type": MERGE_PATCH},
+        )
+        deleted = await player.delete(f"{BOOKS}/{book_id}", headers=csrf)
+        added = await player.put(
+            f"{BOOKS}/{book_id}/monsters/{not_in_book}", headers=csrf
+        )
+        removed = await player.delete(
+            f"{BOOKS}/{book_id}/monsters/{in_book}", headers=csrf
+        )
+        assert [r.status_code for r in (renamed, deleted, added, removed)] == [
+            403,
+            403,
+            403,
+            403,
+        ]
+
+    after = (await db_client.get(f"{BOOKS}/{book_id}")).json()
+    assert after["name"] == "Guarded"
+    assert after["monsterCount"] == 1
 
 
 async def test_get_book(db_client: AsyncClient) -> None:
