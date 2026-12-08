@@ -3,18 +3,14 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import { Button } from '@/components/ui/button';
 
-import { authMock, withAuthProviders } from './auth-story-helpers';
+import { resetAuthStory, withAuthProviders } from './auth-story-helpers';
 import { ChangeEmailDialog } from './change-email-dialog';
 
 const meta: Meta<typeof ChangeEmailDialog> = {
   title: 'Features/Auth/ChangeEmailDialog',
   component: ChangeEmailDialog,
   decorators: [withAuthProviders],
-  beforeEach: () => {
-    return () => {
-      authMock.reset();
-    };
-  },
+  beforeEach: resetAuthStory,
 };
 
 export default meta;

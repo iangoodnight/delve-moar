@@ -7,6 +7,7 @@ import {
   booksApiMock,
   DEMO_BOOK,
   DEMO_USER,
+  mockBooksApi,
   withAuthProviders,
 } from './book-story-helpers';
 
@@ -33,6 +34,10 @@ function signIn() {
   booksApiMock.onGet('/v1/auth/me').reply(200, DEMO_USER);
 }
 
+function signOut() {
+  document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+}
+
 const meta: Meta<typeof AddToBookControl> = {
   title: 'Features/Books/AddToBookControl',
   component: AddToBookControl,
@@ -49,10 +54,14 @@ const meta: Meta<typeof AddToBookControl> = {
   },
   args: { contentType: 'monster', contentId: CONTENT_ID, memberships: [] },
   decorators: [withAuthProviders],
-  beforeEach: () => {
-    booksApiMock.reset();
-    document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-  },
+  beforeEach: [
+    mockBooksApi,
+    // start signed out, and leave no session cookie behind for other stories
+    () => {
+      signOut();
+      return signOut;
+    },
+  ],
 };
 
 export default meta;

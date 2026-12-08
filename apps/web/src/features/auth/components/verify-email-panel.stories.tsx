@@ -4,6 +4,7 @@ import { expect, within } from 'storybook/test';
 import {
   authMock,
   pendingForever,
+  resetAuthStory,
   withAuthProviders,
 } from './auth-story-helpers';
 import { VerifyEmailPanel } from './verify-email-panel';
@@ -15,12 +16,7 @@ const meta: Meta<typeof VerifyEmailPanel> = {
     router: { initialEntries: ['/verify-email?token=demo-token'] },
   },
   decorators: [withAuthProviders],
-  beforeEach: () => {
-    authMock.reset();
-    return () => {
-      authMock.reset();
-    };
-  },
+  beforeEach: resetAuthStory,
 };
 
 export default meta;

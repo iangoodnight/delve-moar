@@ -1,5 +1,6 @@
 import type { Decorator } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 
 import { apiClient } from '@/lib/api-client';
@@ -42,9 +43,17 @@ export const withAuthProviders: Decorator = function withAuthProviders(Story) {
   );
 };
 
-// Shared mock for stories that hit the API; stories configure it in beforeEach
-// and the meta resets it between stories.
-export const booksApiMock = new MockAdapter(apiClient);
+// not built on apiClient: a MockAdapter takes over the client it wraps, and
+// story files load in any order. a meta's mockBooksApi routes it here
+export const booksApiMock = new MockAdapter(axios.create());
+
+export function mockBooksApi(): () => void {
+  booksApiMock.reset();
+  apiClient.defaults.adapter = booksApiMock.adapter();
+  return () => {
+    booksApiMock.reset();
+  };
+}
 
 export const DEMO_USER = {
   id: '99999999-9999-9999-9999-999999999999',

@@ -1,13 +1,23 @@
 import type { Decorator } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 
 import { apiClient } from '@/lib/api-client';
 import { AuthProvider } from '@/lib/auth';
 
-// Shared axios mock for the auth stories. Stories configure it in beforeEach
-// and the meta resets it between stories.
-export const authMock = new MockAdapter(apiClient);
+// not built on apiClient: a MockAdapter takes over the client it wraps, and
+// story files load in any order. each auth meta's resetAuthStory routes it here
+export const authMock = new MockAdapter(axios.create());
+
+// story files share module state: point apiClient at this mock
+export function resetAuthStory(): () => void {
+  authMock.reset();
+  apiClient.defaults.adapter = authMock.adapter();
+  return () => {
+    authMock.reset();
+  };
+}
 
 // User fixture for the authenticated stories.
 export const DEMO_USER = {
