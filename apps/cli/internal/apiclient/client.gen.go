@@ -200,8 +200,9 @@ func (e SpellSummaryEdition) Valid() bool {
 
 // Defines values for ListBooksV1BooksGetParamsScope.
 const (
-	All   ListBooksV1BooksGetParamsScope = "all"
-	Owned ListBooksV1BooksGetParamsScope = "owned"
+	All    ListBooksV1BooksGetParamsScope = "all"
+	Owned  ListBooksV1BooksGetParamsScope = "owned"
+	Shared ListBooksV1BooksGetParamsScope = "shared"
 )
 
 // Valid indicates whether the value is a known member of the ListBooksV1BooksGetParamsScope enum.
@@ -210,6 +211,8 @@ func (e ListBooksV1BooksGetParamsScope) Valid() bool {
 	case All:
 		return true
 	case Owned:
+		return true
+	case Shared:
 		return true
 	default:
 		return false
@@ -1380,7 +1383,7 @@ type LogoutV1AuthLogoutPostParams struct {
 
 // ListBooksV1BooksGetParams defines parameters for ListBooksV1BooksGet.
 type ListBooksV1BooksGetParams struct {
-	// Scope Which books to include: 'all' (your books plus public books) or 'owned' (only books you created).
+	// Scope Which books to include: 'all' (every book you can read: yours, public books, and books shared with you), 'owned' (only books you created), or 'shared' (only books shared with you through a campaign you belong to).
 	Scope  *ListBooksV1BooksGetParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
 	Limit  *int                            `form:"limit,omitempty" json:"limit,omitempty"`
 	Offset *int                            `form:"offset,omitempty" json:"offset,omitempty"`

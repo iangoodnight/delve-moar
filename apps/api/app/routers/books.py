@@ -1,9 +1,9 @@
 """Book endpoints -- content collections (ADR 0014).
 
 CRUD for user-owned books plus read access to the public system books
-(the SRD catalog). Reads are scoped to the owner-or-public rule; writes
-are owner-only and never touch system books. The campaign-shared read
-path arrives with #176/#172.
+(the SRD catalog) and to books shared through a campaign. Reads follow the
+read rule in ``app.authz`` (yours, public, or enabled on a campaign you
+belong to); writes are owner-only and never touch system books.
 """
 
 import uuid
@@ -18,6 +18,7 @@ from app.authz import (
     get_readable_book,
     get_writable_book,
     readable_books_predicate,
+    shared_books_predicate,
 )
 from app.db import DbSession
 from app.dependencies import (
@@ -179,18 +180,22 @@ async def list_books(
     ordering: BookOrdering,
     search: BookSearch,
     scope: Annotated[
-        Literal["all", "owned"],
+        Literal["all", "owned", "shared"],
         Query(
             description=(
-                "Which books to include: 'all' (your books plus public "
-                "books) or 'owned' (only books you created)."
+                "Which books to include: 'all' (every book you can read: "
+                "yours, public books, and books shared with you), 'owned' "
+                "(only books you created), or 'shared' (only books shared "
+                "with you through a campaign you belong to)."
             ),
         ),
     ] = "all",
 ) -> PaginatedResultset[BookSummary]:
-    """List the user's books, optionally scoped to only the ones they own."""
+    """List readable books, or only your own, or only those shared with you."""
     if scope == "owned":
         stmt = select(Book).where(Book.owner_id == user.id)
+    elif scope == "shared":
+        stmt = select(Book).where(shared_books_predicate(user))
     else:
         stmt = select(Book).where(readable_books_predicate(user))
     if search.where is not None:
@@ -253,7 +258,7 @@ async def create_book(
 async def get_book(
     book_id: uuid.UUID, db: DbSession, user: CurrentUser
 ) -> BookDetail:
-    """Get a readable book (owner or public) with its content counts."""
+    """Get a book you can read (yours, public, or shared) with its counts."""
     book = await get_readable_book(db, book_id, user)
     return await _load_detail(db, book, user)
 

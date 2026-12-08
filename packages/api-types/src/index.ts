@@ -375,7 +375,7 @@ export interface paths {
         };
         /**
          * List books
-         * @description List the user's books, optionally scoped to only the ones they own.
+         * @description List readable books, or only your own, or only those shared with you.
          */
         get: operations["list_books_v1_books_get"];
         put?: never;
@@ -401,7 +401,7 @@ export interface paths {
         };
         /**
          * Get a book
-         * @description Get a readable book (owner or public) with its content counts.
+         * @description Get a book you can read (yours, public, or shared) with its counts.
          */
         get: operations["get_book_v1_books__book_id__get"];
         put?: never;
@@ -3215,8 +3215,8 @@ export interface operations {
     list_books_v1_books_get: {
         parameters: {
             query?: {
-                /** @description Which books to include: 'all' (your books plus public books) or 'owned' (only books you created). */
-                scope?: "all" | "owned";
+                /** @description Which books to include: 'all' (every book you can read: yours, public books, and books shared with you), 'owned' (only books you created), or 'shared' (only books shared with you through a campaign you belong to). */
+                scope?: "all" | "owned" | "shared";
                 limit?: number;
                 offset?: number;
                 /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: created_at, name, updated_at. */

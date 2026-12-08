@@ -48,6 +48,11 @@ For the per-PR convention and the manual release ritual, see the
   scroll if your device is set to reduce motion, and moves keyboard focus to the
   start of the page. (#550)
 
+- API: `GET /v1/books?scope=shared` lists just the books shared with you through
+  the campaigns you play in, leaving out your own books and the public ones. The
+  default, `scope=all`, still lists every book you can read, shared ones
+  included. (#249)
+
 ### Changed
 
 ### Deprecated

@@ -12,14 +12,17 @@ from collections.abc import Callable
 from typing import Any
 
 import pytest
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.main import app
 from app.merge_patch import MERGE_PATCH
-from app.models import Book, Item, Monster, Spell
+from app.models import Book, CampaignMember, Item, Monster, Spell, User
 
 BOOKS = "/v1/books"
+CAMPAIGNS = "/v1/campaigns"
 # the deprecation headers every running deprecation sends (#524)
 DEPRECATION = "@1796083200"
 SUNSET = "Mon, 01 Mar 2027 00:00:00 GMT"
@@ -109,6 +112,52 @@ async def _seed_system_book(db_session: AsyncSession) -> Book:
     return book
 
 
+def _other_client() -> AsyncClient:
+    """A second client with its own cookie jar, for another user."""
+    return AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
+
+
+async def _create_book(client: AsyncClient, name: str) -> str:
+    """Create a book on the client's account and return its id."""
+    resp = await client.post(
+        BOOKS, json={"name": name}, headers=_csrf_header(client)
+    )
+    assert resp.status_code == 201
+    book_id: str = resp.json()["id"]
+    return book_id
+
+
+async def _campaign_sharing(
+    client: AsyncClient, name: str, *book_ids: str
+) -> str:
+    """Create a campaign on the client's account that shares the books."""
+    resp = await client.post(
+        CAMPAIGNS, json={"name": name}, headers=_csrf_header(client)
+    )
+    assert resp.status_code == 201
+    campaign_id: str = resp.json()["id"]
+    for book_id in book_ids:
+        enabled = await client.put(
+            f"{CAMPAIGNS}/{campaign_id}/books/{book_id}",
+            headers=_csrf_header(client),
+        )
+        assert enabled.status_code == 201
+    return campaign_id
+
+
+async def _join(
+    db_session: AsyncSession, campaign_id: str, username: str
+) -> None:
+    """Seed a membership directly; the invite flow has its own tests."""
+    user_id = await db_session.scalar(
+        select(User.id).where(User.username == username)
+    )
+    db_session.add(
+        CampaignMember(campaign_id=uuid.UUID(campaign_id), user_id=user_id)
+    )
+    await db_session.flush()
+
+
 async def test_list_requires_auth(db_client: AsyncClient) -> None:
     resp = await db_client.get(BOOKS)
     assert resp.status_code == 401
@@ -181,6 +230,86 @@ async def test_list_invalid_scope_422(db_client: AsyncClient) -> None:
     await _signup(db_client, "badscope")
     resp = await db_client.get(BOOKS, params={"scope": "everything"})
     assert resp.status_code == 422
+
+
+async def test_list_scope_shared_lists_books_shared_through_a_campaign(
+    db_session: AsyncSession, db_client: AsyncClient
+) -> None:
+    await _seed_system_book(db_session)
+    await _signup(db_client, "sharingdm")
+    shared = await _create_book(db_client, "Shared Lore")
+    await _create_book(db_client, "DM Notes")  # never enabled anywhere
+    campaign_id = await _campaign_sharing(db_client, "Weekly Game", shared)
+    async with _other_client() as player:
+        await _signup(player, "sharedplayer")
+        await _create_book(player, "My Own")
+        await _join(db_session, campaign_id, "sharedplayer")
+
+        resp = await player.get(BOOKS, params={"scope": "shared"})
+        assert resp.status_code == 200
+        # not the player's own book, and not the public system book
+        assert [b["name"] for b in resp.json()["data"]] == ["Shared Lore"]
+
+        # 'all' is still every book the player can read
+        everything = await player.get(BOOKS)
+        names = {b["name"] for b in everything.json()["data"]}
+        assert {"Shared Lore", "My Own", "SRD 5.1"} <= names
+        assert "DM Notes" not in names
+
+
+async def test_list_scope_shared_lists_a_book_on_two_campaigns_once(
+    db_session: AsyncSession, db_client: AsyncClient
+) -> None:
+    await _signup(db_client, "twicedm")
+    book_id = await _create_book(db_client, "Bestiary")
+    monday = await _campaign_sharing(db_client, "Monday Game", book_id)
+    friday = await _campaign_sharing(db_client, "Friday Game", book_id)
+    async with _other_client() as player:
+        await _signup(player, "twiceplayer")
+        await _join(db_session, monday, "twiceplayer")
+        await _join(db_session, friday, "twiceplayer")
+
+        body = (await player.get(BOOKS, params={"scope": "shared"})).json()
+        assert [b["id"] for b in body["data"]] == [book_id]
+        assert body["metadata"]["resultset"]["count"] == 1
+
+
+async def test_list_scope_shared_needs_a_membership(
+    db_session: AsyncSession, db_client: AsyncClient
+) -> None:
+    # a book on a campaign you never joined, or have left, is not shared
+    await _signup(db_client, "otherdm")
+    book_id = await _create_book(db_client, "Secret Plans")
+    campaign_id = await _campaign_sharing(db_client, "Their Game", book_id)
+    async with _other_client() as player:
+        await _signup(player, "outsideplayer")
+        resp = await player.get(BOOKS, params={"scope": "shared"})
+        assert resp.json()["data"] == []
+
+        await _join(db_session, campaign_id, "outsideplayer")
+        left = await player.delete(
+            f"{CAMPAIGNS}/{campaign_id}/members/outsideplayer",
+            headers=_csrf_header(player),
+        )
+        assert left.status_code == 204
+        resp = await player.get(BOOKS, params={"scope": "shared"})
+        assert resp.json()["data"] == []
+
+
+async def test_list_scope_shared_leaves_out_your_own_books(
+    db_session: AsyncSession, db_client: AsyncClient
+) -> None:
+    # the DM's enabled book is theirs, not shared with them, even if they
+    # somehow ended up on their own campaign's roster
+    await _signup(db_client, "ownbookdm")
+    book_id = await _create_book(db_client, "House Rules")
+    campaign_id = await _campaign_sharing(db_client, "Home Game", book_id)
+    resp = await db_client.get(BOOKS, params={"scope": "shared"})
+    assert resp.json()["data"] == []
+
+    await _join(db_session, campaign_id, "ownbookdm")
+    resp = await db_client.get(BOOKS, params={"scope": "shared"})
+    assert resp.json()["data"] == []
 
 
 async def test_get_book(db_client: AsyncClient) -> None:
