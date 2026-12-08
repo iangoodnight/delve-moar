@@ -7,7 +7,7 @@ import { Spinner } from '@/components/ui/loading';
 import { RouterLink } from '@/components/ui/navigation';
 import { H1, Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
-import { BookContents } from '@/features/books';
+import { BookContents, SharedBy } from '@/features/books';
 import { useBook } from '@/features/books/api';
 import { ApiError } from '@/lib/api-client';
 
@@ -42,6 +42,7 @@ export default function AccountBookDetail() {
       {book && (
         <>
           <H1>{book.name}</H1>
+          <SharedBy book={book} />
           {book.description !== null && book.description !== '' && (
             <Text color="gray">{book.description}</Text>
           )}

@@ -21,7 +21,7 @@ const ROWS = [
   },
 ];
 
-function makeProps() {
+function makeProps({ canRemove = true }: { canRemove?: boolean } = {}) {
   const onSearchChange = vi.fn();
   const onColumnChange = vi.fn();
   const onDirectionToggle = vi.fn();
@@ -30,7 +30,7 @@ function makeProps() {
   const props: Props = {
     title: 'Monsters',
     emptyLabel: 'No monsters in this book yet.',
-    onRemoveRow,
+    ...(canRemove && { onRemoveRow }),
     search: {
       value: '',
       placeholder: 'Search monsters...',
@@ -74,6 +74,15 @@ function renderSection(props: Props) {
 }
 
 describe('BookContentSection', () => {
+  it('offers no remove buttons without a remove handler', () => {
+    const { props } = makeProps({ canRemove: false });
+    renderSection(props);
+    expect(screen.getByRole('link', { name: 'Goblin' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /remove/i }),
+    ).not.toBeInTheDocument();
+  });
+
   it('renders the content rows', () => {
     const { props } = makeProps();
     renderSection(props);

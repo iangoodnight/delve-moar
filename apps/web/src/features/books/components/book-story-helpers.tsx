@@ -76,3 +76,17 @@ export const DEMO_BOOK: BookSummary = {
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-06-27T00:00:00Z',
 };
+
+// a book theo shares with mara through the campaign she plays in
+export const DEMO_SHARED_BOOK: BookSummary = {
+  id: '77777777-7777-7777-7777-777777777777',
+  name: 'Chult survival guide',
+  slug: null,
+  description: 'Jungle hazards, dinosaurs, and what to do about the rot.',
+  isPublic: false,
+  isSystem: false,
+  owner: { username: 'theo' },
+  role: 'reader',
+  createdAt: '2026-02-01T00:00:00Z',
+  updatedAt: '2026-07-10T00:00:00Z',
+};

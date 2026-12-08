@@ -47,7 +47,7 @@ function HashProbe() {
   return <div data-testid="hash">{location.hash}</div>;
 }
 
-function renderContents() {
+function renderContents(book: Book = BOOK) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -56,7 +56,7 @@ function renderContents() {
       <HelmetProvider>
         <Theme>
           <MemoryRouter initialEntries={[`/account/books/${BOOK_ID}`]}>
-            <BookContents book={BOOK} />
+            <BookContents book={book} />
             <HashProbe />
           </MemoryRouter>
         </Theme>
@@ -145,6 +145,25 @@ describe('BookContents', () => {
     const { container } = renderContents();
     await screen.findByRole('link', { name: 'Goblin' });
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('offers to remove each entry from your own book', async () => {
+    renderContents();
+    expect(
+      await screen.findByRole('button', {
+        name: 'Remove Goblin from this book',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('lists a book shared with you without remove buttons', async () => {
+    renderContents({ ...BOOK, role: 'reader' });
+    expect(
+      await screen.findByRole('link', { name: 'Goblin' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /remove/i }),
+    ).not.toBeInTheDocument();
   });
 });
 
