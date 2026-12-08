@@ -14,16 +14,10 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { HelmetProvider } from 'react-helmet-async';
 
 import { AppToaster } from '@/components/ui/toaster';
-import {
-  ApiError,
-  getApiErrorMessage,
-  INLINE_ERROR_CODES,
-} from '@/lib/api-client';
 import { AuthProvider } from '@/lib/auth';
 import { captureError } from '@/lib/monitoring';
-import { notify } from '@/lib/notifications';
 import { PrefetchRegistryProvider } from '@/lib/prefetch';
-import { queryConfig } from '@/lib/react-query';
+import { mutationCacheConfig, queryConfig } from '@/lib/react-query';
 
 import { navPrefetch } from './prefetch';
 
@@ -38,22 +32,7 @@ export function AppProvider({ children }: Readonly<AppProviderProps>) {
   const [queryClient] = useState(() => {
     return new QueryClient({
       defaultOptions: queryConfig,
-      // toast unexpected mutation failures; skip when the mutation opts out or
-      // the code is a field-bound one a form already renders inline.
-      mutationCache: new MutationCache({
-        onError: (error, _variables, _context, mutation) => {
-          if (mutation.meta?.suppressErrorToast === true) {
-            return;
-          }
-          if (
-            error instanceof ApiError &&
-            INLINE_ERROR_CODES.has(error.errorCode)
-          ) {
-            return;
-          }
-          notify.error(getApiErrorMessage(error));
-        },
-      }),
+      mutationCache: new MutationCache(mutationCacheConfig),
     });
   });
 
