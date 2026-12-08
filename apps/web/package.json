@@ -88,7 +88,7 @@
     "prettier": "^3.10.2",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
-    "storybook": "^10.6.9",
+    "storybook": "^11.0.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "unified": "^11.0.5",
