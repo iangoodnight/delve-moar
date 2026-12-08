@@ -104,17 +104,13 @@ export function CampaignBooks({
           <ul className={listStyles['list']}>
             {books.map((book) => (
               <li key={book.id} className={listStyles['row']}>
-                {/* players get a read-only book page with the invite flow */}
-                {manage === undefined ? (
-                  <Text weight="medium">{book.name}</Text>
-                ) : (
-                  <RouterLink
-                    to={paths.accountBookDetail.getHref(book.id)}
-                    weight="medium"
-                  >
-                    {book.name}
-                  </RouterLink>
-                )}
+                {/* a player's copy of the book page is read-only */}
+                <RouterLink
+                  to={paths.accountBookDetail.getHref(book.id)}
+                  weight="medium"
+                >
+                  {book.name}
+                </RouterLink>
                 {book.description !== null && book.description !== '' && (
                   <Text
                     as="p"
