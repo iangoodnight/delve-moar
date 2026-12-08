@@ -26,3 +26,6 @@ export const ITEM_SORT_OPTIONS: readonly BookSortOption[] = [
 
 export const DEFAULT_SORT_COLUMN = 'name';
 export const DEFAULT_SORT_DIRECTION: SortDirection = 'asc';
+
+// the My Books grids: one column on phones, two from xs, three from md
+export const BOOK_GRID_COLUMNS = { initial: '1', xs: '2', md: '3' } as const;

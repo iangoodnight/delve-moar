@@ -8,13 +8,14 @@ import { Column, Grid, Row } from '@/components/ui/layout';
 import { H1, Text } from '@/components/ui/typography';
 
 import { getOwnedBooksQueryOptions } from '../api/get-books';
+import { BOOK_GRID_COLUMNS } from '../constants';
 
 import { BookCard } from './book-card';
 import { BookCardSkeleton } from './book-card-skeleton';
 import { BookFormDialog } from './book-form-dialog';
 import { BooksEmptyState } from './books-empty-state';
+import { SharedBooks } from './shared-books';
 
-const GRID_COLUMNS = { initial: '1', xs: '2', md: '3' } as const;
 const SKELETON_COUNT = 3;
 
 export function MyBooks() {
@@ -40,7 +41,7 @@ export function MyBooks() {
       </Text>
 
       {isLoading && (
-        <Grid aria-busy="true" columns={GRID_COLUMNS} gap="4">
+        <Grid aria-busy="true" columns={BOOK_GRID_COLUMNS} gap="4">
           {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
             <BookCardSkeleton key={index} />
           ))}
@@ -58,7 +59,7 @@ export function MyBooks() {
       {!isLoading && !isError && books.length === 0 && <BooksEmptyState />}
 
       {books.length > 0 && (
-        <Grid columns={GRID_COLUMNS} gap="4">
+        <Grid columns={BOOK_GRID_COLUMNS} gap="4">
           {books.map((book) => (
             <BookCard key={book.id} book={book} />
           ))}
@@ -67,6 +68,8 @@ export function MyBooks() {
           </BookFormDialog>
         </Grid>
       )}
+
+      <SharedBooks />
     </Column>
   );
 }

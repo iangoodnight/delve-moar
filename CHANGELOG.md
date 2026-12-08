@@ -53,6 +53,11 @@ For the per-PR convention and the manual release ritual, see the
   default, `scope=all`, still lists every book you can read, shared ones
   included. (#249)
 
+- Web: books shared with you. When a DM shares a book with a campaign you play
+  in, it appears in My books under "Shared with you", with the name of the DM
+  who shared it. You can open it and read everything in it; only that DM can
+  rename it, delete it, or change what is in it. (#249)
+
 - API: every book now says how you relate to it, in a new `role` field: `owner`
   for a book you created and can change, `reader` for one you can only read,
   such as the SRD or a book shared with you through a campaign. (#249)
