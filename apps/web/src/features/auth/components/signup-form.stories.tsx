@@ -4,6 +4,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import {
   authMock,
   pendingForever,
+  resetAuthStory,
   withAuthProviders,
 } from './auth-story-helpers';
 import { SignupForm } from './signup-form';
@@ -27,12 +28,7 @@ const meta: Meta<typeof SignupForm> = {
   title: 'Features/Auth/SignupForm',
   component: SignupForm,
   decorators: [withAuthProviders],
-  beforeEach: () => {
-    authMock.reset();
-    return () => {
-      authMock.reset();
-    };
-  },
+  beforeEach: resetAuthStory,
 };
 
 export default meta;

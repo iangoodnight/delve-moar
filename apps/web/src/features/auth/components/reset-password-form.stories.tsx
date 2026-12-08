@@ -4,6 +4,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import {
   authMock,
   pendingForever,
+  resetAuthStory,
   withAuthProviders,
 } from './auth-story-helpers';
 import { ResetPasswordForm } from './reset-password-form';
@@ -25,12 +26,7 @@ const meta: Meta<typeof ResetPasswordForm> = {
     router: { initialEntries: ['/reset-password?token=demo-token'] },
   },
   decorators: [withAuthProviders],
-  beforeEach: () => {
-    authMock.reset();
-    return () => {
-      authMock.reset();
-    };
-  },
+  beforeEach: resetAuthStory,
 };
 
 export default meta;

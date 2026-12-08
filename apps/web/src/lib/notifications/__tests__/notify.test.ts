@@ -34,4 +34,14 @@ describe('notify', () => {
 
     expect(error).toHaveBeenCalledWith('boom', { duration: 9_000 });
   });
+
+  it('dismisses one toast by id, or every toast without one', () => {
+    const dismiss = vi.spyOn(toast, 'dismiss').mockReturnValue('');
+
+    notify.dismiss('saved-toast');
+    notify.dismiss();
+
+    expect(dismiss).toHaveBeenNthCalledWith(1, 'saved-toast');
+    expect(dismiss).toHaveBeenNthCalledWith(2, undefined);
+  });
 });

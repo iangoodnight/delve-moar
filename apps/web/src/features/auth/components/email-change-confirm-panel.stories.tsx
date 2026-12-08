@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 
-import { authMock, withAuthProviders } from './auth-story-helpers';
+import {
+  authMock,
+  resetAuthStory,
+  withAuthProviders,
+} from './auth-story-helpers';
 import { EmailChangeConfirmPanel } from './email-change-confirm-panel';
 
 const meta: Meta<typeof EmailChangeConfirmPanel> = {
@@ -11,11 +15,7 @@ const meta: Meta<typeof EmailChangeConfirmPanel> = {
     router: { initialEntries: ['/confirm-email-change?token=demo-token'] },
   },
   decorators: [withAuthProviders],
-  beforeEach: () => {
-    return () => {
-      authMock.reset();
-    };
-  },
+  beforeEach: resetAuthStory,
 };
 
 export default meta;
