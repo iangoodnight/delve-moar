@@ -279,8 +279,9 @@ class Settings(BaseSettings):
     # (app/observability.py) that stays inert until sentry_dsn is set, so local
     # dev, CI, and tests never emit events; the deploy sets SENTRY_DSN as a
     # secret. sentry_environment falls back to `env` when empty. Tracing is off
-    # by default (errors only) to stay within the free quota; PII is never sent
-    # (send_default_pii stays off in the SDK init).
+    # by default (errors only) to stay within the free quota. Events carry no
+    # user identity, cookies, request bodies, or local variable values (see the
+    # SDK init in app/observability.py).
     sentry_dsn: str = ""
     sentry_environment: str = ""
     sentry_traces_sample_rate: float = 0.0

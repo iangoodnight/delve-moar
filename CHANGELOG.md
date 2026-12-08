@@ -84,6 +84,13 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Security
 
+- API: error reports no longer include what a request sent. When a request
+  failed with an unexpected server error, the report could include the request's
+  contents, such as the current and new passwords in a password change or the
+  email address in a signup. Reports now carry the error, where in the code it
+  happened, and the request's method, address, and headers, but never its
+  contents. (#574)
+
 ## [0.1.5] - 2026-12-01
 
 ### Added
