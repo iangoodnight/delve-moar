@@ -7,7 +7,9 @@
 # opens version-update PRs against `dev` (no target-branch override needed).
 #
 # Noise control: minor + patch bumps are grouped into one PR per ecosystem;
-# majors stay individual so breaking changes get reviewed one at a time.
+# majors stay individual so breaking changes get reviewed one at a time. The
+# exception is a set of packages that only works at one shared version (npm's
+# `storybook` group): its majors arrive together in one PR.
 # `commit-message.prefix: chore` + `include: scope` yields `chore(deps): ...`
 # titles that pass the commitlint first-parent check.
 version: 2
@@ -29,6 +31,16 @@ updates:
       prefix: chore
       include: scope
     groups:
+      # Storybook publishes all of its packages at one version, and they only
+      # work together at that version, so a per-package PR for a major can
+      # never pass CI on its own. Every update type is grouped. A dependency
+      # joins the first group it matches, so this group must stay above
+      # npm-minor-patch to keep Storybook's minors and patches here too.
+      # Security updates are not grouped: when one bumps a single Storybook
+      # package, bring the rest to the same version in that PR.
+      storybook:
+        applies-to: version-updates
+        patterns: ["storybook", "@storybook/*", "eslint-plugin-storybook"]
       npm-minor-patch:
         applies-to: version-updates
         patterns: ["*"]

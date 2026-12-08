@@ -9,6 +9,14 @@ const config: StorybookConfig = {
     options: {},
   },
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|ts|tsx)'],
+  storySorts: [
+    {
+      order: [
+        'Design System',
+        ['Typography', ['Overview'], 'Forms', ['Overview']],
+      ],
+    },
+  ],
   addons: [
     {
       name: getAbsolutePath('@storybook/addon-docs'),
@@ -22,9 +30,6 @@ const config: StorybookConfig = {
     },
     getAbsolutePath('@storybook/addon-a11y'),
   ],
-  typescript: {
-    reactDocgen: 'react-docgen-typescript',
-  },
 };
 
 export default config;

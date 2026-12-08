@@ -30,8 +30,6 @@ trustPolicyExclude:
   # No solid-js 1.x release has trusted-publishing evidence, and 1.9.20 comes
   # in through @tanstack/react-query-devtools.
   - 'solid-js@1.9.20'
-  # The CVE override pin below. No later release exists.
-  - '@joshwooding/vite-plugin-react-docgen-typescript@0.9.1'
 
 # New releases wait three days before they can be installed, the same cooldown
 # .github/dependabot.yml gives Dependabot. When nothing old enough satisfies a
@@ -51,9 +49,7 @@ minimumReleaseAgeExclude:
 # `cross-spawn@7`, `js-yaml@4`, `js-yaml@5`, `ws@7`, and `ws@8` are
 # version-scoped selectors so each major keeps its own patched floor
 # without capping consumers that need a newer major (@redocly/openapi-core
-# 2.46+ wants js-yaml 5; minimatch 11 wants brace-expansion 5). The
-# Storybook docgen plugin pin moves it past glob 13, whose minimatch 10 has
-# no patched release.
+# 2.46+ wants js-yaml 5; minimatch 11 wants brace-expansion 5).
 overrides:
   postcss: '^8.5.10'
   fast-uri: '^3.1.9'
@@ -67,4 +63,3 @@ overrides:
   ws@7: '^7.5.14'
   ws@8: '^8.23.0'
   undici: '^7.28.0'
-  '@joshwooding/vite-plugin-react-docgen-typescript': '^0.9.1'
