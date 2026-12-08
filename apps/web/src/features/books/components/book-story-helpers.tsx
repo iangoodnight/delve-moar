@@ -72,6 +72,7 @@ export const DEMO_BOOK: BookSummary = {
   isPublic: false,
   isSystem: false,
   owner: { username: 'mara' },
+  role: 'owner',
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-06-27T00:00:00Z',
 };

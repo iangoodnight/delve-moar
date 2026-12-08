@@ -1229,6 +1229,12 @@ export interface components {
             /** @description Public author projection, or null for a system book. */
             owner: components["schemas"]["Author"];
             /**
+             * Role
+             * @description Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
+             * @enum {string}
+             */
+            role: "owner" | "reader";
+            /**
              * Createdat
              * Format: date-time
              * @description When the book was created.
@@ -1316,6 +1322,12 @@ export interface components {
             isSystem: boolean;
             /** @description Public author projection, or null for a system book. */
             owner: components["schemas"]["Author"];
+            /**
+             * Role
+             * @description Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
+             * @enum {string}
+             */
+            role: "owner" | "reader";
             /**
              * Createdat
              * Format: date-time

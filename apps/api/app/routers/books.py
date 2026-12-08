@@ -56,7 +56,6 @@ from app.preconditions import (
     WritePreconditions,
     set_updated_validators,
 )
-from app.schemas.auth import Author
 from app.schemas.books import BookCreate, BookDetail, BookSummary, BookUpdate
 from app.schemas.errors import ErrorResponse
 from app.schemas.items import ItemSummary
@@ -120,27 +119,11 @@ _BOOK_ITEM_SEARCH = search_dep([Item.name, Item.item_category])
 BookItemSearch = Annotated[SearchFilter, Depends(_BOOK_ITEM_SEARCH)]
 
 
-def _summary(book: Book, user: User) -> BookSummary:
-    """Project a book to its summary, attaching the owner handle if mine."""
-    owner = Author(username=user.username) if book.owner_id == user.id else None
-    return BookSummary(
-        id=book.id,
-        name=book.name,
-        slug=book.slug,
-        description=book.description,
-        is_public=book.is_public,
-        is_system=book.is_system,
-        owner=owner,
-        created_at=book.created_at,
-        updated_at=book.updated_at,
-    )
-
-
 def _detail(book: Book, user: User, counts: tuple[int, int, int]) -> BookDetail:
     """Project a book to its detail view with per-resource content counts."""
     monsters, spells, items = counts
     return BookDetail(
-        **_summary(book, user).model_dump(),
+        **BookSummary.from_book(book, user).model_dump(),
         monster_count=monsters,
         spell_count=spells,
         item_count=items,
@@ -207,7 +190,7 @@ async def list_books(
         params=params,
     )
     return paginate(
-        data=[_summary(book, user) for book in rows],
+        data=[BookSummary.from_book(book, user) for book in rows],
         total=total,
         params=params,
         links=build_links(request, total, params.offset, params.limit),

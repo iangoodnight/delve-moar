@@ -54,6 +54,42 @@ func (e AccountPreferencesPatchPreferredEdition) Valid() bool {
 	}
 }
 
+// Defines values for BookDetailRole.
+const (
+	BookDetailRoleOwner  BookDetailRole = "owner"
+	BookDetailRoleReader BookDetailRole = "reader"
+)
+
+// Valid indicates whether the value is a known member of the BookDetailRole enum.
+func (e BookDetailRole) Valid() bool {
+	switch e {
+	case BookDetailRoleOwner:
+		return true
+	case BookDetailRoleReader:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookSummaryRole.
+const (
+	BookSummaryRoleOwner  BookSummaryRole = "owner"
+	BookSummaryRoleReader BookSummaryRole = "reader"
+)
+
+// Valid indicates whether the value is a known member of the BookSummaryRole enum.
+func (e BookSummaryRole) Valid() bool {
+	switch e {
+	case BookSummaryRoleOwner:
+		return true
+	case BookSummaryRoleReader:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CampaignDetailRole.
 const (
 	CampaignDetailRoleMember CampaignDetailRole = "member"
@@ -499,6 +535,9 @@ type BookDetail struct {
 	// become mutable) is an additive, non-breaking change.
 	Owner Author `json:"owner"`
 
+	// Role Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
+	Role BookDetailRole `json:"role"`
+
 	// Slug Stable handle for system books; null for user books.
 	Slug *string `json:"slug"`
 
@@ -508,6 +547,9 @@ type BookDetail struct {
 	// UpdatedAt When the book was last updated.
 	UpdatedAt time.Time `json:"updatedAt"`
 }
+
+// BookDetailRole Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
+type BookDetailRole string
 
 // BookMembership A book owned by the requesting user that contains this content.
 type BookMembership struct {
@@ -551,12 +593,18 @@ type BookSummary struct {
 	// become mutable) is an additive, non-breaking change.
 	Owner Author `json:"owner"`
 
+	// Role Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
+	Role BookSummaryRole `json:"role"`
+
 	// Slug Stable handle for system books; null for user books.
 	Slug *string `json:"slug"`
 
 	// UpdatedAt When the book was last updated.
 	UpdatedAt time.Time `json:"updatedAt"`
 }
+
+// BookSummaryRole Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
+type BookSummaryRole string
 
 // BookUpdate A JSON Merge Patch for a book (RFC 7396).
 //

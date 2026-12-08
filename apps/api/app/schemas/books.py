@@ -2,13 +2,16 @@
 
 import uuid
 from datetime import datetime
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated, Literal, Self
 
 from pydantic import BeforeValidator, Field
 from pydantic.json_schema import SkipJsonSchema
 
 from app.schemas.auth import Author
 from app.schemas.base import AppSchema, reject_null
+
+if TYPE_CHECKING:
+    from app.models import Book, User
 
 
 class BookCreate(AppSchema):
@@ -66,8 +69,46 @@ class BookSummary(AppSchema):
     owner: Author | None = Field(
         description="Public author projection, or null for a system book."
     )
+    role: Literal["owner", "reader"] = Field(
+        description=(
+            "Your relationship to this book: 'owner' if you created it and "
+            "can change it, 'reader' if you can only read it (a system "
+            "book, a public book, or one shared with you through a "
+            "campaign)."
+        )
+    )
     created_at: datetime = Field(description="When the book was created.")
     updated_at: datetime = Field(description="When the book was last updated.")
+
+    @classmethod
+    def from_book(cls, book: "Book", viewer: "User") -> Self:
+        """Project a book to its summary as ``viewer`` sees it.
+
+        The one projection the books and campaigns routers share, so a book
+        reads the same wherever it is listed.
+
+        Args:
+            book: The book ORM object.
+            viewer: The user the response is for.
+
+        Returns:
+            A ``BookSummary`` whose ``role`` says whether ``viewer`` owns the
+            book. ``owner`` carries the viewer's handle on their own books and
+            is null on anyone else's.
+        """
+        mine = book.owner_id == viewer.id
+        return cls(
+            id=book.id,
+            name=book.name,
+            slug=book.slug,
+            description=book.description,
+            is_public=book.is_public,
+            is_system=book.is_system,
+            owner=Author.from_user(viewer) if mine else None,
+            role="owner" if mine else "reader",
+            created_at=book.created_at,
+            updated_at=book.updated_at,
+        )
 
 
 class BookDetail(BookSummary):

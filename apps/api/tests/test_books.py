@@ -177,6 +177,7 @@ async def test_create_book(db_client: AsyncClient) -> None:
     assert body["isSystem"] is False
     assert body["isPublic"] is False
     assert body["owner"] == {"username": "creator"}
+    assert body["role"] == "owner"
     assert body["monsterCount"] == 0
     assert body["spellCount"] == 0
     assert body["itemCount"] == 0
@@ -310,6 +311,29 @@ async def test_list_scope_shared_leaves_out_your_own_books(
     await _join(db_session, campaign_id, "ownbookdm")
     resp = await db_client.get(BOOKS, params={"scope": "shared"})
     assert resp.json()["data"] == []
+
+
+async def test_role_says_whether_you_own_the_book(
+    db_session: AsyncSession, db_client: AsyncClient
+) -> None:
+    await _seed_system_book(db_session)
+    await _signup(db_client, "roledm")
+    shared = await _create_book(db_client, "Shared Lore")
+    campaign_id = await _campaign_sharing(db_client, "Role Game", shared)
+    assert (await db_client.get(f"{BOOKS}/{shared}")).json()["role"] == "owner"
+    async with _other_client() as player:
+        await _signup(player, "roleplayer")
+        await _create_book(player, "My Own")
+        await _join(db_session, campaign_id, "roleplayer")
+
+        listed = (await player.get(BOOKS)).json()["data"]
+        assert {b["name"]: b["role"] for b in listed} == {
+            "My Own": "owner",
+            "SRD 5.1": "reader",
+            "Shared Lore": "reader",
+        }
+        detail = await player.get(f"{BOOKS}/{shared}")
+        assert detail.json()["role"] == "reader"
 
 
 async def test_get_book(db_client: AsyncClient) -> None:
