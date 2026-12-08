@@ -99,3 +99,4 @@ updates as part of the lifecycle above).
 | [0016](0016-srd-editions.md)                  | SRD editions: `edition` is the public axis, namespaces stay internal                          | accepted           |
 | [0017](0017-http-semantics.md)                | HTTP semantics: RFC 9110 as written, White House standards where it is silent                 | accepted           |
 | [0018](0018-merge-commits-and-rulesets.md)    | Branch model: merge commits for every pull request, and a ruleset on each branch              | accepted           |
+| [0019](0019-homebrew-content-model.md)        | Homebrew content: owned catalog rows, private until shared through books                      | proposed           |
