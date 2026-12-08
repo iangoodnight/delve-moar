@@ -2,22 +2,27 @@ import type { Decorator } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
+import { useState } from 'react';
 
 import { apiClient } from '@/lib/api-client';
 import { AuthProvider } from '@/lib/auth';
 
 import type { BookSummary } from '../api/get-books';
 
-// Book components mount mutation hooks (create/update/delete) that need a
-// QueryClient. The preview already supplies Theme and a MemoryRouter. A
-// function expression (not an arrow) keeps the no-arrow-const lint rule happy.
-export const withQueryClient: Decorator = function withQueryClient(Story) {
-  const queryClient = new QueryClient({
+function createStoryQueryClient() {
+  return new QueryClient({
     defaultOptions: {
       queries: { retry: false },
       mutations: { retry: false },
     },
   });
+}
+
+// Book components mount mutation hooks (create/update/delete) that need a
+// QueryClient. The preview already supplies Theme and a MemoryRouter. A
+// function expression (not an arrow) keeps the no-arrow-const lint rule happy.
+export const withQueryClient: Decorator = function WithQueryClient(Story) {
+  const [queryClient] = useState(createStoryQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
       <Story />
@@ -27,13 +32,8 @@ export const withQueryClient: Decorator = function withQueryClient(Story) {
 
 // Adds the auth + query providers the AddToBookControl needs (it reads auth
 // status and fetches owned books). The preview already supplies MemoryRouter.
-export const withAuthProviders: Decorator = function withAuthProviders(Story) {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-      mutations: { retry: false },
-    },
-  });
+export const withAuthProviders: Decorator = function WithAuthProviders(Story) {
+  const [queryClient] = useState(createStoryQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>

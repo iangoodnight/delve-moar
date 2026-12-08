@@ -2,6 +2,7 @@ import type { Decorator } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
+import { useState } from 'react';
 
 import { apiClient } from '@/lib/api-client';
 import { AuthProvider } from '@/lib/auth';
@@ -38,13 +39,16 @@ export function pendingForever(): Promise<never> {
 // Wrap a story in the query + auth providers the components need. The preview
 // already supplies Theme and a MemoryRouter. A function expression (not an
 // arrow) keeps the module-level no-arrow-const lint rule happy.
-export const withAuthProviders: Decorator = function withProviders(Story) {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-      mutations: { retry: false },
-    },
-  });
+export const withAuthProviders: Decorator = function WithAuthProviders(Story) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { retry: false },
+          mutations: { retry: false },
+        },
+      }),
+  );
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
