@@ -54,7 +54,7 @@
     "@sentry/vite-plugin": "^11.23.0",
     "@storybook/addon-a11y": "^10.6.9",
     "@storybook/addon-docs": "^10.6.9",
-    "@storybook/react-vite": "^10.6.9",
+    "@storybook/react-vite": "^11.0.2",
     "@tanstack/react-query-devtools": "^5.108.4",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
