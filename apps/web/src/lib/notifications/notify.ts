@@ -16,4 +16,6 @@ export const notify = {
     toast.info(message, options),
   warning: (message: ReactNode, options?: NotifyOptions) =>
     toast.warning(message, options),
+  // with no id, dismisses every toast
+  dismiss: (id?: number | string) => toast.dismiss(id),
 };
