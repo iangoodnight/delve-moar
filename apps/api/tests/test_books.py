@@ -336,6 +336,34 @@ async def test_role_says_whether_you_own_the_book(
         assert detail.json()["role"] == "reader"
 
 
+async def test_owner_names_the_author_of_a_shared_book(
+    db_session: AsyncSession, db_client: AsyncClient
+) -> None:
+    # the owner field is the author projection for every book but a system
+    # book, not only for the viewer's own
+    await _seed_system_book(db_session)
+    await _signup(db_client, "authordm")
+    shared = await _create_book(db_client, "Shared Lore")
+    campaign_id = await _campaign_sharing(db_client, "Author Game", shared)
+    async with _other_client() as player:
+        await _signup(player, "authorplayer")
+        await _create_book(player, "My Own")
+        await _join(db_session, campaign_id, "authorplayer")
+
+        listed = (await player.get(BOOKS)).json()["data"]
+        assert {b["name"]: b["owner"] for b in listed} == {
+            "My Own": {"username": "authorplayer"},
+            "SRD 5.1": None,
+            "Shared Lore": {"username": "authordm"},
+        }
+        shared_only = await player.get(BOOKS, params={"scope": "shared"})
+        assert [b["owner"] for b in shared_only.json()["data"]] == [
+            {"username": "authordm"}
+        ]
+        detail = await player.get(f"{BOOKS}/{shared}")
+        assert detail.json()["owner"] == {"username": "authordm"}
+
+
 async def test_get_book(db_client: AsyncClient) -> None:
     await _signup(db_client, "getter")
     created = await db_client.post(

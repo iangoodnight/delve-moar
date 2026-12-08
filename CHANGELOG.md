@@ -91,6 +91,12 @@ For the per-PR convention and the manual release ritual, see the
   or Spells page now loads more results instead of stopping after the first
   twenty, including after turning the phone mid-scroll. (#544)
 
+- API: a book shared with you through a campaign now names its owner in the
+  `owner` field, as the API reference describes, in book lists, on the book
+  itself, and in a campaign's book list. It used to be `null` unless the book
+  was yours. To tell your own books from others', read the new `role` field
+  rather than checking `owner` for `null`. (#249)
+
 ### Security
 
 ## [0.1.5] - 2026-12-01

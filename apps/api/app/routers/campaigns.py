@@ -76,6 +76,7 @@ from app.utils import (
     CREATED_RESPONSE,
     build_links,
     fetch_page,
+    owner_handles,
     paginate,
     set_created_location,
 )
@@ -384,8 +385,9 @@ async def list_campaign_books(
         ordering=[*search.order_priority, *ordering],
         params=params,
     )
+    handles = await owner_handles(db, (book.owner_id for book in rows), user)
     return paginate(
-        data=[BookSummary.from_book(book, user) for book in rows],
+        data=[BookSummary.from_book(book, user, handles) for book in rows],
         total=total,
         params=params,
         links=build_links(request, total, params.offset, params.limit),

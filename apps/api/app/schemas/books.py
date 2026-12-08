@@ -1,6 +1,7 @@
 """Books schemas -- content collections (ADR 0014)."""
 
 import uuid
+from collections.abc import Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING, Annotated, Literal, Self
 
@@ -81,7 +82,9 @@ class BookSummary(AppSchema):
     updated_at: datetime = Field(description="When the book was last updated.")
 
     @classmethod
-    def from_book(cls, book: "Book", viewer: "User") -> Self:
+    def from_book(
+        cls, book: "Book", viewer: "User", handles: Mapping[uuid.UUID, str]
+    ) -> Self:
         """Project a book to its summary as ``viewer`` sees it.
 
         The one projection the books and campaigns routers share, so a book
@@ -90,13 +93,14 @@ class BookSummary(AppSchema):
         Args:
             book: The book ORM object.
             viewer: The user the response is for.
+            handles: Owner ids to public handles for the page, from
+                ``app.utils.owner_handles``.
 
         Returns:
-            A ``BookSummary`` whose ``role`` says whether ``viewer`` owns the
-            book. ``owner`` carries the viewer's handle on their own books and
-            is null on anyone else's.
+            A ``BookSummary`` naming the book's author in ``owner`` (null for
+            a system book) and saying in ``role`` whether ``viewer`` owns it.
         """
-        mine = book.owner_id == viewer.id
+        handle = None if book.owner_id is None else handles.get(book.owner_id)
         return cls(
             id=book.id,
             name=book.name,
@@ -104,8 +108,8 @@ class BookSummary(AppSchema):
             description=book.description,
             is_public=book.is_public,
             is_system=book.is_system,
-            owner=Author.from_user(viewer) if mine else None,
-            role="owner" if mine else "reader",
+            owner=None if handle is None else Author(username=handle),
+            role="owner" if book.owner_id == viewer.id else "reader",
             created_at=book.created_at,
             updated_at=book.updated_at,
         )

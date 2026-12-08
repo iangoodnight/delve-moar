@@ -203,7 +203,9 @@ async def test_member_reads_the_campaign_books_as_a_reader(
 
         listed = await member.get(f"{CAMPAIGNS}/{campaign_id}/books")
         assert listed.status_code == 200
-        assert [b["role"] for b in listed.json()["data"]] == ["reader"]
+        assert [(b["role"], b["owner"]) for b in listed.json()["data"]] == [
+            ("reader", {"username": "shelfdm"})
+        ]
 
 
 async def test_enable_list_and_disable_book(db_client: AsyncClient) -> None:

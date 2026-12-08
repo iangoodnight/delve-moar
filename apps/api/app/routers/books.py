@@ -7,6 +7,7 @@ belong to); writes are owner-only and never touch system books.
 """
 
 import uuid
+from collections.abc import Mapping
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Body, Depends, Query, Request, Response, status
@@ -66,6 +67,7 @@ from app.utils import (
     CREATED_RESPONSE,
     build_links,
     fetch_page,
+    owner_handles,
     paginate,
     set_created_location,
 )
@@ -119,11 +121,16 @@ _BOOK_ITEM_SEARCH = search_dep([Item.name, Item.item_category])
 BookItemSearch = Annotated[SearchFilter, Depends(_BOOK_ITEM_SEARCH)]
 
 
-def _detail(book: Book, user: User, counts: tuple[int, int, int]) -> BookDetail:
+def _detail(
+    book: Book,
+    user: User,
+    handles: Mapping[uuid.UUID, str],
+    counts: tuple[int, int, int],
+) -> BookDetail:
     """Project a book to its detail view with per-resource content counts."""
     monsters, spells, items = counts
     return BookDetail(
-        **BookSummary.from_book(book, user).model_dump(),
+        **BookSummary.from_book(book, user, handles).model_dump(),
         monster_count=monsters,
         spell_count=spells,
         item_count=items,
@@ -132,7 +139,8 @@ def _detail(book: Book, user: User, counts: tuple[int, int, int]) -> BookDetail:
 
 async def _load_detail(db: DbSession, book: Book, user: User) -> BookDetail:
     """Build the detail view a GET of this book returns."""
-    return _detail(book, user, await _content_counts(db, book.id))
+    handles = await owner_handles(db, [book.owner_id], user)
+    return _detail(book, user, handles, await _content_counts(db, book.id))
 
 
 async def _content_counts(
@@ -189,8 +197,9 @@ async def list_books(
         ordering=[*search.order_priority, *ordering],
         params=params,
     )
+    handles = await owner_handles(db, (book.owner_id for book in rows), user)
     return paginate(
-        data=[BookSummary.from_book(book, user) for book in rows],
+        data=[BookSummary.from_book(book, user, handles) for book in rows],
         total=total,
         params=params,
         links=build_links(request, total, params.offset, params.limit),
@@ -224,7 +233,8 @@ async def create_book(
     await db.refresh(book)
     await db.commit()
     set_created_location(request, response, "get_book", book_id=book.id)
-    return _detail(book, user, (0, 0, 0))
+    handles = await owner_handles(db, [book.owner_id], user)
+    return _detail(book, user, handles, (0, 0, 0))
 
 
 @router.get(
