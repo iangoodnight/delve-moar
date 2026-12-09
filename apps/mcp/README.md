@@ -29,6 +29,13 @@ result says which edition it is from.
   DNS-rebinding protection. Hostnames only, since the check ignores the port.
   Defaults to `localhost,127.0.0.1,[::1]`, which covers local runs on any port;
   set it to the public host in production.
+- `SENTRY_DSN`: turns on error tracking for the HTTP transport. Unset or empty
+  (the default), the server never loads the Sentry SDK and sends nothing; the
+  stdio transport never reports. Events carry the error and the tool name, never
+  the request body, tool arguments, headers, or the caller's IP. See the
+  [monitoring runbook](../../docs/runbooks/monitoring.md).
+- `SENTRY_ENVIRONMENT`: the environment tag on those events. Defaults to
+  `production`.
 
 ## Running
 

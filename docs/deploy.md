@@ -2,11 +2,12 @@
 
 DelveMoar runs on two platforms:
 
-| Layer     | Platform                      | URL                         |
-| --------- | ----------------------------- | --------------------------- |
-| Web (SPA) | Vercel (Hobby)                | `https://delvemoar.com`     |
-| API       | Fly.io (`delvemoar-api`)      | `https://api.delvemoar.com` |
-| Postgres  | Fly Postgres (`delvemoar-db`) | private network only        |
+| Layer      | Platform                      | URL                             |
+| ---------- | ----------------------------- | ------------------------------- |
+| Web (SPA)  | Vercel (Hobby)                | `https://delvemoar.com`         |
+| API        | Fly.io (`delvemoar-api`)      | `https://api.delvemoar.com`     |
+| MCP server | Fly.io (`delvemoar-mcp`)      | `https://mcp.delvemoar.com/mcp` |
+| Postgres   | Fly Postgres (`delvemoar-db`) | private network only            |
 
 ## How production deploys work
 
@@ -50,6 +51,13 @@ builds the current HEAD, pushes to the Fly registry, and runs
 public API, so it has no database and no migrations. Standing it up in
 production (creating the Fly app plus DNS and TLS for `mcp.delvemoar.com`) is
 tracked in issue #464.
+
+It keeps one machine running (`min_machines_running = 1`), so its uptime check
+never reads a cold-start wake as downtime and no caller waits for the boot. Its
+only secret is `SENTRY_DSN`, which turns on error tracking; unset, the server
+sends nothing. `SENTRY_ENVIRONMENT` is set in `apps/mcp/fly.toml`. Setting the
+secret is part of the
+[monitoring runbook's one-time setup](runbooks/monitoring.md#one-time-setup).
 
 ## Release ritual
 
@@ -246,6 +254,9 @@ Quick log and health surfaces:
 - **Health check**: `curl https://api.delvemoar.com/health`. It reports the
   running release's `version` (from the repo `VERSION` file) and `commit` (the
   full SHA, which is also the Fly image tag), so it confirms a deploy swapped.
+- **MCP server**: `fly logs -a delvemoar-mcp` (or `task fly:logs:mcp`) and
+  `curl https://mcp.delvemoar.com/health`. Its startup line ends in
+  `(error tracking on)` when `SENTRY_DSN` is set.
 
 For error tracking, uptime checks, Postgres metrics, and alerting (Sentry plus
 Fly Grafana), and the production secrets that turn them on, see the

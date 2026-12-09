@@ -90,7 +90,17 @@ function buildUrl(path: string, query: Record<string, QueryValue>): string {
   return url.toString();
 }
 
-async function errorFrom(response: Response): Promise<Error> {
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+async function errorFrom(response: Response): Promise<ApiError> {
   let detail = response.statusText;
   try {
     const raw: unknown = await response.json();
@@ -103,7 +113,10 @@ async function errorFrom(response: Response): Promise<Error> {
   } catch {
     // non-JSON error body; keep the status text
   }
-  return new Error(`API ${String(response.status)}: ${detail}`);
+  return new ApiError(
+    response.status,
+    `API ${String(response.status)}: ${detail}`,
+  );
 }
 
 async function getJson<T>(

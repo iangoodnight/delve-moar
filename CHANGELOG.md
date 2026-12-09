@@ -50,6 +50,10 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Changed
 
+- MCP server: the hosted server at `https://mcp.delvemoar.com/mcp` now keeps one
+  machine running, so the first call after a quiet spell no longer waits several
+  seconds for the server to start. (#521)
+
 ### Deprecated
 
 ### Removed
