@@ -232,6 +232,7 @@ writes Prettier's formatting; `pnpm format:check` only reports.
 | accessibility                      | `jsx-a11y` (strict)                            |
 | hooks rules, compiler              | `react-hooks` (every rule an error)            |
 | sorted JSX props                   | `jsx-sort-props`                               |
+| list items have a `key`            | `jsx-key`                                      |
 | feature boundaries                 | `boundaries/dependencies`                      |
 | Radix/sonner via barrels           | `no-restricted-imports`                        |
 | numeric separators                 | `unicorn/numeric-separators-style`             |
