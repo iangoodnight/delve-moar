@@ -14,9 +14,9 @@ secret-setting and account work below; it does not need a code change.
 
 One vendor plus the platform we already run on:
 
-1. **Sentry** (SaaS, free Developer plan) for error tracking on the API, the web
-   app, and the MCP server, the uptime checks on the public endpoints, and the
-   alert delivery. One account, one dashboard, one place to manage alert rules.
+1. **Sentry** (SaaS, Team plan) for error tracking on the API, the web app, and
+   the MCP server, the uptime checks on the public endpoints, and the alert
+   delivery. One account, one dashboard, one place to manage alert rules.
 2. **Fly managed Grafana** (`fly-metrics.net`) for Postgres metrics
    (connections, CPU/memory, database size). This is built into the Fly
    organization with no setup. It is view-only: we read the dashboards there,
@@ -47,16 +47,18 @@ The seams:
   400, 404, or 422 (an unknown slug, a bad filter) is the caller's mistake and
   is not reported.
 
-All three keep PII off and tracing off (errors only) to stay within the free
-quota. The web seam additionally strips query strings from event URLs and
-breadcrumbs, because the verify-email and reset-password routes carry single-use
-tokens in the query. The MCP seam turns off each kind of request data by name,
-because version 11 of Sentry's JavaScript SDK collects all of it by default. See
-the [privacy note](#privacy) below.
+All three keep PII off and tracing off (errors only) to stay within the plan's
+included volume. The web seam additionally strips query strings from event URLs
+and breadcrumbs, because the verify-email and reset-password routes carry
+single-use tokens in the query. The MCP seam turns off each kind of request data
+by name, because version 11 of Sentry's JavaScript SDK collects all of it by
+default. See the [privacy note](#privacy) below.
 
 ### One-time setup
 
-1. Create a Sentry account / organization (free Developer plan).
+1. Create a Sentry account / organization on the Team plan. The free Developer
+   plan covers error tracking but runs only one uptime monitor (see
+   [Uptime monitoring](#uptime-monitoring-sentry)).
 2. Create three projects: a **Python** project for the API, a **React** project
    for the web app, and a **Node.js** project for the MCP server. Each has its
    own DSN.
@@ -123,9 +125,14 @@ cold-start wake as downtime. Keep Sentry's default failure tolerance of three
 consecutive failures, so at a 5-minute interval an outage alerts after about 15
 minutes. Attach the email alert (below) to all three monitors.
 
-Sentry includes one uptime monitor per plan and bills each additional monitor at
-$1.00 a month from the pay-as-you-go budget, so the second and third monitors
-need that budget (pricing as of December 2026).
+Sentry's Developer, Team, and Business plans each include one uptime monitor.
+Each additional monitor costs $1.00 a month (pricing as of December 2026) and
+can only be paid from a pay-as-you-go budget, which only the paid plans have, so
+the free Developer plan runs a single monitor. We use the Team plan, the
+cheapest paid one; Business adds nothing this setup needs. In the organization's
+subscription settings, set the pay-as-you-go budget to at least $1.00 a month
+for each monitor past the first. The same budget pays for errors past the plan's
+included volume, so its size is also the cap on that spend.
 
 ### Why the MCP machine stays running
 
