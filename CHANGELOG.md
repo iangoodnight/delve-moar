@@ -116,6 +116,11 @@ For the per-PR convention and the manual release ritual, see the
   happened, and the request's method, address, and headers, but never its
   contents. (#574)
 
+- API: error reports no longer include the values a failed database query was
+  given. When a query failed unexpectedly, the report could quote them, such as
+  the email address in a duplicate-key error. Reports now name the failure, the
+  query, and the constraint involved, but never the values. (#588)
+
 ## [0.1.5] - 2026-12-01
 
 ### Added
