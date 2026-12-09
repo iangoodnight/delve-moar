@@ -272,6 +272,12 @@ deliberately conservative:
   name. A test sends a tool call through the real SDK and checks that none of
   the caller's data is in what would be sent.
 - Tracing is off, so no request transactions are sent.
+- The API seam attaches neither request bodies nor stack-frame variables to
+  events (`max_request_body_size="never"`, `include_local_variables=False`).
+  `send_default_pii` alone allows both, and both carry what users send, such as
+  passwords and email addresses. Events keep the exception, its stack trace with
+  source lines, and the request's method, URL, and headers, minus cookies and
+  auth headers.
 - The web seam strips query strings from event URLs and breadcrumbs, so the
   single-use tokens in verify-email and reset-password links never reach Sentry.
 - Session Replay is not enabled.
