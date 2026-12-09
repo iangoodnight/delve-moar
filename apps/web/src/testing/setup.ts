@@ -2,12 +2,19 @@ import '@testing-library/jest-dom/vitest';
 import 'vitest-axe/extend-expect';
 import { QueryClient } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
-import { expect } from 'vitest';
+import { beforeEach, expect } from 'vitest';
 import * as axeMatchers from 'vitest-axe/matchers';
 
 import { AppProvider } from '@/app/provider';
+import { notify } from '@/lib/notifications';
 
 expect.extend(axeMatchers);
+
+// sonner keeps open toasts in module state and replays them into the next
+// Toaster to mount, from a timer outside act. start every test with none
+beforeEach(() => {
+  notify.dismiss();
+});
 
 // jsdom does not implement the Canvas API. axe-core calls getContext during
 // color-contrast checks, which triggers a "not implemented" warning. Stub it

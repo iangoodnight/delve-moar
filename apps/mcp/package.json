@@ -22,6 +22,7 @@
   "dependencies": {
     "@delve-moar/api-types": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@sentry/node": "^11.23.0",
     "express": "^5.1.0",
     "zod": "^4.6.7"
   },

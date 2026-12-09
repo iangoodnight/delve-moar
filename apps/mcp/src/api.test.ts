@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  ApiError,
   CACHE_MAX_ENTRIES,
   cacheSize,
   clearCache,
@@ -140,6 +141,13 @@ describe('getMonster', () => {
     stubFetch({ userMessage: 'Not found.' }, false, 404);
 
     await expect(getMonster('nope')).rejects.toThrow('API 404: Not found.');
+  });
+
+  it('carries the upstream status on the error', async () => {
+    stubFetch({ userMessage: 'Not found.' }, false, 404);
+
+    await expect(getMonster('nope')).rejects.toBeInstanceOf(ApiError);
+    await expect(getMonster('nope')).rejects.toMatchObject({ status: 404 });
   });
 });
 

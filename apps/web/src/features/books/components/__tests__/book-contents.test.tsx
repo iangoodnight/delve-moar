@@ -5,12 +5,17 @@ import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
 
 import type { Book } from '../../api/get-book';
+import type {
+  BookItem,
+  BookMonster,
+  BookSpell,
+} from '../../api/get-book-contents';
 import { BookContents } from '../book-contents';
 
 const mock = new MockAdapter(apiClient);
@@ -32,7 +37,10 @@ const BOOK: Book = {
   itemCount: 0,
 };
 
-function page(data: unknown[]) {
+type ContentSummary = BookMonster | BookSpell | BookItem;
+
+// typed so a fixture that drifts from the api's response shape fails tsc
+function page(data: readonly ContentSummary[]) {
   return {
     data,
     metadata: {
@@ -70,21 +78,28 @@ beforeEach(() => {
     200,
     page([
       {
+        id: '22222222-2222-2222-2222-222222222222',
         slug: 'goblin',
         name: 'Goblin',
+        edition: null,
         monsterType: 'humanoid',
         challengeRating: '1/4',
       },
     ]),
   );
-  mock
-    .onGet(`/v1/books/${BOOK_ID}/spells`)
-    .reply(
-      200,
-      page([
-        { slug: 'fireball', name: 'Fireball', level: '3', school: 'evocation' },
-      ]),
-    );
+  mock.onGet(`/v1/books/${BOOK_ID}/spells`).reply(
+    200,
+    page([
+      {
+        id: '33333333-3333-3333-3333-333333333333',
+        slug: 'fireball',
+        name: 'Fireball',
+        edition: null,
+        level: '3',
+        school: 'evocation',
+      },
+    ]),
+  );
   mock.onGet(`/v1/books/${BOOK_ID}/items`).reply(200, page([]));
 });
 
@@ -168,7 +183,7 @@ describe('BookContents', () => {
 });
 
 describe('BookContents — editions', () => {
-  it('badges and links each entry of a book that mixes editions', async () => {
+  it('badges, links, and keys each entry of a book that mixes editions', async () => {
     mock.resetHandlers();
     mock.onGet(`/v1/books/${BOOK_ID}/monsters`).reply(
       200,
@@ -193,6 +208,9 @@ describe('BookContents — editions', () => {
     );
     mock.onGet(`/v1/books/${BOOK_ID}/spells`).reply(200, page([]));
     mock.onGet(`/v1/books/${BOOK_ID}/items`).reply(200, page([]));
+    // both entries share a slug, so react logs a duplicate key unless the
+    // rows are keyed by id
+    const consoleError = vi.spyOn(console, 'error');
 
     renderContents();
 
@@ -203,5 +221,7 @@ describe('BookContents — editions', () => {
     ]);
     expect(screen.getByText('2014')).toBeInTheDocument();
     expect(screen.getByText('2024')).toBeInTheDocument();
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 });

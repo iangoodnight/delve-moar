@@ -22,10 +22,12 @@ tasks:
     desc: "Run the MCP server on the host against a running local API (task dev:api), recompiling and restarting on change"
     dir: "{{.MCP_DIR}}"
     # dotenv reaches the shell, not templates, so the shell fills defaults.
+    # The .env SENTRY_DSN is the API's; local MCP runs never report.
     dotenv: ["{{.ROOT_DIR}}/.env"]
     cmd: >-
       DELVE_MOAR_API_URL="http://localhost:${API_PORT:-8000}"
       PORT="${MCP_PORT:-8080}"
+      SENTRY_DSN=""
       pnpm dev
 
   up:
