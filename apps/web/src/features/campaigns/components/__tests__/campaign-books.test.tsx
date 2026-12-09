@@ -36,12 +36,13 @@ afterEach(() => {
 });
 
 describe('CampaignBooks (player)', () => {
-  it('lists the shared books by name, without links or controls', async () => {
+  it('links each shared book to its page, without the menu', async () => {
     mock.onGet(BOOKS_URL).reply(200, page([STRAHD_BOOK]));
     renderAsPlayer();
 
-    expect(await screen.findByText('Curse of Strahd prep')).toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: 'Curse of Strahd prep' }),
+    ).toHaveAttribute('href', `/account/books/${STRAHD_BOOK.id}`);
     expect(
       screen.queryByRole('button', { name: /manage books/i }),
     ).not.toBeInTheDocument();

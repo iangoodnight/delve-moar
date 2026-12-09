@@ -8,7 +8,11 @@ import type { BookSummary } from '../api/get-books';
 import { BookCard } from './book-card';
 import { BookCardSkeleton } from './book-card-skeleton';
 import { BookFormDialog } from './book-form-dialog';
-import { DEMO_BOOK, withQueryClient } from './book-story-helpers';
+import {
+  DEMO_BOOK,
+  DEMO_SHARED_BOOK,
+  withQueryClient,
+} from './book-story-helpers';
 
 const meta: Meta<typeof BookCard> = {
   title: 'Features/Books/BookCard',
@@ -17,9 +21,11 @@ const meta: Meta<typeof BookCard> = {
     docs: {
       description: {
         component:
-          'A single owned book in the My Books grid. The title links to the ' +
-          'book detail; the corner buttons open the rename and delete ' +
-          'dialogs (which is why the card needs a QueryClient in isolation).',
+          'A single book in the My Books grid. The title links to the ' +
+          'book detail. On your own book the corner buttons open the rename ' +
+          'and delete dialogs (which is why the card needs a QueryClient in ' +
+          'isolation); a book shared with you through a campaign says who ' +
+          'shared it and has no buttons.',
       },
     },
   },
@@ -56,6 +62,11 @@ const LONG: BookSummary = {
 
 export const Default: Story = {
   args: { book: DEMO_BOOK },
+};
+
+// read-only: shared with you through a campaign, so no rename or delete
+export const Shared: Story = {
+  args: { book: DEMO_SHARED_BOOK },
 };
 
 export const NoDescription: Story = {

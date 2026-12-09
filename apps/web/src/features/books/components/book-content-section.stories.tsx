@@ -71,7 +71,9 @@ const meta: Meta<typeof BookContentSection> = {
         component:
           'One content type inside a book: a search box, a sort column ' +
           'select plus a direction toggle, and the list of rows. The parent ' +
-          'owns the filter state; this component is presentational.',
+          'owns the filter state; this component is presentational. Without ' +
+          'an onRemoveRow handler, as on a book shared with you, the rows ' +
+          'have no remove buttons.',
       },
     },
   },
@@ -90,6 +92,19 @@ export default meta;
 type Story = StoryObj<typeof BookContentSection>;
 
 export const Default: Story = {};
+
+// a book shared with you: the same list, without the remove buttons
+export const ReadOnly: Story = {
+  render: ({ emptyLabel, list, search, sort, title }) => (
+    <BookContentSection
+      emptyLabel={emptyLabel}
+      list={list}
+      search={search}
+      sort={sort}
+      title={title}
+    />
+  ),
+};
 
 export const Empty: Story = {
   args: { list: { ...baseArgs.list, rows: [] } },

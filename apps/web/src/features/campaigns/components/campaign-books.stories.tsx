@@ -29,8 +29,9 @@ const meta = {
         component:
           'The books a campaign shares with its players. The DM gets a ' +
           'Manage books menu of their own books, and a toggle applies at ' +
-          'once; players see the list read-only. Storybook has no API, so ' +
-          'a toggle here rolls back when its request fails.',
+          'once; players get the list without the menu, each book linking ' +
+          'to its read-only page. Storybook has no API, so a toggle here ' +
+          'rolls back when its request fails.',
       },
     },
   },

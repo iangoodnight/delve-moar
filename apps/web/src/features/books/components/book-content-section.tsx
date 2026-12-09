@@ -54,7 +54,8 @@ interface BookContentSectionProps {
   readonly search: SearchControl;
   readonly sort: SortControl;
   readonly list: ListState;
-  readonly onRemoveRow: (id: string) => void;
+  // left out for a book the viewer can only read, so rows offer no remove
+  readonly onRemoveRow?: (id: string) => void;
 }
 
 export function BookContentSection({
@@ -168,9 +169,11 @@ export function BookContentSection({
                 badges={row.badges}
                 href={row.href}
                 name={row.name}
-                onRemove={() => {
-                  setPendingRemoval({ id: row.id, name: row.name });
-                }}
+                {...(onRemoveRow !== undefined && {
+                  onRemove: () => {
+                    setPendingRemoval({ id: row.id, name: row.name });
+                  },
+                })}
               />
             ))}
           </Column>
@@ -189,33 +192,35 @@ export function BookContentSection({
         )}
       </Column>
 
-      <ConfirmDestructive
-        confirmText={
-          <>
-            <XIcon aria-hidden="true" weight="bold" /> Remove
-          </>
-        }
-        description={
-          <Text>
-            Remove <Text weight="bold">{pendingRemoval?.name}</Text> from this
-            book? It stays in your account.
-          </Text>
-        }
-        maxWidth="28rem"
-        onConfirm={() => {
-          if (pendingRemoval) {
-            onRemoveRow(pendingRemoval.id);
+      {onRemoveRow !== undefined && (
+        <ConfirmDestructive
+          confirmText={
+            <>
+              <XIcon aria-hidden="true" weight="bold" /> Remove
+            </>
           }
-          setPendingRemoval(null);
-        }}
-        onOpenChange={(next) => {
-          if (!next) {
+          description={
+            <Text>
+              Remove <Text weight="bold">{pendingRemoval?.name}</Text> from this
+              book? It stays in your account.
+            </Text>
+          }
+          maxWidth="28rem"
+          onConfirm={() => {
+            if (pendingRemoval) {
+              onRemoveRow(pendingRemoval.id);
+            }
             setPendingRemoval(null);
-          }
-        }}
-        open={pendingRemoval !== null}
-        title="Remove from book?"
-      />
+          }}
+          onOpenChange={(next) => {
+            if (!next) {
+              setPendingRemoval(null);
+            }
+          }}
+          open={pendingRemoval !== null}
+          title="Remove from book?"
+        />
+      )}
     </Column>
   );
 }

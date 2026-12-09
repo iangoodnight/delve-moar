@@ -175,6 +175,39 @@ async def test_member_can_read_but_not_modify(
         assert patched.status_code == 403
 
 
+async def test_member_reads_the_campaign_books_as_a_reader(
+    db_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    await _signup(db_client, "shelfdm")
+    campaign_id = str((await _create(db_client, "Shared Shelf"))["id"])
+    book_id = await _create_book(db_client, "Lore")
+    assert (
+        await db_client.put(
+            f"{CAMPAIGNS}/{campaign_id}/books/{book_id}",
+            headers=_csrf(db_client),
+        )
+    ).status_code == 201
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as member:
+        await _signup(member, "shelfreader")
+        reader_id = await db_session.scalar(
+            select(User.id).where(User.username == "shelfreader")
+        )
+        db_session.add(
+            CampaignMember(
+                campaign_id=uuid.UUID(campaign_id), user_id=reader_id
+            )
+        )
+        await db_session.flush()
+
+        listed = await member.get(f"{CAMPAIGNS}/{campaign_id}/books")
+        assert listed.status_code == 200
+        assert [(b["role"], b["owner"]) for b in listed.json()["data"]] == [
+            ("reader", {"username": "shelfdm"})
+        ]
+
+
 async def test_enable_list_and_disable_book(db_client: AsyncClient) -> None:
     await _signup(db_client, "curator")
     campaign_id = (await _create(db_client, "With Books"))["id"]
@@ -197,6 +230,7 @@ async def test_enable_list_and_disable_book(db_client: AsyncClient) -> None:
     listed = await db_client.get(f"{CAMPAIGNS}/{campaign_id}/books")
     assert listed.status_code == 200
     assert [b["id"] for b in listed.json()["data"]] == [book_id]
+    assert listed.json()["data"][0]["role"] == "owner"
 
     detail = await db_client.get(f"{CAMPAIGNS}/{campaign_id}")
     assert detail.json()["bookCount"] == 1

@@ -19,6 +19,7 @@ export const bookSummarySchema = z.object({
 get "owner"(){
                return authorSchema.describe("Public author projection -- how a user is shown to *other* users.\n\nThe only user data exposed when homebrew is published (#185, consumed by\n#177+). Deliberately carries ``username`` alone: it is a unique,\nimmutable, stable public handle in Phase 1b, so neither the private\nemail nor the internal user id ever needs to leave the owner's own view.\nAdding fields later (e.g. a stable public id, should usernames ever\nbecome mutable) is an additive, non-breaking change.").nullable()
               },
+"role": z.enum(["owner", "reader"]).describe("Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign)."),
 "createdAt": z.iso.datetime().describe("When the book was created."),
 "updatedAt": z.iso.datetime().describe("When the book was last updated.")
     }).describe("A book as shown in list views.")

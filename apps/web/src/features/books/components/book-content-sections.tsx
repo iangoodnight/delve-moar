@@ -44,6 +44,8 @@ const REMOVE_ERROR_MESSAGE =
 // unmount/remount that Radix does on switch.
 interface SectionProps {
   readonly bookId: string;
+  // false for a book the viewer can only read
+  readonly canRemove: boolean;
   readonly search: string;
   readonly sortColumn: string;
   readonly sortDirection: SortDirection;
@@ -54,6 +56,7 @@ interface SectionProps {
 
 export function BookMonstersSection({
   bookId,
+  canRemove,
   search,
   sortColumn,
   sortDirection,
@@ -98,16 +101,18 @@ export function BookMonstersSection({
         isFetchingNextPage: query.isFetchingNextPage,
         onLoadMore: () => void query.fetchNextPage(),
       }}
-      onRemoveRow={(contentId) => {
-        removeMutation.mutate(
-          { bookId, contentType: 'monster', contentId },
-          {
-            onError: () => {
-              notify.error(REMOVE_ERROR_MESSAGE);
+      {...(canRemove && {
+        onRemoveRow: (contentId: string) => {
+          removeMutation.mutate(
+            { bookId, contentType: 'monster', contentId },
+            {
+              onError: () => {
+                notify.error(REMOVE_ERROR_MESSAGE);
+              },
             },
-          },
-        );
-      }}
+          );
+        },
+      })}
       search={{
         value: search,
         placeholder: 'Search monsters...',
@@ -128,6 +133,7 @@ export function BookMonstersSection({
 
 export function BookSpellsSection({
   bookId,
+  canRemove,
   search,
   sortColumn,
   sortDirection,
@@ -172,16 +178,18 @@ export function BookSpellsSection({
         isFetchingNextPage: query.isFetchingNextPage,
         onLoadMore: () => void query.fetchNextPage(),
       }}
-      onRemoveRow={(contentId) => {
-        removeMutation.mutate(
-          { bookId, contentType: 'spell', contentId },
-          {
-            onError: () => {
-              notify.error(REMOVE_ERROR_MESSAGE);
+      {...(canRemove && {
+        onRemoveRow: (contentId: string) => {
+          removeMutation.mutate(
+            { bookId, contentType: 'spell', contentId },
+            {
+              onError: () => {
+                notify.error(REMOVE_ERROR_MESSAGE);
+              },
             },
-          },
-        );
-      }}
+          );
+        },
+      })}
       search={{
         value: search,
         placeholder: 'Search spells...',
@@ -202,6 +210,7 @@ export function BookSpellsSection({
 
 export function BookItemsSection({
   bookId,
+  canRemove,
   search,
   sortColumn,
   sortDirection,
@@ -249,16 +258,18 @@ export function BookItemsSection({
         isFetchingNextPage: query.isFetchingNextPage,
         onLoadMore: () => void query.fetchNextPage(),
       }}
-      onRemoveRow={(contentId) => {
-        removeMutation.mutate(
-          { bookId, contentType: 'item', contentId },
-          {
-            onError: () => {
-              notify.error(REMOVE_ERROR_MESSAGE);
+      {...(canRemove && {
+        onRemoveRow: (contentId: string) => {
+          removeMutation.mutate(
+            { bookId, contentType: 'item', contentId },
+            {
+              onError: () => {
+                notify.error(REMOVE_ERROR_MESSAGE);
+              },
             },
-          },
-        );
-      }}
+          );
+        },
+      })}
       search={{
         value: search,
         placeholder: 'Search items...',

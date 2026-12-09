@@ -42,6 +42,8 @@ interface BookContentsProps {
 }
 
 export function BookContents({ book }: Readonly<BookContentsProps>) {
+  // a book shared with you reads the same, minus the remove buttons
+  const canRemove = book.role === 'owner';
   const [tab, setTab] = useHashTab(TABS, 'monsters');
   // Hoisted so search/sort survive the tab unmount/remount on switch.
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
@@ -73,6 +75,7 @@ export function BookContents({ book }: Readonly<BookContentsProps>) {
         <Tabs.Content value="monsters">
           <BookMonstersSection
             bookId={book.id}
+            canRemove={canRemove}
             onDirectionToggle={() => {
               toggleDirection('monsters');
             }}
@@ -90,6 +93,7 @@ export function BookContents({ book }: Readonly<BookContentsProps>) {
         <Tabs.Content value="spells">
           <BookSpellsSection
             bookId={book.id}
+            canRemove={canRemove}
             onDirectionToggle={() => {
               toggleDirection('spells');
             }}
@@ -107,6 +111,7 @@ export function BookContents({ book }: Readonly<BookContentsProps>) {
         <Tabs.Content value="items">
           <BookItemsSection
             bookId={book.id}
+            canRemove={canRemove}
             onDirectionToggle={() => {
               toggleDirection('items');
             }}

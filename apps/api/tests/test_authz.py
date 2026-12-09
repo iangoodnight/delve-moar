@@ -24,6 +24,7 @@ from app.authz import (
     get_writable_campaign,
     readable_books_predicate,
     readable_campaigns_predicate,
+    shared_books_predicate,
 )
 from app.exceptions import AppError
 from app.models import (
@@ -335,6 +336,35 @@ async def test_enabled_book_is_not_shared_with_non_members(
     await _enable_book(db_session, campaign, shared)
 
     assert shared.id not in await _readable_ids(db_session, world.bob)
+
+
+# ── shared_books_predicate ───────────────────────────────────────────────────
+
+
+async def _shared_ids(db: AsyncSession, user: User) -> set[uuid.UUID]:
+    """Ids of every book the shared-with-you predicate admits for ``user``."""
+    rows = await db.scalars(select(Book.id).where(shared_books_predicate(user)))
+    return set(rows)
+
+
+async def test_shared_predicate_is_the_campaign_branch_minus_own_books(
+    db_session: AsyncSession,
+) -> None:
+    world = await _seed_world(db_session)
+    shared = world.books["alice_private"]
+    campaign = await _campaign(db_session, world.alice, "Curse of Strahd")
+    await _add_member(db_session, campaign, world.bob)
+    await _enable_book(db_session, campaign, shared)
+
+    # Bob's own books and the public ones are readable, but not shared
+    bob_shared = await _shared_ids(db_session, world.bob)
+    assert bob_shared == {shared.id}
+    assert bob_shared <= await _readable_ids(db_session, world.bob)
+
+    # Alice owns the book, so it is never shared with her, roster or not
+    assert await _shared_ids(db_session, world.alice) == set()
+    await _add_member(db_session, campaign, world.alice)
+    assert await _shared_ids(db_session, world.alice) == set()
 
 
 # ── campaign access helpers ──────────────────────────────────────────────────

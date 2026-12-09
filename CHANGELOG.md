@@ -48,6 +48,21 @@ For the per-PR convention and the manual release ritual, see the
   scroll if your device is set to reduce motion, and moves keyboard focus to the
   start of the page. (#550)
 
+- API: `GET /v1/books?scope=shared` lists just the books shared with you through
+  the campaigns you play in, leaving out your own books and the public ones. The
+  default, `scope=all`, still lists every book you can read, shared ones
+  included. (#249)
+
+- Web: books shared with you. When a DM shares a book with a campaign you play
+  in, it appears in My books under "Shared with you", with the name of the DM
+  who shared it, and its name on the campaign's page is now a link to it. You
+  can open it and read everything in it; only that DM can rename it, delete it,
+  or change what is in it. (#249)
+
+- API: every book now says how you relate to it, in a new `role` field: `owner`
+  for a book you created and can change, `reader` for one you can only read,
+  such as the SRD or a book shared with you through a campaign. (#249)
+
 ### Changed
 
 - MCP server: the hosted server at `https://mcp.delvemoar.com/mcp` now keeps one
@@ -85,6 +100,12 @@ For the per-PR convention and the manual release ritual, see the
 - Web: on an iPhone held sideways, scrolling to the end of the Monsters, Items,
   or Spells page now loads more results instead of stopping after the first
   twenty, including after turning the phone mid-scroll. (#544)
+
+- API: a book shared with you through a campaign now names its owner in the
+  `owner` field, as the API reference describes, in book lists, on the book
+  itself, and in a campaign's book list. It used to be `null` unless the book
+  was yours. To tell your own books from others', read the new `role` field
+  rather than checking `owner` for `null`. (#249)
 
 ### Security
 

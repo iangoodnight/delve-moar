@@ -1,12 +1,13 @@
 """Book endpoints -- content collections (ADR 0014).
 
 CRUD for user-owned books plus read access to the public system books
-(the SRD catalog). Reads are scoped to the owner-or-public rule; writes
-are owner-only and never touch system books. The campaign-shared read
-path arrives with #176/#172.
+(the SRD catalog) and to books shared through a campaign. Reads follow the
+read rule in ``app.authz`` (yours, public, or enabled on a campaign you
+belong to); writes are owner-only and never touch system books.
 """
 
 import uuid
+from collections.abc import Mapping
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Body, Depends, Query, Request, Response, status
@@ -18,6 +19,7 @@ from app.authz import (
     get_readable_book,
     get_writable_book,
     readable_books_predicate,
+    shared_books_predicate,
 )
 from app.db import DbSession
 from app.dependencies import (
@@ -55,7 +57,6 @@ from app.preconditions import (
     WritePreconditions,
     set_updated_validators,
 )
-from app.schemas.auth import Author
 from app.schemas.books import BookCreate, BookDetail, BookSummary, BookUpdate
 from app.schemas.errors import ErrorResponse
 from app.schemas.items import ItemSummary
@@ -66,6 +67,7 @@ from app.utils import (
     CREATED_RESPONSE,
     build_links,
     fetch_page,
+    owner_handles,
     paginate,
     set_created_location,
 )
@@ -119,27 +121,16 @@ _BOOK_ITEM_SEARCH = search_dep([Item.name, Item.item_category])
 BookItemSearch = Annotated[SearchFilter, Depends(_BOOK_ITEM_SEARCH)]
 
 
-def _summary(book: Book, user: User) -> BookSummary:
-    """Project a book to its summary, attaching the owner handle if mine."""
-    owner = Author(username=user.username) if book.owner_id == user.id else None
-    return BookSummary(
-        id=book.id,
-        name=book.name,
-        slug=book.slug,
-        description=book.description,
-        is_public=book.is_public,
-        is_system=book.is_system,
-        owner=owner,
-        created_at=book.created_at,
-        updated_at=book.updated_at,
-    )
-
-
-def _detail(book: Book, user: User, counts: tuple[int, int, int]) -> BookDetail:
+def _detail(
+    book: Book,
+    user: User,
+    handles: Mapping[uuid.UUID, str],
+    counts: tuple[int, int, int],
+) -> BookDetail:
     """Project a book to its detail view with per-resource content counts."""
     monsters, spells, items = counts
     return BookDetail(
-        **_summary(book, user).model_dump(),
+        **BookSummary.from_book(book, user, handles).model_dump(),
         monster_count=monsters,
         spell_count=spells,
         item_count=items,
@@ -148,7 +139,8 @@ def _detail(book: Book, user: User, counts: tuple[int, int, int]) -> BookDetail:
 
 async def _load_detail(db: DbSession, book: Book, user: User) -> BookDetail:
     """Build the detail view a GET of this book returns."""
-    return _detail(book, user, await _content_counts(db, book.id))
+    handles = await owner_handles(db, [book.owner_id], user)
+    return _detail(book, user, handles, await _content_counts(db, book.id))
 
 
 async def _content_counts(
@@ -179,18 +171,22 @@ async def list_books(
     ordering: BookOrdering,
     search: BookSearch,
     scope: Annotated[
-        Literal["all", "owned"],
+        Literal["all", "owned", "shared"],
         Query(
             description=(
-                "Which books to include: 'all' (your books plus public "
-                "books) or 'owned' (only books you created)."
+                "Which books to include: 'all' (every book you can read: "
+                "yours, public books, and books shared with you), 'owned' "
+                "(only books you created), or 'shared' (only books shared "
+                "with you through a campaign you belong to)."
             ),
         ),
     ] = "all",
 ) -> PaginatedResultset[BookSummary]:
-    """List the user's books, optionally scoped to only the ones they own."""
+    """List readable books, or only your own, or only those shared with you."""
     if scope == "owned":
         stmt = select(Book).where(Book.owner_id == user.id)
+    elif scope == "shared":
+        stmt = select(Book).where(shared_books_predicate(user))
     else:
         stmt = select(Book).where(readable_books_predicate(user))
     if search.where is not None:
@@ -201,8 +197,9 @@ async def list_books(
         ordering=[*search.order_priority, *ordering],
         params=params,
     )
+    handles = await owner_handles(db, (book.owner_id for book in rows), user)
     return paginate(
-        data=[_summary(book, user) for book in rows],
+        data=[BookSummary.from_book(book, user, handles) for book in rows],
         total=total,
         params=params,
         links=build_links(request, total, params.offset, params.limit),
@@ -236,7 +233,8 @@ async def create_book(
     await db.refresh(book)
     await db.commit()
     set_created_location(request, response, "get_book", book_id=book.id)
-    return _detail(book, user, (0, 0, 0))
+    handles = await owner_handles(db, [book.owner_id], user)
+    return _detail(book, user, handles, (0, 0, 0))
 
 
 @router.get(
@@ -253,7 +251,7 @@ async def create_book(
 async def get_book(
     book_id: uuid.UUID, db: DbSession, user: CurrentUser
 ) -> BookDetail:
-    """Get a readable book (owner or public) with its content counts."""
+    """Get a book you can read (yours, public, or shared) with its counts."""
     book = await get_readable_book(db, book_id, user)
     return await _load_detail(db, book, user)
 
