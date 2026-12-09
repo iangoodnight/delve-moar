@@ -285,6 +285,12 @@ deliberately conservative:
   passwords and email addresses. Events keep the exception, its stack trace with
   source lines, and the request's method, URL, and headers, minus cookies and
   auth headers.
+- A failed database query's values stay out of API events too. The engine hides
+  SQLAlchemy's list of bound parameters (`hide_parameters=True`), and since
+  Postgres's DETAIL lines and asyncpg's argument errors can still quote a value,
+  a `before_send` hook replaces the text of every exception in a database
+  error's event with the driver's error, its SQLSTATE and constraint, and the
+  parameterized statement.
 - The web seam strips query strings from event URLs and breadcrumbs, so the
   single-use tokens in verify-email and reset-password links never reach Sentry.
 - Session Replay is not enabled.

@@ -11,9 +11,13 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sentry_sdk.envelope import Envelope
 from sentry_sdk.transport import Transport
+from sentry_sdk.types import Event
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 
-from app import observability
+from app import db, observability
 from app.config import settings
+from app.db import DbSession
 from app.schemas.account import ChangePasswordRequest
 from app.schemas.auth import SignupRequest
 
@@ -98,6 +102,7 @@ def test_init_configures_sdk_when_dsn_set(
     assert kwargs["send_default_pii"] is False
     assert kwargs["max_request_body_size"] == "never"
     assert kwargs["include_local_variables"] is False
+    assert kwargs["before_send"] is observability._scrub_database_errors
     assert "Sentry initialized" in caplog.text
 
 
@@ -177,3 +182,169 @@ async def test_error_events_carry_no_request_body_values(
     )
     for value in (current_password, new_password, email, password):
         assert value.encode() not in sent
+
+
+# -- database errors (#588) ---------------------------------------------------
+
+
+class _DriverError(Exception):
+    """Stands in for asyncpg's error, with the attributes it carries."""
+
+    sqlstate = "23505"
+    constraint_name = "uq_users_email"
+
+
+def _database_error_event(value: str) -> tuple[Event, dict[str, object]]:
+    """An event and hint for a unique violation whose text quotes ``value``."""
+    driver = _DriverError(
+        "duplicate key value violates unique constraint\n"
+        f"DETAIL:  Key (email)=({value}) already exists."
+    )
+    adapter = RuntimeError(f"<class 'UniqueViolationError'>: {driver}")
+    adapter.__cause__ = driver
+    error = DBAPIError.instance(
+        "INSERT INTO users (email) VALUES ($1)",
+        (value,),
+        adapter,
+        Exception,
+        hide_parameters=True,
+    )
+    event: Event = {
+        "exception": {
+            "values": [
+                {"type": "_DriverError", "value": str(driver)},
+                {"type": "RuntimeError", "value": str(adapter)},
+                {"type": "DBAPIError", "value": str(error)},
+            ]
+        }
+    }
+    return event, {"exc_info": (type(error), error, None)}
+
+
+def test_scrub_replaces_database_error_text() -> None:
+    value = f"{uuid.uuid4().hex}@example.com"
+    event, hint = _database_error_event(value)
+
+    scrubbed = observability._scrub_database_errors(event, hint)
+
+    texts = [entry["value"] for entry in scrubbed["exception"]["values"]]
+    assert all(value not in text for text in texts)
+    # still says what failed, and where
+    assert texts[0] == (
+        "_DriverError, SQLSTATE 23505, constraint uq_users_email "
+        "[SQL: INSERT INTO users (email) VALUES ($1)] (values hidden)"
+    )
+    assert len(set(texts)) == 1
+
+
+def test_scrub_finds_a_database_error_behind_another() -> None:
+    value = f"{uuid.uuid4().hex}@example.com"
+    _, db_hint = _database_error_event(value)
+    database_error = db_hint["exc_info"][1]  # type: ignore[index]
+    wrapper = ValueError(f"could not save: {database_error}")
+    wrapper.__cause__ = database_error
+    event: Event = {
+        "exception": {"values": [{"type": "ValueError", "value": str(wrapper)}]}
+    }
+
+    scrubbed = observability._scrub_database_errors(
+        event, {"exc_info": (ValueError, wrapper, None)}
+    )
+
+    assert value not in scrubbed["exception"]["values"][0]["value"]
+
+
+def test_scrub_summarizes_an_error_without_a_statement() -> None:
+    # a failed connect raises a database error that ran no statement
+    error = DBAPIError.instance(
+        None, None, _DriverError("connection refused"), Exception
+    )
+    event: Event = {
+        "exception": {
+            "values": [{"type": "DBAPIError", "value": "connection refused"}]
+        }
+    }
+
+    scrubbed = observability._scrub_database_errors(
+        event, {"exc_info": (type(error), error, None)}
+    )
+
+    assert scrubbed["exception"]["values"][0]["value"] == (
+        "_DriverError, SQLSTATE 23505, constraint uq_users_email "
+        "(values hidden)"
+    )
+
+
+def test_scrub_leaves_other_errors_alone() -> None:
+    error = RuntimeError("boom")
+    event: Event = {
+        "exception": {"values": [{"type": "RuntimeError", "value": "boom"}]}
+    }
+
+    scrubbed = observability._scrub_database_errors(
+        event, {"exc_info": (RuntimeError, error, None)}
+    )
+
+    assert scrubbed["exception"]["values"][0]["value"] == "boom"
+
+
+async def test_database_error_events_carry_no_values(
+    sentry_transport: _RecordingTransport,
+    test_schema: str,
+) -> None:
+    # generated, since events carry each frame's source lines and a literal
+    # here could land in them
+    duplicate = f"{uuid.uuid4().hex}@example.com"
+    not_a_number = f"nan-{uuid.uuid4().hex}"
+
+    original_factory = db._factory
+    # the engine production builds, against the test database
+    db.init_db(test_schema)
+    try:
+        test_app = FastAPI()
+
+        @test_app.post("/duplicate")
+        async def _duplicate(session: DbSession) -> None:
+            await session.execute(
+                text("CREATE TEMP TABLE probe (k text UNIQUE)")
+            )
+            for _ in range(2):
+                await session.execute(
+                    text("INSERT INTO probe VALUES (:k)"), {"k": duplicate}
+                )
+
+        @test_app.post("/cast")
+        async def _cast(session: DbSession) -> None:
+            await session.execute(
+                text("SELECT CAST(:k AS integer)"), {"k": not_a_number}
+            )
+
+        async with AsyncClient(
+            transport=ASGITransport(app=test_app, raise_app_exceptions=False),
+            base_url="http://test",
+        ) as client:
+            assert (await client.post("/duplicate")).status_code == 500
+            assert (await client.post("/cast")).status_code == 500
+    finally:
+        factory = db._factory
+        db._factory = original_factory
+        if factory is not None:
+            await factory.kw["bind"].dispose()
+
+    events = {
+        event["transaction"]: event
+        for envelope in sentry_transport.envelopes
+        if (event := envelope.get_event()) is not None
+    }
+    # one error event per request, so the check below has something to search
+    assert sorted(events) == ["/cast", "/duplicate"]
+    sent = b"".join(
+        envelope.serialize() for envelope in sentry_transport.envelopes
+    )
+    for value in (duplicate, not_a_number):
+        assert value.encode() not in sent
+    # the summary still names the statement and the broken constraint
+    texts = [
+        entry["value"] for entry in events["/duplicate"]["exception"]["values"]
+    ]
+    assert all("probe_k_key" in t and "INSERT INTO probe" in t for t in texts)
