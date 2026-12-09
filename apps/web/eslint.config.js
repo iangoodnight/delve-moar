@@ -152,6 +152,16 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': 'error',
       'react-hooks/incompatible-library': 'error',
       'react-hooks/unsupported-syntax': 'error',
+      // react only warns about a missing key at runtime, once per parent
+      // component per test file, so a dropped key can pass every test
+      'react/jsx-key': [
+        'error',
+        {
+          checkFragmentShorthand: true,
+          checkKeyMustBeforeSpread: true,
+          warnOnDuplicates: true,
+        },
+      ],
       // Sort JSX props alphabetically (case-sensitive, so capitalized props
       // sort first); `key` is pinned ahead of the sort.
       'react/jsx-sort-props': ['error', { reservedFirst: ['key'] }],
