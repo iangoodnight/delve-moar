@@ -18,7 +18,7 @@ jobs:
     steps:
       - name: Check head ref
         run: |
-          head="${{ github.head_ref }}"
+          head="$HEAD_REF"
           case "$head" in
             dev|release/*)
               echo "PR head ref is '$head'. OK."
@@ -28,3 +28,5 @@ jobs:
               exit 1
               ;;
           esac
+        env:
+          HEAD_REF: ${{ github.head_ref }}
