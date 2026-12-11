@@ -32,12 +32,12 @@ jobs:
           # vetted when they first merged; re-linting them fails on historical
           # release-merge titles (e.g. a squashed "Release vX.Y.Z"). Skip and
           # exit 0 so a required check still passes.
-          if [ "${{ github.head_ref }}" = "main" ]; then
+          if [ "$HEAD_REF" = "main" ]; then
             echo "Back-merge from main; commits already vetted. Skipping."
             exit 0
           fi
-          base="${{ github.event.pull_request.base.sha }}"
-          head="${{ github.event.pull_request.head.sha }}"
+          base="$BASE_SHA"
+          head="$HEAD_SHA"
           mapfile -t commits < <(git log --first-parent --format=%H "$base..$head")
           if [ "${#commits[@]}" -eq 0 ]; then
             echo "No first-parent commits in range; skipping."
@@ -52,3 +52,7 @@ jobs:
             echo "::endgroup::"
           done
           exit $status
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
