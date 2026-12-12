@@ -65,7 +65,7 @@ export function AccountDangerZone() {
             <TrashIcon aria-hidden="true" weight="bold" /> Delete account
           </>
         }
-        description="This permanently deletes your account and the books you own. Your collections cannot be recovered. Enter your password to confirm."
+        description="This permanently deletes your account, the books you own, and the campaigns you run, so your players lose access to them. You also leave any campaigns you play in. This cannot be undone. Enter your password to confirm."
         formId="delete-account-form"
         maxWidth="45rem"
         onOpenChange={setConfirmOpen}
