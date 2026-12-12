@@ -75,6 +75,11 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Fixed
 
+- Web: the confirmation before you delete your account now says that it also
+  deletes the campaigns you run, so your players lose access to them, and takes
+  you out of the campaigns you play in. It used to mention only your books.
+  (#605)
+
 - Web: on an iPhone, tapping into a text field, such as a page's search box, no
   longer zooms the page in and leaves it zoomed until you pinch out. On touch
   screens, text in fields is slightly larger (16px), the size below which Safari
