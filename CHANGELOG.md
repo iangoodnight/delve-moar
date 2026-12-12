@@ -126,6 +126,15 @@ For the per-PR convention and the manual release ritual, see the
   the email address in a duplicate-key error. Reports now name the failure, the
   query, and the constraint involved, but never the values. (#588)
 
+- API: error reports no longer include the addresses or contents of the emails
+  the API sends. With the console mail transport, which staging uses, as does a
+  self-hosted instance until it sets up SMTP, the report of a later error in the
+  same request could carry the transport's log line: the recipient's address and
+  a working verification, email-change, or password-reset link. The emails still
+  appear in the server's own logs. With SMTP, when the mail server refused a
+  recipient, the report quoted the address; it now names the failure and the
+  server's reply code instead. (#587)
+
 ## [0.1.5] - 2026-12-01
 
 ### Added
