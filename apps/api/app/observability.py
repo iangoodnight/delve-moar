@@ -34,13 +34,25 @@ later error event in the same request carries them, so the mailer's logger is
 ignored: no breadcrumbs or events from it, and no Sentry Logs either, should
 those ever be turned on.
 
+The SMTP transport's errors can quote an address too: a refused recipient
+carries its address, and a mail server's reply often echoes one. Delivery runs
+in a background task after the response, so nothing catches the error and the
+SDK reports it. So ``before_send`` also replaces the text of every exception in
+an event whose chain holds an SMTP error with a server's reply, keeping only the
+error's class and the reply codes (#587). An SMTP error with no reply, such as a
+refused connection, names the mail server rather than a person, and keeps its
+text.
+
 Tracing defaults off (errors only) to stay within the free quota. The
 FastAPI/Starlette/SQLAlchemy/asyncpg integrations are auto-enabled by the SDK.
 """
 
 import logging
+import re
+from collections.abc import Iterator, Sequence
 
 import sentry_sdk
+from aiosmtplib import SMTPRecipientsRefused, SMTPResponseException
 from sentry_sdk.integrations.logging import (
     ignore_logger,
     ignore_logger_for_sentry_logs,
@@ -53,13 +65,47 @@ from app.config import settings
 
 logger = logging.getLogger("app.observability")
 
+# a reply's enhanced status code (RFC 3463), such as the 5.1.1 of a mailbox
+# that does not exist; it never holds an address
+_ENHANCED_STATUS = re.compile(r"[245]\.\d{1,3}\.\d{1,3}\b")
+
+
+def _chain(error: BaseException | None) -> Iterator[BaseException]:
+    """Walk an exception's chain, starting with the exception itself.
+
+    Follows ``__cause__`` and ``__context__``, so an error that the app
+    wrapped, or that was being handled when another error rose, still counts.
+
+    Args:
+        error: The exception an event was captured from, if any.
+
+    Yields:
+        Each exception in the chain, once.
+    """
+    seen: set[int] = set()
+    while error is not None and id(error) not in seen:
+        yield error
+        seen.add(id(error))
+        error = error.__cause__ or error.__context__
+
+
+def _replace_exception_values(event: Event, summary: str) -> Event:
+    """Give every exception in an event the same text.
+
+    Args:
+        event: The event the SDK is about to send.
+        summary: The text that replaces each exception's own.
+
+    Returns:
+        The event, changed in place.
+    """
+    for exception in event.get("exception", {}).get("values", []):
+        exception["value"] = summary
+    return event
+
 
 def _database_error(error: BaseException | None) -> DBAPIError | None:
     """Find a SQLAlchemy database error in an exception's chain.
-
-    Follows ``__cause__`` and ``__context__``, so a database error that the
-    app wrapped or that was being handled when another error rose still
-    counts.
 
     Args:
         error: The exception an event was captured from, if any.
@@ -67,13 +113,7 @@ def _database_error(error: BaseException | None) -> DBAPIError | None:
     Returns:
         The first ``DBAPIError`` in the chain, or None when there is none.
     """
-    seen: set[int] = set()
-    while error is not None and id(error) not in seen:
-        if isinstance(error, DBAPIError):
-            return error
-        seen.add(id(error))
-        error = error.__cause__ or error.__context__
-    return None
+    return next((e for e in _chain(error) if isinstance(e, DBAPIError)), None)
 
 
 def _describe(error: DBAPIError) -> str:
@@ -128,10 +168,92 @@ def _scrub_database_errors(event: Event, hint: Hint) -> Event:
     error = _database_error(exc_info[1] if exc_info else None)
     if error is None:
         return event
-    summary = _describe(error)
-    for exception in event.get("exception", {}).get("values", []):
-        exception["value"] = summary
-    return event
+    return _replace_exception_values(event, _describe(error))
+
+
+def _mail_error(
+    error: BaseException | None,
+) -> SMTPResponseException | SMTPRecipientsRefused | None:
+    """Find an SMTP error that carries a mail server's reply in a chain.
+
+    Args:
+        error: The exception an event was captured from, if any.
+
+    Returns:
+        The first SMTP reply error in the chain, a refused recipient or any
+        other reply the server sent, or None when there is none.
+    """
+    return next(
+        (
+            e
+            for e in _chain(error)
+            if isinstance(e, (SMTPResponseException, SMTPRecipientsRefused))
+        ),
+        None,
+    )
+
+
+def _describe_mail(error: SMTPResponseException | SMTPRecipientsRefused) -> str:
+    """Summarize an SMTP error without the addresses its text can quote.
+
+    A refused recipient carries its address, and the server's reply text
+    often echoes one, so the summary keeps only the error's class and each
+    reply's code, with its enhanced status code when the reply starts with
+    one.
+
+    Args:
+        error: The SMTP error to summarize.
+
+    Returns:
+        The summary, such as
+        ``SMTPRecipientsRefused, 550 5.1.1 (addresses hidden)``.
+    """
+    replies: Sequence[SMTPResponseException] = (
+        error.recipients
+        if isinstance(error, SMTPRecipientsRefused)
+        else [error]
+    )
+    codes = []
+    for reply in replies:
+        status = _ENHANCED_STATUS.match(reply.message)
+        codes.append(f"{reply.code} {status[0]}" if status else f"{reply.code}")
+    return f"{type(error).__name__}, {', '.join(codes)} (addresses hidden)"
+
+
+def _scrub_mail_errors(event: Event, hint: Hint) -> Event:
+    """Keep the addresses an SMTP error can quote out of an error event.
+
+    Only events captured from an exception whose chain holds an SMTP error
+    with a server's reply change: every exception in them gets the same
+    address-free summary. Other events pass through untouched, an SMTP error
+    without a reply included.
+
+    Args:
+        event: The event the SDK is about to send.
+        hint: The SDK's hint, holding ``exc_info`` for exception events.
+
+    Returns:
+        The event, with SMTP error text replaced where there was any.
+    """
+    exc_info = hint.get("exc_info")
+    error = _mail_error(exc_info[1] if exc_info else None)
+    if error is None:
+        return event
+    return _replace_exception_values(event, _describe_mail(error))
+
+
+def _before_send(event: Event, hint: Hint) -> Event:
+    """Scrub an error event before the SDK sends it.
+
+    Args:
+        event: The event the SDK is about to send.
+        hint: The SDK's hint, holding ``exc_info`` for exception events.
+
+    Returns:
+        The event, without the values of a failed database statement (#588)
+        or the addresses in an SMTP error (#587).
+    """
+    return _scrub_mail_errors(_scrub_database_errors(event, hint), hint)
 
 
 def init_observability() -> None:
@@ -153,7 +275,7 @@ def init_observability() -> None:
         send_default_pii=False,
         max_request_body_size="never",
         include_local_variables=False,
-        before_send=_scrub_database_errors,
+        before_send=_before_send,
     )
     logger.info(
         "[observability] Sentry initialized (environment=%s, release=%s)",
