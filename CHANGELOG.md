@@ -107,6 +107,12 @@ For the per-PR convention and the manual release ritual, see the
   was yours. To tell your own books from others', read the new `role` field
   rather than checking `owner` for `null`. (#249)
 
+- Web: when the stylesheet for the site's fonts fails to load, for example on a
+  dropped connection, the page now appears in the browser's fallback fonts
+  instead of staying blank. And from the next update on, a tab left open across
+  an update no longer stops at "Something went wrong." when it opens a page it
+  had not loaded yet: it reloads that page once, onto the new version. (#606)
+
 ### Security
 
 - API: error reports no longer include what a request sent. When a request

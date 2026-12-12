@@ -1,12 +1,33 @@
 import { screen } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import { apiClient } from '@/lib/api-client';
+import type * as PreloadErrors from '@/lib/preload-errors';
+import {
+  claimReload,
+  reloadPage,
+  trackPreloadErrors,
+} from '@/lib/preload-errors';
 import { renderWithProvider } from '@/testing/setup';
 
-import AppRoot from '../root';
+import AppRoot, { ErrorBoundary } from '../root';
+
+vi.mock('@/lib/preload-errors', async () => {
+  const actual = await vi.importActual<typeof PreloadErrors>(
+    '@/lib/preload-errors',
+  );
+  return { ...actual, reloadPage: vi.fn() };
+});
 
 const mock = new MockAdapter(apiClient);
 
@@ -68,5 +89,83 @@ describe('AppRoot', () => {
     expect(mock.history.get.map(({ url }) => url)).not.toContain(
       '/v1/campaign-invites',
     );
+  });
+});
+
+// the app's router shows one while a lazy route first loads
+function HydrateFallback() {
+  return <p>Loading...</p>;
+}
+
+// a route whose chunk fails to load; vite's preload helper fires the event,
+// then throws the same error
+function renderFailingRoute({ fromVite }: { fromVite: boolean }) {
+  const error = new Error('Failed to fetch dynamically imported module');
+  const router = createMemoryRouter(
+    [
+      {
+        path: '/',
+        Component: AppRoot,
+        HydrateFallback,
+        ErrorBoundary,
+        children: [
+          {
+            path: 'monsters',
+            lazy: () => {
+              if (fromVite) {
+                window.dispatchEvent(
+                  Object.assign(
+                    new Event('vite:preloadError', { cancelable: true }),
+                    { payload: error },
+                  ),
+                );
+              }
+              return Promise.reject(error);
+            },
+          },
+        ],
+      },
+    ],
+    { initialEntries: ['/monsters'] },
+  );
+  return renderWithProvider(<RouterProvider router={router} />);
+}
+
+describe('ErrorBoundary', () => {
+  beforeAll(() => {
+    trackPreloadErrors();
+  });
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    vi.mocked(reloadPage).mockClear();
+  });
+
+  it('reloads once when a chunk a newer deploy replaced fails to load', async () => {
+    renderFailingRoute({ fromVite: true });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Something went wrong.' }),
+    ).toBeInTheDocument();
+    expect(reloadPage).toHaveBeenCalledOnce();
+  });
+
+  it('stays on the error page when it reloaded moments ago', async () => {
+    claimReload();
+    renderFailingRoute({ fromVite: true });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Something went wrong.' }),
+    ).toBeInTheDocument();
+    expect(reloadPage).not.toHaveBeenCalled();
+  });
+
+  it('does not reload for other errors', async () => {
+    renderFailingRoute({ fromVite: false });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Something went wrong.' }),
+    ).toBeInTheDocument();
+    expect(reloadPage).not.toHaveBeenCalled();
   });
 });
