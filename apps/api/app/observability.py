@@ -26,6 +26,14 @@ argument it cannot encode. So ``before_send`` replaces the text of every
 exception in such an event with a summary that holds no values: the driver's
 error, its SQLSTATE and constraint, and the parameterized statement.
 
+The console mail transport logs every email it would send, the recipient's
+address and the message with its link and token included, because staging and
+a self-hosted instance without SMTP read the links from the logs (#587). The
+SDK's logging integration records the app's INFO logs as breadcrumbs, and a
+later error event in the same request carries them, so the mailer's logger is
+ignored: no breadcrumbs or events from it, and no Sentry Logs either, should
+those ever be turned on.
+
 Tracing defaults off (errors only) to stay within the free quota. The
 FastAPI/Starlette/SQLAlchemy/asyncpg integrations are auto-enabled by the SDK.
 """
@@ -33,9 +41,14 @@ FastAPI/Starlette/SQLAlchemy/asyncpg integrations are auto-enabled by the SDK.
 import logging
 
 import sentry_sdk
+from sentry_sdk.integrations.logging import (
+    ignore_logger,
+    ignore_logger_for_sentry_logs,
+)
 from sentry_sdk.types import Event, Hint
 from sqlalchemy.exc import DBAPIError
 
+from app import mailer
 from app.config import settings
 
 logger = logging.getLogger("app.observability")
@@ -130,6 +143,8 @@ def init_observability() -> None:
     if not settings.sentry_dsn:
         return
 
+    ignore_logger(mailer.logger.name)
+    ignore_logger_for_sentry_logs(mailer.logger.name)
     sentry_sdk.init(
         dsn=settings.sentry_dsn,
         environment=settings.sentry_environment or settings.env,

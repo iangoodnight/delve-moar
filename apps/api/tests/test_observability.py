@@ -15,7 +15,7 @@ from sentry_sdk.types import Event
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from app import db, observability
+from app import db, mailer, observability
 from app.config import settings
 from app.db import DbSession
 from app.schemas.account import ChangePasswordRequest
@@ -181,6 +181,58 @@ async def test_error_events_carry_no_request_body_values(
         envelope.serialize() for envelope in sentry_transport.envelopes
     )
     for value in (current_password, new_password, email, password):
+        assert value.encode() not in sent
+
+
+# -- mail (#587) ---------------------------------------------------------------
+
+
+async def test_error_events_carry_no_console_mail(
+    sentry_transport: _RecordingTransport,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # generated, since events carry each frame's source lines and a literal
+    # here could land in them
+    email = f"{uuid.uuid4().hex}@example.com"
+    token = f"token-{uuid.uuid4().hex}"
+    probe = f"probe-{uuid.uuid4().hex}"
+    monkeypatch.setattr(settings, "mailer_transport", "console")
+    # app.main logs the app's loggers at INFO, the level at which the SDK
+    # makes breadcrumbs of them
+    caplog.set_level(logging.INFO, logger="app")
+
+    # routes are added after init, as app.main does, so the SDK instruments them
+    test_app = FastAPI()
+
+    @test_app.post("/reset")
+    async def _reset() -> None:
+        logging.getLogger("app.probe").info(probe)
+        await mailer.send_password_reset_email(email, token)
+        raise RuntimeError("boom")
+
+    async with AsyncClient(
+        transport=ASGITransport(app=test_app, raise_app_exceptions=False),
+        base_url="http://test",
+    ) as client:
+        assert (await client.post("/reset")).status_code == 500
+
+    # the console transport still logs the message, which staging reads
+    assert token in caplog.text
+    events = [
+        event
+        for envelope in sentry_transport.envelopes
+        if (event := envelope.get_event()) is not None
+    ]
+    assert len(events) == 1
+    # other app logs still make breadcrumbs, so the check below can fail
+    breadcrumbs = events[0]["breadcrumbs"]
+    assert isinstance(breadcrumbs, dict)
+    assert probe in [crumb.get("message") for crumb in breadcrumbs["values"]]
+    sent = b"".join(
+        envelope.serialize() for envelope in sentry_transport.envelopes
+    )
+    for value in (email, token):
         assert value.encode() not in sent
 
 

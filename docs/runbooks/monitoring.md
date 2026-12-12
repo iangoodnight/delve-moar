@@ -291,6 +291,10 @@ deliberately conservative:
   a `before_send` hook replaces the text of every exception in a database
   error's event with the driver's error, its SQLSTATE and constraint, and the
   parameterized statement.
+- The API's console mail transport logs each email it would send, so staging and
+  a self-hosted instance without SMTP can read the links. The API seam ignores
+  the mailer's logger, so those lines, with the recipient's address and a
+  working single-use link, never become breadcrumbs or events.
 - The web seam strips query strings from event URLs and breadcrumbs, so the
   single-use tokens in verify-email and reset-password links never reach Sentry.
 - Session Replay is not enabled.

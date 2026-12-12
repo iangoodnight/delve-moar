@@ -121,6 +121,13 @@ For the per-PR convention and the manual release ritual, see the
   the email address in a duplicate-key error. Reports now name the failure, the
   query, and the constraint involved, but never the values. (#588)
 
+- API: error reports no longer include the emails sent through the console mail
+  transport, which staging uses, as does a self-hosted instance until it sets up
+  SMTP. That transport logs each email, and the report of a later error in the
+  same request could carry the log line: the recipient's address and a working
+  verification, email-change, or password-reset link. The emails still appear in
+  the server's own logs. (#587)
+
 ## [0.1.5] - 2026-12-01
 
 ### Added
