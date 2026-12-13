@@ -39,7 +39,7 @@ function NoBooks({ manage }: Readonly<NoBooksProps>) {
     return (
       <Text size="2">
         You don&apos;t have any books yet.{' '}
-        <RouterLink to={paths.accountBooks.getHref()}>
+        <RouterLink to={paths.accountBooks.getHref()} underline="always">
           Create one in My books
         </RouterLink>{' '}
         to share it here.
