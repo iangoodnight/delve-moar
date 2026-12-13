@@ -90,6 +90,11 @@ For the per-PR convention and the manual release ritual, see the
   version and a new `commit` field with the full commit SHA the build came from
   (`null` for local runs). Error reports carry the same release version. (#516)
 
+- Web: links inside a sentence are now underlined, so they stand out from the
+  words around them without relying on color alone: "Sign up" on the Log in
+  page, "Log in" on the Sign up page and in the prompt to log in before saving
+  something to a book, and "Create one in My books" on a campaign's page. (#612)
+
 - Web: tables in spell and magic item descriptions, such as Animate Objects'
   statistics or a Bag of Tricks' roll table, now render as tables instead of
   lines of raw pipes and dashes. On a narrow screen, a wide table scrolls
