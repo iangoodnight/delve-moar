@@ -75,6 +75,11 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Fixed
 
+- Web: the confirmation before you delete your account now says that it also
+  deletes the campaigns you run, so your players lose access to them, and takes
+  you out of the campaigns you play in. It used to mention only your books.
+  (#605)
+
 - Web: on an iPhone, tapping into a text field, such as a page's search box, no
   longer zooms the page in and leaves it zoomed until you pinch out. On touch
   screens, text in fields is slightly larger (16px), the size below which Safari
@@ -126,6 +131,15 @@ For the per-PR convention and the manual release ritual, see the
   given. When a query failed unexpectedly, the report could quote them, such as
   the email address in a duplicate-key error. Reports now name the failure, the
   query, and the constraint involved, but never the values. (#588)
+
+- API: error reports no longer include the addresses or contents of the emails
+  the API sends. With the console mail transport, which staging uses, as does a
+  self-hosted instance until it sets up SMTP, the report of a later error in the
+  same request could carry the transport's log line: the recipient's address and
+  a working verification, email-change, or password-reset link. The emails still
+  appear in the server's own logs. With SMTP, when the mail server refused a
+  recipient, the report quoted the address; it now names the failure and the
+  server's reply code instead. (#587)
 
 ## [0.1.5] - 2026-12-01
 

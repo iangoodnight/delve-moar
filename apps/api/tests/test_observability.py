@@ -3,11 +3,18 @@
 import logging
 import uuid
 from collections.abc import Iterator
+from email.message import EmailMessage
 from typing import Any
 
+import aiosmtplib
 import pytest
 import sentry_sdk
-from fastapi import FastAPI
+from aiosmtplib import (
+    SMTPConnectError,
+    SMTPRecipientRefused,
+    SMTPRecipientsRefused,
+)
+from fastapi import BackgroundTasks, FastAPI
 from httpx import ASGITransport, AsyncClient
 from sentry_sdk.envelope import Envelope
 from sentry_sdk.transport import Transport
@@ -15,7 +22,7 @@ from sentry_sdk.types import Event
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from app import db, observability
+from app import db, mailer, observability
 from app.config import settings
 from app.db import DbSession
 from app.schemas.account import ChangePasswordRequest
@@ -102,7 +109,7 @@ def test_init_configures_sdk_when_dsn_set(
     assert kwargs["send_default_pii"] is False
     assert kwargs["max_request_body_size"] == "never"
     assert kwargs["include_local_variables"] is False
-    assert kwargs["before_send"] is observability._scrub_database_errors
+    assert kwargs["before_send"] is observability._before_send
     assert "Sentry initialized" in caplog.text
 
 
@@ -181,6 +188,153 @@ async def test_error_events_carry_no_request_body_values(
         envelope.serialize() for envelope in sentry_transport.envelopes
     )
     for value in (current_password, new_password, email, password):
+        assert value.encode() not in sent
+
+
+# -- mail (#587) ---------------------------------------------------------------
+
+
+async def test_error_events_carry_no_console_mail(
+    sentry_transport: _RecordingTransport,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # generated, since events carry each frame's source lines and a literal
+    # here could land in them
+    email = f"{uuid.uuid4().hex}@example.com"
+    token = f"token-{uuid.uuid4().hex}"
+    probe = f"probe-{uuid.uuid4().hex}"
+    monkeypatch.setattr(settings, "mailer_transport", "console")
+    # app.main logs the app's loggers at INFO, the level at which the SDK
+    # makes breadcrumbs of them
+    caplog.set_level(logging.INFO, logger="app")
+
+    # routes are added after init, as app.main does, so the SDK instruments them
+    test_app = FastAPI()
+
+    @test_app.post("/reset")
+    async def _reset() -> None:
+        logging.getLogger("app.probe").info(probe)
+        await mailer.send_password_reset_email(email, token)
+        raise RuntimeError("boom")
+
+    async with AsyncClient(
+        transport=ASGITransport(app=test_app, raise_app_exceptions=False),
+        base_url="http://test",
+    ) as client:
+        assert (await client.post("/reset")).status_code == 500
+
+    # the console transport still logs the message, which staging reads
+    assert token in caplog.text
+    events = [
+        event
+        for envelope in sentry_transport.envelopes
+        if (event := envelope.get_event()) is not None
+    ]
+    assert len(events) == 1
+    # other app logs still make breadcrumbs, so the check below can fail
+    breadcrumbs = events[0]["breadcrumbs"]
+    assert isinstance(breadcrumbs, dict)
+    assert probe in [crumb.get("message") for crumb in breadcrumbs["values"]]
+    sent = b"".join(
+        envelope.serialize() for envelope in sentry_transport.envelopes
+    )
+    for value in (email, token):
+        assert value.encode() not in sent
+
+
+def _refused(address: str) -> SMTPRecipientsRefused:
+    """The error aiosmtplib raises when the server refuses ``address``."""
+    return SMTPRecipientsRefused(
+        [
+            SMTPRecipientRefused(
+                550, f"5.1.1 <{address}>: Recipient address rejected", address
+            )
+        ]
+    )
+
+
+def test_scrub_replaces_smtp_reply_text() -> None:
+    error = _refused(f"{uuid.uuid4().hex}@example.com")
+    event: Event = {
+        "exception": {
+            "values": [{"type": "SMTPRecipientsRefused", "value": str(error)}]
+        }
+    }
+
+    scrubbed = observability._scrub_mail_errors(
+        event, {"exc_info": (type(error), error, None)}
+    )
+
+    assert scrubbed["exception"]["values"][0]["value"] == (
+        "SMTPRecipientsRefused, 550 5.1.1 (addresses hidden)"
+    )
+
+
+def test_scrub_leaves_smtp_errors_without_a_reply_alone() -> None:
+    # a refused connection names the mail server, never a person
+    error = SMTPConnectError(
+        "Error connecting to smtp.example.test on port 587"
+    )
+    event: Event = {
+        "exception": {
+            "values": [{"type": "SMTPConnectError", "value": str(error)}]
+        }
+    }
+
+    scrubbed = observability._scrub_mail_errors(
+        event, {"exc_info": (type(error), error, None)}
+    )
+
+    assert scrubbed["exception"]["values"][0]["value"] == str(error)
+
+
+async def test_error_events_carry_no_refused_address(
+    sentry_transport: _RecordingTransport,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # generated, since events carry each frame's source lines and a literal
+    # here could land in them
+    email = f"{uuid.uuid4().hex}@example.com"
+    token = f"token-{uuid.uuid4().hex}"
+    monkeypatch.setattr(settings, "mailer_transport", "smtp")
+
+    async def refuse(message: EmailMessage, **_: object) -> None:
+        raise _refused(str(message["To"]))
+
+    monkeypatch.setattr(aiosmtplib, "send", refuse)
+
+    test_app = FastAPI()
+
+    @test_app.post("/reset")
+    async def _reset(background_tasks: BackgroundTasks) -> None:
+        # as the auth routes do, the email goes out after the response
+        background_tasks.add_task(
+            mailer.send_password_reset_email, email, token
+        )
+
+    async with AsyncClient(
+        transport=ASGITransport(app=test_app, raise_app_exceptions=False),
+        base_url="http://test",
+    ) as client:
+        await client.post("/reset")
+
+    events = [
+        event
+        for envelope in sentry_transport.envelopes
+        if (event := envelope.get_event()) is not None
+    ]
+    # the failed delivery is reported, so the check below has something to
+    # search, and still says what failed
+    assert [
+        entry["value"]
+        for event in events
+        for entry in event["exception"]["values"]
+    ] == ["SMTPRecipientsRefused, 550 5.1.1 (addresses hidden)"]
+    sent = b"".join(
+        envelope.serialize() for envelope in sentry_transport.envelopes
+    )
+    for value in (email, token):
         assert value.encode() not in sent
 
 

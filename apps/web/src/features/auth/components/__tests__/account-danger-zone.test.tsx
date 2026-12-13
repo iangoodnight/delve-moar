@@ -115,6 +115,18 @@ describe('AccountDangerZone', () => {
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 
+  it('says that deleting the account deletes the campaigns it runs', async () => {
+    const user = userEvent.setup();
+    renderDangerZone();
+
+    await openDeleteDialog(user);
+
+    // the description is what screen readers announce with the dialog
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog).toHaveAccessibleDescription(/the campaigns you run/);
+    expect(dialog).toHaveAccessibleDescription(/campaigns you play in/);
+  });
+
   it('has no accessibility violations with the dialog open', async () => {
     const user = userEvent.setup();
     const { baseElement } = renderDangerZone();
