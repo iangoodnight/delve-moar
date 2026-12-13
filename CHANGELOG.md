@@ -80,6 +80,13 @@ For the per-PR convention and the manual release ritual, see the
   you out of the campaigns you play in. It used to mention only your books.
   (#605)
 
+- Web: on a campaign's page, the message under the invite field that a player
+  already has an invite waiting, or already plays in the campaign, now clears
+  once the DM revokes that invite or removes that player. It used to stay,
+  contradicting the lists below it, until the DM edited the field. If the invite
+  or player behind the message was missing from the page, the lists now show it.
+  (#610)
+
 - Web: on an iPhone, tapping into a text field, such as a page's search box, no
   longer zooms the page in and leaves it zoomed until you pinch out. On touch
   screens, text in fields is slightly larger (16px), the size below which Safari
