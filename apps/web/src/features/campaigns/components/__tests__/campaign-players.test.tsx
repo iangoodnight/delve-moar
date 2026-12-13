@@ -12,13 +12,38 @@ import {
   CAMPAIGN_INVITES,
   errorBody,
   MEMBERS,
+  QUILL_INVITE,
 } from '../../__tests__/campaign-fixtures';
+import type { CampaignInvite } from '../../api/get-campaign-invites';
 import { CampaignPlayers } from '../campaign-players';
 
 const MEMBERS_URL = `/v1/campaigns/${CAMPAIGN_ID}/members`;
 const INVITES_URL = `/v1/campaigns/${CAMPAIGN_ID}/invites`;
+const FIELD = 'Invite a player by username';
+const HELP_TEXT = 'Ask your player for the username they sign in with.';
 
 const mock = new MockAdapter(apiClient);
+
+// the campaign's invites as the server holds them: revoking one takes it out.
+// each response is a copy, as over the wire, and can take `delay` ms to land
+function serveInvites(invites: CampaignInvite[], delay = 0): CampaignInvite[] {
+  mock.onGet(INVITES_URL).reply(
+    () =>
+      new Promise((resolve) => {
+        setTimeout(() => {
+          resolve([200, [...invites]]);
+        }, delay);
+      }),
+  );
+  mock.onDelete(/\/v1\/campaign-invites\/.+/).reply(({ url }) => {
+    const index = invites.findIndex(({ id }) => url?.endsWith(id) === true);
+    if (index !== -1) {
+      invites.splice(index, 1);
+    }
+    return [204];
+  });
+  return invites;
+}
 
 function renderPlayers({ canManage = false } = {}) {
   return renderRouted(
@@ -111,6 +136,192 @@ describe('CampaignPlayers', () => {
     await waitFor(() => {
       expect(within(section).getAllByRole('listitem')).toHaveLength(1);
     });
+  });
+
+  it("clears the invite field's refusal once that invite is revoked", async () => {
+    const user = userEvent.setup();
+    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    serveInvites([...CAMPAIGN_INVITES]);
+    mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_INVITED'));
+    renderPlayers({ canManage: true });
+
+    await user.type(await screen.findByLabelText(FIELD), 'quill');
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
+    expect(
+      await screen.findByText('quill already has an invite waiting.'),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: "Revoke quill's invite" }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Revoke invite' }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.queryByText('quill already has an invite waiting.'),
+      ).not.toBeInTheDocument();
+    });
+    expect(screen.getByText(HELP_TEXT)).toBeInTheDocument();
+    expect(screen.getByLabelText(FIELD)).toHaveValue('quill');
+  });
+
+  it("clears the invite field's refusal once that player is removed", async () => {
+    const user = userEvent.setup();
+    let members = [...MEMBERS];
+    mock.onGet(MEMBERS_URL).reply(() => [200, [...members]]);
+    mock.onDelete(`${MEMBERS_URL}/sable`).reply(() => {
+      members = members.filter(
+        ({ user: { username } }) => username !== 'sable',
+      );
+      return [204];
+    });
+    mock.onGet(INVITES_URL).reply(200, []);
+    mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_MEMBER'));
+    renderPlayers({ canManage: true });
+
+    await user.type(await screen.findByLabelText(FIELD), 'sable');
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
+    expect(
+      await screen.findByText('sable is already a player in this campaign.'),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Remove sable' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Remove player' }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.queryByText('sable is already a player in this campaign.'),
+      ).not.toBeInTheDocument();
+    });
+    expect(screen.getByText(HELP_TEXT)).toBeInTheDocument();
+  });
+
+  it('keeps a refusal that the lists have no bearing on', async () => {
+    const user = userEvent.setup();
+    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    serveInvites([...CAMPAIGN_INVITES]);
+    mock.onPost(INVITES_URL).reply(404, errorBody(404, 'RESOURCE_NOT_FOUND'));
+    renderPlayers({ canManage: true });
+
+    await user.type(await screen.findByLabelText(FIELD), 'nobody');
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
+    expect(
+      await screen.findByText('No one has the username nobody.'),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: "Revoke quill's invite" }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Revoke invite' }),
+    );
+
+    expect(
+      await screen.findByText('Invite for quill revoked.'),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: "Revoke quill's invite" }),
+      ).not.toBeInTheDocument();
+    });
+    expect(
+      screen.getByText('No one has the username nobody.'),
+    ).toBeInTheDocument();
+  });
+
+  it('brings the invites up to date when a refusal names one not shown yet', async () => {
+    const user = userEvent.setup();
+    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    const invites = serveInvites([]);
+    mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_INVITED'));
+    const { queryClient } = renderPlayers({ canManage: true });
+    const field = await screen.findByLabelText(FIELD);
+    // as in the app, the lists stay fresh for minutes, so nothing but the
+    // refusal refetches them
+    queryClient.setDefaultOptions({
+      queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
+    });
+    // another tab invites quill after this page loaded its invites
+    invites.push(QUILL_INVITE);
+
+    await user.type(field, 'quill');
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
+
+    expect(
+      await screen.findByRole('button', { name: "Revoke quill's invite" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('quill already has an invite waiting.'),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps a newer refusal for someone the page does not show yet', async () => {
+    const user = userEvent.setup();
+    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    // a refetch slower than a render, as over a network
+    const invites = serveInvites([...CAMPAIGN_INVITES], 50);
+    mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_INVITED'));
+    const { queryClient } = renderPlayers({ canManage: true });
+    const field = await screen.findByLabelText(FIELD);
+    queryClient.setDefaultOptions({
+      queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
+    });
+
+    await user.type(field, 'quill');
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
+    await screen.findByText('quill already has an invite waiting.');
+    await waitFor(() => {
+      expect(queryClient.isFetching()).toBe(0);
+    });
+    // another tab invites zed while this page still lists quill and wren
+    invites.push({
+      ...QUILL_INVITE,
+      id: '55555555-5555-5555-5555-555555555555',
+      invitee: { username: 'zed' },
+    });
+    await user.clear(field);
+    await user.type(field, 'zed');
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
+
+    expect(
+      await screen.findByRole('button', { name: "Revoke zed's invite" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('zed already has an invite waiting.'),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps an error the DM made on the field since the refusal', async () => {
+    const user = userEvent.setup();
+    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    serveInvites([...CAMPAIGN_INVITES]);
+    mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_INVITED'));
+    renderPlayers({ canManage: true });
+    const invalid =
+      'Use lowercase letters, numbers, hyphen, and underscore only.';
+
+    await user.type(await screen.findByLabelText(FIELD), 'quill');
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
+    await screen.findByText('quill already has an invite waiting.');
+    await user.type(screen.getByLabelText(FIELD), '!');
+    expect(await screen.findByText(invalid)).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: "Revoke quill's invite" }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Revoke invite' }),
+    );
+
+    expect(
+      await screen.findByText('Invite for quill revoked.'),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: "Revoke quill's invite" }),
+      ).not.toBeInTheDocument();
+    });
+    expect(screen.getByText(invalid)).toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {
