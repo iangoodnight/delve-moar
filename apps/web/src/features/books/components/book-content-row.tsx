@@ -1,5 +1,5 @@
 import { XIcon } from '@phosphor-icons/react';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, Ref } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { IconButton } from '@/components/ui/button';
@@ -26,6 +26,7 @@ export interface BookContentRowData {
 
 type BookContentRowProps = Omit<BookContentRowData, 'key' | 'id'> & {
   readonly onRemove?: () => void;
+  readonly removeRef?: Ref<HTMLButtonElement>;
 };
 
 export function BookContentRow({
@@ -33,6 +34,7 @@ export function BookContentRow({
   href,
   badges,
   onRemove,
+  removeRef,
 }: Readonly<BookContentRowProps>) {
   return (
     <Card>
@@ -58,6 +60,7 @@ export function BookContentRow({
               color="red"
               onClick={onRemove}
               radius="large"
+              ref={removeRef}
               variant="ghost"
             >
               <XIcon aria-hidden="true" />

@@ -1,8 +1,10 @@
+import { useRemovalFocus } from '@goodnight-dev/react-hooks';
 import {
   SortAscendingIcon,
   SortDescendingIcon,
   XIcon,
 } from '@phosphor-icons/react';
+import type { RefObject } from 'react';
 import { useState } from 'react';
 
 import { IconButton } from '@/components/ui/button';
@@ -56,6 +58,8 @@ interface BookContentSectionProps {
   readonly list: ListState;
   // left out for a book the viewer can only read, so rows offer no remove
   readonly onRemoveRow?: (id: string) => void;
+  // takes focus once the last row is removed
+  readonly fallbackRef: RefObject<HTMLElement | null>;
 }
 
 export function BookContentSection({
@@ -65,8 +69,10 @@ export function BookContentSection({
   sort,
   list,
   onRemoveRow,
+  fallbackRef,
 }: Readonly<BookContentSectionProps>) {
   const [pendingRemoval, setPendingRemoval] = useState<{
+    key: string;
     id: string;
     name: string;
   } | null>(null);
@@ -79,6 +85,10 @@ export function BookContentSection({
     isFetchingNextPage,
     onLoadMore,
   } = list;
+  const focus = useRemovalFocus(
+    rows.map(({ key }) => key),
+    fallbackRef,
+  );
   const lowerTitle = title.toLowerCase();
   const isAscending = sort.direction === 'asc';
 
@@ -171,8 +181,13 @@ export function BookContentSection({
                 name={row.name}
                 {...(onRemoveRow !== undefined && {
                   onRemove: () => {
-                    setPendingRemoval({ id: row.id, name: row.name });
+                    setPendingRemoval({
+                      key: row.key,
+                      id: row.id,
+                      name: row.name,
+                    });
                   },
+                  removeRef: focus.target(row.key),
                 })}
               />
             ))}
@@ -208,6 +223,7 @@ export function BookContentSection({
           maxWidth="28rem"
           onConfirm={() => {
             if (pendingRemoval) {
+              focus.removing(pendingRemoval.key);
               onRemoveRow(pendingRemoval.id);
             }
             setPendingRemoval(null);

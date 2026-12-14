@@ -1,4 +1,5 @@
 import { XCircleIcon } from '@phosphor-icons/react';
+import type { Ref } from 'react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -12,11 +13,16 @@ import type { CampaignInvite } from '../api/get-campaign-invites';
 interface RevokeInviteDialogProps {
   readonly campaignId: string;
   readonly invite: CampaignInvite;
+  // let the list move focus on once this invite's row is gone
+  readonly onConfirm?: () => void;
+  readonly triggerRef?: Ref<HTMLButtonElement>;
 }
 
 export function RevokeInviteDialog({
   campaignId,
   invite,
+  onConfirm,
+  triggerRef,
 }: Readonly<RevokeInviteDialogProps>) {
   const [open, setOpen] = useState(false);
   const revokeInvite = useRevokeInvite();
@@ -37,6 +43,7 @@ export function RevokeInviteDialog({
         </>
       }
       onConfirm={() => {
+        onConfirm?.();
         // the row goes once the list refetches, so act on the promise rather
         // than on callbacks that die with it
         void revokeInvite.mutateAsync({ campaignId, inviteId: invite.id }).then(
@@ -54,6 +61,7 @@ export function RevokeInviteDialog({
         <Button
           aria-label={`Revoke ${handle}'s invite`}
           color="red"
+          ref={triggerRef}
           size="1"
           variant="soft"
         >

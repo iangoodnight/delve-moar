@@ -109,6 +109,13 @@ For the per-PR convention and the manual release ritual, see the
   tables, render as headings screen readers can navigate by, instead of bare
   text. (#529)
 
+- Web: after you confirm removing a player or an entry from a book, revoking or
+  declining an invite, or deleting a book, keyboard focus now moves to the same
+  button on the next row, or the row before it if the removed row was last. Once
+  the list is empty, focus moves to the heading or tab above it. Focus used to
+  drop to the page itself, so keyboard and screen reader users had to find their
+  place again. (#611)
+
 - Web: after signing out, signing in as someone else in the same tab no longer
   shows the previous account's books for up to five minutes. Signing in, signing
   up, signing out, resetting a password, and deleting an account now clear

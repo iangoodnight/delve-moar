@@ -15,6 +15,7 @@ import {
   QUILL_INVITE,
 } from '../../__tests__/campaign-fixtures';
 import type { CampaignInvite } from '../../api/get-campaign-invites';
+import type { CampaignMember } from '../../api/get-campaign-members';
 import { CampaignPlayers } from '../campaign-players';
 
 const MEMBERS_URL = `/v1/campaigns/${CAMPAIGN_ID}/members`;
@@ -43,6 +44,21 @@ function serveInvites(invites: CampaignInvite[], delay = 0): CampaignInvite[] {
     return [204];
   });
   return invites;
+}
+
+// the campaign's players as the server holds them: removing one takes them
+// out. each response is a copy, as over the wire
+function serveMembers(members: CampaignMember[]) {
+  mock.onGet(MEMBERS_URL).reply(() => [200, [...members]]);
+  mock.onDelete(new RegExp(`${MEMBERS_URL}/.+`)).reply(({ url }) => {
+    const index = members.findIndex(
+      ({ user }) => url?.endsWith(`/${user.username}`) === true,
+    );
+    if (index !== -1) {
+      members.splice(index, 1);
+    }
+    return [204];
+  });
 }
 
 function renderPlayers({ canManage = false } = {}) {
@@ -168,14 +184,7 @@ describe('CampaignPlayers', () => {
 
   it("clears the invite field's refusal once that player is removed", async () => {
     const user = userEvent.setup();
-    let members = [...MEMBERS];
-    mock.onGet(MEMBERS_URL).reply(() => [200, [...members]]);
-    mock.onDelete(`${MEMBERS_URL}/sable`).reply(() => {
-      members = members.filter(
-        ({ user: { username } }) => username !== 'sable',
-      );
-      return [204];
-    });
+    serveMembers([...MEMBERS]);
     mock.onGet(INVITES_URL).reply(200, []);
     mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_MEMBER'));
     renderPlayers({ canManage: true });
@@ -322,6 +331,84 @@ describe('CampaignPlayers', () => {
       ).not.toBeInTheDocument();
     });
     expect(screen.getByText(invalid)).toBeInTheDocument();
+  });
+
+  it("moves focus to the next player's Remove button once one is removed", async () => {
+    const user = userEvent.setup();
+    serveMembers([...MEMBERS]);
+    mock.onGet(INVITES_URL).reply(200, []);
+    renderPlayers({ canManage: true });
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Remove sable' }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Remove player' }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Remove theo' })).toHaveFocus();
+    });
+  });
+
+  it('moves focus to the Players heading once the last player is removed', async () => {
+    const user = userEvent.setup();
+    serveMembers(MEMBERS.slice(0, 1));
+    mock.onGet(INVITES_URL).reply(200, []);
+    renderPlayers({ canManage: true });
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Remove sable' }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Remove player' }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Players' })).toHaveFocus();
+    });
+    expect(screen.getByText('No players have joined yet.')).toBeInTheDocument();
+  });
+
+  it("moves focus to the next invite's Revoke button once one is revoked", async () => {
+    const user = userEvent.setup();
+    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    serveInvites([...CAMPAIGN_INVITES]);
+    renderPlayers({ canManage: true });
+
+    await user.click(
+      await screen.findByRole('button', { name: "Revoke quill's invite" }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Revoke invite' }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: "Revoke wren's invite" }),
+      ).toHaveFocus();
+    });
+  });
+
+  it('moves focus to the Players heading once the last invite is revoked', async () => {
+    const user = userEvent.setup();
+    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    serveInvites([QUILL_INVITE]);
+    renderPlayers({ canManage: true });
+
+    await user.click(
+      await screen.findByRole('button', { name: "Revoke quill's invite" }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Revoke invite' }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Players' })).toHaveFocus();
+    });
+    expect(
+      screen.queryByRole('list', { name: 'Invited' }),
+    ).not.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {

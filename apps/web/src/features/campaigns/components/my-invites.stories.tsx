@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { createRef } from 'react';
 
 import { getMyInvitesQueryOptions } from '../api';
 
@@ -8,6 +9,7 @@ import { MyInvites } from './my-invites';
 const MY_INVITES_KEY = getMyInvitesQueryOptions().queryKey;
 
 const meta = {
+  args: { fallbackRef: createRef() },
   component: MyInvites,
   decorators: [
     (Story) => (

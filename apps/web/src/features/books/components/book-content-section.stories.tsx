@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { createRef } from 'react';
 
 import { Box } from '@/components/ui/layout';
 
@@ -60,6 +61,7 @@ const baseArgs = {
     isFetchingNextPage: false,
     onLoadMore: noop,
   },
+  fallbackRef: createRef<HTMLElement>(),
 };
 
 const meta: Meta<typeof BookContentSection> = {
@@ -95,9 +97,10 @@ export const Default: Story = {};
 
 // a book shared with you: the same list, without the remove buttons
 export const ReadOnly: Story = {
-  render: ({ emptyLabel, list, search, sort, title }) => (
+  render: ({ emptyLabel, fallbackRef, list, search, sort, title }) => (
     <BookContentSection
       emptyLabel={emptyLabel}
+      fallbackRef={fallbackRef}
       list={list}
       search={search}
       sort={sort}

@@ -1,4 +1,6 @@
+import { useRemovalFocus } from '@goodnight-dev/react-hooks';
 import { CheckIcon } from '@phosphor-icons/react';
+import type { RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
@@ -50,10 +52,19 @@ function AcceptInviteButton({ invite }: Readonly<AcceptInviteButtonProps>) {
   );
 }
 
+interface MyInvitesProps {
+  // takes focus once the last invite is declined, since the list goes with it
+  readonly fallbackRef: RefObject<HTMLElement | null>;
+}
+
 // invites waiting on the reader, above their campaigns; quiet when none are
-export function MyInvites() {
+export function MyInvites({ fallbackRef }: Readonly<MyInvitesProps>) {
   const { data, error, isError } = useMyInvites();
   const invites = data ?? [];
+  const focus = useRemovalFocus(
+    invites.map(({ id }) => id),
+    fallbackRef,
+  );
 
   if (isError) {
     return (
@@ -84,7 +95,13 @@ export function MyInvites() {
                 </Column>
                 <Row gap="2">
                   <AcceptInviteButton invite={invite} />
-                  <DeclineInviteDialog invite={invite} />
+                  <DeclineInviteDialog
+                    invite={invite}
+                    onConfirm={() => {
+                      focus.removing(invite.id);
+                    }}
+                    triggerRef={focus.target(invite.id)}
+                  />
                 </Row>
               </Row>
             </li>

@@ -1,5 +1,6 @@
 import { PlusIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
+import { useRef } from 'react';
 
 import { AddCard } from '@/components/ui/add-card';
 import { Button } from '@/components/ui/button';
@@ -23,11 +24,14 @@ export function MyCampaigns() {
     getCampaignsQueryOptions(),
   );
   const campaigns = data?.data ?? [];
+  const heading = useRef<HTMLHeadingElement>(null);
 
   return (
     <Column gap="4">
       <Row align="center" gap="3" justify="between" wrap="wrap">
-        <H1>Campaigns</H1>
+        <H1 ref={heading} tabIndex={-1}>
+          Campaigns
+        </H1>
         <CampaignFormDialog>
           <Button size="3">
             <PlusIcon aria-hidden="true" weight="bold" />
@@ -40,7 +44,7 @@ export function MyCampaigns() {
         them with its players.
       </Text>
 
-      <MyInvites />
+      <MyInvites fallbackRef={heading} />
 
       {isLoading && (
         <Grid aria-busy="true" columns={GRID_COLUMNS} gap="4">

@@ -2,6 +2,7 @@ import { Theme } from '@radix-ui/themes';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
+import { createRef } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -53,6 +54,7 @@ function makeProps({ canRemove = true }: { canRemove?: boolean } = {}) {
       isFetchingNextPage: false,
       onLoadMore,
     },
+    fallbackRef: createRef(),
   };
   return {
     props,

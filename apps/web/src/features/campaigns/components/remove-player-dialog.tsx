@@ -1,4 +1,5 @@
 import { UserMinusIcon } from '@phosphor-icons/react';
+import type { Ref } from 'react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -11,11 +12,16 @@ import { useRemovePlayer } from '../api/campaign-members';
 interface RemovePlayerDialogProps {
   readonly campaignId: string;
   readonly handle: string;
+  // let the roster move focus on once this player's row is gone
+  readonly onConfirm?: () => void;
+  readonly triggerRef?: Ref<HTMLButtonElement>;
 }
 
 export function RemovePlayerDialog({
   campaignId,
   handle,
+  onConfirm,
+  triggerRef,
 }: Readonly<RemovePlayerDialogProps>) {
   const [open, setOpen] = useState(false);
   const removePlayer = useRemovePlayer();
@@ -35,6 +41,7 @@ export function RemovePlayerDialog({
         </>
       }
       onConfirm={() => {
+        onConfirm?.();
         // the row goes once the roster refetches, so act on the promise
         void removePlayer.mutateAsync({ campaignId, handle }).then(
           () => {
@@ -51,6 +58,7 @@ export function RemovePlayerDialog({
         <Button
           aria-label={`Remove ${handle}`}
           color="red"
+          ref={triggerRef}
           size="1"
           variant="soft"
         >
