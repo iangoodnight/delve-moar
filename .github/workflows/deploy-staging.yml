@@ -11,6 +11,9 @@ name: Deploy (staging)
 on:
   workflow_dispatch:
 
+# No token permissions by default; the job asks for what it uses.
+permissions: {}
+
 # One staging deploy at a time; a newer run cancels an in-progress one.
 concurrency:
   group: deploy-staging
@@ -21,6 +24,11 @@ jobs:
   deploy-api:
     name: Deploy API to Fly.io (staging)
     runs-on: ubuntu-latest
+    # several times the longest deploy so far (about 2 minutes), with room
+    # for flyctl's own waits on the release command and the machine
+    timeout-minutes: 30
+    permissions:
+      contents: read # to check out the repository
     environment: staging
 
     env:
@@ -28,6 +36,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # `$/` would load the action at this workflow's own commit, but
       # actionlint 1.7.12 rejects it; switch once actionlint accepts it
@@ -46,8 +56,10 @@ jobs:
         run: |
           docker build \
             --build-arg VERSION="$(cat ../../VERSION)" \
-            --build-arg GIT_SHA="${{ github.sha }}" \
+            --build-arg GIT_SHA="$GIT_SHA" \
             --tag "$IMAGE" .
+        env:
+          GIT_SHA: ${{ github.sha }}
 
       - name: Push image to Fly registry
         run: docker push "$IMAGE"
