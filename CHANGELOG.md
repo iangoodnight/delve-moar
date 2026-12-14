@@ -15,6 +15,20 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [0.1.6] - 2026-12-14
+
+### Added
+
 - API: a response to a request that uses a deprecated behavior now says so in
   its headers: `Deprecation` with the date the deprecation took effect, `Sunset`
   with the earliest date the behavior may stop, and a `Link` to the changelog

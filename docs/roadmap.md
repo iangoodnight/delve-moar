@@ -80,21 +80,21 @@ The architecture is settled in three ADRs: authentication
 Milestone:
 [Phase 1b - Homebrew and Accounts](https://github.com/iangoodnight/delve-moar/milestone/4).
 
-Shipped to production so far (through v0.1.5): user accounts and sessions, email
+Shipped to production so far (through v0.1.6): user accounts and sessions, email
 verification and password reset, account settings (password and email changes),
 IP-keyed rate limiting on the auth endpoints, books (owned content collections
 layered over the SRD), the 2024 SRD alongside 2014 with a per-account edition
-preference, the campaign API (membership, invites, and enabled books), a
-read-only MCP server, privacy-friendly analytics, and a staging environment.
-Still ahead in this phase, in the order we expect to ship it:
+preference, the campaign API (membership, invites, and enabled books), campaigns
+in the web app (create and manage campaigns, enable books on them, invite
+players by handle, and accept or decline an invite), campaign-shared books in My
+Books, a read-only MCP server, privacy-friendly analytics, a staging
+environment, and deploys that stop if a database migration fails. Still ahead in
+this phase, in the order we expect to ship it:
 
-1. **Campaigns in the web app.** Create and manage campaigns, enable books on
-   them, invite players by handle, and accept or decline an invite. Deploys also
-   stop if a database migration fails.
-2. **Homebrew monsters**, end to end, and automated release cuts.
-3. **Homebrew spells and items**, built on the monster groundwork.
-4. **Sharing and access:** campaign-shared books in My Books, browsing all
-   books, read-only CLI access, and rate limits on the public read API.
+1. **Homebrew monsters**, end to end, and automated release cuts.
+2. **Homebrew spells and items**, built on the monster groundwork.
+3. **Sharing and access:** browsing all books, read-only CLI access, and rate
+   limits on the public read API.
 
 We are aiming for 0.2.0, the end of Phase 1b, in Q2 2027. Search indexing (the
 site is `noindex` during the soft launch) turns on with it.
