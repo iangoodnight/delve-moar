@@ -1,5 +1,7 @@
+import { useRemovalFocus } from '@goodnight-dev/react-hooks';
 import { PlusIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
+import { useRef } from 'react';
 
 import { AddCard } from '@/components/ui/add-card';
 import { Button } from '@/components/ui/button';
@@ -23,11 +25,19 @@ export function MyBooks() {
     getOwnedBooksQueryOptions(),
   );
   const books = data?.data ?? [];
+  // takes focus once the last book is deleted
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focus = useRemovalFocus(
+    books.map(({ id }) => id),
+    heading,
+  );
 
   return (
     <Column gap="4">
       <Row align="center" gap="3" justify="between" wrap="wrap">
-        <H1>My books</H1>
+        <H1 ref={heading} tabIndex={-1}>
+          My books
+        </H1>
         <BookFormDialog>
           <Button size="3">
             <PlusIcon aria-hidden="true" weight="bold" />
@@ -61,7 +71,14 @@ export function MyBooks() {
       {books.length > 0 && (
         <Grid columns={BOOK_GRID_COLUMNS} gap="4">
           {books.map((book) => (
-            <BookCard key={book.id} book={book} />
+            <BookCard
+              key={book.id}
+              book={book}
+              deleteRef={focus.target(book.id)}
+              onDeleteConfirm={() => {
+                focus.removing(book.id);
+              }}
+            />
           ))}
           <BookFormDialog>
             <AddCard label="New book" />

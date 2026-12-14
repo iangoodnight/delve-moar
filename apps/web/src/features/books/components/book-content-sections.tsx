@@ -1,5 +1,6 @@
 import { capitalize } from '@goodnight-dev/string';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import type { RefObject } from 'react';
 
 import { paths } from '@/config/paths';
 import {
@@ -52,6 +53,8 @@ interface SectionProps {
   readonly onSearchChange: (value: string) => void;
   readonly onSortColumnChange: (value: string) => void;
   readonly onDirectionToggle: () => void;
+  // the section's tab, which takes focus once its last entry is removed
+  readonly tabRef: RefObject<HTMLButtonElement | null>;
 }
 
 export function BookMonstersSection({
@@ -63,6 +66,7 @@ export function BookMonstersSection({
   onSearchChange,
   onSortColumnChange,
   onDirectionToggle,
+  tabRef,
 }: Readonly<SectionProps>) {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const removeMutation = useRemoveContentFromBook();
@@ -92,6 +96,7 @@ export function BookMonstersSection({
   return (
     <BookContentSection
       emptyLabel="No monsters in this book yet."
+      fallbackRef={tabRef}
       list={{
         rows,
         isLoading: query.isLoading,
@@ -140,6 +145,7 @@ export function BookSpellsSection({
   onSearchChange,
   onSortColumnChange,
   onDirectionToggle,
+  tabRef,
 }: Readonly<SectionProps>) {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const removeMutation = useRemoveContentFromBook();
@@ -169,6 +175,7 @@ export function BookSpellsSection({
   return (
     <BookContentSection
       emptyLabel="No spells in this book yet."
+      fallbackRef={tabRef}
       list={{
         rows,
         isLoading: query.isLoading,
@@ -217,6 +224,7 @@ export function BookItemsSection({
   onSearchChange,
   onSortColumnChange,
   onDirectionToggle,
+  tabRef,
 }: Readonly<SectionProps>) {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const removeMutation = useRemoveContentFromBook();
@@ -249,6 +257,7 @@ export function BookItemsSection({
   return (
     <BookContentSection
       emptyLabel="No items in this book yet."
+      fallbackRef={tabRef}
       list={{
         rows,
         isLoading: query.isLoading,

@@ -1,5 +1,6 @@
 import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
+import type { Ref } from 'react';
 
 import { IconButton } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -23,9 +24,16 @@ const UPDATED_FORMAT = new Intl.DateTimeFormat(undefined, {
 
 interface BookCardProps {
   readonly book: BookSummary;
+  // let My books move focus on once this card is deleted
+  readonly deleteRef?: Ref<HTMLButtonElement>;
+  readonly onDeleteConfirm?: () => void;
 }
 
-export function BookCard({ book }: Readonly<BookCardProps>) {
+export function BookCard({
+  book,
+  deleteRef,
+  onDeleteConfirm,
+}: Readonly<BookCardProps>) {
   const deleteLabel = `Delete ${book.name}`;
   const editLabel = `Edit ${book.name}`;
   const queryClient = useQueryClient();
@@ -61,11 +69,15 @@ export function BookCard({ book }: Readonly<BookCardProps>) {
                 bookId={book.id}
                 bookName={book.name}
                 tooltip={deleteLabel}
+                {...(onDeleteConfirm !== undefined && {
+                  onConfirm: onDeleteConfirm,
+                })}
               >
                 <IconButton
                   aria-label={deleteLabel}
                   color="red"
                   radius="large"
+                  ref={deleteRef}
                   variant="ghost"
                 >
                   <TrashIcon aria-hidden="true" />

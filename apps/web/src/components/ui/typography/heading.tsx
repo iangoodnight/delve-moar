@@ -1,17 +1,23 @@
 import type { HeadingProps } from '@radix-ui/themes';
 import { Heading } from '@radix-ui/themes';
+import type { Ref } from 'react';
 
 import { classNames } from '@/utils/style/class-names';
 
-export function H1({ className, ...rest }: Readonly<HeadingProps>) {
+interface HeadingLevelProps extends HeadingProps {
+  // e.g. a list hands focus to its heading once its last row is removed
+  readonly ref?: Ref<HTMLHeadingElement>;
+}
+
+export function H1({ className, ...rest }: Readonly<HeadingLevelProps>) {
   return <Heading as="h1" className={classNames('h1', className)} {...rest} />;
 }
 
-export function H2({ className, ...rest }: Readonly<HeadingProps>) {
+export function H2({ className, ...rest }: Readonly<HeadingLevelProps>) {
   return <Heading as="h2" className={classNames('h2', className)} {...rest} />;
 }
 
-export function H3({ className, ...rest }: Readonly<HeadingProps>) {
+export function H3({ className, ...rest }: Readonly<HeadingLevelProps>) {
   return (
     <Heading
       as="h3"
@@ -22,7 +28,7 @@ export function H3({ className, ...rest }: Readonly<HeadingProps>) {
   );
 }
 
-export function H4({ className, ...rest }: Readonly<HeadingProps>) {
+export function H4({ className, ...rest }: Readonly<HeadingLevelProps>) {
   return (
     <Heading
       as="h4"

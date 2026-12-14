@@ -1,4 +1,6 @@
+import { useRemovalFocus } from '@goodnight-dev/react-hooks';
 import { useQuery } from '@tanstack/react-query';
+import type { RefObject } from 'react';
 
 import { Callout } from '@/components/ui/callout';
 import { Column, Row } from '@/components/ui/layout';
@@ -16,14 +18,23 @@ const EXPIRES_FORMAT = new Intl.DateTimeFormat(undefined, {
 
 interface PendingInvitesProps {
   readonly campaignId: string;
+  // takes focus once the last invite is revoked, since the list goes with it
+  readonly fallbackRef: RefObject<HTMLElement | null>;
 }
 
 // the DM's view of who has an invite waiting; quiet until someone does
-export function PendingInvites({ campaignId }: Readonly<PendingInvitesProps>) {
+export function PendingInvites({
+  campaignId,
+  fallbackRef,
+}: Readonly<PendingInvitesProps>) {
   const { data, error, isError } = useQuery(
     getCampaignInvitesQueryOptions(campaignId),
   );
   const invites = data ?? [];
+  const focus = useRemovalFocus(
+    invites.map(({ id }) => id),
+    fallbackRef,
+  );
 
   if (isError) {
     return (
@@ -50,7 +61,14 @@ export function PendingInvites({ campaignId }: Readonly<PendingInvitesProps>) {
                   Expires {EXPIRES_FORMAT.format(new Date(invite.expiresAt))}
                 </Text>
               </Column>
-              <RevokeInviteDialog campaignId={campaignId} invite={invite} />
+              <RevokeInviteDialog
+                campaignId={campaignId}
+                invite={invite}
+                onConfirm={() => {
+                  focus.removing(invite.id);
+                }}
+                triggerRef={focus.target(invite.id)}
+              />
             </Row>
           </li>
         ))}

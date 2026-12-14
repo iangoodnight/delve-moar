@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
+import { createRef } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
@@ -20,7 +21,9 @@ const INVITES_URL = `/v1/campaigns/${CAMPAIGN_ID}/invites`;
 const mock = new MockAdapter(apiClient);
 
 function renderPending() {
-  return renderRouted(<PendingInvites campaignId={CAMPAIGN_ID} />);
+  return renderRouted(
+    <PendingInvites campaignId={CAMPAIGN_ID} fallbackRef={createRef()} />,
+  );
 }
 
 afterEach(() => {

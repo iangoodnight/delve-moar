@@ -1,4 +1,5 @@
 import { XIcon } from '@phosphor-icons/react';
+import type { Ref } from 'react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -11,10 +12,15 @@ import { useDeclineInvite } from '../api/my-invites';
 
 interface DeclineInviteDialogProps {
   readonly invite: MyCampaignInvite;
+  // let the list move focus on once this invite's row is gone
+  readonly onConfirm?: () => void;
+  readonly triggerRef?: Ref<HTMLButtonElement>;
 }
 
 export function DeclineInviteDialog({
   invite,
+  onConfirm,
+  triggerRef,
 }: Readonly<DeclineInviteDialogProps>) {
   const [open, setOpen] = useState(false);
   const declineInvite = useDeclineInvite();
@@ -34,6 +40,7 @@ export function DeclineInviteDialog({
         </>
       }
       onConfirm={() => {
+        onConfirm?.();
         // the row goes once the invites refetch, so act on the promise
         void declineInvite.mutateAsync(invite).then(
           () => {
@@ -50,6 +57,7 @@ export function DeclineInviteDialog({
         <Button
           aria-label={`Decline the invite to ${invite.campaignName}`}
           color="gray"
+          ref={triggerRef}
           variant="soft"
         >
           Decline

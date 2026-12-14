@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
 import { afterEach, assert, beforeEach, describe, expect, it } from 'vitest';
@@ -10,16 +10,32 @@ import { renderRouted } from '@/testing/render-routed';
 import {
   errorBody,
   MEMBER_CAMPAIGN,
+  MY_INVITES,
   OWNED_CAMPAIGN,
   page,
   TOMB_INVITE,
   toSummary,
 } from '../../__tests__/campaign-fixtures';
+import type { MyCampaignInvite } from '../../api/get-my-invites';
 import { MyCampaigns } from '../my-campaigns';
 
 const mock = new MockAdapter(apiClient);
 const CAMPAIGNS = [toSummary(OWNED_CAMPAIGN), toSummary(MEMBER_CAMPAIGN)];
 const MY_INVITES_URL = '/v1/campaign-invites';
+const DECLINE_TOMB = 'Decline the invite to Tomb of Annihilation';
+
+// the reader's invites as the server holds them: declining one takes it out.
+// each response is a copy, as over the wire
+function serveMyInvites(invites: MyCampaignInvite[]) {
+  mock.onGet(MY_INVITES_URL).reply(() => [200, [...invites]]);
+  mock.onDelete(/\/v1\/campaign-invites\/.+/).reply(({ url }) => {
+    const index = invites.findIndex(({ id }) => url?.endsWith(id) === true);
+    if (index !== -1) {
+      invites.splice(index, 1);
+    }
+    return [204];
+  });
+}
 
 beforeEach(() => {
   // most readers have no invites waiting; tests that need some override this
@@ -92,6 +108,45 @@ describe('MyCampaigns', () => {
     expect(
       await screen.findByText(/could not load your campaigns/i),
     ).toBeInTheDocument();
+  });
+
+  it("moves focus to the next invite's Decline button once one is declined", async () => {
+    const user = userEvent.setup();
+    serveMyInvites([...MY_INVITES]);
+    mock.onGet('/v1/campaigns').reply(200, page(CAMPAIGNS));
+    renderRouted(<MyCampaigns />);
+
+    await user.click(await screen.findByRole('button', { name: DECLINE_TOMB }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Decline invite' }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', {
+          name: 'Decline the invite to Heroes of the Sunken Road',
+        }),
+      ).toHaveFocus();
+    });
+  });
+
+  it('moves focus to the Campaigns heading once the last invite is declined', async () => {
+    const user = userEvent.setup();
+    serveMyInvites([TOMB_INVITE]);
+    mock.onGet('/v1/campaigns').reply(200, page(CAMPAIGNS));
+    renderRouted(<MyCampaigns />);
+
+    await user.click(await screen.findByRole('button', { name: DECLINE_TOMB }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Decline invite' }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Campaigns' })).toHaveFocus();
+    });
+    expect(
+      screen.queryByRole('region', { name: 'Invites' }),
+    ).not.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {

@@ -1,4 +1,6 @@
+import { useRemovalFocus } from '@goodnight-dev/react-hooks';
 import { useQuery } from '@tanstack/react-query';
+import { useRef } from 'react';
 
 import { Callout } from '@/components/ui/callout';
 import { Column, Row } from '@/components/ui/layout';
@@ -33,11 +35,19 @@ export function CampaignPlayers({
   );
   const members = data ?? [];
   const isReady = !isLoading && !isError;
+  // takes focus when a removal leaves no row in either list to move to
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focus = useRemovalFocus(
+    members.map(({ user }) => user.username),
+    heading,
+  );
 
   return (
     <Column aria-labelledby={HEADING_ID} asChild gap="3">
       <section>
-        <H2 id={HEADING_ID}>Players</H2>
+        <H2 id={HEADING_ID} ref={heading} tabIndex={-1}>
+          Players
+        </H2>
 
         {canManage && <InvitePlayerForm campaignId={campaignId} />}
 
@@ -75,6 +85,10 @@ export function CampaignPlayers({
                     <RemovePlayerDialog
                       campaignId={campaignId}
                       handle={user.username}
+                      onConfirm={() => {
+                        focus.removing(user.username);
+                      }}
+                      triggerRef={focus.target(user.username)}
                     />
                   )}
                 </Row>
@@ -83,7 +97,9 @@ export function CampaignPlayers({
           </ul>
         )}
 
-        {canManage && <PendingInvites campaignId={campaignId} />}
+        {canManage && (
+          <PendingInvites campaignId={campaignId} fallbackRef={heading} />
+        )}
       </section>
     </Column>
   );

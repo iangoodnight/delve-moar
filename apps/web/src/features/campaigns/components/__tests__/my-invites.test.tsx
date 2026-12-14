@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
+import { createRef } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
@@ -21,7 +22,7 @@ const DECLINE_TOMB = 'Decline the invite to Tomb of Annihilation';
 const mock = new MockAdapter(apiClient);
 
 function renderMyInvites() {
-  return renderRouted(<MyInvites />, {
+  return renderRouted(<MyInvites fallbackRef={createRef()} />, {
     destinations: { '/account/campaigns/:campaignId': <p>Campaign page</p> },
   });
 }

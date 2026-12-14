@@ -1,6 +1,7 @@
 import { Theme } from '@radix-ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
@@ -34,6 +35,13 @@ const SHARED_BOOK: BookSummary = {
   description: 'Jungle hazards.',
   owner: { username: 'theo' },
   role: 'reader',
+};
+
+const SECOND_BOOK: BookSummary = {
+  ...BOOK,
+  id: '33333333-3333-3333-3333-333333333333',
+  name: 'Tomb of Annihilation prep',
+  description: 'Chult.',
 };
 
 const SERVER_ERROR = {
@@ -70,6 +78,24 @@ function mockBooks({ owned = [], shared = [] }: BookLists) {
   mock.onGet('/v1/books').reply((config) => {
     const reply = scopeOf(config.params) === 'shared' ? shared : owned;
     return reply === 'error' ? [500, SERVER_ERROR] : [200, listResponse(reply)];
+  });
+}
+
+// your own books as the server holds them: deleting one takes it out. each
+// response is a copy, as over the wire
+function serveOwnedBooks(books: BookSummary[]) {
+  mock
+    .onGet('/v1/books')
+    .reply((config) => [
+      200,
+      listResponse(scopeOf(config.params) === 'shared' ? [] : [...books]),
+    ]);
+  mock.onDelete(/\/v1\/books\/.+/).reply(({ url }) => {
+    const index = books.findIndex(({ id }) => url?.endsWith(id) === true);
+    if (index !== -1) {
+      books.splice(index, 1);
+    }
+    return [204];
   });
 }
 
@@ -185,6 +211,51 @@ describe('MyBooks', () => {
     expect(within(section).getByRole('alert')).toHaveTextContent(
       /could not load the books shared with you/i,
     );
+  });
+
+  it("moves focus to the next book's Delete button once one is deleted", async () => {
+    const user = userEvent.setup();
+    serveOwnedBooks([BOOK, SECOND_BOOK]);
+    renderMyBooks();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Delete Curse of Strahd prep',
+      }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Delete book' }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', {
+          name: 'Delete Tomb of Annihilation prep',
+        }),
+      ).toHaveFocus();
+    });
+  });
+
+  it('moves focus to the My books heading once the last book is deleted', async () => {
+    const user = userEvent.setup();
+    serveOwnedBooks([BOOK]);
+    renderMyBooks();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Delete Curse of Strahd prep',
+      }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Delete book' }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'My books' })).toHaveFocus();
+    });
+    expect(
+      screen.queryByRole('link', { name: 'Curse of Strahd prep' }),
+    ).not.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {
