@@ -33,8 +33,8 @@ def _downgrade_nullable(obj: Any) -> Any:
 
         anyOf: [{...T schema...}, {type: "null"}]
 
-    OpenAPI 3.0 clients (including oapi-codegen) expect ``nullable: true``
-    rather than a null entry inside ``anyOf``.
+    OpenAPI 3.0 clients expect ``nullable: true`` rather than a null entry
+    inside ``anyOf``.
 
     Two cases are handled:
 
@@ -80,10 +80,9 @@ def _downgrade_nullable(obj: Any) -> Any:
 def downgrade_to_openapi_30(schema: dict[str, Any]) -> dict[str, Any]:
     """Convert a FastAPI-generated OpenAPI 3.1 schema to 3.0.3.
 
-    FastAPI + Pydantic v2 emit OpenAPI 3.1 by default.  oapi-codegen does not
-    yet support 3.1 (see https://github.com/oapi-codegen/oapi-codegen/issues/373).
-    This function rewrites the schema so that the ``/openapi.json`` endpoint
-    returns a spec that both oapi-codegen and openapi-typescript can consume.
+    FastAPI + Pydantic v2 emit OpenAPI 3.1 by default.  This function rewrites
+    the schema so that the ``/openapi.json`` endpoint returns a 3.0.3 spec
+    (ADR 0005).
 
     Args:
         schema: The raw OpenAPI schema dict produced by FastAPI's

@@ -1,7 +1,7 @@
 import type { components } from '@delve-moar/api-types';
 
 // Response shapes come straight from the generated OpenAPI types, so the client
-// never drifts from the contract the web app and CLI consume.
+// never drifts from the contract the web app consumes.
 type MonsterList = components['schemas']['PaginatedResultset_MonsterSummary_'];
 type SpellList = components['schemas']['PaginatedResultset_SpellSummary_'];
 type ItemList = components['schemas']['PaginatedResultset_ItemSummary_'];

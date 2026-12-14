@@ -140,10 +140,10 @@ app.include_router(monsters.router, prefix=V1_PREFIX)
 app.include_router(spells.router, prefix=V1_PREFIX)
 
 
-# FastAPI + Pydantic v2 emit OpenAPI 3.1 by default, but oapi-codegen does
-# not yet support 3.1.  Override app.openapi() to downgrade the schema to
-# 3.0.3 at serve time so both the Go and TypeScript generators stay happy.
-# Remove once https://github.com/oapi-codegen/oapi-codegen/issues/373 lands.
+# FastAPI + Pydantic v2 emit OpenAPI 3.1 by default. Override app.openapi()
+# to downgrade the schema to 3.0.3 at serve time (ADR 0005), a workaround for
+# the Go CLI's generator. The CLI is gone (#621); remove this override when
+# the API serves 3.1 natively (#585).
 _base_openapi = app.openapi
 
 
