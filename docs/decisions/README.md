@@ -87,7 +87,7 @@ updates as part of the lifecycle above).
 | [0004](0004-versioning-model.md)              | Versioning: per-app semver plus monorepo `0.x.y` at phase milestones                          | accepted           |
 | [0005](0005-openapi-30-downgrade.md)          | Serve OpenAPI 3.0.3 from a 3.1 source until oapi-codegen catches up                           | accepted           |
 | [0006](0006-changelog-convention.md)          | Changelog convention: Keep a Changelog, inline edits, manual release cuts                     | accepted           |
-| [0007](0007-web-typography-system.md)         | Web typography system: token layering, scoped Radix overrides, design-system contract         | proposed           |
+| [0007](0007-web-typography-system.md)         | Web typography system: token layering, scoped Radix overrides, design-system contract         | accepted           |
 | [0008](0008-frontend-coverage-policy.md)      | Front-end coverage policy under React Compiler                                                | proposed           |
 | [0009](0009-branch-model.md)                  | Branch model: `dev` for integration, `main` for tagged releases                               | superseded by 0018 |
 | [0010](0010-authentication.md)                | Authentication: roll our own with argon2id and server-side sessions                           | accepted           |
@@ -99,4 +99,4 @@ updates as part of the lifecycle above).
 | [0016](0016-srd-editions.md)                  | SRD editions: `edition` is the public axis, namespaces stay internal                          | accepted           |
 | [0017](0017-http-semantics.md)                | HTTP semantics: RFC 9110 as written, White House standards where it is silent                 | accepted           |
 | [0018](0018-merge-commits-and-rulesets.md)    | Branch model: merge commits for every pull request, and a ruleset on each branch              | accepted           |
-| [0019](0019-homebrew-content-model.md)        | Homebrew content: owned catalog rows, private until shared through books                      | proposed           |
+| [0019](0019-homebrew-content-model.md)        | Homebrew content: owned catalog rows, private until shared through books                      | accepted           |

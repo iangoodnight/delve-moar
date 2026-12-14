@@ -91,8 +91,9 @@ Books, a read-only MCP server, privacy-friendly analytics, a staging
 environment, and deploys that stop if a database migration fails. Still ahead in
 this phase, in the order we expect to ship it:
 
-1. **Homebrew monsters**, end to end, and automated release cuts.
-2. **Homebrew spells and items**, built on the monster groundwork.
+1. **Homebrew spells**, end to end, with a spellbook each player keeps of SRD
+   spells and the ones their DM shares.
+2. **Homebrew monsters and items**, built on the spell groundwork.
 3. **Sharing and access:** browsing all books, read-only CLI access, and rate
    limits on the public read API.
 
