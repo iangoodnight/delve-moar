@@ -295,7 +295,10 @@ export const Showcase: Story = {
         <Code>&lt;Link&gt;</Code> with <Code>asChild</Code>.
       </Paragraph>
       <Paragraph>
-        Read the full bestiary entry for <Link href="#">the Tarrasque</Link>{' '}
+        Read the full bestiary entry for{' '}
+        <Link href="#" underline="always">
+          the Tarrasque
+        </Link>{' '}
         before running this encounter.
       </Paragraph>
 

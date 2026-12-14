@@ -62,7 +62,9 @@ export function LoginForm() {
         </RouterLink>
         <Text size="2">
           Need an account?{' '}
-          <RouterLink to={paths.signup.getHref()}>Sign up</RouterLink>
+          <RouterLink to={paths.signup.getHref()} underline="always">
+            Sign up
+          </RouterLink>
         </Text>
       </Row>
     </Column>
