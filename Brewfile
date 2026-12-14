@@ -16,7 +16,6 @@
 brew "go-task"
 
 # ── Languages + package managers ─────────────────────────────────────────────
-brew "go"
 brew "uv"     # Python package manager (replaces pip/venv/pyenv for this project)
 brew "pnpm"
 
@@ -24,9 +23,6 @@ brew "pnpm"
 brew "shfmt"       # shell formatter (pre-commit + CI)
 brew "shellcheck"  # shell linter (pre-commit + CI)
 brew "bats-core"   # shell unit-test runner (task test:shell + CI)
-
-# ── Go tooling ────────────────────────────────────────────────────────────────
-brew "golangci-lint"  # Go linter (pre-commit + CI)
 
 # ── Git + GitHub ──────────────────────────────────────────────────────────────
 brew "gh"          # GitHub CLI (PR and release workflows)

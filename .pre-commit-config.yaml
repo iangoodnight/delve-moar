@@ -71,17 +71,6 @@ repos:
         require_serial: true
         stages: [pre-commit]
 
-  # ── Go — lint (requires golangci-lint in PATH) ────────────────────────────
-  - repo: local
-    hooks:
-      - id: golangci-lint
-        name: golangci-lint (cli)
-        language: system
-        entry: bash -c 'cd apps/cli && golangci-lint run ./...'
-        files: ^apps/cli/.*\.go$
-        pass_filenames: false
-        stages: [pre-commit]
-
   # ── TypeScript (web + mcp) ────────────────────────────────────────────────
   - repo: local
     hooks:
@@ -154,12 +143,5 @@ repos:
         name: vitest (mcp)
         language: system
         entry: pnpm --filter @delve-moar/mcp test
-        pass_filenames: false
-        stages: [pre-push]
-
-      - id: test-cli
-        name: go test (cli)
-        language: system
-        entry: bash -c 'cd apps/cli && go test -race ./...'
         pass_filenames: false
         stages: [pre-push]

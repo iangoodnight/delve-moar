@@ -2,7 +2,6 @@ version: "3"
 
 vars:
   API_DIR: apps/api
-  CLI_DIR: apps/cli
   MCP_DIR: apps/mcp
   WEB_DIR: apps/web
   COMPOSE: docker compose -f infra/docker-compose.yml --env-file .env
@@ -68,11 +67,6 @@ tasks:
     dir: "{{.MCP_DIR}}"
     cmd: pnpm lint
 
-  lint:cli:
-    desc: Lint the Go CLI
-    dir: "{{.CLI_DIR}}"
-    cmd: golangci-lint run ./...
-
   lint:shell:
     desc: Lint shell scripts (shellcheck + shfmt check)
     cmds:
@@ -85,7 +79,7 @@ tasks:
 
   lint:
     desc: Lint all services in parallel
-    deps: [lint:api, lint:web, lint:mcp, lint:cli, lint:shell, lint:docs]
+    deps: [lint:api, lint:web, lint:mcp, lint:shell, lint:docs]
 
   # ── Formatting ─────────────────────────────────────────────────────────────
 
@@ -104,11 +98,6 @@ tasks:
     dir: "{{.MCP_DIR}}"
     cmd: pnpm format
 
-  format:cli:
-    desc: Format the Go CLI (gofmt + goimports)
-    dir: "{{.CLI_DIR}}"
-    cmd: golangci-lint fmt ./...
-
   format:shell:
     desc: Format shell scripts (shfmt)
     cmd: shfmt --indent 2 --case-indent --binary-next-line --write scripts/*.sh
@@ -119,7 +108,7 @@ tasks:
 
   format:
     desc: Format all services in parallel
-    deps: [format:api, format:web, format:mcp, format:cli, format:shell, format:docs]
+    deps: [format:api, format:web, format:mcp, format:shell, format:docs]
 
   # ── Testing ────────────────────────────────────────────────────────────────
 
@@ -138,18 +127,13 @@ tasks:
     dir: "{{.MCP_DIR}}"
     cmd: pnpm test
 
-  test:cli:
-    desc: Run Go CLI tests (with race detector)
-    dir: "{{.CLI_DIR}}"
-    cmd: go test -race ./...
-
   test:shell:
     desc: Run shell-script unit tests (bats)
     cmd: bats test/
 
   test:
     desc: Run all tests in parallel
-    deps: [test:api, test:web, test:mcp, test:cli, test:shell]
+    deps: [test:api, test:web, test:mcp, test:shell]
 
   # ── Building ───────────────────────────────────────────────────────────────
 
@@ -167,19 +151,14 @@ tasks:
     dir: "{{.MCP_DIR}}"
     cmd: pnpm build
 
-  build:cli:
-    desc: Build the CLI binary
-    dir: "{{.CLI_DIR}}"
-    cmd: go build -o bin/dm .
-
   build:
     desc: Build all services in parallel
-    deps: [build:api, build:web, build:mcp, build:cli]
+    deps: [build:api, build:web, build:mcp]
 
   # ── Code generation ────────────────────────────────────────────────────────
 
   gen:types:
-    desc: Regenerate API types for web and CLI from the live OpenAPI schema
+    desc: Regenerate the API's TypeScript types and Zod schemas from the live OpenAPI schema
     cmd: bash scripts/gen_types.sh
 
   # ── Database ───────────────────────────────────────────────────────────────
@@ -250,12 +229,10 @@ tasks:
     cmd: brew bundle
 
   setup:dev:
-    desc: "Set up a contributor environment: git hooks, codegen tools, and all app deps"
+    desc: "Set up a contributor environment: git hooks and all app deps"
     preconditions:
       - sh: command -v pre-commit
         msg: "pre-commit not found. Run 'task setup:brew' or install manually."
-      - sh: command -v go
-        msg: "go not found. Run 'task setup:brew' or install manually."
       - sh: command -v uv
         msg: "uv not found. Run 'task setup:brew' or install manually."
       - sh: command -v pnpm
@@ -265,10 +242,8 @@ tasks:
       - pre-commit install --hook-type pre-push
       - pre-commit install --hook-type commit-msg
       - git config commit.template .gitmessage
-      - go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.6.0
       - pnpm install
       - cd {{.API_DIR}} && uv sync --group dev
-      - cd {{.CLI_DIR}} && go mod download
 
   setup:maintainer:
     desc: Full maintainer setup — contributor tools + Fly.io and Terraform initialised

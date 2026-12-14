@@ -22,7 +22,7 @@ updates:
       day: monday
     # Wait three days before proposing a new version, matching
     # `minimumReleaseAge` in pnpm-workspace.yaml. Security updates ignore the
-    # cooldown. The uv / gomod / github-actions / docker entries get
+    # cooldown. The uv / github-actions / docker entries get
     # Dependabot's default three-day cooldown without a setting.
     cooldown:
       default-days: 3
@@ -78,22 +78,6 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
 
-  # ── Go modules (apps/cli) ──────────────────────────────────────────────────
-  - package-ecosystem: gomod
-    directory: /apps/cli
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: chore
-      include: scope
-    groups:
-      gomod-minor-patch:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-
   # ── GitHub Actions workflow pins ───────────────────────────────────────────
   - package-ecosystem: github-actions
     directory: /
@@ -109,11 +93,10 @@ updates:
         applies-to: version-updates
         patterns: ["*"]
 
-  # ── Docker base images (apps/api + apps/cli + apps/web) ────────────────────
+  # ── Docker base images (apps/api + apps/web) ───────────────────────────────
   - package-ecosystem: docker
     directories:
       - /apps/api
-      - /apps/cli
       - /apps/web
     schedule:
       interval: weekly

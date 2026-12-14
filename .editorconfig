@@ -12,11 +12,6 @@ trim_trailing_whitespace = true
 [*.py]
 indent_size = 4
 
-# Go uses tabs (gofmt standard)
-[*.go]
-indent_style = tab
-indent_size = 4
-
 # Makefiles require tabs
 [Makefile]
 indent_style = tab

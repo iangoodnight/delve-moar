@@ -7,12 +7,10 @@ set -euo pipefail
 # Spins up the FastAPI dev server, fetches /openapi.json, and generates:
 #   • TypeScript types  → packages/api-types/src/index.ts    (openapi-typescript)
 #   • Zod schemas       → packages/api-types/src/zod/        (kubb)
-#   • Go HTTP client    → apps/cli/internal/apiclient/client.gen.go (oapi-codegen)
 #
 # Prerequisites:
 #   uv           python package manager  https://docs.astral.sh/uv/
 #   pnpm         node package manager    https://pnpm.io/
-#   oapi-codegen go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@latest
 #
 # Run from repo root:
 #   bash scripts/gen_types.sh
@@ -85,23 +83,7 @@ for p in pathlib.Path(sys.argv[1]).rglob("*.ts"):
 PYEOF
 echo "✓ Kubb output normalized."
 
-# ── 4. Generate Go HTTP client for apps/cli ───────────────────────────────
-echo "→ Generating Go API client → apps/cli/internal/apiclient/client.gen.go"
-(cd "${REPO_ROOT}/apps/cli" && oapi-codegen \
-  -config .oapi-codegen.yaml \
-  "${API_URL}/openapi.json")
-echo "✓ Go client generated."
-
-# ── 5. Sync Go module dependencies ────────────────────────────────────────
-# The generated client may import new oapi-codegen runtime packages.
-# go mod tidy ensures go.mod and go.sum stay consistent after each run.
-echo "→ Running go mod tidy in apps/cli..."
-(cd "${REPO_ROOT}/apps/cli" && go mod tidy)
-echo "✓ Go modules synced."
-
 echo ""
 echo "All done. Review then commit the generated files:"
 echo "  packages/api-types/src/index.ts"
-echo "  apps/cli/internal/apiclient/client.gen.go"
-echo "  apps/cli/go.mod (if dependencies changed)"
-echo "  apps/cli/go.sum (if dependencies changed)"
+echo "  packages/api-types/src/zod/"
