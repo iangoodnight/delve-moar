@@ -63,12 +63,6 @@ rendered statblock.
 
 The genre. D&D 5e is the system DelveMoar targets first.
 
-### TUI (Text User Interface)
-
-A terminal application with structured screens, as opposed to a CLI that prints
-lines. The `dm tui` subcommand uses
-[Bubble Tea](https://github.com/charmbracelet/bubbletea) to provide one.
-
 ### VTT (Virtual Tabletop)
 
 Software that simulates the physical D&D table (maps, tokens, dice). Examples:
@@ -80,8 +74,8 @@ tool that complements one.
 ### area label
 
 GitHub label that scopes an issue or PR to part of the codebase. Conventional
-values: `area:web`, `area:api`, `area:cli`, `area:data`, `area:infra`,
-`area:chore`, `area:docs`. Used for triage and CODEOWNERS context.
+values: `area:web`, `area:api`, `area:data`, `area:infra`, `area:chore`,
+`area:docs`. Used for triage and CODEOWNERS context.
 
 ### book
 
@@ -116,7 +110,7 @@ homebrew). The catalog covers monsters, spells, and items.
 ### codegen / generated client
 
 Code emitted by `scripts/gen_types.sh`: `packages/api-types/src/index.ts`
-(TypeScript) and `apps/cli/internal/apiclient/client.gen.go` (Go). Never
+(TypeScript types) and the Zod schemas in `packages/api-types/src/zod/`. Never
 hand-edited. See
 [architecture/openapi-pipeline.md](architecture/openapi-pipeline.md).
 
@@ -137,7 +131,7 @@ from sibling features. Current features include `auth`, `books`, `monsters`,
 ### gen:types
 
 The Task command (`task gen:types`) that runs `scripts/gen_types.sh`.
-Regenerates the TypeScript and Go clients from the live OpenAPI schema.
+Regenerates the TypeScript types and Zod schemas from the live OpenAPI schema.
 
 ### milestone
 

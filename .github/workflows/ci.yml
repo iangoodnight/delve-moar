@@ -162,41 +162,6 @@ jobs:
       - name: Build (tsc)
         run: pnpm build
 
-  # ── Go CLI ─────────────────────────────────────────────────────────────────
-  lint-and-test-cli:
-    name: CLI — lint + test
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read # to check out the repository
-    defaults:
-      run:
-        working-directory: apps/cli
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: apps/cli/go.mod
-          cache: true
-
-      - name: Verify modules
-        run: go mod verify
-
-      - name: golangci-lint
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
-        with:
-          # the same release the pre-commit job installs
-          version: v2.16.0
-          working-directory: apps/cli
-
-      - name: go test
-        run: go test -race ./...
-
   # ── Shell scripts ──────────────────────────────────────────────────────────
   test-shell:
     name: Shell — bats
@@ -252,17 +217,6 @@ jobs:
       - name: Install pnpm dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: apps/cli/go.mod
-          cache: true
-
-      - name: Install oapi-codegen
-        run: |
-          go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.6.0
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-
       - name: Install API dependencies
         run: uv sync
         working-directory: apps/api
@@ -275,7 +229,6 @@ jobs:
           git diff --exit-code \
             packages/api-types/src/index.ts \
             packages/api-types/src/zod \
-            apps/cli/internal/apiclient/client.gen.go \
           || {
             echo ""
             echo "Generated types are out of date."
@@ -312,13 +265,6 @@ jobs:
           go install mvdan.cc/sh/v3/cmd/shfmt@v3.15.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
-      # install.sh from v2.16.0's commit; it checks the binary against the
-      # release's checksums. Keep the version in step with the CLI job's.
-      - name: Install golangci-lint
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/4142a21e995c290ebc506d2009f7d12be660f01d/install.sh \
-            | sh -s -- -b /usr/local/bin v2.16.0
-
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Set up Node
@@ -332,8 +278,6 @@ jobs:
 
       - name: Run pre-commit
         uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
-        env:
-          GOPATH: /home/runner/go
 
   # ── Workflows ──────────────────────────────────────────────────────────────
   # actionlint and zizmor. A finding from either fails this job, and the

@@ -30,12 +30,12 @@ assignees: []
 
 <!-- Fill in whichever apply. -->
 
-- App affected: <!-- web, api, cli -->
+- App affected: <!-- web, api, mcp -->
 - Version or commit:
-  <!-- e.g. main@abc1234, or version from package.json / pyproject.toml / go.mod -->
+  <!-- e.g. main@abc1234, or version from package.json / pyproject.toml -->
 - OS: <!-- macOS 14, Ubuntu 24.04, Windows 11 -->
 - Browser (if web): <!-- e.g. Chrome 130 -->
-- Node, Python, or Go version (if relevant):
+- Node or Python version (if relevant):
 
 ## Logs and screenshots
 

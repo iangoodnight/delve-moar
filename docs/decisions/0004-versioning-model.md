@@ -98,3 +98,5 @@ at the repo root, single line, plain text. ADR
   implements this versioning model
 - [`VERSION`](../../VERSION), the top-level monorepo version file
 - [`CHANGELOG.md`](../../CHANGELOG.md), the file the per-PR convention governs
+- [#621](https://github.com/iangoodnight/delve-moar/issues/621): the CLI left
+  the repository before any `cli/vX.Y.Z` tag was cut

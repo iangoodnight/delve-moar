@@ -34,7 +34,7 @@ Closes #
 - [ ] `task lint` passes locally
 - [ ] `task test` passes locally
 - [ ] New behavior is covered by new or updated tests
-- [ ] Manually verified in the browser / Swagger UI / CLI (describe below)
+- [ ] Manually verified in the browser / Swagger UI (describe below)
 
 <!-- What did you manually test? What edge cases did you try? -->
 

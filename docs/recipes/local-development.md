@@ -9,13 +9,13 @@ After cloning, in order:
 
 ```sh
 cp .env.example .env       # defaults work for local Docker dev
-task setup                 # git hooks, codegen tools, and all app deps
+task setup                 # git hooks and all app deps
 ```
 
 `task setup` installs the pre-commit hooks at three stages (`pre-commit`,
-`commit-msg`, and `pre-push`), the oapi-codegen tool, and the JavaScript, Python
-(uv), and Go dependencies. The hooks run automatically on the corresponding git
-operations; see [hooks](#hooks) below.
+`commit-msg`, and `pre-push`) and the JavaScript and Python (uv) dependencies.
+The hooks run automatically on the corresponding git operations; see
+[hooks](#hooks) below.
 
 Then bring the stack up and load the database once:
 
@@ -42,27 +42,27 @@ task bootstrap
 
 ## Day to day
 
-| To...                                      | Run                                                                                             |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Start everything (postgres, api, web, mcp) | `task dev` (foreground) or `task up` (background)                                               |
-| Stop everything (keeps the database)       | `task down`                                                                                     |
-| Follow logs                                | `task logs`, or `task logs -- api mcp` for some services                                        |
-| Migrate and load the SRD in Docker         | `task bootstrap`                                                                                |
-| Start only postgres + api                  | `task dev:api`                                                                                  |
-| Run the MCP server on the host             | `task dev:mcp` (against a running `task dev:api`)                                               |
-| Start only postgres                        | `task db:up`                                                                                    |
-| Stop only postgres                         | `task db:down`                                                                                  |
-| Lint everything                            | `task lint`                                                                                     |
-| Lint one app                               | `task lint:api`, `task lint:web`, `task lint:mcp`, `task lint:cli`, `task lint:shell`           |
-| Format everything                          | `task format`                                                                                   |
-| Format one app                             | `task format:api`, `task format:web`, `task format:mcp`, `task format:cli`, `task format:shell` |
-| Test everything                            | `task test`                                                                                     |
-| Test one suite                             | `task test:api`, `task test:web`, `task test:mcp`, `task test:cli`, `task test:shell`           |
-| Build everything                           | `task build`                                                                                    |
-| Regenerate OpenAPI types                   | `task gen:types`                                                                                |
-| Apply pending DB migrations                | `task db:migrate` (host, uv) or `task bootstrap` (Docker)                                       |
-| Roll back the last migration               | `task db:rollback`                                                                              |
-| Create a new DB migration                  | `task db:revision -- "..."`                                                                     |
+| To...                                      | Run                                                                          |
+| ------------------------------------------ | ---------------------------------------------------------------------------- |
+| Start everything (postgres, api, web, mcp) | `task dev` (foreground) or `task up` (background)                            |
+| Stop everything (keeps the database)       | `task down`                                                                  |
+| Follow logs                                | `task logs`, or `task logs -- api mcp` for some services                     |
+| Migrate and load the SRD in Docker         | `task bootstrap`                                                             |
+| Start only postgres + api                  | `task dev:api`                                                               |
+| Run the MCP server on the host             | `task dev:mcp` (against a running `task dev:api`)                            |
+| Start only postgres                        | `task db:up`                                                                 |
+| Stop only postgres                         | `task db:down`                                                               |
+| Lint everything                            | `task lint`                                                                  |
+| Lint one app                               | `task lint:api`, `task lint:web`, `task lint:mcp`, `task lint:shell`         |
+| Format everything                          | `task format`                                                                |
+| Format one app                             | `task format:api`, `task format:web`, `task format:mcp`, `task format:shell` |
+| Test everything                            | `task test`                                                                  |
+| Test one suite                             | `task test:api`, `task test:web`, `task test:mcp`, `task test:shell`         |
+| Build everything                           | `task build`                                                                 |
+| Regenerate OpenAPI types                   | `task gen:types`                                                             |
+| Apply pending DB migrations                | `task db:migrate` (host, uv) or `task bootstrap` (Docker)                    |
+| Roll back the last migration               | `task db:rollback`                                                           |
+| Create a new DB migration                  | `task db:revision -- "..."`                                                  |
 
 Full list: `task --list`.
 
@@ -87,12 +87,12 @@ The ports come from `API_PORT`, `WEB_PORT`, `MCP_PORT`, and `POSTGRES_PORT` in
 `task setup` installs three hook stages via
 [pre-commit](https://pre-commit.com/):
 
-| Stage        | What runs                                                                                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pre-commit` | trailing whitespace, end-of-file fixer, check yaml/json/toml, no large files, shellcheck, shfmt, ruff (check + format), golangci-lint (cli), eslint (web), prettier (web) |
-| `commit-msg` | commitlint (Conventional Commits)                                                                                                                                         |
-| `pre-push`   | pytest (api), vitest (web), go test (cli)                                                                                                                                 |
-| skip a hook  | `git commit --no-verify` for `pre-commit`/`commit-msg` (please don't); for `pre-push`, `git push --no-verify`                                                             |
+| Stage        | What runs                                                                                                                                            |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pre-commit` | trailing whitespace, end-of-file fixer, check yaml/json/toml, no large files, shellcheck, shfmt, ruff (check + format), eslint (web), prettier (web) |
+| `commit-msg` | commitlint (Conventional Commits)                                                                                                                    |
+| `pre-push`   | pytest (api), vitest (web), vitest (mcp)                                                                                                             |
+| skip a hook  | `git commit --no-verify` for `pre-commit`/`commit-msg` (please don't); for `pre-push`, `git push --no-verify`                                        |
 
 Skipping hooks is a code smell. The hooks exist because CI runs the same checks;
 skipping locally just delays the failure.
@@ -175,9 +175,8 @@ task gen:types
 
 Commit any diff in:
 
-- `packages/api-types/src/index.ts` (TypeScript)
-- `apps/cli/internal/apiclient/client.gen.go` (Go)
-- `apps/cli/go.mod`, `apps/cli/go.sum` (only if Go deps changed)
+- `packages/api-types/src/index.ts` (TypeScript types)
+- `packages/api-types/src/zod/` (Zod schemas)
 
 CI will fail your PR if the generated files drift. See
 [architecture/openapi-pipeline.md](../architecture/openapi-pipeline.md) for the

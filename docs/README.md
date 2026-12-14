@@ -13,7 +13,8 @@ what belongs in the top-level `README.md`, see the
 
 How the system fits together. Read this before making structural changes.
 
-- [Three-app overview](architecture/README.md), how the API, web, and CLI relate
+- [Three-app overview](architecture/README.md), how the API, web app, and MCP
+  server relate
 - [OpenAPI pipeline](architecture/openapi-pipeline.md), the shared contract and
   codegen flow
 - [Web features layout](architecture/web-features-layout.md), bulletproof-react

@@ -92,3 +92,5 @@ PR.
 - CI drift check: `.github/workflows/ci.yml` (`gen-types-check` job)
 - Related: ADR [0005](0005-openapi-30-downgrade.md), the 3.1 to 3.0.3 downgrade
   workaround
+- [#621](https://github.com/iangoodnight/delve-moar/issues/621): the CLI left
+  the repository, and the generated Go client with it

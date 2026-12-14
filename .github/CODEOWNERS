@@ -13,7 +13,6 @@
 # Apps
 /apps/api/                      @iangoodnight
 /apps/web/                      @iangoodnight
-/apps/cli/                      @iangoodnight
 
 # Shared packages
 /packages/api-types/            @iangoodnight

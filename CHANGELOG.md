@@ -21,6 +21,15 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Removed
 
+- CLI: the `dm` command-line client (`apps/cli`) is no longer part of DelveMoar.
+  It never had an installable release, and the web app and the MCP server
+  already cover reading DelveMoar in a browser and from an AI assistant. A
+  command-line client may come back after `/v1` reaches 1.0, as a client of the
+  stable API. Its last version is in commit
+  [`3158e33`](https://github.com/iangoodnight/delve-moar/tree/3158e33de8a6f975c4df9fc055cd421bd9de87d3/apps/cli),
+  the same as in v0.1.6, so `git checkout 3158e33 -- apps/cli` restores it.
+  (#621)
+
 ### Fixed
 
 ### Security

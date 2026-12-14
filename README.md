@@ -15,16 +15,14 @@ builder, and character tools, all self-hosted and SRD-powered.
 
 ## What this is
 
-A monorepo with four apps that share an OpenAPI contract:
+A monorepo with three apps that share an OpenAPI contract:
 
 - a Python FastAPI backend
 - a React web app
-- a Go CLI (`dm`) with a Bubble Tea TUI
 - a read-only MCP server for AI-assistant lookups
 
 The contract is generated, not hand-written: the API's `openapi.json` produces
-both the web's TypeScript types (also used by the MCP server) and the CLI's Go
-HTTP client.
+the web's TypeScript types, which the MCP server uses too.
 
 ## Quick start
 
@@ -39,7 +37,7 @@ git clone git@github.com:iangoodnight/delve-moar.git
 cd delve-moar
 cp .env.example .env
 brew bundle         # required tools (macOS); not Docker or Node, see above
-task setup:dev      # git hooks, oapi-codegen, pnpm install
+task setup:dev      # git hooks, pnpm install, uv sync
 task up             # docker compose, detached: postgres, api, web, mcp
 task bootstrap      # first run: migrations + SRD, inside the api container
 ```
@@ -70,7 +68,7 @@ Run from the repo root via `task <name>`:
 | `task lint`       | Lint all services in parallel          |
 | `task test`       | Run all tests in parallel              |
 | `task build`      | Build all service artifacts            |
-| `task gen:types`  | Regenerate OpenAPI types for web + CLI |
+| `task gen:types`  | Regenerate OpenAPI types for web + MCP |
 | `task db:migrate` | Apply pending Alembic migrations       |
 
 A full list: `task --list`.
@@ -81,7 +79,6 @@ A full list: `task --list`.
 delve-moar/
 ├── apps/
 │   ├── api/          # FastAPI (Python, uv)
-│   ├── cli/          # dm CLI (Go, Cobra, Bubble Tea)
 │   ├── mcp/          # read-only MCP server (TypeScript)
 │   └── web/          # React SPA (TypeScript, Vite)
 ├── packages/
