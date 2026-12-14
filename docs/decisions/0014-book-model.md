@@ -157,3 +157,6 @@ containing it.
   [#178](https://github.com/iangoodnight/delve-moar/issues/178),
   [#179](https://github.com/iangoodnight/delve-moar/issues/179): homebrew CRUD
   lands content into books
+- ADR [0019](0019-homebrew-content-model.md): homebrew content. It does not
+  place new homebrew in the default book this ADR allowed for, and a book may
+  hold references to entries other users share.

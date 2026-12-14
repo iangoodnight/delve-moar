@@ -90,4 +90,7 @@ We will expose the ruleset as an **edition**: `"2014"` or `"2024"`.
 - [#354](https://github.com/iangoodnight/delve-moar/issues/354): vendor the SRD
   and load it on every deploy
 - [ADR 0014](0014-book-model.md): book model, SRD as a system book
+- [ADR 0019](0019-homebrew-content-model.md): homebrew content, with
+  `edition: null`. It deprecates the `namespace` parameter this ADR kept for
+  homebrew lookups.
 - [API stability policy](../api-stability.md)
