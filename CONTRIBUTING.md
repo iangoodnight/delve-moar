@@ -38,14 +38,14 @@ separately:
   install cannot drift from the pinned major.
 
 Or install everything manually: Node.js 26 (`.nvmrc`), pnpm 12+, Python 3.12 +
-[uv](https://docs.astral.sh/uv/), Go 1.26+, Docker + Docker Compose,
+[uv](https://docs.astral.sh/uv/), Docker + Docker Compose,
 [go-task](https://taskfile.dev), [pre-commit](https://pre-commit.com),
-`golangci-lint`, `shellcheck`, `shfmt`.
+`shellcheck`, `shfmt`.
 
 Then from the repo root:
 
 ```bash
-task setup:dev   # git hooks, oapi-codegen, pnpm install
+task setup:dev   # git hooks, pnpm install, uv sync
 cp .env.example .env
 task up          # docker compose up, detached: postgres, api, web, mcp
 task bootstrap   # first run: migrations + SRD, inside the api container
@@ -68,7 +68,7 @@ Common workflows:
 task lint        # all apps + shell scripts in parallel
 task format      # auto-format all apps + shell scripts
 task test        # all apps in parallel
-task gen:types   # regenerate api-types and Go client from the live OpenAPI spec
+task gen:types   # regenerate api-types from the live OpenAPI spec
 task db:migrate  # apply pending Alembic migrations
 ```
 
@@ -77,8 +77,7 @@ A full task list: `task --list`.
 ## Testing
 
 `task test` runs every suite in parallel: `task test:api`, `task test:web`,
-`task test:mcp`, `task test:cli`, and `task test:shell` are the individual
-tasks.
+`task test:mcp`, and `task test:shell` are the individual tasks.
 
 ### Shell scripts
 
@@ -171,7 +170,7 @@ refs: #123
 
 Common types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `build`.
 
-Common scopes: `web`, `api`, `cli`, `data`, `infra`, `repo`, `deps`.
+Common scopes: `web`, `api`, `mcp`, `data`, `infra`, `repo`, `deps`.
 
 The subject is imperative, lowercase, no trailing period. The body explains
 **why** more than what.
@@ -230,9 +229,9 @@ CI is green and the review is satisfied.
   conventional header, since it becomes the body of the merge commit. Every PR,
   a Release PR included, merges with a merge commit, so each commit on the
   branch lands as it is: fold fixups in before merging.
-- **API changes:** `task gen:types` was run and the regenerated files
-  (`packages/api-types/` and the Go client in `apps/cli/internal/apiclient/`)
-  are committed in the same PR, and the drift check passes.
+- **API changes:** `task gen:types` was run and the regenerated files in
+  `packages/api-types/` are committed in the same PR, and the drift check
+  passes.
 - **Schema changes:** an Alembic migration is included, and any backfill or
   downtime risk is called out in the PR body.
 - **Changelog:** a user-visible change has an entry under `[Unreleased]`, or the
@@ -405,17 +404,16 @@ after the release PR merges.
 Future automation of this ritual is tracked in
 [#102](https://github.com/iangoodnight/delve-moar/issues/102).
 
-Per-app versions (`apps/api/pyproject.toml`, `apps/web/package.json`, the CLI's
-git tags) are not bumped by this ritual; they move with the app's own release
-cadence. Today no app has a release cadence independent of the monorepo, so
-per-app bumps are typically deferred.
+Per-app versions (`apps/api/pyproject.toml`, `apps/web/package.json`) are not
+bumped by this ritual; they move with the app's own release cadence. Today no
+app has a release cadence independent of the monorepo, so per-app bumps are
+typically deferred.
 
 ## OpenAPI is the source of truth
 
-The web TypeScript types in `packages/api-types/` and the Go client in
-`apps/cli/internal/apiclient/` are generated from the API's `openapi.json`, not
-hand-written. If you find yourself editing those files, regenerate them with
-`task gen:types` instead.
+The TypeScript types and Zod schemas in `packages/api-types/` are generated from
+the API's `openapi.json`, not hand-written. If you find yourself editing those
+files, regenerate them with `task gen:types` instead.
 
 ### Endpoint docstrings render in Swagger
 
@@ -444,8 +442,8 @@ feature, the right move is usually to lift shared logic into `src/lib/` or
 
 - New work: open an issue using one of the templates in
   `.github/ISSUE_TEMPLATE/`.
-- Area labels: `area:web`, `area:api`, `area:cli`, `area:data`, `area:infra`,
-  `area:chore`, `area:docs`.
+- Area labels: `area:web`, `area:api`, `area:data`, `area:infra`, `area:chore`,
+  `area:docs`.
 - Phase labels: `phase:1a`, `phase:1b`, `phase:backlog`.
 
 ## Reporting security issues

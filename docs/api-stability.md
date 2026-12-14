@@ -1,7 +1,7 @@
 # API stability and deprecation policy
 
 The DelveMoar API is an OpenAPI contract, and that contract is the source of
-truth for the types the web app and the Go CLI are generated from (ADR
+truth for the generated types the web app and the MCP server use (ADR
 [0001](decisions/0001-openapi-as-source-of-truth.md)). Other integrations can be
 built against it too: a chat bot, a virtual-tabletop bridge, a personal script.
 This document states what stability those integrators can expect, how a breaking

@@ -34,7 +34,7 @@ If you cannot use PVR, email:
 
 When you report, please include:
 
-- A description of the issue and the affected component (api, web, cli, infra).
+- A description of the issue and the affected component (api, web, mcp, infra).
 - Steps to reproduce, or a proof-of-concept if you have one.
 - The impact you believe it has.
 - Any suggested mitigation or fix.

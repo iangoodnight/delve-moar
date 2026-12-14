@@ -12,6 +12,5 @@ the guide's Enforcement section maps each one to the rule that catches it.
   codes and the headers they require, PATCH, caching, and validators, each rule
   tied to its RFC section.
 
-Python (`apps/api`), Go (`apps/cli`), and shell conventions can join as siblings
-here when they are written down; for now they live in the code and in
-CONTRIBUTING.
+Python (`apps/api`) and shell conventions can join as siblings here when they
+are written down; for now they live in the code and in CONTRIBUTING.

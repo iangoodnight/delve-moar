@@ -1,9 +1,9 @@
 # OpenAPI pipeline
 
 The API's `openapi.json` is the single source of truth for the contract between
-the server and its clients. The web app's TypeScript types and the CLI's Go HTTP
-client are both generated from it. CI fails any PR that lets the generated files
-drift.
+the server and its clients. The TypeScript types and Zod schemas in
+`packages/api-types` are generated from it. CI fails any PR that lets the
+generated files drift.
 
 This document explains how the pipeline works, when to run it, and what to do
 when it breaks.
@@ -15,28 +15,26 @@ schemas. The clients then receive that shape automatically:
 
 - The web app gets compile-time type safety for every endpoint without
   hand-writing TypeScript that mirrors the Python.
-- The CLI gets a typed Go HTTP client without hand-writing structs.
 - Drift between client and server is impossible to commit, because CI re-runs
   the generator and diffs the output.
 
-The cost is that two files in the tree are generated, never hand-edited:
+The cost is that these files in the tree are generated, never hand-edited:
 
-- `packages/api-types/src/index.ts` (TypeScript)
-- `apps/cli/internal/apiclient/client.gen.go` (Go)
+- `packages/api-types/src/index.ts` (TypeScript types)
+- `packages/api-types/src/zod/` (Zod schemas)
 
 If you find yourself wanting to edit either, regenerate them instead.
 
 ## The pipeline, step by step
 
-`scripts/gen_types.sh` does five things in sequence:
+`scripts/gen_types.sh` does four things in sequence:
 
 ```mermaid
 flowchart LR
     A[Start uvicorn<br/>in apps/api] --> B[Wait for /health<br/>to respond]
     B --> C[openapi-typescript<br/>-> packages/api-types]
-    C --> D[oapi-codegen<br/>-> apps/cli/internal/apiclient]
-    D --> E[go mod tidy<br/>in apps/cli]
-    E --> F[Stop uvicorn<br/>via trap on EXIT]
+    C --> D[Kubb<br/>-> packages/api-types/src/zod]
+    D --> E[Stop uvicorn<br/>via trap on EXIT]
 ```
 
 1. **Start the API in the background.** `uv run uvicorn app.main:app` on port
@@ -48,20 +46,17 @@ flowchart LR
    `http://localhost:8000/openapi.json` and writes
    `packages/api-types/src/index.ts`. The web app imports from
    `@delve-moar/api-types`, which is a workspace package.
-4. **Generate the Go client.** `oapi-codegen -config .oapi-codegen.yaml` reads
-   the same URL and writes `apps/cli/internal/apiclient/client.gen.go`. The
-   config (in `apps/cli/.oapi-codegen.yaml`) sets `package: apiclient` and emits
-   both models and a client.
-5. **Sync Go modules.** `go mod tidy` in `apps/cli` so any new `oapi-codegen`
-   runtime imports land in `go.mod` and `go.sum`.
+4. **Generate the Zod schemas.** Kubb (configured in
+   `packages/api-types/kubb.config.ts`) reads the same URL and writes the
+   schemas under `packages/api-types/src/zod/`. The script then trims trailing
+   whitespace and adds the final newline, as the pre-commit hooks would, so the
+   CI drift check sees the same output.
 
-When you regenerate, four files may change. Commit any that diff:
+When you regenerate, commit anything that diffs in:
 
 ```
 packages/api-types/src/index.ts
-apps/cli/internal/apiclient/client.gen.go
-apps/cli/go.mod   (only if dependencies changed)
-apps/cli/go.sum   (only if dependencies changed)
+packages/api-types/src/zod/
 ```
 
 ## Running it
@@ -88,10 +83,12 @@ Forgetting is harmless locally, because CI catches it.
 
 ## The OpenAPI 3.1 to 3.0.3 downgrade
 
-FastAPI plus Pydantic v2 emits OpenAPI 3.1 by default. `oapi-codegen` does not
-yet support 3.1 (tracked in
-[oapi-codegen #373](https://github.com/oapi-codegen/oapi-codegen/issues/373)),
-so the API downgrades the schema to 3.0.3 at serve time.
+FastAPI plus Pydantic v2 emits OpenAPI 3.1 by default. The API downgrades the
+schema to 3.0.3 at serve time, as
+[ADR 0005](../decisions/0005-openapi-30-downgrade.md) decided, because the Go
+CLI's generator, `oapi-codegen`, could not read 3.1. The CLI left the repository
+in [#621](https://github.com/iangoodnight/delve-moar/issues/621), so nothing
+needs 3.0 any more.
 
 The implementation lives in `apps/api/app/openapi.py` and is wired up at the
 bottom of `apps/api/app/main.py`:
@@ -105,11 +102,12 @@ def _openapi_30() -> dict[str, Any]:
 app.openapi = _openapi_30  # type: ignore[method-assign]
 ```
 
-This is a temporary workaround. Remove the override, the helper, and this note
-once `oapi-codegen` ships 3.1 support.
+This is a temporary workaround.
+[#585](https://github.com/iangoodnight/delve-moar/issues/585) will serve 3.1
+natively and remove the override, the helper, and this note.
 
-If you see Go codegen fail with a parser error on your local machine but the
-same schema works in the browser at `/docs`, the most likely cause is that the
+If you see codegen fail with a parser error on your local machine but the same
+schema works in the browser at `/docs`, the most likely cause is that the
 downgrade helper is mishandling something new in your schema. Open an issue and
 tag it `area:api`.
 
@@ -121,7 +119,7 @@ every PR, then:
 ```sh
 git diff --exit-code \
   packages/api-types/src/index.ts \
-  apps/cli/internal/apiclient/client.gen.go
+  packages/api-types/src/zod
 ```
 
 If anything diffs, the job fails with:
@@ -162,14 +160,6 @@ pnpm dlx openapi-typescript@latest --version
 
 to force a re-resolve.
 
-### `oapi-codegen` is not installed
-
-```sh
-go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.6.0
-```
-
-Make sure `$(go env GOPATH)/bin` is in your `$PATH`.
-
 ### CI drift check passes locally but fails on CI
 
 Usually whitespace or line endings. The repo enforces LF via `.gitattributes`.
@@ -178,7 +168,7 @@ Re-run `task gen:types`, check `git status`, and confirm nothing else
 
 ### You hand-edited a generated file by accident
 
-Re-run `task gen:types` to overwrite. Both generated files have a "do not edit"
+Re-run `task gen:types` to overwrite. The generated files have a "do not edit"
 comment at the top for this reason.
 
 ## Where to look next
@@ -187,6 +177,6 @@ comment at the top for this reason.
 - [Adding a new endpoint](../recipes/adding-a-new-endpoint.md), where this
   pipeline is exercised end-to-end
 - `scripts/gen_types.sh`, the script itself
-- `apps/cli/.oapi-codegen.yaml`, the Go generator config
+- `packages/api-types/kubb.config.ts`, the Zod generator config
 - `apps/api/app/openapi.py`, the 3.1 to 3.0.3 downgrade helper
 - `.github/workflows/ci.yml`, the `gen-types-check` job

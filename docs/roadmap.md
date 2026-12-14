@@ -69,8 +69,6 @@ Scope:
 - An authorization layer, rate limiting, and the operational prep (backup and
   restore, monitoring, analytics, a staging environment) that user data
   requires.
-- Read-only CLI access: sign in, then list and view your books, campaigns, and
-  homebrew. Authoring stays in the web app for this phase.
 
 The architecture is settled in three ADRs: authentication
 ([0010](decisions/0010-authentication.md)), the campaign model
@@ -94,8 +92,8 @@ this phase, in the order we expect to ship it:
 1. **Homebrew spells**, end to end, with a spellbook each player keeps of SRD
    spells and the ones their DM shares.
 2. **Homebrew monsters and items**, built on the spell groundwork.
-3. **Sharing and access:** browsing all books, read-only CLI access, and rate
-   limits on the public read API.
+3. **Sharing and access:** browsing all books and rate limits on the public read
+   API.
 
 We are aiming for 0.2.0, the end of Phase 1b, in Q2 2027. Search indexing (the
 site is `noindex` during the soft launch) turns on with it.
@@ -112,9 +110,8 @@ speculative, higher-effort work, and could be re-prioritized once Phase 1 lands
 and we see how the product is actually used.
 
 The **encounter builder** leads Phase 2: build encounters from SRD plus
-homebrew, calculate XP budgets, and run initiative, in the web app and in the
-CLI's Bubble Tea TUI. It builds on everything Phase 1b adds: SRD and homebrew
-content, organized by campaign.
+homebrew, calculate XP budgets, and run initiative, in the web app. It builds on
+everything Phase 1b adds: SRD and homebrew content, organized by campaign.
 
 After that, in no fixed order:
 

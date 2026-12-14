@@ -260,18 +260,11 @@ task gen:types
 ```
 
 The script will start the API, fetch `/openapi.json`, regenerate
-`packages/api-types/src/index.ts` and
-`apps/cli/internal/apiclient/client.gen.go`, and stop the API again.
+`packages/api-types/src/index.ts` and the Zod schemas in
+`packages/api-types/src/zod/`, and stop the API again.
 
-Inspect `git status`. Two files should diff:
-
-```
-modified:   packages/api-types/src/index.ts
-modified:   apps/cli/internal/apiclient/client.gen.go
-```
-
-(Also possibly `apps/cli/go.mod` and `go.sum` if a new oapi-codegen runtime
-import was needed.) Commit them.
+Inspect `git status`. `packages/api-types/src/index.ts` should diff, along with
+new and changed files under `packages/api-types/src/zod/`. Commit them.
 
 For the full pipeline, see
 [architecture/openapi-pipeline.md](../architecture/openapi-pipeline.md).
@@ -432,9 +425,6 @@ address each:
   `task seed:srd`.
 - **Web tests.** A `__tests__/conditions-list-page.test.tsx` using Testing
   Library.
-- **CLI.** If conditions should be browsable from the CLI too, add a
-  `conditions` subcommand under `apps/cli/cmd/` that uses the regenerated Go
-  client.
 - **Navigation link.** Step 7 registered the route; surfacing it in the primary
   navigation shell (the header and mobile menu) is a separate edit.
 - **Hover prefetch.** Cards and nav links warm their destination on hover, so a
