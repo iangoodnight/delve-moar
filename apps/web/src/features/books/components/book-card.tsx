@@ -1,5 +1,6 @@
 import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
+import type { Ref } from 'react';
 
 import { IconButton } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -15,6 +16,7 @@ import type { BookSummary } from '../api/get-books';
 import styles from './book-card.module.css';
 import { BookFormDialog } from './book-form-dialog';
 import { DeleteBookDialog } from './delete-book-dialog';
+import { SharedBy } from './shared-by';
 
 const UPDATED_FORMAT = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
@@ -22,9 +24,16 @@ const UPDATED_FORMAT = new Intl.DateTimeFormat(undefined, {
 
 interface BookCardProps {
   readonly book: BookSummary;
+  // let My books move focus on once this card is deleted
+  readonly deleteRef?: Ref<HTMLButtonElement>;
+  readonly onDeleteConfirm?: () => void;
 }
 
-export function BookCard({ book }: Readonly<BookCardProps>) {
+export function BookCard({
+  book,
+  deleteRef,
+  onDeleteConfirm,
+}: Readonly<BookCardProps>) {
   const deleteLabel = `Delete ${book.name}`;
   const editLabel = `Edit ${book.name}`;
   const queryClient = useQueryClient();
@@ -45,28 +54,40 @@ export function BookCard({ book }: Readonly<BookCardProps>) {
           >
             {book.name}
           </RouterLink>
-          <Row flexShrink="0" gap="3">
-            <BookFormDialog book={book} tooltip={editLabel}>
-              <IconButton aria-label={editLabel} radius="large" variant="ghost">
-                <PencilSimpleIcon aria-hidden="true" />
-              </IconButton>
-            </BookFormDialog>
-            <DeleteBookDialog
-              bookId={book.id}
-              bookName={book.name}
-              tooltip={deleteLabel}
-            >
-              <IconButton
-                aria-label={deleteLabel}
-                color="red"
-                radius="large"
-                variant="ghost"
+          {book.role === 'owner' && (
+            <Row flexShrink="0" gap="3">
+              <BookFormDialog book={book} tooltip={editLabel}>
+                <IconButton
+                  aria-label={editLabel}
+                  radius="large"
+                  variant="ghost"
+                >
+                  <PencilSimpleIcon aria-hidden="true" />
+                </IconButton>
+              </BookFormDialog>
+              <DeleteBookDialog
+                bookId={book.id}
+                bookName={book.name}
+                tooltip={deleteLabel}
+                {...(onDeleteConfirm !== undefined && {
+                  onConfirm: onDeleteConfirm,
+                })}
               >
-                <TrashIcon aria-hidden="true" />
-              </IconButton>
-            </DeleteBookDialog>
-          </Row>
+                <IconButton
+                  aria-label={deleteLabel}
+                  color="red"
+                  radius="large"
+                  ref={deleteRef}
+                  variant="ghost"
+                >
+                  <TrashIcon aria-hidden="true" />
+                </IconButton>
+              </DeleteBookDialog>
+            </Row>
+          )}
         </Row>
+
+        <SharedBy book={book} />
 
         {book.description !== null && book.description !== '' && (
           <Text className={styles['description']} color="gray" size="2">

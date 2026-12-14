@@ -8,10 +8,10 @@
 A homebrew-first TTRPG utility suite for game masters: catalog, encounter
 builder, and character tools, all self-hosted and SRD-powered.
 
-> **Status**: Phase 1b (accounts and content collections) in progress, v0.1.5.
-> The SRD catalog in both the 2014 and 2024 editions, user accounts, books, the
-> campaign API, and a read-only MCP server are live; the campaign web UI and
-> homebrew authoring are next. See the [roadmap](docs/roadmap.md).
+> **Status**: Phase 1b (accounts and content collections) in progress, v0.1.6.
+> The SRD catalog in both the 2014 and 2024 editions, user accounts, books,
+> campaigns with player invites and shared books, and a read-only MCP server are
+> live; homebrew authoring is next. See the [roadmap](docs/roadmap.md).
 
 ## What this is
 

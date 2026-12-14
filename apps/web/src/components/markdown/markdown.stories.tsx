@@ -29,18 +29,54 @@ const SAMPLE = [
   '> A blockquote, for flavor text and quotations.',
 ].join('\n');
 
-const DEGRADES = [
-  'Markdown tables are outside the supported subset, so they degrade to plain',
-  'text rather than rendering as a table:',
+const TABLE = [
+  'Tables use pipe syntax. A table wider than its column scrolls sideways.',
   '',
-  '| Size | HP | AC |',
-  '| --- | --- | --- |',
-  '| Tiny | 20 | 18 |',
-  '| Small | 25 | 16 |',
+  '##### Animated Object Statistics',
+  '',
+  '| Size | HP | AC | Attack | Str | Dex |',
+  '|---|---|---|---|---|---|',
+  '| Tiny | 20 | 18 | +8 to hit, 1d4 + 4 damage | 4 | 18 |',
+  '| Small | 25 | 16 | +6 to hit, 1d8 + 2 damage | 6 | 14 |',
+  '| Medium | 40 | 13 | +5 to hit, 2d6 + 1 damage | 10 | 12 |',
+  '| Large | 50 | 10 | +6 to hit, 2d10 + 2 damage | 14 | 10 |',
+  '| Huge | 80 | 10 | +8 to hit, 2d12 + 4 damage | 18 | 6 |',
+].join('\n');
+
+const HEADINGS = [
+  'Every heading renders one level under the section heading: the shallowest',
+  'is an h3 and anything deeper an h4, whatever the source level.',
+  '',
+  '#### Avatar of Death',
+  '',
+  '*Medium Undead, Neutral evil*',
+  '',
+  '##### Traits',
+  '',
+  '**_Incorporeal Movement._** The avatar can move through other creatures.',
+  '',
+  '##### Actions',
+  '',
+  '**_Multiattack._** The avatar makes two Reaping Scythe attacks.',
+].join('\n');
+
+const DEGRADES = [
+  '~~Strikethrough~~, bare URLs like www.example.com, task lists, and',
+  'footnotes are outside the supported subset, so they render as plain text:',
+  '',
+  '- [ ] a task',
 ].join('\n');
 
 export const Overview: Story = {
   args: { children: SAMPLE },
+};
+
+export const Table: Story = {
+  args: { children: TABLE },
+};
+
+export const Headings: Story = {
+  args: { children: HEADINGS },
 };
 
 export const UnsupportedDegradesToText: Story = {

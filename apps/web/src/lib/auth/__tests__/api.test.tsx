@@ -8,6 +8,7 @@ import { apiClient } from '@/lib/api-client';
 
 import type { User } from '../api';
 import {
+  useDeleteAccount,
   useLogin,
   useLogout,
   USER_QUERY_KEY,
@@ -28,6 +29,9 @@ const USER: User = {
   preferences: { preferredEdition: null },
   createdAt: '2026-01-01T00:00:00Z',
 };
+
+// what one account cached, which no other account may see
+const ACCOUNT_DATA_KEY = ['campaigns', 'detail', 'a-campaign'] as const;
 
 function createWrapper() {
   const queryClient = new QueryClient({
@@ -143,6 +147,104 @@ describe('lib/auth api hooks', () => {
       expect(result.current.isSuccess).toBe(true);
     });
     expect(queryClient.getQueryData(USER_QUERY_KEY)).toBeNull();
+  });
+});
+
+describe('a change of account', () => {
+  afterEach(() => {
+    mock.reset();
+  });
+
+  function cachedKeys(queryClient: QueryClient) {
+    return queryClient
+      .getQueryCache()
+      .getAll()
+      .map(({ queryKey }) => queryKey);
+  }
+
+  it('signing in drops what an earlier account cached', async () => {
+    mock.onPost('/v1/auth/login').reply(200, USER);
+    const { queryClient, Wrapper } = createWrapper();
+    queryClient.setQueryData(ACCOUNT_DATA_KEY, { role: 'owner' });
+    const { result } = renderHook(() => useLogin(), { wrapper: Wrapper });
+
+    result.current.mutate({ identifier: 'mara', password: 'correct horse' });
+
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+    expect(cachedKeys(queryClient)).toEqual([USER_QUERY_KEY]);
+    expect(queryClient.getQueryData(USER_QUERY_KEY)).toEqual(USER);
+  });
+
+  it('signing up drops what an earlier account cached', async () => {
+    mock.onPost('/v1/auth/signup').reply(201, USER);
+    const { queryClient, Wrapper } = createWrapper();
+    queryClient.setQueryData(ACCOUNT_DATA_KEY, { role: 'owner' });
+    const { result } = renderHook(() => useSignup(), { wrapper: Wrapper });
+
+    result.current.mutate({
+      username: 'mara',
+      email: 'mara@example.com',
+      password: 'correct horse',
+    });
+
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+    expect(cachedKeys(queryClient)).toEqual([USER_QUERY_KEY]);
+  });
+
+  // the identity query stays, holding null: removing it would make the
+  // header refetch /me while the cookies are still being cleared
+  it('signing out drops what the account cached, keeping the identity', async () => {
+    mock.onPost('/v1/auth/logout').reply(204);
+    const { queryClient, Wrapper } = createWrapper();
+    queryClient.setQueryData(USER_QUERY_KEY, USER);
+    queryClient.setQueryData(ACCOUNT_DATA_KEY, { role: 'owner' });
+    const { result } = renderHook(() => useLogout(), { wrapper: Wrapper });
+
+    result.current.mutate();
+
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+    expect(cachedKeys(queryClient)).toEqual([USER_QUERY_KEY]);
+    expect(queryClient.getQueryData(USER_QUERY_KEY)).toBeNull();
+  });
+
+  it('a password reset drops what the account cached', async () => {
+    mock.onPost('/v1/auth/password-reset/confirm').reply(204);
+    const { queryClient, Wrapper } = createWrapper();
+    queryClient.setQueryData(USER_QUERY_KEY, USER);
+    queryClient.setQueryData(ACCOUNT_DATA_KEY, { role: 'owner' });
+    const { result } = renderHook(() => useResetPassword(), {
+      wrapper: Wrapper,
+    });
+
+    result.current.mutate({ token: 'reset-token', password: 'new password' });
+
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+    expect(cachedKeys(queryClient)).toEqual([USER_QUERY_KEY]);
+  });
+
+  it('deleting the account drops what it cached', async () => {
+    mock.onDelete('/v1/account').reply(204);
+    const { queryClient, Wrapper } = createWrapper();
+    queryClient.setQueryData(USER_QUERY_KEY, USER);
+    queryClient.setQueryData(ACCOUNT_DATA_KEY, { role: 'owner' });
+    const { result } = renderHook(() => useDeleteAccount(), {
+      wrapper: Wrapper,
+    });
+
+    result.current.mutate({ password: 'correct horse' });
+
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+    expect(cachedKeys(queryClient)).toEqual([USER_QUERY_KEY]);
   });
 });
 

@@ -1,0 +1,5 @@
+.main {
+  /* focused only by back-to-top, never tabbed to, so a ring around the whole
+     page would just be noise */
+  outline: none;
+}

@@ -10,5 +10,6 @@ import { z } from "zod/v4";
  */
 export const healthResponseSchema = z.object({
     "status": z.string(),
-"version": z.string()
+"version": z.string().describe("Release version of the running build."),
+"commit": z.nullable(z.string().describe("Full git commit SHA the running build was made from, or null when the build did not record one (local runs)."))
     }).describe("Response schema for the health check endpoint.")

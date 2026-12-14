@@ -1,6 +1,7 @@
 """Utility functions for the application."""
 
-from collections.abc import Sequence
+import uuid
+from collections.abc import Iterable, Sequence
 from typing import Any
 from urllib.parse import urlencode
 
@@ -11,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.dependencies import PaginationParams
 from app.display import cr_display
+from app.models import User
 from app.schemas.pagination import (
     Links,
     MetadataEnvelope,
@@ -150,6 +152,36 @@ async def fetch_page(
     paged = stmt.order_by(*ordering).offset(params.offset).limit(params.limit)
     rows = list((await session.execute(paged)).scalars())
     return total, rows
+
+
+async def owner_handles(
+    session: AsyncSession,
+    owner_ids: Iterable[uuid.UUID | None],
+    viewer: User,
+) -> dict[uuid.UUID, str]:
+    """Map the owners of a page of rows to their public handles.
+
+    One query for the whole page rather than one per row. ``None`` ids are
+    skipped (system rows have no owner), and the viewer's own handle is
+    already in hand, so a page holding only the viewer's rows, or a single
+    row they own, runs no query at all.
+
+    Args:
+        session: The request's database session.
+        owner_ids: The ``owner_id`` of each row on the page.
+        viewer: The user the response is for.
+
+    Returns:
+        A map from each owner's id to their username, the viewer included.
+    """
+    handles = {viewer.id: viewer.username}
+    missing = {oid for oid in owner_ids if oid is not None} - handles.keys()
+    if missing:
+        rows = await session.execute(
+            select(User.id, User.username).where(User.id.in_(missing))
+        )
+        handles.update({user_id: username for user_id, username in rows})
+    return handles
 
 
 def paginate[T](

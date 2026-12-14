@@ -2,11 +2,12 @@
 
 DelveMoar runs on two platforms:
 
-| Layer     | Platform                      | URL                         |
-| --------- | ----------------------------- | --------------------------- |
-| Web (SPA) | Vercel (Hobby)                | `https://delvemoar.com`     |
-| API       | Fly.io (`delvemoar-api`)      | `https://api.delvemoar.com` |
-| Postgres  | Fly Postgres (`delvemoar-db`) | private network only        |
+| Layer      | Platform                      | URL                             |
+| ---------- | ----------------------------- | ------------------------------- |
+| Web (SPA)  | Vercel (Hobby)                | `https://delvemoar.com`         |
+| API        | Fly.io (`delvemoar-api`)      | `https://api.delvemoar.com`     |
+| MCP server | Fly.io (`delvemoar-mcp`)      | `https://mcp.delvemoar.com/mcp` |
+| Postgres   | Fly Postgres (`delvemoar-db`) | private network only            |
 
 ## How production deploys work
 
@@ -24,10 +25,18 @@ published on `main`. Steps in order:
 1. Build the Docker image from `apps/api/Dockerfile`, tagged with the git SHA
    (`registry.fly.io/delvemoar-api:<sha>`). Never `latest`.
 2. Push the image to the Fly registry.
-3. Run `alembic upgrade head` in an ephemeral Fly machine using the new image.
-   If migrations fail the workflow exits non-zero and the deploy is aborted
-   before traffic swaps over.
-4. Deploy via `flyctl deploy --image <sha>`.
+3. Deploy via `flyctl deploy --image <sha>`. Before any machine is updated, Fly
+   runs the `release_command` from `apps/api/fly.toml` once, in a temporary
+   machine on the new image in the primary region (`iad`):
+   `apps/api/scripts/release.sh` applies `alembic upgrade head`, then loads the
+   SRD. If either fails, the deploy stops, the job fails, and the running
+   version keeps serving. On success the job log shows only that the release
+   command completed; its own output (the migrations and the per-resource SRD
+   counts, ending in `release: done`) is in `fly logs -a delvemoar-api`. On a
+   failure flyctl also prints the last lines of that output into the job log.
+
+`task fly:deploy` (a manual deploy of the current HEAD) goes through the same
+release command.
 
 The CD workflow requires one secret in the `production` GitHub environment:
 `FLY_API_TOKEN`.
@@ -43,18 +52,28 @@ public API, so it has no database and no migrations. Standing it up in
 production (creating the Fly app plus DNS and TLS for `mcp.delvemoar.com`) is
 tracked in issue #464.
 
+It keeps one machine running (`min_machines_running = 1`), so its uptime check
+never reads a cold-start wake as downtime and no caller waits for the boot. Its
+only secret is `SENTRY_DSN`, which turns on error tracking; unset, the server
+sends nothing. `SENTRY_ENVIRONMENT` is set in `apps/mcp/fly.toml`. Setting the
+secret is part of the
+[monitoring runbook's one-time setup](runbooks/monitoring.md#one-time-setup).
+
 ## Release ritual
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md#cutting-a-release-manual) for the full
 step-by-step. In brief:
 
 1. Bump `VERSION` + date the changelog on `dev` in a PR.
-2. Open a `dev` -> `main` Release PR titled `chore(release): vX.Y.Z`.
-3. Merge it as a merge commit, never a squash.
+2. Open a `dev` -> `main` Release PR titled `chore(release): vX.Y.Z`. It can
+   merge only once the previous release's back-merge (step 6) is in `dev`; never
+   use **Update branch** on it.
+3. Merge it with a merge commit, the only method the `main` ruleset allows.
 4. Tag the merge commit: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 5. Create a GitHub Release pointing at the tag. This triggers the CD workflow.
 6. Back-merge `main` into `dev` from a dedicated branch (never `main` itself as
-   the PR head), so the next release stays conflict-free.
+   the PR head), so the next release stays conflict-free and its Release PR
+   starts up to date.
 
 ## Rollback
 
@@ -72,20 +91,28 @@ vercel rollback --scope delvemoar
 ### API rollback
 
 Re-deploy a previous image SHA. The prior SHA is visible in the GitHub release
-history or the Fly deployment log.
+history, the Fly deployment log, or the `commit` field of `/health`.
+
+If the rollback crosses a migration, reverse it **first**, while the current
+image is still serving: an older image's Alembic does not know revisions added
+after it, so it cannot downgrade them. The current code then runs briefly
+against the older schema, so keep the gap to the redeploy short.
+
+```bash
+fly ssh console --app delvemoar-api \
+  -C "uv run alembic downgrade -1"
+```
+
+Then deploy the previous image, skipping the release command. An image older
+than the release command has no `scripts/release.sh`, and on any older image
+`alembic upgrade head` fails against a database that is ahead of it.
 
 ```bash
 flyctl deploy \
   --config apps/api/fly.toml \
   --image registry.fly.io/delvemoar-api:<previous-sha> \
-  --ha=false
-```
-
-If the rollback requires reversing a migration, run a down migration manually:
-
-```bash
-fly ssh console --app delvemoar-api \
-  -C "uv run alembic downgrade -1"
+  --ha=false \
+  --skip-release-command
 ```
 
 ## Backup and restore
@@ -104,10 +131,11 @@ vendored in the repo as a JSON snapshot under `apps/api/data/srd/` and loaded by
 deploy path), idempotent (rows whose content is unchanged are left alone), and
 runs in a single transaction.
 
-**Every deploy loads it.** The CD workflow runs the seed from the new image in
-an ephemeral machine right after migrations, so a release that changes the
-snapshot or the seed's content derivation applies on its own, with no manual
-reseed. A failed load rolls back and aborts the deploy, like a failed migration.
+**Every deploy loads it.** The release command (`apps/api/scripts/release.sh`)
+runs the seed from the new image right after migrations, before any machine is
+updated, so a release that changes the snapshot or the seed's content derivation
+applies on its own, with no manual reseed. A failed load rolls back and stops
+the deploy, like a failed migration.
 
 To load by hand (first-deploy seeding, disaster-recovery reseeding, or a re-run
 outside a release), run it inside the deployed container over `fly ssh`:
@@ -223,7 +251,12 @@ Quick log and health surfaces:
 - **Fly logs**: `fly logs -a delvemoar-api`
 - **Fly dashboard**: <https://fly.io/apps/delvemoar-api>
 - **Vercel logs**: Vercel dashboard > project > Deployments > Functions
-- **Health check**: `curl https://api.delvemoar.com/health`
+- **Health check**: `curl https://api.delvemoar.com/health`. It reports the
+  running release's `version` (from the repo `VERSION` file) and `commit` (the
+  full SHA, which is also the Fly image tag), so it confirms a deploy swapped.
+- **MCP server**: `fly logs -a delvemoar-mcp` (or `task fly:logs:mcp`) and
+  `curl https://mcp.delvemoar.com/health`. Its startup line ends in
+  `(error tracking on)` when `SENTRY_DSN` is set.
 
 For error tracking, uptime checks, Postgres metrics, and alerting (Sentry plus
 Fly Grafana), and the production secrets that turn them on, see the

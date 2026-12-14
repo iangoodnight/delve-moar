@@ -392,3 +392,32 @@ def test_deprecated_success_statuses_document_both() -> None:
     assert {"202", "204"} <= set(resend)
     schema = resend["202"]["content"]["application/json"]["schema"]
     assert schema["$ref"].endswith("/MessageResponse")
+
+
+def test_deprecation_headers_are_documented_where_sent() -> None:
+    """Each response that can carry the deprecation headers documents them.
+
+    The book PATCH's 200 (plain JSON, #475), the link PUTs' 204 (a create,
+    #478), and resend-verification's 204 (a queued email, #485). Framework
+    404s and 405s (#484) have no operation to document them on.
+    """
+    paths = app.openapi()["paths"]
+    patched = paths["/v1/books/{book_id}"]["patch"]["responses"]["200"]
+    documented = [
+        patched,
+        paths["/v1/auth/resend-verification"]["post"]["responses"]["204"],
+        *(
+            paths[f"/v1/books/{{book_id}}/{content}/{{{param}}}"]["put"][
+                "responses"
+            ]["204"]
+            for content, param in (
+                ("monsters", "monster_id"),
+                ("spells", "spell_id"),
+                ("items", "item_id"),
+            )
+        ),
+    ]
+    for response in documented:
+        assert {"Deprecation", "Sunset", "Link"} <= set(response["headers"])
+    # the PATCH keeps its validator headers next to them
+    assert "ETag" in patched["headers"]

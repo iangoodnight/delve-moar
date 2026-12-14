@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Health Check
-         * @description Return API status and current version.
+         * @description Return API status and the running build's release version and commit.
          */
         get: operations["health_check_health_get"];
         put?: never;
@@ -375,7 +375,7 @@ export interface paths {
         };
         /**
          * List books
-         * @description List the user's books, optionally scoped to only the ones they own.
+         * @description List readable books, or only your own, or only those shared with you.
          */
         get: operations["list_books_v1_books_get"];
         put?: never;
@@ -401,7 +401,7 @@ export interface paths {
         };
         /**
          * Get a book
-         * @description Get a readable book (owner or public) with its content counts.
+         * @description Get a book you can read (yours, public, or shared) with its counts.
          */
         get: operations["get_book_v1_books__book_id__get"];
         put?: never;
@@ -1229,6 +1229,12 @@ export interface components {
             /** @description Public author projection, or null for a system book. */
             owner: components["schemas"]["Author"];
             /**
+             * Role
+             * @description Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
+             * @enum {string}
+             */
+            role: "owner" | "reader";
+            /**
              * Createdat
              * Format: date-time
              * @description When the book was created.
@@ -1316,6 +1322,12 @@ export interface components {
             isSystem: boolean;
             /** @description Public author projection, or null for a system book. */
             owner: components["schemas"]["Author"];
+            /**
+             * Role
+             * @description Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
+             * @enum {string}
+             */
+            role: "owner" | "reader";
             /**
              * Createdat
              * Format: date-time
@@ -1685,8 +1697,16 @@ export interface components {
         HealthResponse: {
             /** Status */
             status: string;
-            /** Version */
+            /**
+             * Version
+             * @description Release version of the running build.
+             */
             version: string;
+            /**
+             * Commit
+             * @description Full git commit SHA the running build was made from, or null when the build did not record one (local runs).
+             */
+            commit: string | null;
         };
         /**
          * ItemDetail
@@ -3081,6 +3101,12 @@ export interface operations {
             /** @description Already verified, so nothing was sent. Until the deprecation window ends, a queued resend answers 204 too (deprecated). */
             204: {
                 headers: {
+                    /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the resend queued an email, which will answer 202 once the deprecation window ends. */
+                    Deprecation?: string;
+                    /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the resend queued an email, which will answer 202 once the deprecation window ends. */
+                    Sunset?: string;
+                    /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the resend queued an email, which will answer 202 once the deprecation window ends. */
+                    Link?: string;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -3201,8 +3227,8 @@ export interface operations {
     list_books_v1_books_get: {
         parameters: {
             query?: {
-                /** @description Which books to include: 'all' (your books plus public books) or 'owned' (only books you created). */
-                scope?: "all" | "owned";
+                /** @description Which books to include: 'all' (every book you can read: yours, public books, and books shared with you), 'owned' (only books you created), or 'shared' (only books shared with you through a campaign you belong to). */
+                scope?: "all" | "owned" | "shared";
                 limit?: number;
                 offset?: number;
                 /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: created_at, name, updated_at. */
@@ -3402,6 +3428,12 @@ export interface operations {
                     ETag?: string;
                     /** @description The target's own path: the body is its updated representation. */
                     "Content-Location"?: string;
+                    /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the update was sent as the deprecated `application/json`. */
+                    Deprecation?: string;
+                    /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the update was sent as the deprecated `application/json`. */
+                    Sunset?: string;
+                    /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the update was sent as the deprecated `application/json`. */
+                    Link?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3567,6 +3599,12 @@ export interface operations {
             /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
             204: {
                 headers: {
+                    /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Deprecation?: string;
+                    /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Sunset?: string;
+                    /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Link?: string;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -3758,6 +3796,12 @@ export interface operations {
             /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
             204: {
                 headers: {
+                    /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Deprecation?: string;
+                    /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Sunset?: string;
+                    /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Link?: string;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -3949,6 +3993,12 @@ export interface operations {
             /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
             204: {
                 headers: {
+                    /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Deprecation?: string;
+                    /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Sunset?: string;
+                    /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
+                    Link?: string;
                     [name: string]: unknown;
                 };
                 content?: never;

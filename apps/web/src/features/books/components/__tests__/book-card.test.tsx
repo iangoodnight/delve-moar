@@ -16,9 +16,12 @@ const BOOK: BookSummary = {
   isPublic: false,
   isSystem: false,
   owner: { username: 'mara' },
+  role: 'owner',
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-06-27T00:00:00Z',
 };
+
+const SHARED: BookSummary = { ...BOOK, role: 'reader' };
 
 function renderCard(book: BookSummary = BOOK) {
   return renderWithProvider(
@@ -64,6 +67,28 @@ describe('BookCard', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderCard();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('does not call your own book shared', () => {
+    renderCard();
+    expect(screen.queryByText(/shared by/i)).not.toBeInTheDocument();
+  });
+
+  it('names who shared a book with you and offers no edit or delete', () => {
+    renderCard(SHARED);
+
+    expect(screen.getByText('Shared by mara')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Curse of Strahd prep' }),
+    ).toHaveAttribute('href', `/account/books/${BOOK.id}`);
+    expect(
+      screen.queryByRole('button', { name: /^(edit|delete) /i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('has no accessibility violations when shared', async () => {
+    const { container } = renderCard(SHARED);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

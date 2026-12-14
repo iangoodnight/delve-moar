@@ -8,15 +8,20 @@ primary_region = 'iad'
   PORT = '8080'
   DELVE_MOAR_API_URL = 'https://api.delvemoar.com'
   ALLOWED_HOSTS = 'mcp.delvemoar.com'
+  # Error tracking turns on with the SENTRY_DSN secret (see
+  # docs/runbooks/monitoring.md).
+  SENTRY_ENVIRONMENT = 'production'
 
 [http_service]
   internal_port = 8080
   force_https = true
   auto_stop_machines = true
   auto_start_machines = true
-  # A low-traffic showcase: let it idle down and wake on request. Flip to 1 if
-  # cold-start latency on the first MCP call turns out to matter.
-  min_machines_running = 0
+  # Keep one machine running so the uptime check (#521) does not read a
+  # cold-start wake as downtime, and so the first MCP call never waits for the
+  # boot (5 s from stopped). Trades the idle auto-stop savings for predictable
+  # latency.
+  min_machines_running = 1
   processes = ['app']
 
   [[http_service.checks]]

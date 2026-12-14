@@ -78,11 +78,17 @@ then removed:
 2. **Announce it.** The deprecation is recorded under the `Deprecated` heading
    of the changelog (ADR [0006](decisions/0006-changelog-convention.md)), in
    user-facing language, naming the replacement.
-3. **Wait.** The deprecated part keeps working for a minimum notice window of
+3. **Signal it.** A response to a request that uses the deprecated part carries
+   `Deprecation` and `Sunset` headers with the two dates, and a `Link` to the
+   changelog entry, so an integrator who reads neither the schema nor the
+   changelog still finds out. Responses that do not use it carry none of them.
+   The [HTTP conventions](conventions/http-api.md#deprecations) give the
+   formats.
+4. **Wait.** The deprecated part keeps working for a minimum notice window of
    **90 days, and at least one product release**, whichever is longer, so an
    integrator who only checks in at release boundaries still sees it before it
    goes.
-4. **Remove it.** After the window, the part is removed and the removal is
+5. **Remove it.** After the window, the part is removed and the removal is
    recorded under the `Removed` heading of the changelog.
 
 A security fix is the one case that may move faster than the standard window. If
@@ -104,6 +110,9 @@ filter is computed may change as long as the documented input and output hold.
   `Removed`.
 - Diff `/openapi.json` between releases, or watch for `deprecated: true`
   markers, to catch contract changes programmatically.
+- Watch responses for a `Deprecation` header. A request that uses a deprecated
+  behavior gets one, with the `Sunset` date it may stop and a
+  `Link: <...>; rel="deprecation"` to the changelog entry.
 
 ## Related
 

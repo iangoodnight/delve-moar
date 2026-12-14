@@ -1,5 +1,7 @@
 import type { components } from '@delve-moar/api-types';
 import {
+  hashKey,
+  type QueryClient,
   queryOptions,
   useMutation,
   useQueryClient,
@@ -31,6 +33,15 @@ export type AccountPreferencesPatch =
 // Single source of truth for the cached current-user identity. The auth
 // context reads this key; the mutations below keep it in sync.
 export const USER_QUERY_KEY = ['auth', 'me'] as const;
+const USER_QUERY_HASH = hashKey(USER_QUERY_KEY);
+
+// all but the identity belongs to whoever was signed in and stays fresh for
+// minutes, so a change of account drops it rather than show it to the next
+function dropAccountData(queryClient: QueryClient) {
+  queryClient.removeQueries({
+    predicate: (query) => query.queryHash !== USER_QUERY_HASH,
+  });
+}
 
 // The session cookie is HttpOnly, but the API sets a readable dm_csrf cookie
 // alongside it. Its presence is our signal that a session may exist.
@@ -142,6 +153,7 @@ export function useSignup() {
   return useMutation({
     mutationFn: signup,
     onSuccess: (user) => {
+      dropAccountData(queryClient);
       queryClient.setQueryData(USER_QUERY_KEY, user);
     },
   });
@@ -152,6 +164,7 @@ export function useLogin() {
   return useMutation({
     mutationFn: login,
     onSuccess: (user) => {
+      dropAccountData(queryClient);
       queryClient.setQueryData(USER_QUERY_KEY, user);
     },
   });
@@ -167,6 +180,7 @@ export function useLogout() {
       // leave the active observer to refetch /me, which races cookie clearing
       // and can momentarily re-authenticate the header.
       queryClient.setQueryData(USER_QUERY_KEY, null);
+      dropAccountData(queryClient);
     },
   });
 }
@@ -200,6 +214,7 @@ export function useResetPassword() {
     onSuccess: () => {
       // Confirming a reset revokes every session; force a fresh sign-in.
       queryClient.setQueryData(USER_QUERY_KEY, null);
+      dropAccountData(queryClient);
     },
   });
 }
@@ -216,6 +231,7 @@ export function useDeleteAccount() {
       // The account and its content are gone and the server cleared the
       // cookies. Flip the cache to signed-out immediately, mirroring logout.
       queryClient.setQueryData(USER_QUERY_KEY, null);
+      dropAccountData(queryClient);
     },
   });
 }

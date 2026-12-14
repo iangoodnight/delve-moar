@@ -1,20 +1,23 @@
+import { useRemovalFocus } from '@goodnight-dev/react-hooks';
 import { PlusIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
+import { useRef } from 'react';
 
+import { AddCard } from '@/components/ui/add-card';
 import { Button } from '@/components/ui/button';
 import { Callout } from '@/components/ui/callout';
 import { Column, Grid, Row } from '@/components/ui/layout';
 import { H1, Text } from '@/components/ui/typography';
 
 import { getOwnedBooksQueryOptions } from '../api/get-books';
+import { BOOK_GRID_COLUMNS } from '../constants';
 
-import { AddBookCard } from './add-book-card';
 import { BookCard } from './book-card';
 import { BookCardSkeleton } from './book-card-skeleton';
 import { BookFormDialog } from './book-form-dialog';
 import { BooksEmptyState } from './books-empty-state';
+import { SharedBooks } from './shared-books';
 
-const GRID_COLUMNS = { initial: '1', xs: '2', md: '3' } as const;
 const SKELETON_COUNT = 3;
 
 export function MyBooks() {
@@ -22,11 +25,19 @@ export function MyBooks() {
     getOwnedBooksQueryOptions(),
   );
   const books = data?.data ?? [];
+  // takes focus once the last book is deleted
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focus = useRemovalFocus(
+    books.map(({ id }) => id),
+    heading,
+  );
 
   return (
     <Column gap="4">
       <Row align="center" gap="3" justify="between" wrap="wrap">
-        <H1>My books</H1>
+        <H1 ref={heading} tabIndex={-1}>
+          My books
+        </H1>
         <BookFormDialog>
           <Button size="3">
             <PlusIcon aria-hidden="true" weight="bold" />
@@ -40,7 +51,7 @@ export function MyBooks() {
       </Text>
 
       {isLoading && (
-        <Grid aria-busy="true" columns={GRID_COLUMNS} gap="4">
+        <Grid aria-busy="true" columns={BOOK_GRID_COLUMNS} gap="4">
           {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
             <BookCardSkeleton key={index} />
           ))}
@@ -58,13 +69,24 @@ export function MyBooks() {
       {!isLoading && !isError && books.length === 0 && <BooksEmptyState />}
 
       {books.length > 0 && (
-        <Grid columns={GRID_COLUMNS} gap="4">
+        <Grid columns={BOOK_GRID_COLUMNS} gap="4">
           {books.map((book) => (
-            <BookCard key={book.id} book={book} />
+            <BookCard
+              key={book.id}
+              book={book}
+              deleteRef={focus.target(book.id)}
+              onDeleteConfirm={() => {
+                focus.removing(book.id);
+              }}
+            />
           ))}
-          <AddBookCard />
+          <BookFormDialog>
+            <AddCard label="New book" />
+          </BookFormDialog>
         </Grid>
       )}
+
+      <SharedBooks />
     </Column>
   );
 }

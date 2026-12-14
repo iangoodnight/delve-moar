@@ -1,14 +1,17 @@
+import { useRemovalFocus } from '@goodnight-dev/react-hooks';
 import {
   SortAscendingIcon,
   SortDescendingIcon,
   XIcon,
 } from '@phosphor-icons/react';
-import { useEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
+import { useState } from 'react';
 
 import { IconButton } from '@/components/ui/button';
 import { Callout } from '@/components/ui/callout';
 import { ConfirmDestructive } from '@/components/ui/confirm-destructive';
 import { Box, Column, Row } from '@/components/ui/layout';
+import { LoadMoreSentinel } from '@/components/ui/load-more-sentinel';
 import { Spinner } from '@/components/ui/loading';
 import { SearchField } from '@/components/ui/search-field';
 import { Select } from '@/components/ui/select';
@@ -19,8 +22,6 @@ import type { BookSortOption, SortDirection } from '../constants';
 import type { BookContentRowData } from './book-content-row';
 import { BookContentRow } from './book-content-row';
 import styles from './book-content-section.module.css';
-
-const SENTINEL_ROOT_MARGIN = '200px';
 
 interface SearchControl {
   readonly value: string;
@@ -55,7 +56,10 @@ interface BookContentSectionProps {
   readonly search: SearchControl;
   readonly sort: SortControl;
   readonly list: ListState;
-  readonly onRemoveRow: (id: string) => void;
+  // left out for a book the viewer can only read, so rows offer no remove
+  readonly onRemoveRow?: (id: string) => void;
+  // takes focus once the last row is removed
+  readonly fallbackRef: RefObject<HTMLElement | null>;
 }
 
 export function BookContentSection({
@@ -65,9 +69,10 @@ export function BookContentSection({
   sort,
   list,
   onRemoveRow,
+  fallbackRef,
 }: Readonly<BookContentSectionProps>) {
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const [pendingRemoval, setPendingRemoval] = useState<{
+    key: string;
     id: string;
     name: string;
   } | null>(null);
@@ -80,29 +85,12 @@ export function BookContentSection({
     isFetchingNextPage,
     onLoadMore,
   } = list;
+  const focus = useRemovalFocus(
+    rows.map(({ key }) => key),
+    fallbackRef,
+  );
   const lowerTitle = title.toLowerCase();
   const isAscending = sort.direction === 'asc';
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) {
-            onLoadMore();
-          }
-        });
-      },
-      { rootMargin: SENTINEL_ROOT_MARGIN },
-    );
-
-    observer.observe(sentinel);
-    return () => {
-      observer.disconnect();
-    };
-  }, [hasNextPage, isFetchingNextPage, onLoadMore]);
 
   return (
     <Column gap="3">
@@ -191,15 +179,26 @@ export function BookContentSection({
                 badges={row.badges}
                 href={row.href}
                 name={row.name}
-                onRemove={() => {
-                  setPendingRemoval({ id: row.id, name: row.name });
-                }}
+                {...(onRemoveRow !== undefined && {
+                  onRemove: () => {
+                    setPendingRemoval({
+                      key: row.key,
+                      id: row.id,
+                      name: row.name,
+                    });
+                  },
+                  removeRef: focus.target(row.key),
+                })}
               />
             ))}
           </Column>
         )}
 
-        <div aria-hidden="true" ref={sentinelRef} />
+        <LoadMoreSentinel
+          hasMore={hasNextPage}
+          isLoading={isFetchingNextPage}
+          onLoadMore={onLoadMore}
+        />
 
         {isFetchingNextPage && (
           <Row justify="center" py="2">
@@ -208,33 +207,36 @@ export function BookContentSection({
         )}
       </Column>
 
-      <ConfirmDestructive
-        confirmText={
-          <>
-            <XIcon aria-hidden="true" weight="bold" /> Remove
-          </>
-        }
-        description={
-          <Text>
-            Remove <Text weight="bold">{pendingRemoval?.name}</Text> from this
-            book? It stays in your account.
-          </Text>
-        }
-        maxWidth="28rem"
-        onConfirm={() => {
-          if (pendingRemoval) {
-            onRemoveRow(pendingRemoval.id);
+      {onRemoveRow !== undefined && (
+        <ConfirmDestructive
+          confirmText={
+            <>
+              <XIcon aria-hidden="true" weight="bold" /> Remove
+            </>
           }
-          setPendingRemoval(null);
-        }}
-        onOpenChange={(next) => {
-          if (!next) {
+          description={
+            <Text>
+              Remove <Text weight="bold">{pendingRemoval?.name}</Text> from this
+              book? It stays in your account.
+            </Text>
+          }
+          maxWidth="28rem"
+          onConfirm={() => {
+            if (pendingRemoval) {
+              focus.removing(pendingRemoval.key);
+              onRemoveRow(pendingRemoval.id);
+            }
             setPendingRemoval(null);
-          }
-        }}
-        open={pendingRemoval !== null}
-        title="Remove from book?"
-      />
+          }}
+          onOpenChange={(next) => {
+            if (!next) {
+              setPendingRemoval(null);
+            }
+          }}
+          open={pendingRemoval !== null}
+          title="Remove from book?"
+        />
+      )}
     </Column>
   );
 }

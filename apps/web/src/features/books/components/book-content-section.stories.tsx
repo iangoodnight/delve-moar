@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { createRef } from 'react';
 
 import { Box } from '@/components/ui/layout';
 
@@ -60,6 +61,7 @@ const baseArgs = {
     isFetchingNextPage: false,
     onLoadMore: noop,
   },
+  fallbackRef: createRef<HTMLElement>(),
 };
 
 const meta: Meta<typeof BookContentSection> = {
@@ -71,7 +73,9 @@ const meta: Meta<typeof BookContentSection> = {
         component:
           'One content type inside a book: a search box, a sort column ' +
           'select plus a direction toggle, and the list of rows. The parent ' +
-          'owns the filter state; this component is presentational.',
+          'owns the filter state; this component is presentational. Without ' +
+          'an onRemoveRow handler, as on a book shared with you, the rows ' +
+          'have no remove buttons.',
       },
     },
   },
@@ -90,6 +94,20 @@ export default meta;
 type Story = StoryObj<typeof BookContentSection>;
 
 export const Default: Story = {};
+
+// a book shared with you: the same list, without the remove buttons
+export const ReadOnly: Story = {
+  render: ({ emptyLabel, fallbackRef, list, search, sort, title }) => (
+    <BookContentSection
+      emptyLabel={emptyLabel}
+      fallbackRef={fallbackRef}
+      list={list}
+      search={search}
+      sort={sort}
+      title={title}
+    />
+  ),
+};
 
 export const Empty: Story = {
   args: { list: { ...baseArgs.list, rows: [] } },

@@ -2,21 +2,27 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 
 import { AccountPanel } from './account-panel';
-import { authMock, DEMO_USER, withAuthProviders } from './auth-story-helpers';
+import {
+  authMock,
+  DEMO_USER,
+  resetAuthStory,
+  withAuthProviders,
+} from './auth-story-helpers';
 
 const meta: Meta<typeof AccountPanel> = {
   title: 'Features/Auth/AccountPanel',
   component: AccountPanel,
   decorators: [withAuthProviders],
-  beforeEach: () => {
-    // The readable cookie lets the auth context hydrate from /me.
-    authMock.reset();
-    document.cookie = 'dm_csrf=demo';
-    return () => {
-      authMock.reset();
-      document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-    };
-  },
+  beforeEach: [
+    resetAuthStory,
+    () => {
+      // The readable cookie lets the auth context hydrate from /me.
+      document.cookie = 'dm_csrf=demo';
+      return () => {
+        document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+      };
+    },
+  ],
 };
 
 export default meta;

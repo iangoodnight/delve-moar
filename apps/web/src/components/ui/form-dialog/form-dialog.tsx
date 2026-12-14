@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { FieldValues } from 'react-hook-form';
+import type { DefaultValues, FieldValues } from 'react-hook-form';
 import type { z } from 'zod';
 
 import { FormButton } from '@/components/ui/button';
@@ -31,6 +31,10 @@ interface FormDialogProps<
   readonly submitLabel: ReactNode;
   readonly submitIcon?: ReactNode;
   readonly submitting?: boolean;
+  // the form remounts on every open, so these seed each fresh form
+  readonly defaultValues?: DefaultValues<TInput> | undefined;
+  // fires on every open and close, including close() after a submit
+  readonly onOpenChange?: ((open: boolean) => void) | undefined;
 }
 
 // see the Design System > Dialogs doc for usage guidance
@@ -48,14 +52,20 @@ export function FormDialog<
   submitLabel,
   submitIcon,
   submitting = false,
+  defaultValues,
+  onOpenChange,
 }: Readonly<FormDialogProps<TOutput, TInput>>) {
   const [open, setOpen] = useState(false);
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    onOpenChange?.(next);
+  };
   const close = () => {
-    setOpen(false);
+    handleOpenChange(false);
   };
 
   return (
-    <Dialog.Root onOpenChange={setOpen} open={open}>
+    <Dialog.Root onOpenChange={handleOpenChange} open={open}>
       {triggerTooltip === undefined ? (
         <Dialog.Trigger>{trigger}</Dialog.Trigger>
       ) : (
@@ -67,6 +77,7 @@ export function FormDialog<
         <Dialog.Title>{title}</Dialog.Title>
         <Dialog.Description size="2">{description}</Dialog.Description>
         <Form
+          defaultValues={defaultValues}
           onSubmit={(values, methods) => {
             onSubmit(values, methods, close);
           }}

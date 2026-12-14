@@ -33,3 +33,12 @@
 .rt-Text.paragraph {
   line-height: var(--line-height-body);
 }
+
+/* ios safari zooms into a focused field set under 16px and leaves the page
+   zoomed (#549), so touch screens get its threshold whatever the field size */
+@media (pointer: coarse) {
+  .rt-TextFieldInput,
+  .rt-TextAreaInput {
+    font-size: 16px;
+  }
+}

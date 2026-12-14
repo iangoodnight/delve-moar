@@ -9,6 +9,7 @@ from fastapi.utils import is_body_allowed_for_status_code
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import settings
+from app.deprecations import FRAMEWORK_ERROR_DETAIL, mark_deprecated
 from app.schemas.errors import ErrorResponse
 
 
@@ -153,7 +154,8 @@ async def _handle_http_exception(request: Request, exc: Any) -> Response:
     (405), and its default body is ``{"detail": ...}``, a second error shape
     for clients to parse. The envelope replaces it, keeping the status and
     headers (``Allow`` on a 405). ``detail`` stays in the body alongside the
-    envelope until its deprecation window ends (#484).
+    envelope until its deprecation window ends (#484), and the deprecation
+    headers say so.
 
     Args:
         request: The incoming HTTP request that triggered the error.
@@ -182,9 +184,11 @@ async def _handle_http_exception(request: Request, exc: Any) -> Response:
         more_info=f"{settings.public_url}/docs",
     ).model_dump(by_alias=True)
     content["detail"] = exc.detail
-    return JSONResponse(
+    response = JSONResponse(
         status_code=exc.status_code, content=content, headers=exc.headers
     )
+    mark_deprecated(response, FRAMEWORK_ERROR_DETAIL)
+    return response
 
 
 def register_exception_handlers(app: FastAPI) -> None:

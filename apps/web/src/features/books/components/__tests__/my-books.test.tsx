@@ -1,6 +1,7 @@
 import { Theme } from '@radix-ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
@@ -22,8 +23,33 @@ const BOOK: BookSummary = {
   isPublic: false,
   isSystem: false,
   owner: { username: 'mara' },
+  role: 'owner',
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-06-27T00:00:00Z',
+};
+
+const SHARED_BOOK: BookSummary = {
+  ...BOOK,
+  id: '22222222-2222-2222-2222-222222222222',
+  name: 'Chult survival guide',
+  description: 'Jungle hazards.',
+  owner: { username: 'theo' },
+  role: 'reader',
+};
+
+const SECOND_BOOK: BookSummary = {
+  ...BOOK,
+  id: '33333333-3333-3333-3333-333333333333',
+  name: 'Tomb of Annihilation prep',
+  description: 'Chult.',
+};
+
+const SERVER_ERROR = {
+  status: 500,
+  errorCode: 'INTERNAL',
+  developerMessage: 'boom',
+  userMessage: 'Boom.',
+  moreInfo: '',
 };
 
 function listResponse(books: BookSummary[]): BookListResponse {
@@ -36,11 +62,48 @@ function listResponse(books: BookSummary[]): BookListResponse {
   };
 }
 
+type ListReply = BookSummary[] | 'error';
+
+interface BookLists {
+  readonly owned?: ListReply;
+  readonly shared?: ListReply;
+}
+
+function scopeOf(params: unknown): string | undefined {
+  return (params as { scope?: string } | undefined)?.scope;
+}
+
+// My Books asks for two lists from one endpoint; answer each by its scope
+function mockBooks({ owned = [], shared = [] }: BookLists) {
+  mock.onGet('/v1/books').reply((config) => {
+    const reply = scopeOf(config.params) === 'shared' ? shared : owned;
+    return reply === 'error' ? [500, SERVER_ERROR] : [200, listResponse(reply)];
+  });
+}
+
+// your own books as the server holds them: deleting one takes it out. each
+// response is a copy, as over the wire
+function serveOwnedBooks(books: BookSummary[]) {
+  mock
+    .onGet('/v1/books')
+    .reply((config) => [
+      200,
+      listResponse(scopeOf(config.params) === 'shared' ? [] : [...books]),
+    ]);
+  mock.onDelete(/\/v1\/books\/.+/).reply(({ url }) => {
+    const index = books.findIndex(({ id }) => url?.endsWith(id) === true);
+    if (index !== -1) {
+      books.splice(index, 1);
+    }
+    return [204];
+  });
+}
+
 function renderMyBooks() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
+  const view = render(
     <QueryClientProvider client={queryClient}>
       <HelmetProvider>
         <Theme>
@@ -51,6 +114,7 @@ function renderMyBooks() {
       </HelmetProvider>
     </QueryClientProvider>,
   );
+  return { ...view, queryClient };
 }
 
 afterEach(() => {
@@ -58,23 +122,27 @@ afterEach(() => {
 });
 
 describe('MyBooks', () => {
-  it('requests only the books the user owns', async () => {
-    mock.onGet('/v1/books').reply(200, listResponse([]));
-    renderMyBooks();
+  it('requests your own books and the ones shared with you', async () => {
+    mockBooks({});
+    const { queryClient } = renderMyBooks();
 
     await screen.findByText('No books yet');
-    expect(mock.history.get[0]?.params).toMatchObject({ scope: 'owned' });
+    await waitFor(() => {
+      expect(queryClient.isFetching()).toBe(0);
+    });
+    const scopes = mock.history.get.map((request) => scopeOf(request.params));
+    expect(new Set(scopes)).toEqual(new Set(['owned', 'shared']));
   });
 
   it('shows the empty state when there are no books', async () => {
-    mock.onGet('/v1/books').reply(200, listResponse([]));
+    mockBooks({});
     renderMyBooks();
 
     expect(await screen.findByText('No books yet')).toBeInTheDocument();
   });
 
   it('renders a card for each owned book', async () => {
-    mock.onGet('/v1/books').reply(200, listResponse([BOOK]));
+    mockBooks({ owned: [BOOK] });
     renderMyBooks();
 
     expect(
@@ -83,13 +151,7 @@ describe('MyBooks', () => {
   });
 
   it('shows an error state when the request fails', async () => {
-    mock.onGet('/v1/books').reply(500, {
-      status: 500,
-      errorCode: 'INTERNAL',
-      developerMessage: 'boom',
-      userMessage: 'Boom.',
-      moreInfo: '',
-    });
+    mockBooks({ owned: 'error' });
     renderMyBooks();
 
     expect(
@@ -97,11 +159,111 @@ describe('MyBooks', () => {
     ).toBeInTheDocument();
   });
 
+  it('lists books shared with you in a section of their own', async () => {
+    mockBooks({ owned: [BOOK], shared: [SHARED_BOOK] });
+    renderMyBooks();
+
+    const section = await screen.findByRole('region', {
+      name: 'Shared with you',
+    });
+    expect(
+      within(section).getByRole('link', { name: 'Chult survival guide' }),
+    ).toHaveAttribute('href', `/account/books/${SHARED_BOOK.id}`);
+    expect(within(section).getByText('Shared by theo')).toBeInTheDocument();
+    expect(
+      within(section).queryByRole('button', { name: /^(edit|delete) /i }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(section).queryByRole('link', { name: 'Curse of Strahd prep' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('lists shared books when you own none yet', async () => {
+    mockBooks({ shared: [SHARED_BOOK] });
+    renderMyBooks();
+
+    expect(
+      await screen.findByRole('region', { name: 'Shared with you' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('No books yet')).toBeInTheDocument();
+  });
+
+  it('leaves the shared section out when nothing is shared', async () => {
+    mockBooks({ owned: [BOOK] });
+    const { queryClient } = renderMyBooks();
+
+    await screen.findByRole('link', { name: 'Curse of Strahd prep' });
+    await waitFor(() => {
+      expect(queryClient.isFetching()).toBe(0);
+    });
+    expect(
+      screen.queryByRole('region', { name: 'Shared with you' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('says so when the shared books fail to load', async () => {
+    mockBooks({ owned: [BOOK], shared: 'error' });
+    renderMyBooks();
+
+    const section = await screen.findByRole('region', {
+      name: 'Shared with you',
+    });
+    expect(within(section).getByRole('alert')).toHaveTextContent(
+      /could not load the books shared with you/i,
+    );
+  });
+
+  it("moves focus to the next book's Delete button once one is deleted", async () => {
+    const user = userEvent.setup();
+    serveOwnedBooks([BOOK, SECOND_BOOK]);
+    renderMyBooks();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Delete Curse of Strahd prep',
+      }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Delete book' }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', {
+          name: 'Delete Tomb of Annihilation prep',
+        }),
+      ).toHaveFocus();
+    });
+  });
+
+  it('moves focus to the My books heading once the last book is deleted', async () => {
+    const user = userEvent.setup();
+    serveOwnedBooks([BOOK]);
+    renderMyBooks();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Delete Curse of Strahd prep',
+      }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Delete book' }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'My books' })).toHaveFocus();
+    });
+    expect(
+      screen.queryByRole('link', { name: 'Curse of Strahd prep' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('has no accessibility violations', async () => {
-    mock.onGet('/v1/books').reply(200, listResponse([BOOK]));
+    mockBooks({ owned: [BOOK], shared: [SHARED_BOOK] });
     const { container } = renderMyBooks();
 
     await screen.findByRole('link', { name: 'Curse of Strahd prep' });
+    await screen.findByRole('region', { name: 'Shared with you' });
     expect(await axe(container)).toHaveNoViolations();
   });
 });

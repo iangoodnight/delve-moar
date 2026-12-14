@@ -2,6 +2,7 @@ import { Theme } from '@radix-ui/themes';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
+import { createRef } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -21,7 +22,7 @@ const ROWS = [
   },
 ];
 
-function makeProps() {
+function makeProps({ canRemove = true }: { canRemove?: boolean } = {}) {
   const onSearchChange = vi.fn();
   const onColumnChange = vi.fn();
   const onDirectionToggle = vi.fn();
@@ -30,7 +31,7 @@ function makeProps() {
   const props: Props = {
     title: 'Monsters',
     emptyLabel: 'No monsters in this book yet.',
-    onRemoveRow,
+    ...(canRemove && { onRemoveRow }),
     search: {
       value: '',
       placeholder: 'Search monsters...',
@@ -53,6 +54,7 @@ function makeProps() {
       isFetchingNextPage: false,
       onLoadMore,
     },
+    fallbackRef: createRef(),
   };
   return {
     props,
@@ -74,6 +76,15 @@ function renderSection(props: Props) {
 }
 
 describe('BookContentSection', () => {
+  it('offers no remove buttons without a remove handler', () => {
+    const { props } = makeProps({ canRemove: false });
+    renderSection(props);
+    expect(screen.getByRole('link', { name: 'Goblin' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /remove/i }),
+    ).not.toBeInTheDocument();
+  });
+
   it('renders the content rows', () => {
     const { props } = makeProps();
     renderSection(props);

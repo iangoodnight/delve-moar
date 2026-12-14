@@ -14,9 +14,10 @@ The ``null`` rule lives in the schemas: a nullable field cleared by
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from fastapi import Request, status
+from fastapi import Request, Response, status
 
 from app.config import settings
+from app.deprecations import Deprecation, mark_deprecated
 from app.exceptions import AppError
 from app.schemas.errors import ErrorResponse
 
@@ -31,20 +32,21 @@ def _media_type(request: Request) -> str:
 
 
 def require_merge_patch(
-    *, allow_json: bool = False
-) -> Callable[[Request], Awaitable[None]]:
+    *, deprecated_json: Deprecation | None = None
+) -> Callable[[Request, Response], Awaitable[None]]:
     """Build a dependency that rejects PATCH content in any other type.
 
     Args:
-        allow_json: Also accept ``application/json``, for a shipped route
-            whose plain-JSON form is deprecated but still served.
+        deprecated_json: For a shipped route whose plain-JSON form is
+            deprecated but still served: also accept ``application/json``,
+            and mark a response to it with this deprecation.
 
     Returns:
         A FastAPI dependency that raises a 415 for an unaccepted type.
     """
-    accepted = {MERGE_PATCH, JSON} if allow_json else {MERGE_PATCH}
+    accepted = {MERGE_PATCH} if deprecated_json is None else {MERGE_PATCH, JSON}
 
-    async def dependency(request: Request) -> None:
+    async def dependency(request: Request, response: Response) -> None:
         media_type = _media_type(request)
         if media_type not in accepted:
             raise AppError(
@@ -58,6 +60,8 @@ def require_merge_patch(
                 more_info=f"{settings.public_url}/docs",
                 headers={"Accept-Patch": MERGE_PATCH},
             )
+        if media_type == JSON and deprecated_json is not None:
+            mark_deprecated(response, deprecated_json)
 
     return dependency
 

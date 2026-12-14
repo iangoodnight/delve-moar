@@ -82,4 +82,14 @@ export const paths = {
     path: '/account/books/:bookId',
     getHref: (bookId: string) => `/account/books/${bookId}`,
   },
+  accountCampaigns: {
+    displayName: 'Campaigns',
+    path: '/account/campaigns',
+    getHref: () => '/account/campaigns',
+  },
+  accountCampaignDetail: {
+    displayName: 'Campaign',
+    path: '/account/campaigns/:campaignId',
+    getHref: (campaignId: string) => `/account/campaigns/${campaignId}`,
+  },
 };

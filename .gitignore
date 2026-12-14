@@ -63,9 +63,11 @@ Thumbs.db
 Desktop.ini
 
 # =============================================================================
-# Claude
+# Local working folders: agent worktrees and settings, notes, drafts
 # =============================================================================
 .claude/
+.planning/
+.tmp/
 
 # =============================================================================
 # Codegen intermediates (Kubb pluginOas writes parsed OpenAPI schema JSON

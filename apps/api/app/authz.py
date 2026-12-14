@@ -27,6 +27,9 @@ than in the content routers.
   member of (``_campaign_shared_book_ids``). Because ``get_readable_book`` and
   ``assert_books_readable`` build on the predicate, they picked up campaign
   sharing with no change to the content routers.
+- The "shared with you" listing (#249): ``shared_books_predicate`` is that
+  same campaign branch minus the user's own books, so the list of books
+  shared with a user can never disagree with what they may read.
 - Link-token reads (ADR 0012, 1b stretch): an unauthenticated, single-content
   read path. ADR 0012 requires it to funnel through this module so it cannot
   diverge from the campaign path.
@@ -39,7 +42,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import status
-from sqlalchemy import ColumnElement, Select, or_, select
+from sqlalchemy import ColumnElement, Select, and_, or_, select
 from sqlalchemy.orm import InstrumentedAttribute
 
 from app.config import settings
@@ -92,10 +95,26 @@ def readable_books_predicate(user: User | None) -> ColumnElement[bool]:
     )
 
 
+def shared_books_predicate(user: User) -> ColumnElement[bool]:
+    """SQLAlchemy predicate for books shared with the user by someone else.
+
+    A book enabled on a campaign the user is a member of, and not their own:
+    the campaign branch of ``readable_books_predicate`` with the user's books
+    taken out. Only a campaign's owner can enable a book, and only one they
+    own, so in practice these are the DM's books. ``IS DISTINCT FROM`` keeps
+    the comparison NULL-safe, so an ownerless book enabled on a campaign
+    would still count as shared rather than silently dropping out.
+    """
+    return and_(
+        Book.id.in_(_campaign_shared_book_ids(user)),
+        Book.owner_id.is_distinct_from(user.id),
+    )
+
+
 async def get_readable_book(
     db: DbSession, book_id: uuid.UUID, user: User
 ) -> Book:
-    """Load a book the user may read (owner or public), else 404.
+    """Load a book the user may read (owner, public, or shared), else 404.
 
     A private book the user does not own is indistinguishable from a missing
     one (both 404), so a private book's existence is never revealed. Runs

@@ -16,14 +16,6 @@ const preview: Preview = {
         date: /Date$/i,
       },
     },
-    options: {
-      storySort: {
-        order: [
-          'Design System',
-          ['Typography', ['Overview'], 'Forms', ['Overview']],
-        ],
-      },
-    },
   },
   decorators: [
     (Story, context) => {

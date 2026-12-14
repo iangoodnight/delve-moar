@@ -22,10 +22,12 @@ tasks:
     desc: "Run the MCP server on the host against a running local API (task dev:api), recompiling and restarting on change"
     dir: "{{.MCP_DIR}}"
     # dotenv reaches the shell, not templates, so the shell fills defaults.
+    # The .env SENTRY_DSN is the API's; local MCP runs never report.
     dotenv: ["{{.ROOT_DIR}}/.env"]
     cmd: >-
       DELVE_MOAR_API_URL="http://localhost:${API_PORT:-8000}"
       PORT="${MCP_PORT:-8080}"
+      SENTRY_DSN=""
       pnpm dev
 
   up:
@@ -300,12 +302,14 @@ tasks:
     cmd: fly ssh console -a delvemoar-api
 
   fly:deploy:
-    desc: "Manual API deploy: build current HEAD, push, and deploy to Fly.io"
+    desc: "Manual API deploy: build current HEAD, push, and deploy to Fly.io (the release command migrates and loads the SRD first)"
     vars:
       SHA:
         sh: git rev-parse HEAD
+      VERSION:
+        sh: cat VERSION
     cmds:
-      - docker build --platform linux/amd64 -t registry.fly.io/delvemoar-api:{{.SHA}} apps/api
+      - docker build --platform linux/amd64 --build-arg VERSION={{.VERSION}} --build-arg GIT_SHA={{.SHA}} -t registry.fly.io/delvemoar-api:{{.SHA}} apps/api
       - flyctl auth docker
       - docker push registry.fly.io/delvemoar-api:{{.SHA}}
       - flyctl deploy --config apps/api/fly.toml --image registry.fly.io/delvemoar-api:{{.SHA}} --ha=false

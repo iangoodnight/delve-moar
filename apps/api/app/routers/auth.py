@@ -37,6 +37,11 @@ from app.auth.sessions import (
 )
 from app.config import settings
 from app.db import DbSession
+from app.deprecations import (
+    RESEND_VERIFICATION_204,
+    mark_deprecated,
+    with_deprecation_headers,
+)
 from app.exceptions import AppError
 from app.models import EmailTokenPurpose, User
 from app.rate_limit import (
@@ -391,33 +396,41 @@ async def confirm_email_change(
     # route shipped in v0.1.3 answering 204, so the switch goes through the
     # deprecation process (#485): 202 is documented now so clients accept
     # both, and the route starts sending it once the notice window passes.
-    responses={
-        status.HTTP_202_ACCEPTED: {
-            "model": MessageResponse,
-            "description": "The email is queued. Not sent yet: a resend "
-            "answers 204 until the deprecation window ends, then 202.",
+    responses=with_deprecation_headers(
+        {
+            status.HTTP_202_ACCEPTED: {
+                "model": MessageResponse,
+                "description": "The email is queued. Not sent yet: a resend "
+                "answers 204 until the deprecation window ends, then 202.",
+            },
+            status.HTTP_204_NO_CONTENT: {
+                "description": "Already verified, so nothing was sent. Until "
+                "the deprecation window ends, a queued resend answers 204 "
+                "too (deprecated).",
+            },
+            status.HTTP_401_UNAUTHORIZED: {
+                "model": ErrorResponse,
+                "description": "Not authenticated",
+            },
+            status.HTTP_403_FORBIDDEN: {
+                "model": ErrorResponse,
+                "description": "CSRF token missing or invalid",
+            },
+            status.HTTP_429_TOO_MANY_REQUESTS: {
+                "model": ErrorResponse,
+                "description": "Too many resend attempts",
+            },
         },
-        status.HTTP_204_NO_CONTENT: {
-            "description": "Already verified, so nothing was sent. Until "
-            "the deprecation window ends, a queued resend answers 204 too "
-            "(deprecated).",
-        },
-        status.HTTP_401_UNAUTHORIZED: {
-            "model": ErrorResponse,
-            "description": "Not authenticated",
-        },
-        status.HTTP_403_FORBIDDEN: {
-            "model": ErrorResponse,
-            "description": "CSRF token missing or invalid",
-        },
-        status.HTTP_429_TOO_MANY_REQUESTS: {
-            "model": ErrorResponse,
-            "description": "Too many resend attempts",
-        },
-    },
+        status.HTTP_204_NO_CONTENT,
+        "the resend queued an email, which will answer 202 once the "
+        "deprecation window ends",
+    ),
 )
 async def resend_verification(
-    db: DbSession, user: CurrentUser, background_tasks: BackgroundTasks
+    response: Response,
+    db: DbSession,
+    user: CurrentUser,
+    background_tasks: BackgroundTasks,
 ) -> None:
     """Send a fresh verification email to the signed-in user.
 
@@ -430,6 +443,7 @@ async def resend_verification(
     if user.email_verified_at is not None:
         return
     await _issue_and_send_verification(db, background_tasks, user)
+    mark_deprecated(response, RESEND_VERIFICATION_204)
 
 
 @router.post(

@@ -5,7 +5,8 @@ import { createRoot } from 'react-dom/client';
 
 import { env } from '@/config/env';
 import { initAnalytics } from '@/lib/analytics';
-import { initMonitoring } from '@/lib/monitoring';
+import { captureError, initMonitoring } from '@/lib/monitoring';
+import { trackPreloadErrors } from '@/lib/preload-errors';
 
 import { App } from './app';
 
@@ -13,11 +14,18 @@ import { App } from './app';
 // no-op until its env var is set
 initMonitoring();
 initAnalytics();
+trackPreloadErrors();
 
-if (env.FONT_SOURCE === 'google') {
-  await import('@/styles/fonts.google.css');
-} else {
-  await import('@/styles/fonts.local.css');
+// the fonts only change how text looks, so a stylesheet that fails to load
+// leaves the fallbacks rather than a blank page
+try {
+  if (env.FONT_SOURCE === 'google') {
+    await import('@/styles/fonts.google.css');
+  } else {
+    await import('@/styles/fonts.local.css');
+  }
+} catch (error) {
+  captureError(error);
 }
 
 const rootEl = document.getElementById('root');

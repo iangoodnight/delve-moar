@@ -29,6 +29,24 @@ def test_init_db_configures_connection_liveness() -> None:
         db._factory = original_factory
 
 
+def test_init_db_hides_bound_parameters() -> None:
+    """The engine keeps bound values out of its error messages (#588).
+
+    A failed statement's message otherwise lists the values bound to it
+    (email addresses, usernames, password hashes), and the message reaches
+    the logs and Sentry. Creating the engine does not connect, so no database
+    is needed here.
+    """
+    original_factory = db._factory
+    try:
+        db.init_db("postgresql+asyncpg://u:p@localhost:5432/db")
+        assert db._factory is not None
+        engine = db._factory.kw["bind"]
+        assert engine.sync_engine.hide_parameters is True
+    finally:
+        db._factory = original_factory
+
+
 def test_pool_defaults_keep_pre_ping_on() -> None:
     """The shipped defaults keep pre-ping on so production stays protected."""
     assert settings.db_pool_pre_ping is True

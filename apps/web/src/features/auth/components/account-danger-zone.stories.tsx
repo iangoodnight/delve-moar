@@ -2,19 +2,21 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
 import { AccountDangerZone } from './account-danger-zone';
-import { authMock, withAuthProviders } from './auth-story-helpers';
+import { resetAuthStory, withAuthProviders } from './auth-story-helpers';
 
 const meta: Meta<typeof AccountDangerZone> = {
   title: 'Features/Auth/AccountDangerZone',
   component: AccountDangerZone,
   decorators: [withAuthProviders],
-  beforeEach: () => {
-    document.cookie = 'dm_csrf=demo';
-    return () => {
-      authMock.reset();
-      document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-    };
-  },
+  beforeEach: [
+    resetAuthStory,
+    () => {
+      document.cookie = 'dm_csrf=demo';
+      return () => {
+        document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+      };
+    },
+  ],
 };
 
 export default meta;

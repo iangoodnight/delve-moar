@@ -67,13 +67,9 @@ describe('signupSchema', () => {
       confirmPassword: 'different',
     });
     expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(
-        result.error.issues.some(
-          (issue) => issue.path[0] === 'confirmPassword',
-        ),
-      ).toBe(true);
-    }
+    expect(
+      result.error?.issues.some((issue) => issue.path[0] === 'confirmPassword'),
+    ).toBe(true);
   });
 });
 

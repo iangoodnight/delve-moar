@@ -1,16 +1,21 @@
 import { Theme } from '@radix-ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
 
 import type { Book } from '../../api/get-book';
+import type {
+  BookItem,
+  BookMonster,
+  BookSpell,
+} from '../../api/get-book-contents';
 import { BookContents } from '../book-contents';
 
 const mock = new MockAdapter(apiClient);
@@ -24,6 +29,7 @@ const BOOK: Book = {
   isPublic: false,
   isSystem: false,
   owner: { username: 'mara' },
+  role: 'owner',
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-06-27T00:00:00Z',
   monsterCount: 1,
@@ -31,7 +37,27 @@ const BOOK: Book = {
   itemCount: 0,
 };
 
-function page(data: unknown[]) {
+const GOBLIN: BookMonster = {
+  id: '22222222-2222-2222-2222-222222222222',
+  slug: 'goblin',
+  name: 'Goblin',
+  edition: null,
+  monsterType: 'humanoid',
+  challengeRating: '1/4',
+};
+
+const ORC: BookMonster = {
+  ...GOBLIN,
+  id: '44444444-4444-4444-4444-444444444444',
+  slug: 'orc',
+  name: 'Orc',
+  challengeRating: '1/2',
+};
+
+type ContentSummary = BookMonster | BookSpell | BookItem;
+
+// typed so a fixture that drifts from the api's response shape fails tsc
+function page(data: readonly ContentSummary[]) {
   return {
     data,
     metadata: {
@@ -46,7 +72,24 @@ function HashProbe() {
   return <div data-testid="hash">{location.hash}</div>;
 }
 
-function renderContents() {
+// the book's monsters as the server holds them: removing one takes it out.
+// each response is a copy, as over the wire
+function serveMonsters(monsters: BookMonster[]) {
+  mock
+    .onGet(`/v1/books/${BOOK_ID}/monsters`)
+    .reply(() => [200, page([...monsters])]);
+  mock
+    .onDelete(new RegExp(`/v1/books/${BOOK_ID}/monsters/.+`))
+    .reply(({ url }) => {
+      const index = monsters.findIndex(({ id }) => url?.endsWith(id) === true);
+      if (index !== -1) {
+        monsters.splice(index, 1);
+      }
+      return [204];
+    });
+}
+
+function renderContents(book: Book = BOOK) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -55,7 +98,7 @@ function renderContents() {
       <HelmetProvider>
         <Theme>
           <MemoryRouter initialEntries={[`/account/books/${BOOK_ID}`]}>
-            <BookContents book={BOOK} />
+            <BookContents book={book} />
             <HashProbe />
           </MemoryRouter>
         </Theme>
@@ -65,25 +108,20 @@ function renderContents() {
 }
 
 beforeEach(() => {
-  mock.onGet(`/v1/books/${BOOK_ID}/monsters`).reply(
+  mock.onGet(`/v1/books/${BOOK_ID}/monsters`).reply(200, page([GOBLIN]));
+  mock.onGet(`/v1/books/${BOOK_ID}/spells`).reply(
     200,
     page([
       {
-        slug: 'goblin',
-        name: 'Goblin',
-        monsterType: 'humanoid',
-        challengeRating: '1/4',
+        id: '33333333-3333-3333-3333-333333333333',
+        slug: 'fireball',
+        name: 'Fireball',
+        edition: null,
+        level: '3',
+        school: 'evocation',
       },
     ]),
   );
-  mock
-    .onGet(`/v1/books/${BOOK_ID}/spells`)
-    .reply(
-      200,
-      page([
-        { slug: 'fireball', name: 'Fireball', level: '3', school: 'evocation' },
-      ]),
-    );
   mock.onGet(`/v1/books/${BOOK_ID}/items`).reply(200, page([]));
 });
 
@@ -145,10 +183,70 @@ describe('BookContents', () => {
     await screen.findByRole('link', { name: 'Goblin' });
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it('offers to remove each entry from your own book', async () => {
+    renderContents();
+    expect(
+      await screen.findByRole('button', {
+        name: 'Remove Goblin from this book',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('lists a book shared with you without remove buttons', async () => {
+    renderContents({ ...BOOK, role: 'reader' });
+    expect(
+      await screen.findByRole('link', { name: 'Goblin' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /remove/i }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('BookContents — after a removal', () => {
+  it("moves focus to the next entry's remove button", async () => {
+    const user = userEvent.setup();
+    serveMonsters([GOBLIN, ORC]);
+    renderContents();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Remove Goblin from this book',
+      }),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Remove' }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Remove Orc from this book' }),
+      ).toHaveFocus();
+    });
+  });
+
+  it('moves focus to the tab once its last entry is removed', async () => {
+    const user = userEvent.setup();
+    serveMonsters([GOBLIN]);
+    renderContents();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Remove Goblin from this book',
+      }),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Remove' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: /^monsters/i })).toHaveFocus();
+    });
+    expect(
+      screen.getByText('No monsters in this book yet.'),
+    ).toBeInTheDocument();
+  });
 });
 
 describe('BookContents — editions', () => {
-  it('badges and links each entry of a book that mixes editions', async () => {
+  it('badges, links, and keys each entry of a book that mixes editions', async () => {
     mock.resetHandlers();
     mock.onGet(`/v1/books/${BOOK_ID}/monsters`).reply(
       200,
@@ -173,6 +271,9 @@ describe('BookContents — editions', () => {
     );
     mock.onGet(`/v1/books/${BOOK_ID}/spells`).reply(200, page([]));
     mock.onGet(`/v1/books/${BOOK_ID}/items`).reply(200, page([]));
+    // both entries share a slug, so react logs a duplicate key unless the
+    // rows are keyed by id
+    const consoleError = vi.spyOn(console, 'error');
 
     renderContents();
 
@@ -183,5 +284,7 @@ describe('BookContents — editions', () => {
     ]);
     expect(screen.getByText('2014')).toBeInTheDocument();
     expect(screen.getByText('2024')).toBeInTheDocument();
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 });

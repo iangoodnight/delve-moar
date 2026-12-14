@@ -380,6 +380,35 @@ The directives are defined in RFC 9111:
 - Browser clients can read `ETag` and `Location` through CORS
   `Access-Control-Expose-Headers`.
 
+## Deprecations
+
+A shipped route changes through the
+[deprecation process](../api-stability.md#deprecation-process). Besides the
+OpenAPI `deprecated` flag and the changelog entry, a response to a request that
+uses a deprecated behavior says so in its headers, so a client finds out at
+runtime:
+
+- **`Deprecation`** ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745)): when
+  the deprecation took effect, as a Structured Field Date, `@` followed by Unix
+  seconds: `Deprecation: @1796083200`.
+- **`Sunset`** ([RFC 8594](https://www.rfc-editor.org/rfc/rfc8594)): the
+  earliest date the deprecated behavior may stop, as an HTTP-date:
+  `Sunset: Mon, 01 Mar 2027 00:00:00 GMT`. It is a floor: the switch lands in
+  the first release after it, and it is never earlier than `Deprecation`.
+- **`Link`** with `rel="deprecation"` (RFC 9745): the changelog entry that
+  announced the deprecation and names the replacement. It is appended, so a
+  response's other `Link` values stay.
+
+Only a response that exercises the deprecated behavior carries them: a book
+PATCH sent as plain JSON does, one sent as JSON Merge Patch does not. A client
+that has moved over sees none of them, so it can alert on the header.
+
+Each running deprecation is one record in `apps/api/app/deprecations.py`. A
+route marks its response with `mark_deprecated` and documents the headers on the
+status that can carry them with `with_deprecation_headers`. Framework 404s and
+405s have no operation to document them on, so this section does. The change
+that ends a deprecation removes its record.
+
 ## White House rules we do not follow
 
 The standards are archived (their last change was in 2019), and a few rules do

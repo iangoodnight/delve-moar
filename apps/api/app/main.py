@@ -116,7 +116,10 @@ app.add_middleware(
     # the methods the API serves and the headers the SPA actually sends,
     # rather than "*".
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", CSRF_HEADER_NAME],
+    # If-Match makes a write conditional on the ETag the SPA loaded (ADR
+    # 0017). It is not CORS-safelisted, so without it here the preflight for
+    # a conditional write fails.
+    allow_headers=["Content-Type", CSRF_HEADER_NAME, "If-Match"],
     # let browser clients read validators and the 201 Location
     expose_headers=["ETag", "Location"],
 )

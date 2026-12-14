@@ -24,6 +24,11 @@ def init_db(
     Must be called once at application startup before any request is handled.
     Subsequent calls overwrite the existing factory.
 
+    The engine hides bound parameters (``hide_parameters``): a failed
+    statement's error message would otherwise list the values bound to it,
+    such as email addresses and password hashes, and that message reaches the
+    logs and Sentry (#588).
+
     Args:
         database_url: The asyncpg-compatible database connection URL.
         pool_pre_ping: When True, check a pooled connection for liveness on
@@ -41,6 +46,7 @@ def init_db(
     engine = create_async_engine(
         database_url,
         echo=False,
+        hide_parameters=True,
         pool_pre_ping=pool_pre_ping,
         pool_recycle=pool_recycle_seconds,
     )

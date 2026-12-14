@@ -1,4 +1,7 @@
 .trigger {
+  /* anchors the pending-invites dot to the trigger's corner */
+  position: relative;
+
   @media (min-width: 520px) {
     display: none;
   }

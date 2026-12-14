@@ -60,7 +60,11 @@ function SignInToSavePrompt() {
       </Popover.Trigger>
       <Popover.Content maxWidth="18rem" size="1">
         <Text size="2">
-          <RouterLink state={{ from: returnTo }} to={paths.login.getHref()}>
+          <RouterLink
+            state={{ from: returnTo }}
+            to={paths.login.getHref()}
+            underline="always"
+          >
             Log in
           </RouterLink>{' '}
           to save this to one of your books.

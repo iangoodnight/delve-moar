@@ -20,16 +20,22 @@ interface RenderOptions {
   ) => void;
   readonly submitting?: boolean;
   readonly triggerTooltip?: string;
+  readonly defaultValues?: { name: string };
+  readonly onOpenChange?: (open: boolean) => void;
 }
 
 function renderDialog({
   onSubmit = vi.fn(),
   submitting = false,
   triggerTooltip,
+  defaultValues,
+  onOpenChange,
 }: RenderOptions = {}) {
   return renderWithProvider(
     <FormDialog
+      defaultValues={defaultValues}
       description="A short description."
+      onOpenChange={onOpenChange}
       onSubmit={onSubmit}
       schema={schema}
       submitLabel="Save"
@@ -128,6 +134,45 @@ describe('FormDialog', () => {
 
     const dialog = within(await open(user));
     expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
+  });
+
+  it('seeds a fresh form from defaultValues on every open', async () => {
+    const user = userEvent.setup();
+    renderDialog({ defaultValues: { name: 'Ada' } });
+
+    const first = within(await open(user));
+    const field = first.getByLabelText('Name');
+    expect(field).toHaveValue('Ada');
+    await user.clear(field);
+    await user.type(field, 'Grace');
+    await user.click(first.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    const second = within(await open(user));
+    expect(second.getByLabelText('Name')).toHaveValue('Ada');
+  });
+
+  it('reports every open and close through onOpenChange', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    renderDialog({
+      onOpenChange,
+      onSubmit: (_values, _methods, close) => {
+        close();
+      },
+    });
+
+    const dialog = within(await open(user));
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    await user.type(dialog.getByLabelText('Name'), 'Ada');
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    });
+    expect(onOpenChange).toHaveBeenCalledTimes(2);
   });
 
   it('opens from a tooltip-wrapped trigger', async () => {

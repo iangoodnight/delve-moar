@@ -76,6 +76,7 @@ from app.utils import (
     CREATED_RESPONSE,
     build_links,
     fetch_page,
+    owner_handles,
     paginate,
     set_created_location,
 )
@@ -204,26 +205,6 @@ async def _counts(db: DbSession, campaign_id: uuid.UUID) -> tuple[int, int]:
         )
         counts.append(total or 0)
     return counts[0], counts[1]
-
-
-def _book_summary(book: Book, user: User) -> BookSummary:
-    """Project an enabled book to a summary (mirrors the books router).
-
-    The owner handle is attached only when the book is the viewer's own, so
-    it reads as a "mine" marker; a member sees ``null`` for the owner's books.
-    """
-    owner = Author(username=user.username) if book.owner_id == user.id else None
-    return BookSummary(
-        id=book.id,
-        name=book.name,
-        slug=book.slug,
-        description=book.description,
-        is_public=book.is_public,
-        is_system=book.is_system,
-        owner=owner,
-        created_at=book.created_at,
-        updated_at=book.updated_at,
-    )
 
 
 @router.get(
@@ -404,8 +385,9 @@ async def list_campaign_books(
         ordering=[*search.order_priority, *ordering],
         params=params,
     )
+    handles = await owner_handles(db, (book.owner_id for book in rows), user)
     return paginate(
-        data=[_book_summary(book, user) for book in rows],
+        data=[BookSummary.from_book(book, user, handles) for book in rows],
         total=total,
         params=params,
         links=build_links(request, total, params.offset, params.limit),

@@ -21,7 +21,12 @@ apps/api
 apps/cli
 infra
 docs
-planning
+
+# Local working folders: agent worktrees (full copies of the repo), notes,
+# drafts.
+.claude
+.planning
+.tmp
 
 # Local env files. The web dev server gets VITE_APP_API_URL from compose, so a
 # stray local .env must not leak into the image and override it.

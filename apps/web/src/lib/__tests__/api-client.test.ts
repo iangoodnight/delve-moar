@@ -1,7 +1,12 @@
 import MockAdapter from 'axios-mock-adapter';
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 
-import { apiClient, ApiError, getApiErrorMessage } from '../api-client';
+import {
+  apiClient,
+  ApiError,
+  getApiErrorMessage,
+  requestWithEtag,
+} from '../api-client';
 
 describe('apiClient', () => {
   const mock = new MockAdapter(apiClient);
@@ -129,6 +134,59 @@ describe('apiClient', () => {
     await apiClient.get('/v1/spells');
 
     expect(mock.history.get[0]?.headers?.['X-CSRF-Token']).toBeUndefined();
+  });
+
+  it('resolves the body with its ETag for a requestWithEtag call', async () => {
+    mock
+      .onGet('/v1/campaigns/abc')
+      .reply(200, { name: 'Barovia' }, { ETag: '"3f2a"' });
+
+    const result = await requestWithEtag<{ name: string }>({
+      method: 'get',
+      url: '/v1/campaigns/abc',
+    });
+
+    expect(result).toEqual({ body: { name: 'Barovia' }, etag: '"3f2a"' });
+  });
+
+  it('leaves the etag undefined when the response carries none', async () => {
+    mock.onGet('/v1/campaigns/abc').reply(200, { name: 'Barovia' });
+
+    const result = await requestWithEtag<{ name: string }>({
+      method: 'get',
+      url: '/v1/campaigns/abc',
+    });
+
+    expect(result.etag).toBeUndefined();
+  });
+
+  it('keeps unwrapping plain requests to the bare body', async () => {
+    mock
+      .onGet('/v1/campaigns/abc')
+      .reply(200, { name: 'Barovia' }, { ETag: '"3f2a"' });
+
+    await expect(apiClient.get('/v1/campaigns/abc')).resolves.toEqual({
+      name: 'Barovia',
+    });
+  });
+
+  it('still rejects a requestWithEtag failure as an ApiError', async () => {
+    mock.onPatch('/v1/campaigns/abc').reply(412, {
+      status: 412,
+      errorCode: 'PRECONDITION_FAILED',
+      developerMessage: 'If-Match: no listed tag matches.',
+      userMessage: 'This was changed since you loaded it.',
+      moreInfo: '',
+    });
+
+    await expect(
+      requestWithEtag({
+        method: 'patch',
+        url: '/v1/campaigns/abc',
+        headers: { 'If-Match': '"old"' },
+      }),
+    ).rejects.toMatchObject({ status: 412, errorCode: 'PRECONDITION_FAILED' });
+    expect(mock.history.patch[0]?.headers?.['If-Match']).toBe('"old"');
   });
 
   it('ApiError is an instance of Error', () => {

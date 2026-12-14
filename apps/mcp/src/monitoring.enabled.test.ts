@@ -1,0 +1,197 @@
+import { once } from 'node:events';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import type { ErrorEvent, NodeOptions } from '@sentry/node';
+import * as Sentry from '@sentry/node';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import { clearCache } from './api.js';
+import { createApp } from './app.js';
+import { initMonitoring } from './monitoring.js';
+
+const envelopes = vi.hoisted((): string[] => []);
+
+// the real SDK with an in-memory transport, so nothing leaves the machine
+vi.mock('@sentry/node', async (importOriginal) => {
+  const actual = await importOriginal<typeof Sentry>();
+  return {
+    ...actual,
+    init: (options: NodeOptions) =>
+      actual.init({
+        ...options,
+        transport: (transportOptions) =>
+          actual.createTransport(transportOptions, (request) => {
+            envelopes.push(
+              typeof request.body === 'string'
+                ? request.body
+                : new TextDecoder().decode(request.body),
+            );
+            return Promise.resolve({ statusCode: 200 });
+          }),
+      }),
+  };
+});
+
+const secrets = {
+  query: 'secret-search-term',
+  header: 'secret-header-value',
+  cookie: 'secret-cookie-value',
+  param: 'secret-query-param',
+};
+
+// monster lookups 404, monster searches 503, everything else is a non-JSON page
+function upstreamReply(path: string): [number, string, string] {
+  if (path.startsWith('/v1/monsters/')) {
+    return [404, 'application/json', '{"userMessage":"Monster not found."}'];
+  }
+  if (path.startsWith('/v1/monsters')) {
+    return [503, 'application/json', '{"userMessage":"Upstream is down."}'];
+  }
+  return [200, 'text/html', '<!doctype html><title>Bad gateway</title>'];
+}
+
+const upstream = createServer((req, res) => {
+  const [status, type, body] = upstreamReply(
+    new URL(req.url ?? '/', 'http://upstream').pathname,
+  );
+  res.writeHead(status, { 'Content-Type': type }).end(body);
+});
+const app = createServer(createApp());
+let appUrl: string;
+
+async function listen(server: Server): Promise<string> {
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const { port } = server.address() as AddressInfo;
+  return `http://127.0.0.1:${String(port)}`;
+}
+
+beforeAll(async () => {
+  vi.stubEnv('DELVE_MOAR_API_URL', await listen(upstream));
+  appUrl = await listen(app);
+  await initMonitoring({
+    SENTRY_DSN: 'https://public@example.test/1',
+    SENTRY_ENVIRONMENT: 'test',
+  });
+});
+
+afterAll(async () => {
+  app.close();
+  upstream.close();
+  vi.unstubAllEnvs();
+  await Sentry.close();
+});
+
+beforeEach(() => {
+  envelopes.length = 0;
+  clearCache();
+});
+
+async function callTool(
+  name: string,
+  args: Record<string, unknown>,
+): Promise<string> {
+  const response = await fetch(`${appUrl}/mcp?probe=${secrets.param}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json, text/event-stream',
+      'X-Probe': secrets.header,
+      Cookie: `probe=${secrets.cookie}`,
+    },
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: { name, arguments: args },
+    }),
+  });
+  const text = await response.text();
+  await Sentry.flush(2_000);
+  return text;
+}
+
+function sentEvents(): ErrorEvent[] {
+  const events: ErrorEvent[] = [];
+  for (const envelope of envelopes) {
+    const [, ...items] = envelope.split('\n');
+    for (let i = 0; i + 1 < items.length; i += 2) {
+      const header = JSON.parse(items[i] ?? '{}') as { type?: string };
+      if (header.type === 'event') {
+        events.push(JSON.parse(items[i + 1] ?? '{}') as ErrorEvent);
+      }
+    }
+  }
+  return events;
+}
+
+function onlyEvent(): ErrorEvent {
+  const events = sentEvents();
+  const [event] = events;
+  if (event === undefined || events.length > 1) {
+    throw new Error(`expected one event, got ${String(events.length)}`);
+  }
+  return event;
+}
+
+describe('error tracking with a DSN', () => {
+  // one call: the SDK's dedupe drops a repeat of the event just sent
+  describe('an upstream failure', () => {
+    let result: string;
+    let event: ErrorEvent;
+    let sent: string;
+
+    beforeAll(async () => {
+      envelopes.length = 0;
+      clearCache();
+      result = await callTool('search_monsters', { query: secrets.query });
+      event = onlyEvent();
+      sent = envelopes.join('\n');
+    });
+
+    it('is reported, tagged with the tool', () => {
+      expect(result).toContain('"isError":true');
+      expect(event.tags).toMatchObject({ tool: 'search_monsters' });
+      expect(event.environment).toBe('test');
+      expect(event.exception?.values?.[0]?.value).toBe(
+        'API 503: Upstream is down.',
+      );
+      expect(event.request?.url).toBe(`${appUrl}/mcp`);
+    });
+
+    it("carries none of the caller's data", () => {
+      expect(event.request?.data).toBeUndefined();
+      expect(event.request?.query_string).toBeUndefined();
+      expect(event.user?.ip_address).toBeUndefined();
+      expect(
+        event.breadcrumbs?.filter((crumb) => crumb.category === 'http') ?? [],
+      ).toEqual([]);
+      for (const secret of Object.values(secrets)) {
+        expect(sent).not.toContain(secret);
+      }
+    });
+  });
+
+  it('reports a malformed upstream response', async () => {
+    await callTool('search_spells', { query: 'fire' });
+
+    const event = onlyEvent();
+    expect(event.tags).toMatchObject({ tool: 'search_spells' });
+    expect(event.exception?.values?.[0]?.type).toBe('SyntaxError');
+  });
+
+  it("sends nothing for the caller's own mistake", async () => {
+    const result = await callTool('get_monster', { slug: 'missing' });
+
+    expect(result).toContain('API 404: Monster not found.');
+    expect(sentEvents()).toEqual([]);
+  });
+});

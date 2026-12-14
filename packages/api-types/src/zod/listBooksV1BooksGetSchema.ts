@@ -8,7 +8,7 @@ import { paginatedResultsetBookSummarySchema } from "./paginatedResultsetBookSum
 import { z } from "zod/v4";
 
 export const listBooksV1BooksGetQueryParamsSchema = z.object({
-    "scope": z.enum(["all", "owned"]).default("all").describe("Which books to include: 'all' (your books plus public books) or 'owned' (only books you created)."),
+    "scope": z.enum(["all", "owned", "shared"]).default("all").describe("Which books to include: 'all' (every book you can read: yours, public books, and books shared with you), 'owned' (only books you created), or 'shared' (only books shared with you through a campaign you belong to)."),
 "limit": z.coerce.number().int().min(1).max(100).default(20),
 "offset": z.coerce.number().int().min(0).default(0),
 "order_by": z.string().describe("Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: created_at, name, updated_at.").nullish(),

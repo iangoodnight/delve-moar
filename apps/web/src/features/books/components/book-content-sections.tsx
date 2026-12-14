@@ -1,5 +1,6 @@
 import { capitalize } from '@goodnight-dev/string';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import type { RefObject } from 'react';
 
 import { paths } from '@/config/paths';
 import {
@@ -44,22 +45,28 @@ const REMOVE_ERROR_MESSAGE =
 // unmount/remount that Radix does on switch.
 interface SectionProps {
   readonly bookId: string;
+  // false for a book the viewer can only read
+  readonly canRemove: boolean;
   readonly search: string;
   readonly sortColumn: string;
   readonly sortDirection: SortDirection;
   readonly onSearchChange: (value: string) => void;
   readonly onSortColumnChange: (value: string) => void;
   readonly onDirectionToggle: () => void;
+  // the section's tab, which takes focus once its last entry is removed
+  readonly tabRef: RefObject<HTMLButtonElement | null>;
 }
 
 export function BookMonstersSection({
   bookId,
+  canRemove,
   search,
   sortColumn,
   sortDirection,
   onSearchChange,
   onSortColumnChange,
   onDirectionToggle,
+  tabRef,
 }: Readonly<SectionProps>) {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const removeMutation = useRemoveContentFromBook();
@@ -89,6 +96,7 @@ export function BookMonstersSection({
   return (
     <BookContentSection
       emptyLabel="No monsters in this book yet."
+      fallbackRef={tabRef}
       list={{
         rows,
         isLoading: query.isLoading,
@@ -98,16 +106,18 @@ export function BookMonstersSection({
         isFetchingNextPage: query.isFetchingNextPage,
         onLoadMore: () => void query.fetchNextPage(),
       }}
-      onRemoveRow={(contentId) => {
-        removeMutation.mutate(
-          { bookId, contentType: 'monster', contentId },
-          {
-            onError: () => {
-              notify.error(REMOVE_ERROR_MESSAGE);
+      {...(canRemove && {
+        onRemoveRow: (contentId: string) => {
+          removeMutation.mutate(
+            { bookId, contentType: 'monster', contentId },
+            {
+              onError: () => {
+                notify.error(REMOVE_ERROR_MESSAGE);
+              },
             },
-          },
-        );
-      }}
+          );
+        },
+      })}
       search={{
         value: search,
         placeholder: 'Search monsters...',
@@ -128,12 +138,14 @@ export function BookMonstersSection({
 
 export function BookSpellsSection({
   bookId,
+  canRemove,
   search,
   sortColumn,
   sortDirection,
   onSearchChange,
   onSortColumnChange,
   onDirectionToggle,
+  tabRef,
 }: Readonly<SectionProps>) {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const removeMutation = useRemoveContentFromBook();
@@ -163,6 +175,7 @@ export function BookSpellsSection({
   return (
     <BookContentSection
       emptyLabel="No spells in this book yet."
+      fallbackRef={tabRef}
       list={{
         rows,
         isLoading: query.isLoading,
@@ -172,16 +185,18 @@ export function BookSpellsSection({
         isFetchingNextPage: query.isFetchingNextPage,
         onLoadMore: () => void query.fetchNextPage(),
       }}
-      onRemoveRow={(contentId) => {
-        removeMutation.mutate(
-          { bookId, contentType: 'spell', contentId },
-          {
-            onError: () => {
-              notify.error(REMOVE_ERROR_MESSAGE);
+      {...(canRemove && {
+        onRemoveRow: (contentId: string) => {
+          removeMutation.mutate(
+            { bookId, contentType: 'spell', contentId },
+            {
+              onError: () => {
+                notify.error(REMOVE_ERROR_MESSAGE);
+              },
             },
-          },
-        );
-      }}
+          );
+        },
+      })}
       search={{
         value: search,
         placeholder: 'Search spells...',
@@ -202,12 +217,14 @@ export function BookSpellsSection({
 
 export function BookItemsSection({
   bookId,
+  canRemove,
   search,
   sortColumn,
   sortDirection,
   onSearchChange,
   onSortColumnChange,
   onDirectionToggle,
+  tabRef,
 }: Readonly<SectionProps>) {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const removeMutation = useRemoveContentFromBook();
@@ -240,6 +257,7 @@ export function BookItemsSection({
   return (
     <BookContentSection
       emptyLabel="No items in this book yet."
+      fallbackRef={tabRef}
       list={{
         rows,
         isLoading: query.isLoading,
@@ -249,16 +267,18 @@ export function BookItemsSection({
         isFetchingNextPage: query.isFetchingNextPage,
         onLoadMore: () => void query.fetchNextPage(),
       }}
-      onRemoveRow={(contentId) => {
-        removeMutation.mutate(
-          { bookId, contentType: 'item', contentId },
-          {
-            onError: () => {
-              notify.error(REMOVE_ERROR_MESSAGE);
+      {...(canRemove && {
+        onRemoveRow: (contentId: string) => {
+          removeMutation.mutate(
+            { bookId, contentType: 'item', contentId },
+            {
+              onError: () => {
+                notify.error(REMOVE_ERROR_MESSAGE);
+              },
             },
-          },
-        );
-      }}
+          );
+        },
+      })}
       search={{
         value: search,
         placeholder: 'Search items...',

@@ -1,8 +1,9 @@
 import { Theme } from '@radix-ui/themes';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
+import { joinMarkdownBlocks } from '../join-markdown-blocks';
 import { Markdown } from '../markdown';
 
 function renderMarkdown(source: string) {
@@ -45,12 +46,58 @@ describe('Markdown', () => {
     expect(link?.getAttribute('href') ?? '').not.toContain('javascript:');
   });
 
-  it('degrades a markdown table to text without rendering a table', () => {
-    const { container } = renderMarkdown(
-      '| Size | HP |\n| --- | --- |\n| Tiny | 20 |',
+  it('renders a markdown table with header and body cells', () => {
+    renderMarkdown(
+      '| Size | HP |\n| --- | --- |\n| Tiny | 20 |\n| Small | 25 |',
     );
-    expect(container.querySelector('table')).toBeNull();
-    expect(container).toHaveTextContent('Size');
+    const table = screen.getByRole('table');
+    const headers = within(table).getAllByRole('columnheader');
+    expect(headers.map((header) => header.textContent)).toEqual(['Size', 'HP']);
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
+    expect(
+      within(table).getByRole('cell', { name: 'Tiny' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps column alignment from the delimiter row', () => {
+    renderMarkdown('| Roll | Effect |\n| :-: | --- |\n| 1 | Nothing |');
+    expect(screen.getByRole('columnheader', { name: 'Roll' })).toHaveStyle({
+      textAlign: 'center',
+    });
+    expect(screen.getByRole('cell', { name: '1' })).toHaveStyle({
+      textAlign: 'center',
+    });
+  });
+
+  it('renders a table from SRD blocks, one row per block', () => {
+    renderMarkdown(
+      joinMarkdownBlocks([
+        'Roll a d4.',
+        '| d4 | Effect |',
+        '|---|---|',
+        '| 1 | Fire |',
+        '| 2 | Frost |',
+        'The effect lasts 1 minute.',
+      ]),
+    );
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(
+      3,
+    );
+    expect(screen.getByText('Roll a d4.').tagName).toBe('P');
+    expect(screen.getByText('The effect lasts 1 minute.').tagName).toBe('P');
+  });
+
+  it('leaves the rest of GFM as plain text', () => {
+    const { container } = renderMarkdown(
+      '~~struck~~ and www.example.com\n\n- [ ] a task\n\nA note.[^1]\n\n[^1]: The footnote.',
+    );
+    expect(container.querySelector('del')).toBeNull();
+    expect(container.querySelector('sup')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(container).toHaveTextContent('~~struck~~ and www.example.com');
+    expect(container).toHaveTextContent('[ ] a task');
+    expect(container).toHaveTextContent('A note.[^1]');
   });
 
   it('does not render raw HTML elements', () => {
@@ -61,10 +108,34 @@ describe('Markdown', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
-  it('unwraps a disallowed heading to its text', () => {
-    const { container } = renderMarkdown('##### A Heading');
-    expect(screen.queryByRole('heading')).toBeNull();
-    expect(container).toHaveTextContent('A Heading');
+  describe('headings', () => {
+    const levels = () =>
+      screen.getAllByRole('heading').map((heading) => heading.tagName);
+
+    it('renders a heading as an h3, one level under the section h2', () => {
+      renderMarkdown('##### Animated Object Statistics');
+      expect(
+        screen.getByRole('heading', {
+          level: 3,
+          name: 'Animated Object Statistics',
+        }),
+      ).toBeInTheDocument();
+    });
+
+    it('keeps one level of nesting: the shallowest is h3, deeper is h4', () => {
+      renderMarkdown('#### Avatar of Death\n\n##### Traits\n\n##### Actions');
+      expect(levels()).toEqual(['H3', 'H4', 'H4']);
+    });
+
+    it('collapses anything deeper than one level into h4', () => {
+      renderMarkdown('# One\n\n### Three\n\n###### Six\n\n# One again');
+      expect(levels()).toEqual(['H3', 'H4', 'H4', 'H3']);
+    });
+
+    it('starts at h3 even when the first heading is the deeper one', () => {
+      renderMarkdown('##### Deeper first\n\n#### Then shallower');
+      expect(levels()).toEqual(['H3', 'H3']);
+    });
   });
 
   it('renders a blockquote', () => {
@@ -76,6 +147,13 @@ describe('Markdown', () => {
   it('has no accessibility violations', async () => {
     const { container } = renderMarkdown(
       'Body with **bold**, a [link](https://example.com), and a list:\n\n- one\n- two',
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('has no accessibility violations with headings and a table', async () => {
+    const { container } = renderMarkdown(
+      'Roll a d4.\n\n##### Effects\n\n| d4 | Effect |\n| --- | --- |\n| 1 | Fire |\n\n###### Notes\n\nNone.',
     );
     expect(await axe(container)).toHaveNoViolations();
   });

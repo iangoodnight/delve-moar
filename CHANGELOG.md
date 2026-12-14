@@ -25,6 +25,155 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Security
 
+## [0.1.6] - 2026-12-14
+
+### Added
+
+- API: a response to a request that uses a deprecated behavior now says so in
+  its headers: `Deprecation` with the date the deprecation took effect, `Sunset`
+  with the earliest date the behavior may stop, and a `Link` to the changelog
+  entry (`rel="deprecation"`). The four running deprecations send them: a book
+  PATCH sent as `application/json` (#475), a framework 404 or 405 with the
+  `detail` field (#484), a book content link PUT that creates the link (#478),
+  and a resend-verification that queues an email (#485). Responses that do not
+  use a deprecated behavior are unchanged. (#524)
+
+- Web: campaigns. A Campaigns page in your account lists the campaigns you run
+  or play in, each marked DM or Player. Each campaign has its own page showing
+  who runs it, the books it shares, and the players who have joined. As the DM,
+  you can create a campaign, rename it, edit its description, delete it, and
+  choose which of your books it shares; players see the same page without those
+  controls. If the campaign changes while you edit it, for example in another
+  tab, saving does not overwrite that change: the form says so, shows the latest
+  version in the fields you left alone, and keeps your edits to save on top.
+  (#176)
+
+- Web: campaign invites. On a campaign's page, the DM invites a player by their
+  username, sees the invites still waiting and can revoke them, and can remove a
+  player. Invited players see their invites at the top of the Campaigns page,
+  with a count on the Campaigns links in the account menus, and can accept or
+  decline each one; accepting opens the campaign. A player can leave a campaign
+  from its page. Revoking, declining, removing, and leaving each ask for
+  confirmation first. (#543)
+
+- Web: a back-to-top button. Once you are a couple of screens down any page,
+  such as a long monster list or a big statblock, a round arrow button appears
+  in the bottom-left corner. It takes you back to the top, without the smooth
+  scroll if your device is set to reduce motion, and moves keyboard focus to the
+  start of the page. (#550)
+
+- API: `GET /v1/books?scope=shared` lists just the books shared with you through
+  the campaigns you play in, leaving out your own books and the public ones. The
+  default, `scope=all`, still lists every book you can read, shared ones
+  included. (#249)
+
+- Web: books shared with you. When a DM shares a book with a campaign you play
+  in, it appears in My books under "Shared with you", with the name of the DM
+  who shared it, and its name on the campaign's page is now a link to it. You
+  can open it and read everything in it; only that DM can rename it, delete it,
+  or change what is in it. (#249)
+
+- API: every book now says how you relate to it, in a new `role` field: `owner`
+  for a book you created and can change, `reader` for one you can only read,
+  such as the SRD or a book shared with you through a campaign. (#249)
+
+### Changed
+
+- MCP server: the hosted server at `https://mcp.delvemoar.com/mcp` now keeps one
+  machine running, so the first call after a quiet spell no longer waits several
+  seconds for the server to start. (#521)
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+- Web: the confirmation before you delete your account now says that it also
+  deletes the campaigns you run, so your players lose access to them, and takes
+  you out of the campaigns you play in. It used to mention only your books.
+  (#605)
+
+- Web: on a campaign's page, the message under the invite field that a player
+  already has an invite waiting, or already plays in the campaign, now clears
+  once the DM revokes that invite or removes that player. It used to stay,
+  contradicting the lists below it, until the DM edited the field. If the invite
+  or player behind the message was missing from the page, the lists now show it.
+  (#610)
+
+- Web: on an iPhone, tapping into a text field, such as a page's search box, no
+  longer zooms the page in and leaves it zoomed until you pinch out. On touch
+  screens, text in fields is slightly larger (16px), the size below which Safari
+  zooms in. (#549)
+
+- API: `GET /health` now reports the release that is actually running. It
+  answered `"version": "0.0.1"` on every deploy; it now gives the release
+  version and a new `commit` field with the full commit SHA the build came from
+  (`null` for local runs). Error reports carry the same release version. (#516)
+
+- Web: links inside a sentence are now underlined, so they stand out from the
+  words around them without relying on color alone: "Sign up" on the Log in
+  page, "Log in" on the Sign up page and in the prompt to log in before saving
+  something to a book, and "Create one in My books" on a campaign's page. (#612)
+
+- Web: tables in spell and magic item descriptions, such as Animate Objects'
+  statistics or a Bag of Tricks' roll table, now render as tables instead of
+  lines of raw pipes and dashes. On a narrow screen, a wide table scrolls
+  sideways. Headings in descriptions, such as the titles over Control Weather's
+  tables, render as headings screen readers can navigate by, instead of bare
+  text. (#529)
+
+- Web: after you confirm removing a player or an entry from a book, revoking or
+  declining an invite, or deleting a book, keyboard focus now moves to the same
+  button on the next row, or the row before it if the removed row was last. Once
+  the list is empty, focus moves to the heading or tab above it. Focus used to
+  drop to the page itself, so keyboard and screen reader users had to find their
+  place again. (#611)
+
+- Web: after signing out, signing in as someone else in the same tab no longer
+  shows the previous account's books for up to five minutes. Signing in, signing
+  up, signing out, resetting a password, and deleting an account now clear
+  everything the app had loaded for the previous account. (#176)
+
+- Web: on an iPhone held sideways, scrolling to the end of the Monsters, Items,
+  or Spells page now loads more results instead of stopping after the first
+  twenty, including after turning the phone mid-scroll. (#544)
+
+- API: a book shared with you through a campaign now names its owner in the
+  `owner` field, as the API reference describes, in book lists, on the book
+  itself, and in a campaign's book list. It used to be `null` unless the book
+  was yours. To tell your own books from others', read the new `role` field
+  rather than checking `owner` for `null`. (#249)
+
+- Web: when the stylesheet for the site's fonts fails to load, for example on a
+  dropped connection, the page now appears in the browser's fallback fonts
+  instead of staying blank. And from the next update on, a tab left open across
+  an update no longer stops at "Something went wrong." when it opens a page it
+  had not loaded yet: it reloads that page once, onto the new version. (#606)
+
+### Security
+
+- API: error reports no longer include what a request sent. When a request
+  failed with an unexpected server error, the report could include the request's
+  contents, such as the current and new passwords in a password change or the
+  email address in a signup. Reports now carry the error, where in the code it
+  happened, and the request's method, address, and headers, but never its
+  contents. (#574)
+
+- API: error reports no longer include the values a failed database query was
+  given. When a query failed unexpectedly, the report could quote them, such as
+  the email address in a duplicate-key error. Reports now name the failure, the
+  query, and the constraint involved, but never the values. (#588)
+
+- API: error reports no longer include the addresses or contents of the emails
+  the API sends. With the console mail transport, which staging uses, as does a
+  self-hosted instance until it sets up SMTP, the report of a later error in the
+  same request could carry the transport's log line: the recipient's address and
+  a working verification, email-change, or password-reset link. The emails still
+  appear in the server's own logs. With SMTP, when the mail server refused a
+  recipient, the report quoted the address; it now names the failure and the
+  server's reply code instead. (#587)
+
 ## [0.1.5] - 2026-12-01
 
 ### Added

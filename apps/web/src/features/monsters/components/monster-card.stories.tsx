@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { Column } from '@/components/ui/layout';
 
@@ -24,6 +26,18 @@ const meta: Meta<typeof MonsterCard> = {
         <Story />
       </Column>
     ),
+    // the card prefetches its detail page on hover
+    function WithQueryClient(Story) {
+      const [queryClient] = useState(
+        () =>
+          new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+      );
+      return (
+        <QueryClientProvider client={queryClient}>
+          <Story />
+        </QueryClientProvider>
+      );
+    },
   ],
 };
 

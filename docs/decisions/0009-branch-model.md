@@ -1,6 +1,6 @@
 # 0009. Branch model: `dev` for integration, `main` for tagged releases
 
-- Status: accepted
+- Status: superseded by 0018
 - Date: 2026-05-17
 
 ## Context

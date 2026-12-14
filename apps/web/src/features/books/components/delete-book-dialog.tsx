@@ -12,6 +12,8 @@ interface DeleteBookDialogProps {
   readonly bookId: string;
   readonly bookName: string;
   readonly children: ReactNode;
+  // let the list move focus on once this book's card is gone
+  readonly onConfirm?: () => void;
   // wraps the trigger so an icon-only button gets a hover/focus label
   readonly tooltip?: string;
 }
@@ -20,6 +22,7 @@ export function DeleteBookDialog({
   bookId,
   bookName,
   children,
+  onConfirm,
   tooltip,
 }: Readonly<DeleteBookDialogProps>) {
   const [open, setOpen] = useState(false);
@@ -41,6 +44,7 @@ export function DeleteBookDialog({
         </Text>
       }
       onConfirm={() => {
+        onConfirm?.();
         deleteBook.mutate(bookId, {
           onSuccess: () => {
             setOpen(false);

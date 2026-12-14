@@ -5,18 +5,40 @@ import { axe } from 'vitest-axe';
 
 import { renderWithProvider } from '@/testing/setup';
 
+import { NavCountsContext } from '../../nav-counts';
 import { AccountNav } from '../account-nav';
 
-function renderNav(path = '/account') {
+function renderNav(path = '/account', pendingInvites = 0) {
   return renderWithProvider(
-    <MemoryRouter initialEntries={[path]}>
-      <AccountNav />
-    </MemoryRouter>,
+    <NavCountsContext value={{ pendingInvites }}>
+      <MemoryRouter initialEntries={[path]}>
+        <AccountNav />
+      </MemoryRouter>
+    </NavCountsContext>,
   );
 }
 
 describe('AccountNav', () => {
-  it('links to the account and books sections', () => {
+  it('counts the invites waiting on the reader on Campaigns', () => {
+    renderNav('/account', 2);
+
+    expect(
+      screen.getByRole('link', { name: 'Campaigns (2 pending invites)' }),
+    ).toHaveAttribute('href', '/account/campaigns');
+  });
+
+  it('marks nothing on Campaigns when no invites are waiting', () => {
+    renderNav();
+
+    expect(screen.getByRole('link', { name: 'Campaigns' })).toBeInTheDocument();
+  });
+
+  it('has no accessibility violations with a count', async () => {
+    const { container } = renderNav('/account', 1);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('links to the account, books, and campaigns sections', () => {
     renderNav();
 
     expect(screen.getByRole('link', { name: /account/i })).toHaveAttribute(
@@ -26,6 +48,19 @@ describe('AccountNav', () => {
     expect(screen.getByRole('link', { name: /my books/i })).toHaveAttribute(
       'href',
       '/account/books',
+    );
+    expect(screen.getByRole('link', { name: /campaigns/i })).toHaveAttribute(
+      'href',
+      '/account/campaigns',
+    );
+  });
+
+  it('keeps Campaigns active on a campaign page', () => {
+    renderNav('/account/campaigns/22222222-2222-2222-2222-222222222222');
+
+    expect(screen.getByRole('link', { name: /campaigns/i })).toHaveAttribute(
+      'aria-current',
+      'page',
     );
   });
 

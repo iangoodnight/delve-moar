@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Box } from '@/components/ui/layout';
 import { Tabs } from '@/components/ui/tabs';
@@ -42,9 +42,14 @@ interface BookContentsProps {
 }
 
 export function BookContents({ book }: Readonly<BookContentsProps>) {
+  // a book shared with you reads the same, minus the remove buttons
+  const canRemove = book.role === 'owner';
   const [tab, setTab] = useHashTab(TABS, 'monsters');
   // Hoisted so search/sort survive the tab unmount/remount on switch.
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
+  const monstersTab = useRef<HTMLButtonElement>(null);
+  const spellsTab = useRef<HTMLButtonElement>(null);
+  const itemsTab = useRef<HTMLButtonElement>(null);
 
   const patch = (type: ContentTab, next: Partial<ContentFilter>) => {
     setFilters((prev) => ({ ...prev, [type]: { ...prev[type], ...next } }));
@@ -63,16 +68,21 @@ export function BookContents({ book }: Readonly<BookContentsProps>) {
   return (
     <Tabs.Root onValueChange={setTab} value={tab}>
       <Tabs.List>
-        <Tabs.Trigger value="monsters">
+        <Tabs.Trigger ref={monstersTab} value="monsters">
           Monsters ({book.monsterCount})
         </Tabs.Trigger>
-        <Tabs.Trigger value="spells">Spells ({book.spellCount})</Tabs.Trigger>
-        <Tabs.Trigger value="items">Items ({book.itemCount})</Tabs.Trigger>
+        <Tabs.Trigger ref={spellsTab} value="spells">
+          Spells ({book.spellCount})
+        </Tabs.Trigger>
+        <Tabs.Trigger ref={itemsTab} value="items">
+          Items ({book.itemCount})
+        </Tabs.Trigger>
       </Tabs.List>
       <Box pt="4">
         <Tabs.Content value="monsters">
           <BookMonstersSection
             bookId={book.id}
+            canRemove={canRemove}
             onDirectionToggle={() => {
               toggleDirection('monsters');
             }}
@@ -85,11 +95,13 @@ export function BookContents({ book }: Readonly<BookContentsProps>) {
             search={filters.monsters.search}
             sortColumn={filters.monsters.sortColumn}
             sortDirection={filters.monsters.sortDirection}
+            tabRef={monstersTab}
           />
         </Tabs.Content>
         <Tabs.Content value="spells">
           <BookSpellsSection
             bookId={book.id}
+            canRemove={canRemove}
             onDirectionToggle={() => {
               toggleDirection('spells');
             }}
@@ -102,11 +114,13 @@ export function BookContents({ book }: Readonly<BookContentsProps>) {
             search={filters.spells.search}
             sortColumn={filters.spells.sortColumn}
             sortDirection={filters.spells.sortDirection}
+            tabRef={spellsTab}
           />
         </Tabs.Content>
         <Tabs.Content value="items">
           <BookItemsSection
             bookId={book.id}
+            canRemove={canRemove}
             onDirectionToggle={() => {
               toggleDirection('items');
             }}
@@ -119,6 +133,7 @@ export function BookContents({ book }: Readonly<BookContentsProps>) {
             search={filters.items.search}
             sortColumn={filters.items.sortColumn}
             sortDirection={filters.items.sortDirection}
+            tabRef={itemsTab}
           />
         </Tabs.Content>
       </Box>

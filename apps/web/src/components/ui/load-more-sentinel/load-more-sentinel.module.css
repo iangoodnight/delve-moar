@@ -1,0 +1,5 @@
+.sentinel {
+  /* a zero-height sentinel on the page's last pixel can round to just past the
+     end of the scroll range, where iOS Safari never reports it (#544) */
+  block-size: var(--space-6);
+}

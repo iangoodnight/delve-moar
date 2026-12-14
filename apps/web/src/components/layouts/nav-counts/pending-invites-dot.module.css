@@ -1,0 +1,12 @@
+/* pinned to the corner of a menu's trigger, which sets position: relative */
+.dot {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-end: 1px;
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: 50%;
+  background-color: var(--accent-9);
+  box-shadow: 0 0 0 2px var(--color-background);
+  pointer-events: none;
+}

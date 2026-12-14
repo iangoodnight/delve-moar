@@ -1,4 +1,4 @@
-.card {
+.add-card {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12,15 +12,15 @@
   color: var(--gray-11);
   font: inherit;
   cursor: pointer;
-}
 
-.card:hover {
-  border-color: var(--accent-8);
-  background-color: var(--accent-2);
-  color: var(--accent-11);
-}
+  &:hover {
+    border-color: var(--accent-8);
+    background-color: var(--accent-2);
+    color: var(--accent-11);
+  }
 
-.card:focus-visible {
-  outline: 2px solid var(--focus-8);
-  outline-offset: 2px;
+  &:focus-visible {
+    outline: 2px solid var(--focus-8);
+    outline-offset: 2px;
+  }
 }

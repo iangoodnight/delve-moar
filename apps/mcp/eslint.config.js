@@ -1,6 +1,8 @@
 // @ts-check
 import js from '@eslint/js';
 import globals from 'globals';
+import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
+import vitest from '@vitest/eslint-plugin';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
@@ -11,6 +13,14 @@ import prettier from 'eslint-config-prettier';
 // web app needs.
 export default tseslint.config(
   { ignores: ['dist/**', 'coverage/**'] },
+  {
+    // a disable directive or inline config that no longer changes anything
+    // fails the run instead of lingering
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
+    },
+  },
   {
     files: ['**/*.ts'],
     extends: [
@@ -65,6 +75,29 @@ export default tseslint.config(
             'Avoid `enum`; use an `as const` object or string-literal union instead (no runtime emit, real literal types).',
         },
       ],
+    },
+  },
+  comments.recommended,
+  {
+    rules: {
+      // a disable says why: `// eslint-disable-next-line <rule> -- <reason>`
+      '@eslint-community/eslint-comments/require-description': 'error',
+    },
+  },
+  {
+    files: ['**/*.test.ts'],
+    extends: [vitest.configs.recommended],
+    rules: {
+      'vitest/consistent-test-it': [
+        'error',
+        { fn: 'it', withinDescribe: 'it' },
+      ],
+      // no expectTypeOf here: the build excludes test files, so nothing would
+      // type-check a type-level assertion
+      'vitest/expect-expect': 'error',
+      // recommended only warns on a skipped test
+      'vitest/no-disabled-tests': 'error',
+      'vitest/no-focused-tests': 'error',
     },
   },
   // prettier must be last

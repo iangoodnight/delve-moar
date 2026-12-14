@@ -8,6 +8,13 @@ import { Heading } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
 import { useAuth, useLogout } from '@/lib/auth';
 
+import {
+  PendingInvitesBadge,
+  PendingInvitesDot,
+  pendingInvitesText,
+  useNavCounts,
+} from '../nav-counts';
+
 import { LINKS } from './links';
 import styles from './mobile-menu.module.css';
 
@@ -15,19 +22,26 @@ export function MobileMenu() {
   const navigate = useNavigate();
   const { status, user } = useAuth();
   const logout = useLogout();
+  const { pendingInvites } = useNavCounts();
   const isAuthenticated = status === 'authenticated' && user !== null;
+  const hasInvites = isAuthenticated && pendingInvites > 0;
 
   return (
     <Dialog.Root>
       <Dialog.Trigger>
         <IconButton
-          aria-label="Open menu"
+          aria-label={
+            hasInvites
+              ? `Open menu, ${pendingInvitesText(pendingInvites)}`
+              : 'Open menu'
+          }
           className={styles['trigger']}
           mr="1"
           size="3"
           variant="ghost"
         >
           <ListIcon size={24} weight="bold" />
+          {isAuthenticated && <PendingInvitesDot count={pendingInvites} />}
         </IconButton>
       </Dialog.Trigger>
       <Dialog.Content className={styles['content']}>
@@ -62,6 +76,14 @@ export function MobileMenu() {
                       to={paths.accountBooks.getHref()}
                     >
                       My books
+                    </Link>
+                  </Dialog.Close>
+                  <Dialog.Close>
+                    <Link
+                      className={styles['link']}
+                      to={paths.accountCampaigns.getHref()}
+                    >
+                      Campaigns <PendingInvitesBadge count={pendingInvites} />
                     </Link>
                   </Dialog.Close>
                   <Dialog.Close>

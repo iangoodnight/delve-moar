@@ -3,9 +3,10 @@ packages:
   - 'apps/mcp'
   - 'packages/*'
 
-# The settings below moved out of package.json's `pnpm` field, which pnpm 11 no
-# longer reads (https://pnpm.io/settings). The override values are unchanged
-# from the old location, so resolution and the lockfile are identical.
+# allowBuilds and overrides moved here from package.json's `pnpm` field, which
+# pnpm 11 no longer reads (https://pnpm.io/settings). The override values are
+# unchanged from the old location, so resolution and the lockfile are
+# identical.
 
 # Dependencies allowed to run install scripts (pnpm blocks them by default).
 # @sentry/cli, esbuild, and unrs-resolver fetch native binaries; es5-ext runs a
@@ -17,9 +18,29 @@ allowBuilds:
   esbuild: true
   unrs-resolver: true
 
-# Our own @goodnight-dev packages skip pnpm's new-release cooldown, so a
-# release can be consumed the day it is published. Every other dependency
-# still waits out the default window.
+# Fail the install when a new release of a package has a weaker trust level
+# than its earlier releases, such as a release that lost its provenance
+# attestation.
+trustPolicy: no-downgrade
+
+# Exact versions exempt from trustPolicy. Any other version of these packages
+# must still pass the check. Remove an entry once a compliant release is in
+# use.
+trustPolicyExclude:
+  # No solid-js 1.x release has trusted-publishing evidence, and 1.9.20 comes
+  # in through @tanstack/react-query-devtools.
+  - 'solid-js@1.9.20'
+
+# New releases wait three days before they can be installed, the same cooldown
+# .github/dependabot.yml gives Dependabot. When nothing old enough satisfies a
+# range, resolution fails instead of falling back to a younger release, and so
+# does a package whose registry metadata has no publish times to check.
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
+
+# Our own @goodnight-dev packages skip the wait, so a release can be used the
+# day it is published.
 minimumReleaseAgeExclude:
   - '@goodnight-dev/*'
 
@@ -28,9 +49,7 @@ minimumReleaseAgeExclude:
 # `cross-spawn@7`, `js-yaml@4`, `js-yaml@5`, `ws@7`, and `ws@8` are
 # version-scoped selectors so each major keeps its own patched floor
 # without capping consumers that need a newer major (@redocly/openapi-core
-# 2.46+ wants js-yaml 5; minimatch 11 wants brace-expansion 5). The
-# Storybook docgen plugin pin moves it past glob 13, whose minimatch 10 has
-# no patched release.
+# 2.46+ wants js-yaml 5; minimatch 11 wants brace-expansion 5).
 overrides:
   postcss: '^8.5.10'
   fast-uri: '^3.1.9'
@@ -44,4 +63,9 @@ overrides:
   ws@7: '^7.5.14'
   ws@8: '^8.23.0'
   undici: '^7.28.0'
-  '@joshwooding/vite-plugin-react-docgen-typescript': '^0.9.1'
+  # vitest has an optional @opentelemetry/api peer, which @sentry/node brings
+  # into apps/mcp only. Resolving it for one app's vitest and not the other's
+  # splits vitest in two, and the shared jest-dom and vitest-axe snapshots
+  # then extend the wrong instance in apps/web. Nothing here uses vitest's
+  # OpenTelemetry tracing, so drop the peer.
+  'vitest>@opentelemetry/api': '-'
