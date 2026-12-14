@@ -1,7 +1,7 @@
 # 0007. Web typography system: token layering, scoped Radix overrides, design-system contract
 
-- Status: proposed
-- Date: 2026-05-04
+- Status: accepted
+- Date: 2026-05-04, amended 2026-12-14
 
 ## Context
 
@@ -50,7 +50,7 @@ Design-system specimens consume the actual components.**
 
 ```
 src/styles/
-├── index.css              ← aggregator, the only file imported by main.tsx and preview.tsx
+├── index.css              ← aggregator, imported by main.tsx and preview.tsx after Radix's styles.css
 ├── reset.css              ← Josh Comeau-style reset
 ├── base.css               ← html { font-size: 62.5% }  (1rem = 10px convention)
 ├── tokens.css             ← project tokens on :root
@@ -61,9 +61,10 @@ src/styles/
 ```
 
 `index.css` orders the imports `reset` -> `base` -> `tokens` -> `typography` ->
-`radix-overrides`. `main.tsx` and `.storybook/preview.tsx` each do a single
-`import '@/styles/index.css'`. The font CSS still loads asynchronously based on
-`env.FONT_SOURCE`.
+`radix-overrides`. `main.tsx` and `.storybook/preview.tsx` each import Radix's
+`styles.css` and then `@/styles/index.css`, and nothing else from `src/styles/`
+but a font stylesheet: `main.tsx` loads one asynchronously based on
+`env.FONT_SOURCE`, and the preview imports `fonts.local.css` directly.
 
 ### Token layering
 
@@ -79,7 +80,7 @@ src/styles/
   itself, not `:root`, is what makes them propagate inside the theme — direct
   application beats inheritance from a more distant ancestor.
 
-- The heading scale (`--heading-size-h1`..`-h4`) is also defined on
+- The heading scale (`--heading-size-h1`..`-h6`) is also defined on
   `.radix-themes` with `calc(48px * var(--scaling))` form so it picks up any
   future `<Theme scaling="...">` change.
 
@@ -111,8 +112,15 @@ class onto a Radix primitive and pass through `{...rest}`.
 | `H2`        | `Heading as="h2"` | 36px / 600 / 1.2 line-height via `.rt-Heading.h2`                              |
 | `H3`        | `Heading as="h3"` | 28px / 500 / 1.2 line-height via `.rt-Heading.h3`                              |
 | `H4`        | `Heading as="h4"` | 22px / 500 / 1.2 line-height via `.rt-Heading.h4`                              |
+| `H5`        | `Heading as="h5"` | 18px / 600 / 1.2 line-height via `.rt-Heading.h5`                              |
+| `H6`        | `Heading as="h6"` | 16px / 700 / 1.2 line-height via `.rt-Heading.h6`                              |
 | `Paragraph` | `Text as="p"`     | 16px (size 3) / 1.6 line-height via `.rt-Text.paragraph`                       |
 | `Label`     | `Text as="label"` | size 4 / weight medium / heading font, defaults to `<label>`, `as` overridable |
+
+H5 and H6 exist for rendered Markdown, where text a user writes can nest
+headings four levels below a page's h2 (ADR 0019). They are no smaller than body
+text and make up for their size with weight, so H6, at body size, still reads as
+a heading on a phone.
 
 `Em`, `Strong`, `Code`, `Kbd`, `Quote`, `Blockquote`, `Link`, `Heading`, `Text`
 are direct re-exports from Radix Themes, no wrapping.
@@ -173,9 +181,9 @@ render at 5/8 their intended size. Px is the unambiguous unit for stories.
 
 **Easier:**
 
-- One stylesheet entry point. `main.tsx` and Storybook preview both do
-  `import '@/styles/index.css'`. Adding a new global CSS file means adding one
-  `@import` to the aggregator.
+- One stylesheet entry point for our own styles. `main.tsx` and the Storybook
+  preview both import `@/styles/index.css` after Radix's `styles.css`. Adding a
+  new global CSS file means adding one `@import` to the aggregator.
 - Cascade-safe overrides. The `.rt-Heading.hN` and `.radix-themes` patterns win
   regardless of stylesheet load order, so Vite's bundling decisions cannot break
   typography between dev and prod.
@@ -215,8 +223,9 @@ render at 5/8 their intended size. Px is the unambiguous unit for stories.
   `.radix-themes` (the Radix-side alias) if they should affect Radix components.
 - Storybook specimen styles use px, not rem, when an exact pixel size is the
   design intent.
-- Storybook preview.tsx and `main.tsx` both import `index.css` and only
-  `index.css`. Piecewise CSS imports in either file are a regression.
+- Storybook `preview.tsx` and `main.tsx` both import Radix's `styles.css`, then
+  `index.css`, and otherwise only a font stylesheet. Any other piecewise CSS
+  import in either file is a regression.
 - The architectural boundary `styles` is now a top-level shared layer (added to
   `eslint.config.js`). New CSS files live under `src/styles/` and are
   addressable as `@/styles/<name>.css`.
@@ -231,4 +240,7 @@ render at 5/8 their intended size. Px is the unambiguous unit for stories.
   ADR composes with)
 - Issue #88 (Phase 0 typography system foundations: fonts, roles, base tokens)
 - Issue #45 (the in-flight branch where this decision was forced)
+- Issue #622 (H5 and H6, and acceptance) and issue #623 (the Markdown profile
+  that uses them)
+- ADR [0019](0019-homebrew-content-model.md) (the Markdown profile)
 - [Radix Themes typography reference](https://www.radix-ui.com/themes/docs/components/text)
