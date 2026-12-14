@@ -334,3 +334,41 @@ jobs:
         uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
         env:
           GOPATH: /home/runner/go
+
+  # ── Workflows ──────────────────────────────────────────────────────────────
+  # actionlint and zizmor. A finding from either fails this job, and the
+  # job is a required check, so it blocks the merge. The same checks
+  # locally, from the repository root (zizmor skips its online audits
+  # without a token):
+  #   docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+  #   GH_TOKEN="$(gh auth token)" uvx zizmor@1.33.1 --persona auditor --strict-collection .
+  workflows:
+    name: workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # to check out the repository
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: actionlint
+        # the official image, by digest; it shellchecks the run: scripts too
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro" -w /repo
+          rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+          -color
+
+      - name: zizmor
+        # with advanced-security off, a finding fails the job and shows as an
+        # annotation; the default uploads to code scanning and passes
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          version: 1.33.1
+          persona: auditor
+          online-audits: true
+          strict-collection: true
+          advanced-security: false
+          annotations: true
