@@ -3,35 +3,38 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { paginatedResultsetBookSummarySchema } from "./paginatedResultsetBookSummarySchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { paginatedResultsetBookSummarySchema } from './paginatedResultsetBookSummarySchema.ts'
 
-export const listCampaignBooksV1CampaignsCampaignIdBooksGetPathParamsSchema = z.object({
-    "campaign_id": z.uuid()
-    })
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetPathCampaignIdSchema = z.uuid()
 
-export const listCampaignBooksV1CampaignsCampaignIdBooksGetQueryParamsSchema = z.object({
-    "limit": z.coerce.number().int().min(1).max(100).default(20),
-"offset": z.coerce.number().int().min(0).default(0),
-"order_by": z.string().describe("Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: name.").nullish(),
-"search": z.string().describe("Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones.").nullish()
-    })
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetQueryLimitSchema = z.int().min(1).max(100).optional().default(20)
 
-/**
- * @description Successful Response
- */
-export const listCampaignBooksV1CampaignsCampaignIdBooksGet200Schema = z.lazy(() => paginatedResultsetBookSummarySchema)
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetQueryOffsetSchema = z.int().min(0).optional().default(0)
 
-/**
- * @description Campaign not found
- */
-export const listCampaignBooksV1CampaignsCampaignIdBooksGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetQueryOrderBySchema = z.string().nullish().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: name.')
 
-/**
- * @description Validation Error
- */
-export const listCampaignBooksV1CampaignsCampaignIdBooksGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetQuerySearchSchema = z.string().nullish().describe('Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones.')
 
-export const listCampaignBooksV1CampaignsCampaignIdBooksGetQueryResponseSchema = z.lazy(() => listCampaignBooksV1CampaignsCampaignIdBooksGet200Schema)
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetStatus200Schema = paginatedResultsetBookSummarySchema
+
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetStatus422Schema = HTTPValidationErrorSchema
+
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetResponseSchema = listCampaignBooksV1CampaignsCampaignIdBooksGetStatus200Schema
+
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetErrorSchema = z.union([listCampaignBooksV1CampaignsCampaignIdBooksGetStatus404Schema, listCampaignBooksV1CampaignsCampaignIdBooksGetStatus422Schema])
+
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetPathSchema = z.object({
+  campaign_id: listCampaignBooksV1CampaignsCampaignIdBooksGetPathCampaignIdSchema,
+})
+
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetQuerySchema = z.object({
+  limit: listCampaignBooksV1CampaignsCampaignIdBooksGetQueryLimitSchema,
+  offset: listCampaignBooksV1CampaignsCampaignIdBooksGetQueryOffsetSchema,
+  order_by: listCampaignBooksV1CampaignsCampaignIdBooksGetQueryOrderBySchema,
+  search: listCampaignBooksV1CampaignsCampaignIdBooksGetQuerySearchSchema,
+})

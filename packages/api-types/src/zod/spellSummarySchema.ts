@@ -3,20 +3,15 @@
 * Do not edit manually.
 */
 
-import { bookMembershipSchema } from "./bookMembershipSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { bookMembershipSchema } from './bookMembershipSchema.ts'
 
-/**
- * @description Summary info for a spell, used in list endpoints.
- */
 export const spellSummarySchema = z.object({
-    "id": z.uuid().describe("Unique identifier for the spell."),
-"slug": z.string().describe("URL-safe unique identifier."),
-"name": z.string().describe("The spell's name."),
-"edition": z.nullable(z.enum(["2014", "2024"]).describe("SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.")),
-"level": z.string().describe("Level as a display string (e.g. 'Cantrip', '1st')."),
-"school": z.nullable(z.string().describe("School of magic (e.g. 'evocation').")),
-get "bookMemberships"(){
-                return z.array(bookMembershipSchema.describe("A book owned by the requesting user that contains this content.")).describe("The signed-in user's own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.").nullish()
-              }
-    }).describe("Summary info for a spell, used in list endpoints.")
+  id: z.uuid().describe('Unique identifier for the spell.'),
+  slug: z.string().describe('URL-safe unique identifier.'),
+  name: z.string().describe('The spell\'s name.'),
+  edition: z.enum(['2014', '2024']).nullable().describe('SRD edition of the entry: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Null for homebrew content.'),
+  level: z.string().describe('Level as a display string (e.g. \'Cantrip\', \'1st\').'),
+  school: z.string().nullable().describe('School of magic (e.g. \'evocation\').'),
+  bookMemberships: z.array(bookMembershipSchema).nullish().describe('The signed-in user\'s own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.'),
+}).describe('Summary info for a spell, used in list endpoints.')

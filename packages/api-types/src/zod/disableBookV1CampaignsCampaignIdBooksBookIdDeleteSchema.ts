@@ -3,33 +3,27 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const disableBookV1CampaignsCampaignIdBooksBookIdDeletePathParamsSchema = z.object({
-    "campaign_id": z.uuid(),
-"book_id": z.uuid()
-    })
+export const disableBookV1CampaignsCampaignIdBooksBookIdDeletePathCampaignIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const disableBookV1CampaignsCampaignIdBooksBookIdDelete204Schema = z.any()
+export const disableBookV1CampaignsCampaignIdBooksBookIdDeletePathBookIdSchema = z.uuid()
 
-/**
- * @description Not the campaign\'s owner
- */
-export const disableBookV1CampaignsCampaignIdBooksBookIdDelete403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const disableBookV1CampaignsCampaignIdBooksBookIdDeleteStatus204Schema = z.unknown()
 
-/**
- * @description Campaign not found
- */
-export const disableBookV1CampaignsCampaignIdBooksBookIdDelete404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const disableBookV1CampaignsCampaignIdBooksBookIdDeleteStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const disableBookV1CampaignsCampaignIdBooksBookIdDelete422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const disableBookV1CampaignsCampaignIdBooksBookIdDeleteStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const disableBookV1CampaignsCampaignIdBooksBookIdDeleteMutationResponseSchema = z.lazy(() => disableBookV1CampaignsCampaignIdBooksBookIdDelete204Schema)
+export const disableBookV1CampaignsCampaignIdBooksBookIdDeleteStatus422Schema = HTTPValidationErrorSchema
+
+export const disableBookV1CampaignsCampaignIdBooksBookIdDeleteResponseSchema = disableBookV1CampaignsCampaignIdBooksBookIdDeleteStatus204Schema
+
+export const disableBookV1CampaignsCampaignIdBooksBookIdDeleteErrorSchema = z.union([disableBookV1CampaignsCampaignIdBooksBookIdDeleteStatus403Schema, disableBookV1CampaignsCampaignIdBooksBookIdDeleteStatus404Schema, disableBookV1CampaignsCampaignIdBooksBookIdDeleteStatus422Schema])
+
+export const disableBookV1CampaignsCampaignIdBooksBookIdDeletePathSchema = z.object({
+  campaign_id: disableBookV1CampaignsCampaignIdBooksBookIdDeletePathCampaignIdSchema,
+  book_id: disableBookV1CampaignsCampaignIdBooksBookIdDeletePathBookIdSchema,
+})

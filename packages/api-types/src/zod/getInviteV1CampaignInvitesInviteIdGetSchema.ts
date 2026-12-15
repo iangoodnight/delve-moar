@@ -3,28 +3,23 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { campaignInviteSummarySchema } from "./campaignInviteSummarySchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { campaignInviteSummarySchema } from './campaignInviteSummarySchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const getInviteV1CampaignInvitesInviteIdGetPathParamsSchema = z.object({
-    "invite_id": z.uuid()
-    })
+export const getInviteV1CampaignInvitesInviteIdGetPathInviteIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const getInviteV1CampaignInvitesInviteIdGet200Schema = z.lazy(() => campaignInviteSummarySchema).describe("A pending invite, as the campaign owner sees it.\n\nCarries the invitee's public handle only -- never their email or id.")
+export const getInviteV1CampaignInvitesInviteIdGetStatus200Schema = campaignInviteSummarySchema.describe('A pending invite, as the campaign owner sees it.\n\nCarries the invitee\'s public handle only -- never their email or id.')
 
-/**
- * @description Invite not found, expired, or not yours to see
- */
-export const getInviteV1CampaignInvitesInviteIdGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getInviteV1CampaignInvitesInviteIdGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const getInviteV1CampaignInvitesInviteIdGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const getInviteV1CampaignInvitesInviteIdGetStatus422Schema = HTTPValidationErrorSchema
 
-export const getInviteV1CampaignInvitesInviteIdGetQueryResponseSchema = z.lazy(() => getInviteV1CampaignInvitesInviteIdGet200Schema)
+export const getInviteV1CampaignInvitesInviteIdGetResponseSchema = getInviteV1CampaignInvitesInviteIdGetStatus200Schema
+
+export const getInviteV1CampaignInvitesInviteIdGetErrorSchema = z.union([getInviteV1CampaignInvitesInviteIdGetStatus404Schema, getInviteV1CampaignInvitesInviteIdGetStatus422Schema])
+
+export const getInviteV1CampaignInvitesInviteIdGetPathSchema = z.object({
+  invite_id: getInviteV1CampaignInvitesInviteIdGetPathInviteIdSchema,
+})

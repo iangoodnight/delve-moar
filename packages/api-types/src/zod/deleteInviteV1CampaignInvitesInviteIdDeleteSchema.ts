@@ -3,27 +3,22 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const deleteInviteV1CampaignInvitesInviteIdDeletePathParamsSchema = z.object({
-    "invite_id": z.uuid()
-    })
+export const deleteInviteV1CampaignInvitesInviteIdDeletePathInviteIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const deleteInviteV1CampaignInvitesInviteIdDelete204Schema = z.any()
+export const deleteInviteV1CampaignInvitesInviteIdDeleteStatus204Schema = z.unknown()
 
-/**
- * @description Invite not found, expired, or not addressed to you
- */
-export const deleteInviteV1CampaignInvitesInviteIdDelete404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const deleteInviteV1CampaignInvitesInviteIdDeleteStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const deleteInviteV1CampaignInvitesInviteIdDelete422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const deleteInviteV1CampaignInvitesInviteIdDeleteStatus422Schema = HTTPValidationErrorSchema
 
-export const deleteInviteV1CampaignInvitesInviteIdDeleteMutationResponseSchema = z.lazy(() => deleteInviteV1CampaignInvitesInviteIdDelete204Schema)
+export const deleteInviteV1CampaignInvitesInviteIdDeleteResponseSchema = deleteInviteV1CampaignInvitesInviteIdDeleteStatus204Schema
+
+export const deleteInviteV1CampaignInvitesInviteIdDeleteErrorSchema = z.union([deleteInviteV1CampaignInvitesInviteIdDeleteStatus404Schema, deleteInviteV1CampaignInvitesInviteIdDeleteStatus422Schema])
+
+export const deleteInviteV1CampaignInvitesInviteIdDeletePathSchema = z.object({
+  invite_id: deleteInviteV1CampaignInvitesInviteIdDeletePathInviteIdSchema,
+})

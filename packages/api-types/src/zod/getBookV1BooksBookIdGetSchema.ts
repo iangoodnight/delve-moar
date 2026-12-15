@@ -3,28 +3,23 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { bookDetailSchema } from "./bookDetailSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { bookDetailSchema } from './bookDetailSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const getBookV1BooksBookIdGetPathParamsSchema = z.object({
-    "book_id": z.uuid()
-    })
+export const getBookV1BooksBookIdGetPathBookIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const getBookV1BooksBookIdGet200Schema = z.lazy(() => bookDetailSchema).describe("A single book with the count of content it holds, by resource type.")
+export const getBookV1BooksBookIdGetStatus200Schema = bookDetailSchema.describe('A single book with the count of content it holds, by resource type.')
 
-/**
- * @description Book not found
- */
-export const getBookV1BooksBookIdGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getBookV1BooksBookIdGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const getBookV1BooksBookIdGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const getBookV1BooksBookIdGetStatus422Schema = HTTPValidationErrorSchema
 
-export const getBookV1BooksBookIdGetQueryResponseSchema = z.lazy(() => getBookV1BooksBookIdGet200Schema)
+export const getBookV1BooksBookIdGetResponseSchema = getBookV1BooksBookIdGetStatus200Schema
+
+export const getBookV1BooksBookIdGetErrorSchema = z.union([getBookV1BooksBookIdGetStatus404Schema, getBookV1BooksBookIdGetStatus422Schema])
+
+export const getBookV1BooksBookIdGetPathSchema = z.object({
+  book_id: getBookV1BooksBookIdGetPathBookIdSchema,
+})

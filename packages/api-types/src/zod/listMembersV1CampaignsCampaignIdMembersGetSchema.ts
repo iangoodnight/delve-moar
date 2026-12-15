@@ -3,28 +3,23 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { campaignMemberSummarySchema } from "./campaignMemberSummarySchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { campaignMemberSummarySchema } from './campaignMemberSummarySchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const listMembersV1CampaignsCampaignIdMembersGetPathParamsSchema = z.object({
-    "campaign_id": z.uuid()
-    })
+export const listMembersV1CampaignsCampaignIdMembersGetPathCampaignIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const listMembersV1CampaignsCampaignIdMembersGet200Schema = z.array(z.lazy(() => campaignMemberSummarySchema).describe("A member of a campaign, as shown in the roster."))
+export const listMembersV1CampaignsCampaignIdMembersGetStatus200Schema = z.array(campaignMemberSummarySchema)
 
-/**
- * @description Campaign not found
- */
-export const listMembersV1CampaignsCampaignIdMembersGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const listMembersV1CampaignsCampaignIdMembersGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const listMembersV1CampaignsCampaignIdMembersGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const listMembersV1CampaignsCampaignIdMembersGetStatus422Schema = HTTPValidationErrorSchema
 
-export const listMembersV1CampaignsCampaignIdMembersGetQueryResponseSchema = z.lazy(() => listMembersV1CampaignsCampaignIdMembersGet200Schema)
+export const listMembersV1CampaignsCampaignIdMembersGetResponseSchema = listMembersV1CampaignsCampaignIdMembersGetStatus200Schema
+
+export const listMembersV1CampaignsCampaignIdMembersGetErrorSchema = z.union([listMembersV1CampaignsCampaignIdMembersGetStatus404Schema, listMembersV1CampaignsCampaignIdMembersGetStatus422Schema])
+
+export const listMembersV1CampaignsCampaignIdMembersGetPathSchema = z.object({
+  campaign_id: listMembersV1CampaignsCampaignIdMembersGetPathCampaignIdSchema,
+})

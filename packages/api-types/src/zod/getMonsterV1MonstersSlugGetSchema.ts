@@ -3,33 +3,34 @@
 * Do not edit manually.
 */
 
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { monsterDetailSchema } from "./monsterDetailSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { monsterDetailSchema } from './monsterDetailSchema.ts'
 
-export const getMonsterV1MonstersSlugGetPathParamsSchema = z.object({
-    "slug": z.string()
-    })
+export const getMonsterV1MonstersSlugGetPathSlugSchema = z.string()
 
-export const getMonsterV1MonstersSlugGetQueryParamsSchema = z.object({
-    "include": z.string().describe("Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.").nullish(),
-"edition": z.enum(["2014", "2024"]).describe("SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.").nullish(),
-"namespace": z.string().describe("Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both.").nullish()
-    }).optional()
+export const getMonsterV1MonstersSlugGetQueryIncludeSchema = z.string().nullish().describe('Comma-separated optional response expansions. Supported: \'book_memberships\' annotates each entry with the signed-in user\'s own books that contain it.')
 
-/**
- * @description Successful Response
- */
-export const getMonsterV1MonstersSlugGet200Schema = z.lazy(() => monsterDetailSchema).describe("Full monster details, used in detail endpoints.")
+export const getMonsterV1MonstersSlugGetQueryEditionSchema = z.enum(['2014', '2024']).nullish().describe('SRD edition: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Defaults to \'2014\'.')
 
-/**
- * @description Monster not found
- */
-export const getMonsterV1MonstersSlugGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getMonsterV1MonstersSlugGetQueryNamespaceSchema = z.string().nullish().describe('Source namespace, for homebrew content: \'user:{user_id}\'. Use edition for SRD content; send one or the other, not both.')
 
-/**
- * @description Validation error (e.g. both edition and namespace)
- */
-export const getMonsterV1MonstersSlugGet422Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getMonsterV1MonstersSlugGetStatus200Schema = monsterDetailSchema.describe('Full monster details, used in detail endpoints.')
 
-export const getMonsterV1MonstersSlugGetQueryResponseSchema = z.lazy(() => getMonsterV1MonstersSlugGet200Schema)
+export const getMonsterV1MonstersSlugGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const getMonsterV1MonstersSlugGetStatus422Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const getMonsterV1MonstersSlugGetResponseSchema = getMonsterV1MonstersSlugGetStatus200Schema
+
+export const getMonsterV1MonstersSlugGetErrorSchema = z.union([getMonsterV1MonstersSlugGetStatus404Schema, getMonsterV1MonstersSlugGetStatus422Schema])
+
+export const getMonsterV1MonstersSlugGetPathSchema = z.object({
+  slug: getMonsterV1MonstersSlugGetPathSlugSchema,
+})
+
+export const getMonsterV1MonstersSlugGetQuerySchema = z.object({
+  include: getMonsterV1MonstersSlugGetQueryIncludeSchema,
+  edition: getMonsterV1MonstersSlugGetQueryEditionSchema,
+  namespace: getMonsterV1MonstersSlugGetQueryNamespaceSchema,
+})

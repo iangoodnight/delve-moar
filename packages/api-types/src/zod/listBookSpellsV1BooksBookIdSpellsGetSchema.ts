@@ -3,35 +3,38 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { paginatedResultsetSpellSummarySchema } from "./paginatedResultsetSpellSummarySchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { paginatedResultsetSpellSummarySchema } from './paginatedResultsetSpellSummarySchema.ts'
 
-export const listBookSpellsV1BooksBookIdSpellsGetPathParamsSchema = z.object({
-    "book_id": z.uuid()
-    })
+export const listBookSpellsV1BooksBookIdSpellsGetPathBookIdSchema = z.uuid()
 
-export const listBookSpellsV1BooksBookIdSpellsGetQueryParamsSchema = z.object({
-    "limit": z.coerce.number().int().min(1).max(100).default(20),
-"offset": z.coerce.number().int().min(0).default(0),
-"order_by": z.string().describe("Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: level, name, school.").nullish(),
-"search": z.string().describe("Case-insensitive substring search. Matches against name. Results are relevance-ordered: earlier columns rank higher than later ones.").nullish()
-    })
+export const listBookSpellsV1BooksBookIdSpellsGetQueryLimitSchema = z.int().min(1).max(100).optional().default(20)
 
-/**
- * @description Successful Response
- */
-export const listBookSpellsV1BooksBookIdSpellsGet200Schema = z.lazy(() => paginatedResultsetSpellSummarySchema)
+export const listBookSpellsV1BooksBookIdSpellsGetQueryOffsetSchema = z.int().min(0).optional().default(0)
 
-/**
- * @description Book or content not found
- */
-export const listBookSpellsV1BooksBookIdSpellsGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const listBookSpellsV1BooksBookIdSpellsGetQueryOrderBySchema = z.string().nullish().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: level, name, school.')
 
-/**
- * @description Validation Error
- */
-export const listBookSpellsV1BooksBookIdSpellsGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const listBookSpellsV1BooksBookIdSpellsGetQuerySearchSchema = z.string().nullish().describe('Case-insensitive substring search. Matches against name. Results are relevance-ordered: earlier columns rank higher than later ones.')
 
-export const listBookSpellsV1BooksBookIdSpellsGetQueryResponseSchema = z.lazy(() => listBookSpellsV1BooksBookIdSpellsGet200Schema)
+export const listBookSpellsV1BooksBookIdSpellsGetStatus200Schema = paginatedResultsetSpellSummarySchema
+
+export const listBookSpellsV1BooksBookIdSpellsGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const listBookSpellsV1BooksBookIdSpellsGetStatus422Schema = HTTPValidationErrorSchema
+
+export const listBookSpellsV1BooksBookIdSpellsGetResponseSchema = listBookSpellsV1BooksBookIdSpellsGetStatus200Schema
+
+export const listBookSpellsV1BooksBookIdSpellsGetErrorSchema = z.union([listBookSpellsV1BooksBookIdSpellsGetStatus404Schema, listBookSpellsV1BooksBookIdSpellsGetStatus422Schema])
+
+export const listBookSpellsV1BooksBookIdSpellsGetPathSchema = z.object({
+  book_id: listBookSpellsV1BooksBookIdSpellsGetPathBookIdSchema,
+})
+
+export const listBookSpellsV1BooksBookIdSpellsGetQuerySchema = z.object({
+  limit: listBookSpellsV1BooksBookIdSpellsGetQueryLimitSchema,
+  offset: listBookSpellsV1BooksBookIdSpellsGetQueryOffsetSchema,
+  order_by: listBookSpellsV1BooksBookIdSpellsGetQueryOrderBySchema,
+  search: listBookSpellsV1BooksBookIdSpellsGetQuerySearchSchema,
+})

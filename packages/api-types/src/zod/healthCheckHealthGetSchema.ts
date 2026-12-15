@@ -3,12 +3,8 @@
 * Do not edit manually.
 */
 
-import { healthResponseSchema } from "./healthResponseSchema.ts";
-import { z } from "zod/v4";
+import { healthResponseSchema } from './healthResponseSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const healthCheckHealthGet200Schema = z.lazy(() => healthResponseSchema).describe("Response schema for the health check endpoint.")
+export const healthCheckHealthGetStatus200Schema = healthResponseSchema.describe('Response schema for the health check endpoint.')
 
-export const healthCheckHealthGetQueryResponseSchema = z.lazy(() => healthCheckHealthGet200Schema)
+export const healthCheckHealthGetResponseSchema = healthCheckHealthGetStatus200Schema

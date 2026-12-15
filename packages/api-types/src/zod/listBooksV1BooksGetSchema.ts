@@ -3,26 +3,32 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { paginatedResultsetBookSummarySchema } from "./paginatedResultsetBookSummarySchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { paginatedResultsetBookSummarySchema } from './paginatedResultsetBookSummarySchema.ts'
 
-export const listBooksV1BooksGetQueryParamsSchema = z.object({
-    "scope": z.enum(["all", "owned", "shared"]).default("all").describe("Which books to include: 'all' (every book you can read: yours, public books, and books shared with you), 'owned' (only books you created), or 'shared' (only books shared with you through a campaign you belong to)."),
-"limit": z.coerce.number().int().min(1).max(100).default(20),
-"offset": z.coerce.number().int().min(0).default(0),
-"order_by": z.string().describe("Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: created_at, name, updated_at.").nullish(),
-"search": z.string().describe("Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones.").nullish()
-    })
+export const listBooksV1BooksGetQueryScopeSchema = z.enum(['all', 'owned', 'shared']).optional().default('all').describe('Which books to include: \'all\' (every book you can read: yours, public books, and books shared with you), \'owned\' (only books you created), or \'shared\' (only books shared with you through a campaign you belong to).')
 
-/**
- * @description Successful Response
- */
-export const listBooksV1BooksGet200Schema = z.lazy(() => paginatedResultsetBookSummarySchema)
+export const listBooksV1BooksGetQueryLimitSchema = z.int().min(1).max(100).optional().default(20)
 
-/**
- * @description Validation Error
- */
-export const listBooksV1BooksGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const listBooksV1BooksGetQueryOffsetSchema = z.int().min(0).optional().default(0)
 
-export const listBooksV1BooksGetQueryResponseSchema = z.lazy(() => listBooksV1BooksGet200Schema)
+export const listBooksV1BooksGetQueryOrderBySchema = z.string().nullish().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: created_at, name, updated_at.')
+
+export const listBooksV1BooksGetQuerySearchSchema = z.string().nullish().describe('Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones.')
+
+export const listBooksV1BooksGetStatus200Schema = paginatedResultsetBookSummarySchema
+
+export const listBooksV1BooksGetStatus422Schema = HTTPValidationErrorSchema
+
+export const listBooksV1BooksGetResponseSchema = listBooksV1BooksGetStatus200Schema
+
+export const listBooksV1BooksGetErrorSchema = listBooksV1BooksGetStatus422Schema
+
+export const listBooksV1BooksGetQuerySchema = z.object({
+  scope: listBooksV1BooksGetQueryScopeSchema,
+  limit: listBooksV1BooksGetQueryLimitSchema,
+  offset: listBooksV1BooksGetQueryOffsetSchema,
+  order_by: listBooksV1BooksGetQueryOrderBySchema,
+  search: listBooksV1BooksGetQuerySearchSchema,
+})

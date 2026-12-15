@@ -8,8 +8,8 @@
 #
 # Noise control: minor + patch bumps are grouped into one PR per ecosystem;
 # majors stay individual so breaking changes get reviewed one at a time. The
-# exception is a set of packages that only works at one shared version (npm's
-# `storybook` group): its majors arrive together in one PR.
+# exceptions are sets of packages that only work at one shared version (npm's
+# `storybook` and `kubb` groups): their majors arrive together in one PR.
 # `commit-message.prefix: chore` + `include: scope` yields `chore(deps): ...`
 # titles that pass the commitlint first-parent check.
 version: 2
@@ -41,6 +41,14 @@ updates:
       storybook:
         applies-to: version-updates
         patterns: ["storybook", "@storybook/*", "eslint-plugin-storybook"]
+      # Kubb's packages are the same: `kubb` pins its own @kubb/* packages to
+      # its version, and with only one of them on a new major the Zod plugin
+      # generates nothing, so every committed schema reads as deleted (#398).
+      # Every update type is grouped, and this group stays above
+      # npm-minor-patch too.
+      kubb:
+        applies-to: version-updates
+        patterns: ["kubb", "@kubb/*"]
       npm-minor-patch:
         applies-to: version-updates
         patterns: ["*"]
@@ -52,14 +60,6 @@ updates:
     # and patch bumps still flow through npm-minor-patch above. Tracked in #317.
     ignore:
       - dependency-name: "typescript"
-        update-types: ["version-update:semver-major"]
-      # kubb 5 is an architectural rewrite (new @kubb/fabric-* peer deps) whose
-      # config API and generated Zod output shift across the major. It spans
-      # several @kubb/* packages that can only upgrade as a coordinated set, not
-      # one Dependabot PR at a time, so the per-package major PRs each fail the
-      # drift check. Hold the major until 5.x settles; minor and patch bumps
-      # still flow through npm-minor-patch above. Tracked in #398.
-      - dependency-name: "@kubb/*"
         update-types: ["version-update:semver-major"]
 
   # ── Python / uv (apps/api) ─────────────────────────────────────────────────

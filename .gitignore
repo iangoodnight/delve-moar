@@ -61,12 +61,6 @@ Desktop.ini
 .tmp/
 
 # =============================================================================
-# Codegen intermediates (Kubb pluginOas writes parsed OpenAPI schema JSON
-# alongside the generated Zod files; only the Zod output is shipped)
-# =============================================================================
-packages/api-types/src/zod/schemas/
-
-# =============================================================================
 # Database backups (logical pg_dump output; contains live data + secrets,
 # never committed). Written by `task db:dump`.
 # =============================================================================

@@ -3,33 +3,27 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const removeMemberV1CampaignsCampaignIdMembersHandleDeletePathParamsSchema = z.object({
-    "campaign_id": z.uuid(),
-"handle": z.string()
-    })
+export const removeMemberV1CampaignsCampaignIdMembersHandleDeletePathCampaignIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const removeMemberV1CampaignsCampaignIdMembersHandleDelete204Schema = z.any()
+export const removeMemberV1CampaignsCampaignIdMembersHandleDeletePathHandleSchema = z.string()
 
-/**
- * @description Not the campaign\'s owner
- */
-export const removeMemberV1CampaignsCampaignIdMembersHandleDelete403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const removeMemberV1CampaignsCampaignIdMembersHandleDeleteStatus204Schema = z.unknown()
 
-/**
- * @description Campaign not found
- */
-export const removeMemberV1CampaignsCampaignIdMembersHandleDelete404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const removeMemberV1CampaignsCampaignIdMembersHandleDeleteStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const removeMemberV1CampaignsCampaignIdMembersHandleDelete422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const removeMemberV1CampaignsCampaignIdMembersHandleDeleteStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const removeMemberV1CampaignsCampaignIdMembersHandleDeleteMutationResponseSchema = z.lazy(() => removeMemberV1CampaignsCampaignIdMembersHandleDelete204Schema)
+export const removeMemberV1CampaignsCampaignIdMembersHandleDeleteStatus422Schema = HTTPValidationErrorSchema
+
+export const removeMemberV1CampaignsCampaignIdMembersHandleDeleteResponseSchema = removeMemberV1CampaignsCampaignIdMembersHandleDeleteStatus204Schema
+
+export const removeMemberV1CampaignsCampaignIdMembersHandleDeleteErrorSchema = z.union([removeMemberV1CampaignsCampaignIdMembersHandleDeleteStatus403Schema, removeMemberV1CampaignsCampaignIdMembersHandleDeleteStatus404Schema, removeMemberV1CampaignsCampaignIdMembersHandleDeleteStatus422Schema])
+
+export const removeMemberV1CampaignsCampaignIdMembersHandleDeletePathSchema = z.object({
+  campaign_id: removeMemberV1CampaignsCampaignIdMembersHandleDeletePathCampaignIdSchema,
+  handle: removeMemberV1CampaignsCampaignIdMembersHandleDeletePathHandleSchema,
+})

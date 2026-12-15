@@ -3,12 +3,9 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description A JSON Merge Patch for a book (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nMembers a book does not have are ignored.
- */
 export const bookUpdateSchema = z.object({
-    "name": z.optional(z.string().min(1).max(255).describe("New display name for the book. Cannot be null.")),
-"description": z.string().max(2000).describe("New description for the book, or null to clear it.").nullish()
-    }).describe("A JSON Merge Patch for a book (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nMembers a book does not have are ignored.")
+  name: z.string().min(1).max(255).optional().describe('New display name for the book. Cannot be null.'),
+  description: z.string().max(2000).nullish().describe('New description for the book, or null to clear it.'),
+}).describe('A JSON Merge Patch for a book (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nMembers a book does not have are ignored.')

@@ -1,6 +1,6 @@
-import { defineConfig } from '@kubb/core';
-import { pluginOas } from '@kubb/plugin-oas';
+import { parserTs } from '@kubb/parser-ts';
 import { pluginZod } from '@kubb/plugin-zod';
+import { defineConfig } from 'kubb';
 
 // Kubb codegen for Zod schemas, paired with openapi-typescript's TS-type
 // output. Drives `src/zod/`; the openapi-typescript output lives at
@@ -10,20 +10,23 @@ import { pluginZod } from '@kubb/plugin-zod';
 // `scripts/gen_types.sh` (which also starts the API server first).
 export default defineConfig({
   root: '.',
-  input: {
-    path: 'http://localhost:8000/openapi.json',
-  },
+  input: 'http://localhost:8000/openapi.json',
   output: {
     path: 'src/zod',
     clean: true,
     format: false, // our commit hooks handle the formatting
+    // the root barrel is src/zod/index.ts, the package's `./zod` export
+    barrel: { type: 'named' },
   },
+  // keep `.ts` on relative imports: node only runs ts sources that way
+  parsers: [parserTs({ extension: { '.ts': '.ts' } })],
   plugins: [
-    pluginOas(),
     pluginZod({
-      // Override the plugin's default `zod/` subdir so output lands flat
-      // under `src/zod/` instead of `src/zod/zod/`.
+      // flat under `src/zod/`, not the plugin's default `src/zod/zod/`
       output: { path: '.' },
+      // descriptions as runtime `.describe()` so z.toJSONSchema() keeps
+      // them; titles are FastAPI's field-name guesses ("Ispublic"), so no
+      meta: { title: false, description: 'schema' },
     }),
   ],
 });

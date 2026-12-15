@@ -3,51 +3,57 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { bookDetailSchema } from "./bookDetailSchema.ts";
-import { bookUpdateSchema } from "./bookUpdateSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { bookDetailSchema } from './bookDetailSchema.ts'
+import { bookUpdateSchema } from './bookUpdateSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const updateBookV1BooksBookIdPatchPathParamsSchema = z.object({
-    "book_id": z.uuid()
-    })
+export const updateBookV1BooksBookIdPatchPathBookIdSchema = z.uuid()
 
-export const updateBookV1BooksBookIdPatchHeaderParamsSchema = z.object({
-    "If-Match": z.string().describe("Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.").nullish(),
-"If-None-Match": z.string().describe("Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.").nullish()
-    }).optional()
+export const updateBookV1BooksBookIdPatchHeaderIfMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
 
-/**
- * @description Successful Response
- */
-export const updateBookV1BooksBookIdPatch200Schema = z.lazy(() => bookDetailSchema).describe("A single book with the count of content it holds, by resource type.")
+export const updateBookV1BooksBookIdPatchHeaderIfNoneMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
 
-/**
- * @description Not the book\'s owner
- */
-export const updateBookV1BooksBookIdPatch403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updateBookV1BooksBookIdPatchStatus200Schema = bookDetailSchema.describe('A single book with the count of content it holds, by resource type.')
 
-/**
- * @description Book not found
- */
-export const updateBookV1BooksBookIdPatch404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updateBookV1BooksBookIdPatchStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description An If-Match or If-None-Match condition was false
- */
-export const updateBookV1BooksBookIdPatch412Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updateBookV1BooksBookIdPatchStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Content is not application/merge-patch+json
- */
-export const updateBookV1BooksBookIdPatch415Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updateBookV1BooksBookIdPatchStatus412Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const updateBookV1BooksBookIdPatch422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const updateBookV1BooksBookIdPatchStatus415Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const updateBookV1BooksBookIdPatchMutationRequestSchema = z.lazy(() => bookUpdateSchema).describe("A JSON Merge Patch for a book (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nMembers a book does not have are ignored.")
+export const updateBookV1BooksBookIdPatchStatus422Schema = HTTPValidationErrorSchema
 
-export const updateBookV1BooksBookIdPatchMutationResponseSchema = z.lazy(() => updateBookV1BooksBookIdPatch200Schema)
+export const updateBookV1BooksBookIdPatchStatus200HeadersSchema = z.object({
+  ETag: z.string().optional().describe('The updated representation\'s entity tag, the same one a GET now returns.'),
+  'Content-Location': z.string().optional().describe('The target\'s own path: the body is its updated representation.'),
+  Deprecation: z.string().optional().describe('When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the update was sent as the deprecated `application/json`.'),
+  Sunset: z.string().optional().describe('The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the update was sent as the deprecated `application/json`.'),
+  Link: z.string().optional().describe('The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the update was sent as the deprecated `application/json`.'),
+})
+
+export const updateBookV1BooksBookIdPatchStatus415HeadersSchema = z.object({
+  'Accept-Patch': z.string().optional().describe('The patch media type this route takes.'),
+})
+
+export const updateBookV1BooksBookIdPatchResponseSchema = updateBookV1BooksBookIdPatchStatus200Schema
+
+export const updateBookV1BooksBookIdPatchErrorSchema = z.union([updateBookV1BooksBookIdPatchStatus403Schema, updateBookV1BooksBookIdPatchStatus404Schema, updateBookV1BooksBookIdPatchStatus412Schema, updateBookV1BooksBookIdPatchStatus415Schema, updateBookV1BooksBookIdPatchStatus422Schema])
+
+export const updateBookV1BooksBookIdPatchBodySchemaMergePatchJson = bookUpdateSchema.describe('A JSON Merge Patch for a book (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nMembers a book does not have are ignored.')
+
+export const updateBookV1BooksBookIdPatchBodySchemaJson = bookUpdateSchema.describe('A JSON Merge Patch for a book (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nMembers a book does not have are ignored.')
+
+export const updateBookV1BooksBookIdPatchBodySchema = z.union([updateBookV1BooksBookIdPatchBodySchemaMergePatchJson, updateBookV1BooksBookIdPatchBodySchemaJson])
+
+export const updateBookV1BooksBookIdPatchPathSchema = z.object({
+  book_id: updateBookV1BooksBookIdPatchPathBookIdSchema,
+})
+
+export const updateBookV1BooksBookIdPatchHeadersSchema = z.object({
+  'If-Match': updateBookV1BooksBookIdPatchHeaderIfMatchSchema,
+  'If-None-Match': updateBookV1BooksBookIdPatchHeaderIfNoneMatchSchema,
+})

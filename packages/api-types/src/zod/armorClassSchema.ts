@@ -3,13 +3,10 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description Armor\'s base AC plus Dex-bonus rules.
- */
-export const armorClassSchema = z.object({
-    "base": z.int(),
-"dexBonus": z.boolean(),
-"maxBonus": z.int().nullish()
-    }).catchall(z.any()).describe("Armor's base AC plus Dex-bonus rules.")
+export const armorClassSchema = z.looseObject({
+  base: z.int(),
+  dexBonus: z.boolean(),
+  maxBonus: z.int().nullish(),
+}).describe('Armor\'s base AC plus Dex-bonus rules.')

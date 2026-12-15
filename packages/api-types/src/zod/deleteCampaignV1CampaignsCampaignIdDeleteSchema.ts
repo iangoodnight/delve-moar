@@ -3,42 +3,35 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const deleteCampaignV1CampaignsCampaignIdDeletePathParamsSchema = z.object({
-    "campaign_id": z.uuid()
-    })
+export const deleteCampaignV1CampaignsCampaignIdDeletePathCampaignIdSchema = z.uuid()
 
-export const deleteCampaignV1CampaignsCampaignIdDeleteHeaderParamsSchema = z.object({
-    "If-Match": z.string().describe("Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.").nullish(),
-"If-None-Match": z.string().describe("Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.").nullish()
-    }).optional()
+export const deleteCampaignV1CampaignsCampaignIdDeleteHeaderIfMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
 
-/**
- * @description Successful Response
- */
-export const deleteCampaignV1CampaignsCampaignIdDelete204Schema = z.any()
+export const deleteCampaignV1CampaignsCampaignIdDeleteHeaderIfNoneMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
 
-/**
- * @description Not the campaign\'s owner
- */
-export const deleteCampaignV1CampaignsCampaignIdDelete403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const deleteCampaignV1CampaignsCampaignIdDeleteStatus204Schema = z.unknown()
 
-/**
- * @description Campaign not found
- */
-export const deleteCampaignV1CampaignsCampaignIdDelete404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const deleteCampaignV1CampaignsCampaignIdDeleteStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description An If-Match or If-None-Match condition was false
- */
-export const deleteCampaignV1CampaignsCampaignIdDelete412Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const deleteCampaignV1CampaignsCampaignIdDeleteStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const deleteCampaignV1CampaignsCampaignIdDelete422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const deleteCampaignV1CampaignsCampaignIdDeleteStatus412Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const deleteCampaignV1CampaignsCampaignIdDeleteMutationResponseSchema = z.lazy(() => deleteCampaignV1CampaignsCampaignIdDelete204Schema)
+export const deleteCampaignV1CampaignsCampaignIdDeleteStatus422Schema = HTTPValidationErrorSchema
+
+export const deleteCampaignV1CampaignsCampaignIdDeleteResponseSchema = deleteCampaignV1CampaignsCampaignIdDeleteStatus204Schema
+
+export const deleteCampaignV1CampaignsCampaignIdDeleteErrorSchema = z.union([deleteCampaignV1CampaignsCampaignIdDeleteStatus403Schema, deleteCampaignV1CampaignsCampaignIdDeleteStatus404Schema, deleteCampaignV1CampaignsCampaignIdDeleteStatus412Schema, deleteCampaignV1CampaignsCampaignIdDeleteStatus422Schema])
+
+export const deleteCampaignV1CampaignsCampaignIdDeletePathSchema = z.object({
+  campaign_id: deleteCampaignV1CampaignsCampaignIdDeletePathCampaignIdSchema,
+})
+
+export const deleteCampaignV1CampaignsCampaignIdDeleteHeadersSchema = z.object({
+  'If-Match': deleteCampaignV1CampaignsCampaignIdDeleteHeaderIfMatchSchema,
+  'If-None-Match': deleteCampaignV1CampaignsCampaignIdDeleteHeaderIfNoneMatchSchema,
+})

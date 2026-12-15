@@ -3,12 +3,9 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description Payload to create a book.
- */
 export const bookCreateSchema = z.object({
-    "name": z.string().min(1).max(255).describe("Display name for the book."),
-"description": z.string().max(2000).describe("Optional longer description of the book.").nullish()
-    }).describe("Payload to create a book.")
+  name: z.string().min(1).max(255).describe('Display name for the book.'),
+  description: z.string().max(2000).nullish().describe('Optional longer description of the book.'),
+}).describe('Payload to create a book.')

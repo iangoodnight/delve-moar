@@ -3,33 +3,34 @@
 * Do not edit manually.
 */
 
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { spellDetailSchema } from "./spellDetailSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { spellDetailSchema } from './spellDetailSchema.ts'
 
-export const getSpellV1SpellsSlugGetPathParamsSchema = z.object({
-    "slug": z.string()
-    })
+export const getSpellV1SpellsSlugGetPathSlugSchema = z.string()
 
-export const getSpellV1SpellsSlugGetQueryParamsSchema = z.object({
-    "include": z.string().describe("Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.").nullish(),
-"edition": z.enum(["2014", "2024"]).describe("SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.").nullish(),
-"namespace": z.string().describe("Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both.").nullish()
-    }).optional()
+export const getSpellV1SpellsSlugGetQueryIncludeSchema = z.string().nullish().describe('Comma-separated optional response expansions. Supported: \'book_memberships\' annotates each entry with the signed-in user\'s own books that contain it.')
 
-/**
- * @description Successful Response
- */
-export const getSpellV1SpellsSlugGet200Schema = z.lazy(() => spellDetailSchema).describe("Full spell details, used in the detail endpoint.")
+export const getSpellV1SpellsSlugGetQueryEditionSchema = z.enum(['2014', '2024']).nullish().describe('SRD edition: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Defaults to \'2014\'.')
 
-/**
- * @description Spell not found
- */
-export const getSpellV1SpellsSlugGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getSpellV1SpellsSlugGetQueryNamespaceSchema = z.string().nullish().describe('Source namespace, for homebrew content: \'user:{user_id}\'. Use edition for SRD content; send one or the other, not both.')
 
-/**
- * @description Validation error (e.g. both edition and namespace)
- */
-export const getSpellV1SpellsSlugGet422Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getSpellV1SpellsSlugGetStatus200Schema = spellDetailSchema.describe('Full spell details, used in the detail endpoint.')
 
-export const getSpellV1SpellsSlugGetQueryResponseSchema = z.lazy(() => getSpellV1SpellsSlugGet200Schema)
+export const getSpellV1SpellsSlugGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const getSpellV1SpellsSlugGetStatus422Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const getSpellV1SpellsSlugGetResponseSchema = getSpellV1SpellsSlugGetStatus200Schema
+
+export const getSpellV1SpellsSlugGetErrorSchema = z.union([getSpellV1SpellsSlugGetStatus404Schema, getSpellV1SpellsSlugGetStatus422Schema])
+
+export const getSpellV1SpellsSlugGetPathSchema = z.object({
+  slug: getSpellV1SpellsSlugGetPathSlugSchema,
+})
+
+export const getSpellV1SpellsSlugGetQuerySchema = z.object({
+  include: getSpellV1SpellsSlugGetQueryIncludeSchema,
+  edition: getSpellV1SpellsSlugGetQueryEditionSchema,
+  namespace: getSpellV1SpellsSlugGetQueryNamespaceSchema,
+})

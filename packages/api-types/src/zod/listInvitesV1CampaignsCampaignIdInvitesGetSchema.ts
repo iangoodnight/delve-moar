@@ -3,33 +3,25 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { campaignInviteSummarySchema } from "./campaignInviteSummarySchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { campaignInviteSummarySchema } from './campaignInviteSummarySchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const listInvitesV1CampaignsCampaignIdInvitesGetPathParamsSchema = z.object({
-    "campaign_id": z.uuid()
-    })
+export const listInvitesV1CampaignsCampaignIdInvitesGetPathCampaignIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const listInvitesV1CampaignsCampaignIdInvitesGet200Schema = z.array(z.lazy(() => campaignInviteSummarySchema).describe("A pending invite, as the campaign owner sees it.\n\nCarries the invitee's public handle only -- never their email or id."))
+export const listInvitesV1CampaignsCampaignIdInvitesGetStatus200Schema = z.array(campaignInviteSummarySchema)
 
-/**
- * @description Not the campaign\'s owner
- */
-export const listInvitesV1CampaignsCampaignIdInvitesGet403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const listInvitesV1CampaignsCampaignIdInvitesGetStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Campaign not found
- */
-export const listInvitesV1CampaignsCampaignIdInvitesGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const listInvitesV1CampaignsCampaignIdInvitesGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const listInvitesV1CampaignsCampaignIdInvitesGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const listInvitesV1CampaignsCampaignIdInvitesGetStatus422Schema = HTTPValidationErrorSchema
 
-export const listInvitesV1CampaignsCampaignIdInvitesGetQueryResponseSchema = z.lazy(() => listInvitesV1CampaignsCampaignIdInvitesGet200Schema)
+export const listInvitesV1CampaignsCampaignIdInvitesGetResponseSchema = listInvitesV1CampaignsCampaignIdInvitesGetStatus200Schema
+
+export const listInvitesV1CampaignsCampaignIdInvitesGetErrorSchema = z.union([listInvitesV1CampaignsCampaignIdInvitesGetStatus403Schema, listInvitesV1CampaignsCampaignIdInvitesGetStatus404Schema, listInvitesV1CampaignsCampaignIdInvitesGetStatus422Schema])
+
+export const listInvitesV1CampaignsCampaignIdInvitesGetPathSchema = z.object({
+  campaign_id: listInvitesV1CampaignsCampaignIdInvitesGetPathCampaignIdSchema,
+})

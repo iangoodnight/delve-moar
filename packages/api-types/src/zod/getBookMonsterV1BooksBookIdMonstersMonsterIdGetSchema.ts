@@ -3,28 +3,25 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const getBookMonsterV1BooksBookIdMonstersMonsterIdGetPathParamsSchema = z.object({
-    "book_id": z.uuid(),
-"monster_id": z.uuid()
-    })
+export const getBookMonsterV1BooksBookIdMonstersMonsterIdGetPathBookIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const getBookMonsterV1BooksBookIdMonstersMonsterIdGet204Schema = z.any()
+export const getBookMonsterV1BooksBookIdMonstersMonsterIdGetPathMonsterIdSchema = z.uuid()
 
-/**
- * @description Book or content not found
- */
-export const getBookMonsterV1BooksBookIdMonstersMonsterIdGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getBookMonsterV1BooksBookIdMonstersMonsterIdGetStatus204Schema = z.unknown()
 
-/**
- * @description Validation Error
- */
-export const getBookMonsterV1BooksBookIdMonstersMonsterIdGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const getBookMonsterV1BooksBookIdMonstersMonsterIdGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const getBookMonsterV1BooksBookIdMonstersMonsterIdGetQueryResponseSchema = z.lazy(() => getBookMonsterV1BooksBookIdMonstersMonsterIdGet204Schema)
+export const getBookMonsterV1BooksBookIdMonstersMonsterIdGetStatus422Schema = HTTPValidationErrorSchema
+
+export const getBookMonsterV1BooksBookIdMonstersMonsterIdGetResponseSchema = getBookMonsterV1BooksBookIdMonstersMonsterIdGetStatus204Schema
+
+export const getBookMonsterV1BooksBookIdMonstersMonsterIdGetErrorSchema = z.union([getBookMonsterV1BooksBookIdMonstersMonsterIdGetStatus404Schema, getBookMonsterV1BooksBookIdMonstersMonsterIdGetStatus422Schema])
+
+export const getBookMonsterV1BooksBookIdMonstersMonsterIdGetPathSchema = z.object({
+  book_id: getBookMonsterV1BooksBookIdMonstersMonsterIdGetPathBookIdSchema,
+  monster_id: getBookMonsterV1BooksBookIdMonstersMonsterIdGetPathMonsterIdSchema,
+})

@@ -3,18 +3,18 @@
 * Do not edit manually.
 */
 
-import { accountPreferencesSchema } from "./accountPreferencesSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { accountPreferencesSchema } from './accountPreferencesSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const getPreferencesV1AccountPreferencesGet200Schema = z.lazy(() => accountPreferencesSchema).describe("The account's preferences. Owner-only.")
+export const getPreferencesV1AccountPreferencesGetStatus200Schema = accountPreferencesSchema.describe('The account\'s preferences. Owner-only.')
 
-/**
- * @description Not authenticated
- */
-export const getPreferencesV1AccountPreferencesGet401Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getPreferencesV1AccountPreferencesGetStatus401Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const getPreferencesV1AccountPreferencesGetQueryResponseSchema = z.lazy(() => getPreferencesV1AccountPreferencesGet200Schema)
+export const getPreferencesV1AccountPreferencesGetStatus401HeadersSchema = z.object({
+  'WWW-Authenticate': z.string().optional().describe('The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2).'),
+})
+
+export const getPreferencesV1AccountPreferencesGetResponseSchema = getPreferencesV1AccountPreferencesGetStatus200Schema
+
+export const getPreferencesV1AccountPreferencesGetErrorSchema = getPreferencesV1AccountPreferencesGetStatus401Schema

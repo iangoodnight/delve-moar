@@ -3,51 +3,50 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { campaignDetailSchema } from "./campaignDetailSchema.ts";
-import { campaignUpdateSchema } from "./campaignUpdateSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { campaignDetailSchema } from './campaignDetailSchema.ts'
+import { campaignUpdateSchema } from './campaignUpdateSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const updateCampaignV1CampaignsCampaignIdPatchPathParamsSchema = z.object({
-    "campaign_id": z.uuid()
-    })
+export const updateCampaignV1CampaignsCampaignIdPatchPathCampaignIdSchema = z.uuid()
 
-export const updateCampaignV1CampaignsCampaignIdPatchHeaderParamsSchema = z.object({
-    "If-Match": z.string().describe("Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.").nullish(),
-"If-None-Match": z.string().describe("Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.").nullish()
-    }).optional()
+export const updateCampaignV1CampaignsCampaignIdPatchHeaderIfMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
 
-/**
- * @description Successful Response
- */
-export const updateCampaignV1CampaignsCampaignIdPatch200Schema = z.lazy(() => campaignDetailSchema).describe("A single campaign with its member and enabled-book counts.")
+export const updateCampaignV1CampaignsCampaignIdPatchHeaderIfNoneMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
 
-/**
- * @description Not the campaign\'s owner
- */
-export const updateCampaignV1CampaignsCampaignIdPatch403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updateCampaignV1CampaignsCampaignIdPatchStatus200Schema = campaignDetailSchema.describe('A single campaign with its member and enabled-book counts.')
 
-/**
- * @description Campaign not found
- */
-export const updateCampaignV1CampaignsCampaignIdPatch404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updateCampaignV1CampaignsCampaignIdPatchStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description An If-Match or If-None-Match condition was false
- */
-export const updateCampaignV1CampaignsCampaignIdPatch412Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updateCampaignV1CampaignsCampaignIdPatchStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Content is not application/merge-patch+json
- */
-export const updateCampaignV1CampaignsCampaignIdPatch415Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updateCampaignV1CampaignsCampaignIdPatchStatus412Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const updateCampaignV1CampaignsCampaignIdPatch422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const updateCampaignV1CampaignsCampaignIdPatchStatus415Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const updateCampaignV1CampaignsCampaignIdPatchMutationRequestSchema = z.lazy(() => campaignUpdateSchema).describe("A JSON Merge Patch for a campaign (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nA member a campaign does not have is a 422.")
+export const updateCampaignV1CampaignsCampaignIdPatchStatus422Schema = HTTPValidationErrorSchema
 
-export const updateCampaignV1CampaignsCampaignIdPatchMutationResponseSchema = z.lazy(() => updateCampaignV1CampaignsCampaignIdPatch200Schema)
+export const updateCampaignV1CampaignsCampaignIdPatchStatus200HeadersSchema = z.object({
+  ETag: z.string().optional().describe('The updated representation\'s entity tag, the same one a GET now returns.'),
+  'Content-Location': z.string().optional().describe('The target\'s own path: the body is its updated representation.'),
+})
+
+export const updateCampaignV1CampaignsCampaignIdPatchStatus415HeadersSchema = z.object({
+  'Accept-Patch': z.string().optional().describe('The patch media type this route takes.'),
+})
+
+export const updateCampaignV1CampaignsCampaignIdPatchResponseSchema = updateCampaignV1CampaignsCampaignIdPatchStatus200Schema
+
+export const updateCampaignV1CampaignsCampaignIdPatchErrorSchema = z.union([updateCampaignV1CampaignsCampaignIdPatchStatus403Schema, updateCampaignV1CampaignsCampaignIdPatchStatus404Schema, updateCampaignV1CampaignsCampaignIdPatchStatus412Schema, updateCampaignV1CampaignsCampaignIdPatchStatus415Schema, updateCampaignV1CampaignsCampaignIdPatchStatus422Schema])
+
+export const updateCampaignV1CampaignsCampaignIdPatchBodySchema = campaignUpdateSchema.describe('A JSON Merge Patch for a campaign (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nA member a campaign does not have is a 422.')
+
+export const updateCampaignV1CampaignsCampaignIdPatchPathSchema = z.object({
+  campaign_id: updateCampaignV1CampaignsCampaignIdPatchPathCampaignIdSchema,
+})
+
+export const updateCampaignV1CampaignsCampaignIdPatchHeadersSchema = z.object({
+  'If-Match': updateCampaignV1CampaignsCampaignIdPatchHeaderIfMatchSchema,
+  'If-None-Match': updateCampaignV1CampaignsCampaignIdPatchHeaderIfNoneMatchSchema,
+})

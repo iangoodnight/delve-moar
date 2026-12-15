@@ -3,31 +3,47 @@
 * Do not edit manually.
 */
 
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { paginatedResultsetMonsterSummarySchema } from "./paginatedResultsetMonsterSummarySchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { paginatedResultsetMonsterSummarySchema } from './paginatedResultsetMonsterSummarySchema.ts'
 
-export const listMonstersV1MonstersGetQueryParamsSchema = z.object({
-    "edition": z.enum(["2014", "2024"]).default("2014").describe("SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'."),
-"type": z.string().describe("Exact match on monster type (e.g. 'undead').").nullish(),
-"cr_min": z.union([z.coerce.number(), z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/)]).describe("Inclusive minimum challenge rating.").nullish(),
-"cr_max": z.union([z.coerce.number(), z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/)]).describe("Inclusive maximum challenge rating.").nullish(),
-"book": z.array(z.uuid()).describe("Filter to monsters in any of these books (repeat for multiple). Each must be a book you can read, else 404.").nullish(),
-"limit": z.coerce.number().int().min(1).max(100).default(20),
-"offset": z.coerce.number().int().min(0).default(0),
-"order_by": z.string().describe("Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: challenge_rating, monster_type, name.").nullish(),
-"search": z.string().describe("Case-insensitive substring search. Matches against name, monster_type. Results are relevance-ordered: earlier columns rank higher than later ones.").nullish(),
-"include": z.string().describe("Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.").nullish()
-    })
+export const listMonstersV1MonstersGetQueryEditionSchema = z.enum(['2014', '2024']).optional().default('2014').describe('SRD edition: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Defaults to \'2014\'.')
 
-/**
- * @description Successful Response
- */
-export const listMonstersV1MonstersGet200Schema = z.lazy(() => paginatedResultsetMonsterSummarySchema)
+export const listMonstersV1MonstersGetQueryTypeSchema = z.string().nullish().describe('Exact match on monster type (e.g. \'undead\').')
 
-/**
- * @description Validation error
- */
-export const listMonstersV1MonstersGet422Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const listMonstersV1MonstersGetQueryCrMinSchema = z.union([z.union([z.number().min(0), z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/)]), z.null().nullable()]).optional().describe('Inclusive minimum challenge rating.')
 
-export const listMonstersV1MonstersGetQueryResponseSchema = z.lazy(() => listMonstersV1MonstersGet200Schema)
+export const listMonstersV1MonstersGetQueryCrMaxSchema = z.union([z.union([z.number().min(0), z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/)]), z.null().nullable()]).optional().describe('Inclusive maximum challenge rating.')
+
+export const listMonstersV1MonstersGetQueryBookSchema = z.array(z.uuid()).nullish().describe('Filter to monsters in any of these books (repeat for multiple). Each must be a book you can read, else 404.')
+
+export const listMonstersV1MonstersGetQueryLimitSchema = z.int().min(1).max(100).optional().default(20)
+
+export const listMonstersV1MonstersGetQueryOffsetSchema = z.int().min(0).optional().default(0)
+
+export const listMonstersV1MonstersGetQueryOrderBySchema = z.string().nullish().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: challenge_rating, monster_type, name.')
+
+export const listMonstersV1MonstersGetQuerySearchSchema = z.string().nullish().describe('Case-insensitive substring search. Matches against name, monster_type. Results are relevance-ordered: earlier columns rank higher than later ones.')
+
+export const listMonstersV1MonstersGetQueryIncludeSchema = z.string().nullish().describe('Comma-separated optional response expansions. Supported: \'book_memberships\' annotates each entry with the signed-in user\'s own books that contain it.')
+
+export const listMonstersV1MonstersGetStatus200Schema = paginatedResultsetMonsterSummarySchema
+
+export const listMonstersV1MonstersGetStatus422Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const listMonstersV1MonstersGetResponseSchema = listMonstersV1MonstersGetStatus200Schema
+
+export const listMonstersV1MonstersGetErrorSchema = listMonstersV1MonstersGetStatus422Schema
+
+export const listMonstersV1MonstersGetQuerySchema = z.object({
+  edition: listMonstersV1MonstersGetQueryEditionSchema,
+  type: listMonstersV1MonstersGetQueryTypeSchema,
+  cr_min: listMonstersV1MonstersGetQueryCrMinSchema,
+  cr_max: listMonstersV1MonstersGetQueryCrMaxSchema,
+  book: listMonstersV1MonstersGetQueryBookSchema,
+  limit: listMonstersV1MonstersGetQueryLimitSchema,
+  offset: listMonstersV1MonstersGetQueryOffsetSchema,
+  order_by: listMonstersV1MonstersGetQueryOrderBySchema,
+  search: listMonstersV1MonstersGetQuerySearchSchema,
+  include: listMonstersV1MonstersGetQueryIncludeSchema,
+})

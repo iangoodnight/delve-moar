@@ -3,45 +3,28 @@
 * Do not edit manually.
 */
 
-import { armorClassSchema } from "./armorClassSchema.ts";
-import { costSchema } from "./costSchema.ts";
-import { damageSchema } from "./damageSchema.ts";
-import { rangeSchema } from "./rangeSchema.ts";
-import { srdReferenceSchema } from "./srdReferenceSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { armorClassSchema } from './armorClassSchema.ts'
+import { costSchema } from './costSchema.ts'
+import { damageSchema } from './damageSchema.ts'
+import { rangeSchema } from './rangeSchema.ts'
+import { srdReferenceSchema } from './srdReferenceSchema.ts'
 
-/**
- * @description SRD item content payload.
- */
-export const srdItemContentSchema = z.object({
-    "name": z.string(),
-"desc": z.array(z.string()).nullish(),
-get "cost"(){
-                return costSchema.describe("Item cost as a quantity + currency unit (gp, sp, cp, pp, ep).").nullish()
-              },
-"weight": z.number().nullish(),
-"weaponCategory": z.string().nullish(),
-"weaponRange": z.string().nullish(),
-get "damage"(){
-                return damageSchema.describe("Weapon damage roll (dice + optional flat bonus + damage type).").nullish()
-              },
-get "twoHandedDamage"(){
-                return damageSchema.describe("Weapon damage roll (dice + optional flat bonus + damage type).").nullish()
-              },
-get "properties"(){
-                return z.array(srdReferenceSchema.describe("An SRD reference link.")).nullish()
-              },
-get "range"(){
-                return rangeSchema.describe("Weapon range in feet. `long` is omitted on melee weapons.").nullish()
-              },
-get "mastery"(){
-                return srdReferenceSchema.describe("An SRD reference link.").nullish()
-              },
-"armorCategory": z.string().nullish(),
-get "armorClass"(){
-                return armorClassSchema.describe("Armor's base AC plus Dex-bonus rules.").nullish()
-              },
-"strMinimum": z.int().nullish(),
-"stealthDisadvantage": z.boolean().nullish(),
-"requiresAttunement": z.string().nullish()
-    }).catchall(z.any()).describe("SRD item content payload.")
+export const srdItemContentSchema = z.looseObject({
+  name: z.string(),
+  desc: z.array(z.string()).nullish(),
+  cost: z.union([costSchema, z.null().nullable()]).optional(),
+  weight: z.number().nullish(),
+  weaponCategory: z.string().nullish(),
+  weaponRange: z.string().nullish(),
+  damage: z.union([damageSchema, z.null().nullable()]).optional(),
+  twoHandedDamage: z.union([damageSchema, z.null().nullable()]).optional(),
+  properties: z.array(srdReferenceSchema).nullish(),
+  range: z.union([rangeSchema, z.null().nullable()]).optional(),
+  mastery: z.union([srdReferenceSchema, z.null().nullable()]).optional(),
+  armorCategory: z.string().nullish(),
+  armorClass: z.union([armorClassSchema, z.null().nullable()]).optional(),
+  strMinimum: z.int().nullish(),
+  stealthDisadvantage: z.boolean().nullish(),
+  requiresAttunement: z.string().nullish(),
+}).describe('SRD item content payload.')

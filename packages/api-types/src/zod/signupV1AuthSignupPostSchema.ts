@@ -3,32 +3,27 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { signupRequestSchema } from "./signupRequestSchema.ts";
-import { userResponseSchema } from "./userResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { signupRequestSchema } from './signupRequestSchema.ts'
+import { userResponseSchema } from './userResponseSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const signupV1AuthSignupPost201Schema = z.lazy(() => userResponseSchema).describe("The owner's own view of their account.\n\nReturned only to the authenticated account holder (signup, login,\n``/me``). ``email`` appears here and nowhere else; other users see the\n``Author`` projection instead.")
+export const signupV1AuthSignupPostStatus201Schema = userResponseSchema.describe('The owner\'s own view of their account.\n\nReturned only to the authenticated account holder (signup, login,\n``/me``). ``email`` appears here and nowhere else; other users see the\n``Author`` projection instead.')
 
-/**
- * @description Username or email already registered
- */
-export const signupV1AuthSignupPost409Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const signupV1AuthSignupPostStatus409Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const signupV1AuthSignupPost422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const signupV1AuthSignupPostStatus422Schema = HTTPValidationErrorSchema
 
-/**
- * @description Too many signup attempts
- */
-export const signupV1AuthSignupPost429Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const signupV1AuthSignupPostStatus429Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const signupV1AuthSignupPostMutationRequestSchema = z.lazy(() => signupRequestSchema).describe("Payload to create a new account.")
+export const signupV1AuthSignupPostStatus201HeadersSchema = z.object({
+  Location: z.string().optional().describe('Path of the resource this request created.'),
+  'Content-Location': z.string().optional().describe('The same path: the body is that resource\'s representation.'),
+})
 
-export const signupV1AuthSignupPostMutationResponseSchema = z.lazy(() => signupV1AuthSignupPost201Schema)
+export const signupV1AuthSignupPostResponseSchema = signupV1AuthSignupPostStatus201Schema
+
+export const signupV1AuthSignupPostErrorSchema = z.union([signupV1AuthSignupPostStatus409Schema, signupV1AuthSignupPostStatus422Schema, signupV1AuthSignupPostStatus429Schema])
+
+export const signupV1AuthSignupPostBodySchema = signupRequestSchema.describe('Payload to create a new account.')
