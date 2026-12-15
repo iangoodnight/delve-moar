@@ -3,28 +3,19 @@
 * Do not edit manually.
 */
 
-import { bookMembershipSchema } from "./bookMembershipSchema.ts";
-import { contentSourceSchema } from "./contentSourceSchema.ts";
-import { srdItemContentSchema } from "./srdItemContentSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { bookMembershipSchema } from './bookMembershipSchema.ts'
+import { contentSourceSchema } from './contentSourceSchema.ts'
+import { srdItemContentSchema } from './srdItemContentSchema.ts'
 
-/**
- * @description Full item details, used in detail endpoints.
- */
 export const itemDetailSchema = z.object({
-    "id": z.uuid().describe("Unique identifier for the item."),
-"slug": z.string().describe("URL-safe unique identifier."),
-"name": z.string().describe("The item's name."),
-"edition": z.nullable(z.enum(["2014", "2024"]).describe("SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.")),
-"itemCategory": z.nullable(z.string().describe("Category (e.g. 'weapon', 'potion'), if available.")),
-"rarity": z.nullable(z.string().describe("Rarity (e.g. 'rare'); null for mundane items.")),
-get "bookMemberships"(){
-                return z.array(bookMembershipSchema.describe("A book owned by the requesting user that contains this content.")).describe("The signed-in user's own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.").nullish()
-              },
-get "content"(){
-                return srdItemContentSchema.describe("SRD item content payload.")
-              },
-get "contentSource"(){
-                return contentSourceSchema.describe("SRD content source attribution.\n\nAttributes:\n    type: Identifier for the kind of source (e.g. \"srd\").\n    license: Human-readable license name (e.g. \"CC BY 4.0\").\n    license_url: URL to the license text.\n    attribution: Required attribution string per the license.\n    data_provider: Origin of the seed data (e.g. \"5e-bits/5e-database\").\n    data_provider_url: URL to the data provider's source repo.")
-              }
-    }).describe("Full item details, used in detail endpoints.")
+  id: z.uuid().describe('Unique identifier for the item.'),
+  slug: z.string().describe('URL-safe unique identifier.'),
+  name: z.string().describe('The item\'s name.'),
+  edition: z.union([z.enum(['2014', '2024']), z.null().nullable()]).describe('SRD edition of the entry: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Null for homebrew content.'),
+  itemCategory: z.union([z.string(), z.null().nullable()]).describe('Category (e.g. \'weapon\', \'potion\'), if available.'),
+  rarity: z.union([z.string(), z.null().nullable()]).describe('Rarity (e.g. \'rare\'); null for mundane items.'),
+  bookMemberships: z.union([z.array(bookMembershipSchema), z.null().nullable()]).optional().describe('The signed-in user\'s own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.'),
+  content: srdItemContentSchema.describe('Full source payload, with all original fields preserved.'),
+  contentSource: contentSourceSchema.describe('Provenance and licensing metadata for the entry.'),
+}).describe('Full item details, used in detail endpoints.')

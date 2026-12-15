@@ -3,31 +3,25 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { changePasswordRequestSchema } from "./changePasswordRequestSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { changePasswordRequestSchema } from './changePasswordRequestSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const changePasswordV1AccountPasswordPut204Schema = z.any()
+export const changePasswordV1AccountPasswordPutStatus204Schema = z.unknown()
 
-/**
- * @description Not authenticated
- */
-export const changePasswordV1AccountPasswordPut401Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const changePasswordV1AccountPasswordPutStatus401Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description CSRF token or current password invalid
- */
-export const changePasswordV1AccountPasswordPut403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const changePasswordV1AccountPasswordPutStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const changePasswordV1AccountPasswordPut422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const changePasswordV1AccountPasswordPutStatus422Schema = HTTPValidationErrorSchema
 
-export const changePasswordV1AccountPasswordPutMutationRequestSchema = z.lazy(() => changePasswordRequestSchema).describe("Payload to change the signed-in user's password.\n\nThe current password re-authenticates the request, so a stolen session\nalone cannot rotate it. ``new_password`` follows the shared account\npassword rules.")
+export const changePasswordV1AccountPasswordPutStatus401HeadersSchema = z.object({
+  'WWW-Authenticate': z.string().optional().describe('The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2).'),
+})
 
-export const changePasswordV1AccountPasswordPutMutationResponseSchema = z.lazy(() => changePasswordV1AccountPasswordPut204Schema)
+export const changePasswordV1AccountPasswordPutResponseSchema = changePasswordV1AccountPasswordPutStatus204Schema
+
+export const changePasswordV1AccountPasswordPutErrorSchema = z.union([changePasswordV1AccountPasswordPutStatus401Schema, changePasswordV1AccountPasswordPutStatus403Schema, changePasswordV1AccountPasswordPutStatus422Schema])
+
+export const changePasswordV1AccountPasswordPutBodySchema = changePasswordRequestSchema.describe('Payload to change the signed-in user\'s password.\n\nThe current password re-authenticates the request, so a stolen session\nalone cannot rotate it. ``new_password`` follows the shared account\npassword rules.')

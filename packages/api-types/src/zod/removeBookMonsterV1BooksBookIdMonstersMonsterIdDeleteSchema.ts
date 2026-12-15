@@ -3,33 +3,27 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDeletePathParamsSchema = z.object({
-    "book_id": z.uuid(),
-"monster_id": z.uuid()
-    })
+export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDeletePathBookIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDelete204Schema = z.any()
+export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDeletePathMonsterIdSchema = z.uuid()
 
-/**
- * @description Not the book\'s owner
- */
-export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDelete403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDeleteStatus204Schema = z.unknown()
 
-/**
- * @description Book or content not found
- */
-export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDelete404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDeleteStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDelete422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDeleteStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDeleteMutationResponseSchema = z.lazy(() => removeBookMonsterV1BooksBookIdMonstersMonsterIdDelete204Schema)
+export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDeleteStatus422Schema = HTTPValidationErrorSchema
+
+export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDeleteResponseSchema = removeBookMonsterV1BooksBookIdMonstersMonsterIdDeleteStatus204Schema
+
+export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDeleteErrorSchema = z.union([removeBookMonsterV1BooksBookIdMonstersMonsterIdDeleteStatus403Schema, removeBookMonsterV1BooksBookIdMonstersMonsterIdDeleteStatus404Schema, removeBookMonsterV1BooksBookIdMonstersMonsterIdDeleteStatus422Schema])
+
+export const removeBookMonsterV1BooksBookIdMonstersMonsterIdDeletePathSchema = z.object({
+  book_id: removeBookMonsterV1BooksBookIdMonstersMonsterIdDeletePathBookIdSchema,
+  monster_id: removeBookMonsterV1BooksBookIdMonstersMonsterIdDeletePathMonsterIdSchema,
+})

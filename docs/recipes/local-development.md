@@ -180,7 +180,7 @@ Commit any diff in:
 
 CI will fail your PR if the generated files drift. See
 [architecture/openapi-pipeline.md](../architecture/openapi-pipeline.md) for the
-full pipeline and the OpenAPI 3.0 downgrade quirk.
+full pipeline and how the generators read OpenAPI 3.1.
 
 ## Migrations
 

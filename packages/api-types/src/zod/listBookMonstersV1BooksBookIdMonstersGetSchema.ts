@@ -3,35 +3,38 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { paginatedResultsetMonsterSummarySchema } from "./paginatedResultsetMonsterSummarySchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { paginatedResultsetMonsterSummarySchema } from './paginatedResultsetMonsterSummarySchema.ts'
 
-export const listBookMonstersV1BooksBookIdMonstersGetPathParamsSchema = z.object({
-    "book_id": z.uuid()
-    })
+export const listBookMonstersV1BooksBookIdMonstersGetPathBookIdSchema = z.uuid()
 
-export const listBookMonstersV1BooksBookIdMonstersGetQueryParamsSchema = z.object({
-    "limit": z.coerce.number().int().min(1).max(100).default(20),
-"offset": z.coerce.number().int().min(0).default(0),
-"order_by": z.string().describe("Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: challenge_rating, monster_type, name.").nullish(),
-"search": z.string().describe("Case-insensitive substring search. Matches against name, monster_type. Results are relevance-ordered: earlier columns rank higher than later ones.").nullish()
-    })
+export const listBookMonstersV1BooksBookIdMonstersGetQueryLimitSchema = z.int().min(1).max(100).optional().default(20)
 
-/**
- * @description Successful Response
- */
-export const listBookMonstersV1BooksBookIdMonstersGet200Schema = z.lazy(() => paginatedResultsetMonsterSummarySchema)
+export const listBookMonstersV1BooksBookIdMonstersGetQueryOffsetSchema = z.int().min(0).optional().default(0)
 
-/**
- * @description Book or content not found
- */
-export const listBookMonstersV1BooksBookIdMonstersGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const listBookMonstersV1BooksBookIdMonstersGetQueryOrderBySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: challenge_rating, monster_type, name.')
 
-/**
- * @description Validation Error
- */
-export const listBookMonstersV1BooksBookIdMonstersGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const listBookMonstersV1BooksBookIdMonstersGetQuerySearchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Case-insensitive substring search. Matches against name, monster_type. Results are relevance-ordered: earlier columns rank higher than later ones.')
 
-export const listBookMonstersV1BooksBookIdMonstersGetQueryResponseSchema = z.lazy(() => listBookMonstersV1BooksBookIdMonstersGet200Schema)
+export const listBookMonstersV1BooksBookIdMonstersGetStatus200Schema = paginatedResultsetMonsterSummarySchema
+
+export const listBookMonstersV1BooksBookIdMonstersGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const listBookMonstersV1BooksBookIdMonstersGetStatus422Schema = HTTPValidationErrorSchema
+
+export const listBookMonstersV1BooksBookIdMonstersGetResponseSchema = listBookMonstersV1BooksBookIdMonstersGetStatus200Schema
+
+export const listBookMonstersV1BooksBookIdMonstersGetErrorSchema = z.union([listBookMonstersV1BooksBookIdMonstersGetStatus404Schema, listBookMonstersV1BooksBookIdMonstersGetStatus422Schema])
+
+export const listBookMonstersV1BooksBookIdMonstersGetPathSchema = z.object({
+  book_id: listBookMonstersV1BooksBookIdMonstersGetPathBookIdSchema,
+})
+
+export const listBookMonstersV1BooksBookIdMonstersGetQuerySchema = z.object({
+  limit: listBookMonstersV1BooksBookIdMonstersGetQueryLimitSchema,
+  offset: listBookMonstersV1BooksBookIdMonstersGetQueryOffsetSchema,
+  order_by: listBookMonstersV1BooksBookIdMonstersGetQueryOrderBySchema,
+  search: listBookMonstersV1BooksBookIdMonstersGetQuerySearchSchema,
+})

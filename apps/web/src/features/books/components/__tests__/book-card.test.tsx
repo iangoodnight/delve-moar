@@ -75,6 +75,18 @@ describe('BookCard', () => {
     expect(screen.queryByText(/shared by/i)).not.toBeInTheDocument();
   });
 
+  it('does not call a system book shared', () => {
+    renderCard({
+      ...BOOK,
+      name: 'SRD 5.1',
+      slug: 'srd-5.1',
+      isSystem: true,
+      owner: null,
+      role: 'reader',
+    });
+    expect(screen.queryByText(/shared by/i)).not.toBeInTheDocument();
+  });
+
   it('names who shared a book with you and offers no edit or delete', () => {
     renderCard(SHARED);
 

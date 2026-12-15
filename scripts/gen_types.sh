@@ -68,10 +68,10 @@ pnpm --filter @delve-moar/api-types gen:zod
 echo "✓ Zod schemas generated."
 
 # ── 3b. Normalize Kubb output ────────────────────────────────────────────
-# Kubb emits files without trailing newlines and sometimes with trailing
-# whitespace on blank lines. The pre-commit 'end-of-file-fixer' and
-# 'trailing-whitespace' hooks fix this on commit, but CI skips those hooks.
-# Running the same normalization here keeps the drift check green.
+# The pre-commit 'end-of-file-fixer' and 'trailing-whitespace' hooks would
+# fix a missing final newline or trailing whitespace on commit, but CI skips
+# those hooks. Kubb writes clean files today; running the same normalization
+# here keeps the drift check green if a release stops doing so.
 echo "→ Normalizing Kubb Zod output..."
 python3 - "${REPO_ROOT}/packages/api-types/src/zod" <<'PYEOF'
 import pathlib, sys

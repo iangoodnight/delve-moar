@@ -3,26 +3,19 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { passwordResetConfirmRequestSchema } from "./passwordResetConfirmRequestSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { passwordResetConfirmRequestSchema } from './passwordResetConfirmRequestSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const confirmPasswordResetV1AuthPasswordResetConfirmPost204Schema = z.any()
+export const confirmPasswordResetV1AuthPasswordResetConfirmPostStatus204Schema = z.unknown()
 
-/**
- * @description Token is invalid or expired
- */
-export const confirmPasswordResetV1AuthPasswordResetConfirmPost400Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const confirmPasswordResetV1AuthPasswordResetConfirmPostStatus400Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const confirmPasswordResetV1AuthPasswordResetConfirmPost422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const confirmPasswordResetV1AuthPasswordResetConfirmPostStatus422Schema = HTTPValidationErrorSchema
 
-export const confirmPasswordResetV1AuthPasswordResetConfirmPostMutationRequestSchema = z.lazy(() => passwordResetConfirmRequestSchema).describe("Payload to set a new password using a reset token.")
+export const confirmPasswordResetV1AuthPasswordResetConfirmPostResponseSchema = confirmPasswordResetV1AuthPasswordResetConfirmPostStatus204Schema
 
-export const confirmPasswordResetV1AuthPasswordResetConfirmPostMutationResponseSchema = z.lazy(() => confirmPasswordResetV1AuthPasswordResetConfirmPost204Schema)
+export const confirmPasswordResetV1AuthPasswordResetConfirmPostErrorSchema = z.union([confirmPasswordResetV1AuthPasswordResetConfirmPostStatus400Schema, confirmPasswordResetV1AuthPasswordResetConfirmPostStatus422Schema])
+
+export const confirmPasswordResetV1AuthPasswordResetConfirmPostBodySchema = passwordResetConfirmRequestSchema.describe('Payload to set a new password using a reset token.')

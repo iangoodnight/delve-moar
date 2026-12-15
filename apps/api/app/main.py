@@ -15,7 +15,7 @@ from app.db import init_db
 from app.exceptions import register_exception_handlers
 from app.http_methods import MethodSemanticsMiddleware
 from app.observability import init_observability
-from app.openapi import document_401_challenge, downgrade_to_openapi_30
+from app.openapi import document_401_challenge
 from app.routers import (
     account,
     auth,
@@ -140,16 +140,15 @@ app.include_router(monsters.router, prefix=V1_PREFIX)
 app.include_router(spells.router, prefix=V1_PREFIX)
 
 
-# FastAPI + Pydantic v2 emit OpenAPI 3.1 by default. Override app.openapi()
-# to downgrade the schema to 3.0.3 at serve time (ADR 0005), a workaround for
-# the Go CLI's generator. The CLI is gone (#621); remove this override when
-# the API serves 3.1 natively (#585).
+# Serve the OpenAPI 3.1 document FastAPI builds (ADR 0020). The override only
+# adds what the routes leave out: the WWW-Authenticate challenge that the
+# AppError handler sends with every 401.
 _base_openapi = app.openapi
 
 
-def _openapi_30() -> dict[str, Any]:
-    """Return the OpenAPI schema downgraded to 3.0.3."""
-    return downgrade_to_openapi_30(document_401_challenge(_base_openapi()))
+def _openapi() -> dict[str, Any]:
+    """Return FastAPI's OpenAPI schema with every 401 challenge documented."""
+    return document_401_challenge(_base_openapi())
 
 
-app.openapi = _openapi_30  # type: ignore[method-assign]
+app.openapi = _openapi  # type: ignore[method-assign]

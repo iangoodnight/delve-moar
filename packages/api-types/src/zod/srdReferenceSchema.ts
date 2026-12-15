@@ -3,13 +3,10 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description An SRD reference link.
- */
-export const srdReferenceSchema = z.object({
-    "index": z.string(),
-"name": z.string(),
-"url": z.string().nullish()
-    }).catchall(z.any()).describe("An SRD reference link.")
+export const srdReferenceSchema = z.looseObject({
+  index: z.string(),
+  name: z.string(),
+  url: z.union([z.string(), z.null().nullable()]).optional(),
+}).describe('An SRD reference link.')

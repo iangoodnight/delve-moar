@@ -3,11 +3,8 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description Payload to join a campaign: the pending invite addressed to you.
- */
 export const campaignMemberCreateSchema = z.object({
-    "inviteId": z.uuid().describe("The invite to accept.")
-    }).describe("Payload to join a campaign: the pending invite addressed to you.")
+  inviteId: z.uuid().describe('The invite to accept.'),
+}).describe('Payload to join a campaign: the pending invite addressed to you.')

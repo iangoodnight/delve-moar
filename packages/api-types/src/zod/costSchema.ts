@@ -3,12 +3,9 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description Item cost as a quantity + currency unit (gp, sp, cp, pp, ep).
- */
-export const costSchema = z.object({
-    "quantity": z.number(),
-"unit": z.string()
-    }).catchall(z.any()).describe("Item cost as a quantity + currency unit (gp, sp, cp, pp, ep).")
+export const costSchema = z.looseObject({
+  quantity: z.number(),
+  unit: z.string(),
+}).describe('Item cost as a quantity + currency unit (gp, sp, cp, pp, ep).')

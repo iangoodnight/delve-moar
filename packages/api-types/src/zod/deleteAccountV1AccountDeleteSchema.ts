@@ -3,31 +3,25 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { accountDeleteRequestSchema } from "./accountDeleteRequestSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { accountDeleteRequestSchema } from './accountDeleteRequestSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const deleteAccountV1AccountDelete204Schema = z.any()
+export const deleteAccountV1AccountDeleteStatus204Schema = z.unknown()
 
-/**
- * @description Not authenticated
- */
-export const deleteAccountV1AccountDelete401Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const deleteAccountV1AccountDeleteStatus401Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description CSRF token or re-auth password invalid
- */
-export const deleteAccountV1AccountDelete403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const deleteAccountV1AccountDeleteStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const deleteAccountV1AccountDelete422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const deleteAccountV1AccountDeleteStatus422Schema = HTTPValidationErrorSchema
 
-export const deleteAccountV1AccountDeleteMutationRequestSchema = z.lazy(() => accountDeleteRequestSchema).describe("Payload to delete the current account.\n\nThe current password is required as a re-authentication step, so a\nstolen session alone cannot destroy the account. Deletion is\nirreversible.")
+export const deleteAccountV1AccountDeleteStatus401HeadersSchema = z.object({
+  'WWW-Authenticate': z.string().optional().describe('The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2).'),
+})
 
-export const deleteAccountV1AccountDeleteMutationResponseSchema = z.lazy(() => deleteAccountV1AccountDelete204Schema)
+export const deleteAccountV1AccountDeleteResponseSchema = deleteAccountV1AccountDeleteStatus204Schema
+
+export const deleteAccountV1AccountDeleteErrorSchema = z.union([deleteAccountV1AccountDeleteStatus401Schema, deleteAccountV1AccountDeleteStatus403Schema, deleteAccountV1AccountDeleteStatus422Schema])
+
+export const deleteAccountV1AccountDeleteBodySchema = accountDeleteRequestSchema.describe('Payload to delete the current account.\n\nThe current password is required as a re-authentication step, so a\nstolen session alone cannot destroy the account. Deletion is\nirreversible.')

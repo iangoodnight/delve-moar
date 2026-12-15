@@ -3,11 +3,8 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description The account\'s preferences. Owner-only.
- */
 export const accountPreferencesSchema = z.object({
-    "preferredEdition": z.nullable(z.enum(["2014", "2024"]).describe("The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014."))
-    }).describe("The account's preferences. Owner-only.")
+  preferredEdition: z.union([z.enum(['2014', '2024']), z.null().nullable()]).describe('The SRD edition to browse by default: \'2014\' or \'2024\'. Null means no choice was made, and clients then use 2014.'),
+}).describe('The account\'s preferences. Owner-only.')

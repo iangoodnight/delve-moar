@@ -94,3 +94,5 @@ PR.
   workaround
 - [#621](https://github.com/iangoodnight/delve-moar/issues/621): the CLI left
   the repository, and the generated Go client with it
+- ADR [0020](0020-openapi-31-native.md): the API serves OpenAPI 3.1 as FastAPI
+  builds it, superseding 0005

@@ -3,16 +3,11 @@
 * Do not edit manually.
 */
 
-import { srdReferenceSchema } from "./srdReferenceSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { srdReferenceSchema } from './srdReferenceSchema.ts'
 
-/**
- * @description One element of the AC array (monsters carry multiple AC sources).
- */
-export const armorClassEntrySchema = z.object({
-    "type": z.string(),
-"value": z.int(),
-get "condition"(){
-                return srdReferenceSchema.describe("An SRD reference link.").nullish()
-              }
-    }).catchall(z.any()).describe("One element of the AC array (monsters carry multiple AC sources).")
+export const armorClassEntrySchema = z.looseObject({
+  type: z.string(),
+  value: z.int(),
+  condition: z.union([srdReferenceSchema, z.null().nullable()]).optional(),
+}).describe('One element of the AC array (monsters carry multiple AC sources).')

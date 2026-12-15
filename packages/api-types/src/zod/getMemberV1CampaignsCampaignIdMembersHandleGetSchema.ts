@@ -3,29 +3,26 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { campaignMemberSummarySchema } from "./campaignMemberSummarySchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { campaignMemberSummarySchema } from './campaignMemberSummarySchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const getMemberV1CampaignsCampaignIdMembersHandleGetPathParamsSchema = z.object({
-    "campaign_id": z.uuid(),
-"handle": z.string()
-    })
+export const getMemberV1CampaignsCampaignIdMembersHandleGetPathCampaignIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const getMemberV1CampaignsCampaignIdMembersHandleGet200Schema = z.lazy(() => campaignMemberSummarySchema).describe("A member of a campaign, as shown in the roster.")
+export const getMemberV1CampaignsCampaignIdMembersHandleGetPathHandleSchema = z.string()
 
-/**
- * @description Campaign not found
- */
-export const getMemberV1CampaignsCampaignIdMembersHandleGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getMemberV1CampaignsCampaignIdMembersHandleGetStatus200Schema = campaignMemberSummarySchema.describe('A member of a campaign, as shown in the roster.')
 
-/**
- * @description Validation Error
- */
-export const getMemberV1CampaignsCampaignIdMembersHandleGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const getMemberV1CampaignsCampaignIdMembersHandleGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const getMemberV1CampaignsCampaignIdMembersHandleGetQueryResponseSchema = z.lazy(() => getMemberV1CampaignsCampaignIdMembersHandleGet200Schema)
+export const getMemberV1CampaignsCampaignIdMembersHandleGetStatus422Schema = HTTPValidationErrorSchema
+
+export const getMemberV1CampaignsCampaignIdMembersHandleGetResponseSchema = getMemberV1CampaignsCampaignIdMembersHandleGetStatus200Schema
+
+export const getMemberV1CampaignsCampaignIdMembersHandleGetErrorSchema = z.union([getMemberV1CampaignsCampaignIdMembersHandleGetStatus404Schema, getMemberV1CampaignsCampaignIdMembersHandleGetStatus422Schema])
+
+export const getMemberV1CampaignsCampaignIdMembersHandleGetPathSchema = z.object({
+  campaign_id: getMemberV1CampaignsCampaignIdMembersHandleGetPathCampaignIdSchema,
+  handle: getMemberV1CampaignsCampaignIdMembersHandleGetPathHandleSchema,
+})

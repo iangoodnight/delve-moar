@@ -3,33 +3,27 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const removeBookItemV1BooksBookIdItemsItemIdDeletePathParamsSchema = z.object({
-    "book_id": z.uuid(),
-"item_id": z.uuid()
-    })
+export const removeBookItemV1BooksBookIdItemsItemIdDeletePathBookIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const removeBookItemV1BooksBookIdItemsItemIdDelete204Schema = z.any()
+export const removeBookItemV1BooksBookIdItemsItemIdDeletePathItemIdSchema = z.uuid()
 
-/**
- * @description Not the book\'s owner
- */
-export const removeBookItemV1BooksBookIdItemsItemIdDelete403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const removeBookItemV1BooksBookIdItemsItemIdDeleteStatus204Schema = z.unknown()
 
-/**
- * @description Book or content not found
- */
-export const removeBookItemV1BooksBookIdItemsItemIdDelete404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const removeBookItemV1BooksBookIdItemsItemIdDeleteStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const removeBookItemV1BooksBookIdItemsItemIdDelete422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const removeBookItemV1BooksBookIdItemsItemIdDeleteStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const removeBookItemV1BooksBookIdItemsItemIdDeleteMutationResponseSchema = z.lazy(() => removeBookItemV1BooksBookIdItemsItemIdDelete204Schema)
+export const removeBookItemV1BooksBookIdItemsItemIdDeleteStatus422Schema = HTTPValidationErrorSchema
+
+export const removeBookItemV1BooksBookIdItemsItemIdDeleteResponseSchema = removeBookItemV1BooksBookIdItemsItemIdDeleteStatus204Schema
+
+export const removeBookItemV1BooksBookIdItemsItemIdDeleteErrorSchema = z.union([removeBookItemV1BooksBookIdItemsItemIdDeleteStatus403Schema, removeBookItemV1BooksBookIdItemsItemIdDeleteStatus404Schema, removeBookItemV1BooksBookIdItemsItemIdDeleteStatus422Schema])
+
+export const removeBookItemV1BooksBookIdItemsItemIdDeletePathSchema = z.object({
+  book_id: removeBookItemV1BooksBookIdItemsItemIdDeletePathBookIdSchema,
+  item_id: removeBookItemV1BooksBookIdItemsItemIdDeletePathItemIdSchema,
+})

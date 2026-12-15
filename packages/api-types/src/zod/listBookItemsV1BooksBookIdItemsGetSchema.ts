@@ -3,35 +3,38 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { paginatedResultsetItemSummarySchema } from "./paginatedResultsetItemSummarySchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { paginatedResultsetItemSummarySchema } from './paginatedResultsetItemSummarySchema.ts'
 
-export const listBookItemsV1BooksBookIdItemsGetPathParamsSchema = z.object({
-    "book_id": z.uuid()
-    })
+export const listBookItemsV1BooksBookIdItemsGetPathBookIdSchema = z.uuid()
 
-export const listBookItemsV1BooksBookIdItemsGetQueryParamsSchema = z.object({
-    "limit": z.coerce.number().int().min(1).max(100).default(20),
-"offset": z.coerce.number().int().min(0).default(0),
-"order_by": z.string().describe("Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: item_category, name, rarity.").nullish(),
-"search": z.string().describe("Case-insensitive substring search. Matches against name, item_category. Results are relevance-ordered: earlier columns rank higher than later ones.").nullish()
-    })
+export const listBookItemsV1BooksBookIdItemsGetQueryLimitSchema = z.int().min(1).max(100).optional().default(20)
 
-/**
- * @description Successful Response
- */
-export const listBookItemsV1BooksBookIdItemsGet200Schema = z.lazy(() => paginatedResultsetItemSummarySchema)
+export const listBookItemsV1BooksBookIdItemsGetQueryOffsetSchema = z.int().min(0).optional().default(0)
 
-/**
- * @description Book or content not found
- */
-export const listBookItemsV1BooksBookIdItemsGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const listBookItemsV1BooksBookIdItemsGetQueryOrderBySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: item_category, name, rarity.')
 
-/**
- * @description Validation Error
- */
-export const listBookItemsV1BooksBookIdItemsGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const listBookItemsV1BooksBookIdItemsGetQuerySearchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Case-insensitive substring search. Matches against name, item_category. Results are relevance-ordered: earlier columns rank higher than later ones.')
 
-export const listBookItemsV1BooksBookIdItemsGetQueryResponseSchema = z.lazy(() => listBookItemsV1BooksBookIdItemsGet200Schema)
+export const listBookItemsV1BooksBookIdItemsGetStatus200Schema = paginatedResultsetItemSummarySchema
+
+export const listBookItemsV1BooksBookIdItemsGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const listBookItemsV1BooksBookIdItemsGetStatus422Schema = HTTPValidationErrorSchema
+
+export const listBookItemsV1BooksBookIdItemsGetResponseSchema = listBookItemsV1BooksBookIdItemsGetStatus200Schema
+
+export const listBookItemsV1BooksBookIdItemsGetErrorSchema = z.union([listBookItemsV1BooksBookIdItemsGetStatus404Schema, listBookItemsV1BooksBookIdItemsGetStatus422Schema])
+
+export const listBookItemsV1BooksBookIdItemsGetPathSchema = z.object({
+  book_id: listBookItemsV1BooksBookIdItemsGetPathBookIdSchema,
+})
+
+export const listBookItemsV1BooksBookIdItemsGetQuerySchema = z.object({
+  limit: listBookItemsV1BooksBookIdItemsGetQueryLimitSchema,
+  offset: listBookItemsV1BooksBookIdItemsGetQueryOffsetSchema,
+  order_by: listBookItemsV1BooksBookIdItemsGetQueryOrderBySchema,
+  search: listBookItemsV1BooksBookIdItemsGetQuerySearchSchema,
+})

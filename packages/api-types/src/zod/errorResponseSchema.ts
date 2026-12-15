@@ -3,15 +3,12 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description Standard error response schema.
- */
 export const errorResponseSchema = z.object({
-    "status": z.int(),
-"developerMessage": z.string(),
-"userMessage": z.string(),
-"errorCode": z.string(),
-"moreInfo": z.string()
-    }).describe("Standard error response schema.")
+  status: z.int(),
+  developerMessage: z.string(),
+  userMessage: z.string(),
+  errorCode: z.string(),
+  moreInfo: z.string(),
+}).describe('Standard error response schema.')

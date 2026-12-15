@@ -3,20 +3,15 @@
 * Do not edit manually.
 */
 
-import { accountPreferencesSchema } from "./accountPreferencesSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { accountPreferencesSchema } from './accountPreferencesSchema.ts'
 
-/**
- * @description The owner\'s own view of their account.\n\nReturned only to the authenticated account holder (signup, login,\n``/me``). ``email`` appears here and nowhere else; other users see the\n``Author`` projection instead.
- */
 export const userResponseSchema = z.object({
-    "id": z.uuid().describe("The account's unique identifier."),
-"username": z.string().describe("The account's public handle."),
-"email": z.email().describe("The account's private email address."),
-"pendingEmail": z.email().describe("A requested new address awaiting confirmation, if any. Owner-only, like ``email``.").nullish(),
-"emailVerified": z.boolean().describe("Whether the email has been verified."),
-get "preferences"(){
-                return accountPreferencesSchema.describe("The account's preferences. Owner-only.")
-              },
-"createdAt": z.iso.datetime().describe("When the account was created.")
-    }).describe("The owner's own view of their account.\n\nReturned only to the authenticated account holder (signup, login,\n``/me``). ``email`` appears here and nowhere else; other users see the\n``Author`` projection instead.")
+  id: z.uuid().describe('The account\'s unique identifier.'),
+  username: z.string().describe('The account\'s public handle.'),
+  email: z.email().describe('The account\'s private email address.'),
+  pendingEmail: z.union([z.email(), z.null().nullable()]).optional().describe('A requested new address awaiting confirmation, if any. Owner-only, like ``email``.'),
+  emailVerified: z.boolean().describe('Whether the email has been verified.'),
+  preferences: accountPreferencesSchema.describe('The account\'s preferences. Owner-only, like ``email``.'),
+  createdAt: z.iso.datetime().describe('When the account was created.'),
+}).describe('The owner\'s own view of their account.\n\nReturned only to the authenticated account holder (signup, login,\n``/me``). ``email`` appears here and nowhere else; other users see the\n``Author`` projection instead.')

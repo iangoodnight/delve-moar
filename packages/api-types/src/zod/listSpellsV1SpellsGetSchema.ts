@@ -3,31 +3,47 @@
 * Do not edit manually.
 */
 
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { paginatedResultsetSpellSummarySchema } from "./paginatedResultsetSpellSummarySchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { paginatedResultsetSpellSummarySchema } from './paginatedResultsetSpellSummarySchema.ts'
 
-export const listSpellsV1SpellsGetQueryParamsSchema = z.object({
-    "edition": z.enum(["2014", "2024"]).default("2014").describe("SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'."),
-"school": z.string().describe("Exact match on spell school (e.g. 'evocation').").nullish(),
-"level_min": z.coerce.number().int().min(0).max(9).describe("Inclusive minimum spell level (0-9).").nullish(),
-"level_max": z.coerce.number().int().min(0).max(9).describe("Inclusive maximum spell level (0-9).").nullish(),
-"book": z.array(z.uuid()).describe("Filter to spells in any of these books (repeat for multiple). Each must be a book you can read, else 404.").nullish(),
-"limit": z.coerce.number().int().min(1).max(100).default(20),
-"offset": z.coerce.number().int().min(0).default(0),
-"order_by": z.string().describe("Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: level, name, school.").nullish(),
-"search": z.string().describe("Case-insensitive substring search. Matches against name. Results are relevance-ordered: earlier columns rank higher than later ones.").nullish(),
-"include": z.string().describe("Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.").nullish()
-    })
+export const listSpellsV1SpellsGetQueryEditionSchema = z.enum(['2014', '2024']).optional().default('2014').describe('SRD edition: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Defaults to \'2014\'.')
 
-/**
- * @description Successful Response
- */
-export const listSpellsV1SpellsGet200Schema = z.lazy(() => paginatedResultsetSpellSummarySchema)
+export const listSpellsV1SpellsGetQuerySchoolSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Exact match on spell school (e.g. \'evocation\').')
 
-/**
- * @description Validation error
- */
-export const listSpellsV1SpellsGet422Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const listSpellsV1SpellsGetQueryLevelMinSchema = z.union([z.int().min(0).max(9), z.null().nullable()]).optional().describe('Inclusive minimum spell level (0-9).')
 
-export const listSpellsV1SpellsGetQueryResponseSchema = z.lazy(() => listSpellsV1SpellsGet200Schema)
+export const listSpellsV1SpellsGetQueryLevelMaxSchema = z.union([z.int().min(0).max(9), z.null().nullable()]).optional().describe('Inclusive maximum spell level (0-9).')
+
+export const listSpellsV1SpellsGetQueryBookSchema = z.union([z.array(z.uuid()), z.null().nullable()]).optional().describe('Filter to spells in any of these books (repeat for multiple). Each must be a book you can read, else 404.')
+
+export const listSpellsV1SpellsGetQueryLimitSchema = z.int().min(1).max(100).optional().default(20)
+
+export const listSpellsV1SpellsGetQueryOffsetSchema = z.int().min(0).optional().default(0)
+
+export const listSpellsV1SpellsGetQueryOrderBySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: level, name, school.')
+
+export const listSpellsV1SpellsGetQuerySearchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Case-insensitive substring search. Matches against name. Results are relevance-ordered: earlier columns rank higher than later ones.')
+
+export const listSpellsV1SpellsGetQueryIncludeSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated optional response expansions. Supported: \'book_memberships\' annotates each entry with the signed-in user\'s own books that contain it.')
+
+export const listSpellsV1SpellsGetStatus200Schema = paginatedResultsetSpellSummarySchema
+
+export const listSpellsV1SpellsGetStatus422Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const listSpellsV1SpellsGetResponseSchema = listSpellsV1SpellsGetStatus200Schema
+
+export const listSpellsV1SpellsGetErrorSchema = listSpellsV1SpellsGetStatus422Schema
+
+export const listSpellsV1SpellsGetQuerySchema = z.object({
+  edition: listSpellsV1SpellsGetQueryEditionSchema,
+  school: listSpellsV1SpellsGetQuerySchoolSchema,
+  level_min: listSpellsV1SpellsGetQueryLevelMinSchema,
+  level_max: listSpellsV1SpellsGetQueryLevelMaxSchema,
+  book: listSpellsV1SpellsGetQueryBookSchema,
+  limit: listSpellsV1SpellsGetQueryLimitSchema,
+  offset: listSpellsV1SpellsGetQueryOffsetSchema,
+  order_by: listSpellsV1SpellsGetQueryOrderBySchema,
+  search: listSpellsV1SpellsGetQuerySearchSchema,
+  include: listSpellsV1SpellsGetQueryIncludeSchema,
+})

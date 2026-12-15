@@ -3,12 +3,9 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description Payload to set a new password using a reset token.
- */
 export const passwordResetConfirmRequestSchema = z.object({
-    "token": z.string().min(1).describe("Password-reset token from the email link."),
-"password": z.string().min(8).max(128).describe("Account password (8-128 characters).")
-    }).describe("Payload to set a new password using a reset token.")
+  token: z.string().min(1).describe('Password-reset token from the email link.'),
+  password: z.string().min(8).max(128).describe('Account password (8-128 characters).'),
+}).describe('Payload to set a new password using a reset token.')

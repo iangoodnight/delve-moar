@@ -3,31 +3,21 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { emailChangeConfirmRequestSchema } from "./emailChangeConfirmRequestSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { emailChangeConfirmRequestSchema } from './emailChangeConfirmRequestSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const confirmEmailChangeV1AuthEmailChangeConfirmPost204Schema = z.any()
+export const confirmEmailChangeV1AuthEmailChangeConfirmPostStatus204Schema = z.unknown()
 
-/**
- * @description Token is invalid or expired
- */
-export const confirmEmailChangeV1AuthEmailChangeConfirmPost400Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const confirmEmailChangeV1AuthEmailChangeConfirmPostStatus400Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Email already registered by another account
- */
-export const confirmEmailChangeV1AuthEmailChangeConfirmPost409Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const confirmEmailChangeV1AuthEmailChangeConfirmPostStatus409Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const confirmEmailChangeV1AuthEmailChangeConfirmPost422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const confirmEmailChangeV1AuthEmailChangeConfirmPostStatus422Schema = HTTPValidationErrorSchema
 
-export const confirmEmailChangeV1AuthEmailChangeConfirmPostMutationRequestSchema = z.lazy(() => emailChangeConfirmRequestSchema).describe("Payload to confirm a pending email change with its token.")
+export const confirmEmailChangeV1AuthEmailChangeConfirmPostResponseSchema = confirmEmailChangeV1AuthEmailChangeConfirmPostStatus204Schema
 
-export const confirmEmailChangeV1AuthEmailChangeConfirmPostMutationResponseSchema = z.lazy(() => confirmEmailChangeV1AuthEmailChangeConfirmPost204Schema)
+export const confirmEmailChangeV1AuthEmailChangeConfirmPostErrorSchema = z.union([confirmEmailChangeV1AuthEmailChangeConfirmPostStatus400Schema, confirmEmailChangeV1AuthEmailChangeConfirmPostStatus409Schema, confirmEmailChangeV1AuthEmailChangeConfirmPostStatus422Schema])
+
+export const confirmEmailChangeV1AuthEmailChangeConfirmPostBodySchema = emailChangeConfirmRequestSchema.describe('Payload to confirm a pending email change with its token.')

@@ -1,6 +1,6 @@
 # 0005. Serve OpenAPI 3.0.3 from a 3.1 source until oapi-codegen catches up
 
-- Status: accepted
+- Status: superseded by 0020
 - Date: 2026-04-25
 
 ## Context
@@ -93,6 +93,8 @@ make the call.
 - Code: `apps/api/app/openapi.py` (the helper)
 - Code: `apps/api/app/main.py` (the override at the bottom of the file)
 - Doc:
-  [`docs/architecture/openapi-pipeline.md`](../architecture/openapi-pipeline.md#the-openapi-31-to-303-downgrade)
+  [`docs/architecture/openapi-pipeline.md`](../architecture/openapi-pipeline.md)
 - Related: ADR [0001](0001-openapi-as-source-of-truth.md), the source of the
   constraint
+- Superseded by ADR [0020](0020-openapi-31-native.md): the CLI left the
+  repository, and the API serves OpenAPI 3.1 as FastAPI builds it

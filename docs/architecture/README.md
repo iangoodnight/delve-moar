@@ -67,9 +67,8 @@ sequenceDiagram
     CI->>CI: git diff --exit-code (fails on drift)
 ```
 
-See [openapi-pipeline.md](openapi-pipeline.md) for the full pipeline, the
-OpenAPI 3.1 to 3.0.3 downgrade quirk, and what to do when the CI drift check
-fails.
+See [openapi-pipeline.md](openapi-pipeline.md) for the full pipeline, how the
+generators read OpenAPI 3.1, and what to do when the CI drift check fails.
 
 ## Request flow (public catalog read)
 
@@ -104,10 +103,9 @@ campaigns are still to come.
 
 - The API mounts resource routers under `/v1/`. `/health` is intentionally
   unversioned because it is infrastructure, not a resource.
-- The OpenAPI schema is served at `/openapi.json` and downgraded from 3.1 to
-  3.0.3 at serve time ([ADR 0005](../decisions/0005-openapi-30-downgrade.md)).
-  See [openapi-pipeline.md](openapi-pipeline.md) for the workaround and its
-  removal.
+- The OpenAPI schema is served at `/openapi.json` as the OpenAPI 3.1 document
+  FastAPI builds ([ADR 0020](../decisions/0020-openapi-31-native.md)). See
+  [openapi-pipeline.md](openapi-pipeline.md) for how the generators read it.
 - Pagination follows the
   [White House API standards](https://github.com/WhiteHouse/api-standards):
   envelopes carry the records under `data`, and `metadata` with the `resultset`

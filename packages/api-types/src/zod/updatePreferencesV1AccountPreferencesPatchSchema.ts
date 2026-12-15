@@ -3,46 +3,47 @@
 * Do not edit manually.
 */
 
-import { accountPreferencesPatchSchema } from "./accountPreferencesPatchSchema.ts";
-import { accountPreferencesSchema } from "./accountPreferencesSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { accountPreferencesPatchSchema } from './accountPreferencesPatchSchema.ts'
+import { accountPreferencesSchema } from './accountPreferencesSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const updatePreferencesV1AccountPreferencesPatchHeaderParamsSchema = z.object({
-    "If-Match": z.string().describe("Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.").nullish(),
-"If-None-Match": z.string().describe("Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.").nullish()
-    }).optional()
+export const updatePreferencesV1AccountPreferencesPatchHeaderIfMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
 
-/**
- * @description Successful Response
- */
-export const updatePreferencesV1AccountPreferencesPatch200Schema = z.lazy(() => accountPreferencesSchema).describe("The account's preferences. Owner-only.")
+export const updatePreferencesV1AccountPreferencesPatchHeaderIfNoneMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
 
-/**
- * @description Not authenticated
- */
-export const updatePreferencesV1AccountPreferencesPatch401Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updatePreferencesV1AccountPreferencesPatchStatus200Schema = accountPreferencesSchema.describe('The account\'s preferences. Owner-only.')
 
-/**
- * @description CSRF token invalid
- */
-export const updatePreferencesV1AccountPreferencesPatch403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updatePreferencesV1AccountPreferencesPatchStatus401Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description An If-Match or If-None-Match condition was false
- */
-export const updatePreferencesV1AccountPreferencesPatch412Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updatePreferencesV1AccountPreferencesPatchStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Content is not application/merge-patch+json
- */
-export const updatePreferencesV1AccountPreferencesPatch415Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updatePreferencesV1AccountPreferencesPatchStatus412Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation error
- */
-export const updatePreferencesV1AccountPreferencesPatch422Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const updatePreferencesV1AccountPreferencesPatchStatus415Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const updatePreferencesV1AccountPreferencesPatchMutationRequestSchema = z.lazy(() => accountPreferencesPatchSchema).describe("A JSON Merge Patch (RFC 7396) for the account's preferences.\n\nMembers left out stay unchanged and a member set to null is cleared to\nits default. Unknown members are rejected rather than ignored, so a\ntypo cannot silently do nothing.")
+export const updatePreferencesV1AccountPreferencesPatchStatus422Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const updatePreferencesV1AccountPreferencesPatchMutationResponseSchema = z.lazy(() => updatePreferencesV1AccountPreferencesPatch200Schema)
+export const updatePreferencesV1AccountPreferencesPatchStatus200HeadersSchema = z.object({
+  ETag: z.string().optional().describe('The updated representation\'s entity tag, the same one a GET now returns.'),
+  'Content-Location': z.string().optional().describe('The target\'s own path: the body is its updated representation.'),
+})
+
+export const updatePreferencesV1AccountPreferencesPatchStatus401HeadersSchema = z.object({
+  'WWW-Authenticate': z.string().optional().describe('The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2).'),
+})
+
+export const updatePreferencesV1AccountPreferencesPatchStatus415HeadersSchema = z.object({
+  'Accept-Patch': z.string().optional().describe('The patch media type this route takes.'),
+})
+
+export const updatePreferencesV1AccountPreferencesPatchResponseSchema = updatePreferencesV1AccountPreferencesPatchStatus200Schema
+
+export const updatePreferencesV1AccountPreferencesPatchErrorSchema = z.union([updatePreferencesV1AccountPreferencesPatchStatus401Schema, updatePreferencesV1AccountPreferencesPatchStatus403Schema, updatePreferencesV1AccountPreferencesPatchStatus412Schema, updatePreferencesV1AccountPreferencesPatchStatus415Schema, updatePreferencesV1AccountPreferencesPatchStatus422Schema])
+
+export const updatePreferencesV1AccountPreferencesPatchBodySchema = accountPreferencesPatchSchema.describe('A JSON Merge Patch (RFC 7396) for the account\'s preferences.\n\nMembers left out stay unchanged and a member set to null is cleared to\nits default. Unknown members are rejected rather than ignored, so a\ntypo cannot silently do nothing.')
+
+export const updatePreferencesV1AccountPreferencesPatchHeadersSchema = z.object({
+  'If-Match': updatePreferencesV1AccountPreferencesPatchHeaderIfMatchSchema,
+  'If-None-Match': updatePreferencesV1AccountPreferencesPatchHeaderIfNoneMatchSchema,
+})

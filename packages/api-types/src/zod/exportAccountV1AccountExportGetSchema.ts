@@ -3,18 +3,18 @@
 * Do not edit manually.
 */
 
-import { accountExportSchema } from "./accountExportSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { accountExportSchema } from './accountExportSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const exportAccountV1AccountExportGet200Schema = z.lazy(() => accountExportSchema).describe("A portable copy of everything stored for the current account.")
+export const exportAccountV1AccountExportGetStatus200Schema = accountExportSchema.describe('A portable copy of everything stored for the current account.')
 
-/**
- * @description Not authenticated
- */
-export const exportAccountV1AccountExportGet401Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const exportAccountV1AccountExportGetStatus401Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const exportAccountV1AccountExportGetQueryResponseSchema = z.lazy(() => exportAccountV1AccountExportGet200Schema)
+export const exportAccountV1AccountExportGetStatus401HeadersSchema = z.object({
+  'WWW-Authenticate': z.string().optional().describe('The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2).'),
+})
+
+export const exportAccountV1AccountExportGetResponseSchema = exportAccountV1AccountExportGetStatus200Schema
+
+export const exportAccountV1AccountExportGetErrorSchema = exportAccountV1AccountExportGetStatus401Schema
