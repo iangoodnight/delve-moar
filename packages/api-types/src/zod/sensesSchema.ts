@@ -7,8 +7,8 @@ import * as z from 'zod'
 
 export const sensesSchema = z.looseObject({
   passivePerception: z.int(),
-  blindsight: z.string().nullish(),
-  darkvision: z.string().nullish(),
-  tremorsense: z.string().nullish(),
-  truesight: z.string().nullish(),
+  blindsight: z.union([z.string(), z.null().nullable()]).optional(),
+  darkvision: z.union([z.string(), z.null().nullable()]).optional(),
+  tremorsense: z.union([z.string(), z.null().nullable()]).optional(),
+  truesight: z.union([z.string(), z.null().nullable()]).optional(),
 }).describe('Passive perception (required) plus optional special senses.')

@@ -8,5 +8,5 @@ import * as z from 'zod'
 export const srdReferenceSchema = z.looseObject({
   index: z.string(),
   name: z.string(),
-  url: z.string().nullish(),
+  url: z.union([z.string(), z.null().nullable()]).optional(),
 }).describe('An SRD reference link.')

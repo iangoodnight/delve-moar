@@ -6,5 +6,5 @@
 import * as z from 'zod'
 
 export const accountPreferencesPatchSchema = z.strictObject({
-  preferredEdition: z.enum(['2014', '2024']).nullish().describe('The SRD edition to browse by default: \'2014\' or \'2024\'. Null means no choice was made, and clients then use 2014.'),
+  preferredEdition: z.union([z.enum(['2014', '2024']), z.null().nullable()]).optional().describe('The SRD edition to browse by default: \'2014\' or \'2024\'. Null means no choice was made, and clients then use 2014.'),
 }).describe('A JSON Merge Patch (RFC 7396) for the account\'s preferences.\n\nMembers left out stay unchanged and a member set to null is cleared to\nits default. Unknown members are rejected rather than ignored, so a\ntypo cannot silently do nothing.')

@@ -7,5 +7,5 @@ import * as z from 'zod'
 
 export const campaignCreateSchema = z.object({
   name: z.string().min(1).max(255).describe('Display name for the campaign.'),
-  description: z.string().max(2000).nullish().describe('Optional longer description of the campaign.'),
+  description: z.union([z.string().max(2000), z.null().nullable()]).optional().describe('Optional longer description of the campaign.'),
 }).describe('Payload to create a campaign.')

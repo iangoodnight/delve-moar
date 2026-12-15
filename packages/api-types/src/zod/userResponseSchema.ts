@@ -10,7 +10,7 @@ export const userResponseSchema = z.object({
   id: z.uuid().describe('The account\'s unique identifier.'),
   username: z.string().describe('The account\'s public handle.'),
   email: z.email().describe('The account\'s private email address.'),
-  pendingEmail: z.email().nullish().describe('A requested new address awaiting confirmation, if any. Owner-only, like ``email``.'),
+  pendingEmail: z.union([z.email(), z.null().nullable()]).optional().describe('A requested new address awaiting confirmation, if any. Owner-only, like ``email``.'),
   emailVerified: z.boolean().describe('Whether the email has been verified.'),
   preferences: accountPreferencesSchema.describe('The account\'s preferences. Owner-only, like ``email``.'),
   createdAt: z.iso.datetime().describe('When the account was created.'),

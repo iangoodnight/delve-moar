@@ -8,6 +8,6 @@ import { srdReferenceSchema } from './srdReferenceSchema.ts'
 
 export const damageSchema = z.looseObject({
   damageDice: z.string(),
-  damageBonus: z.int().nullish(),
+  damageBonus: z.union([z.int(), z.null().nullable()]).optional(),
   damageType: srdReferenceSchema,
 }).describe('Weapon damage roll (dice + optional flat bonus + damage type).')

@@ -11,9 +11,9 @@ import { errorResponseSchema } from './errorResponseSchema.ts'
 
 export const updateBookV1BooksBookIdPatchPathBookIdSchema = z.uuid()
 
-export const updateBookV1BooksBookIdPatchHeaderIfMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
+export const updateBookV1BooksBookIdPatchHeaderIfMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
 
-export const updateBookV1BooksBookIdPatchHeaderIfNoneMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
+export const updateBookV1BooksBookIdPatchHeaderIfNoneMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
 
 export const updateBookV1BooksBookIdPatchStatus200Schema = bookDetailSchema.describe('A single book with the count of content it holds, by resource type.')
 

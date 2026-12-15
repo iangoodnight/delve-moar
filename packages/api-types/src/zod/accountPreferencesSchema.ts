@@ -6,5 +6,5 @@
 import * as z from 'zod'
 
 export const accountPreferencesSchema = z.object({
-  preferredEdition: z.enum(['2014', '2024']).nullable().describe('The SRD edition to browse by default: \'2014\' or \'2024\'. Null means no choice was made, and clients then use 2014.'),
+  preferredEdition: z.union([z.enum(['2014', '2024']), z.null().nullable()]).describe('The SRD edition to browse by default: \'2014\' or \'2024\'. Null means no choice was made, and clients then use 2014.'),
 }).describe('The account\'s preferences. Owner-only.')

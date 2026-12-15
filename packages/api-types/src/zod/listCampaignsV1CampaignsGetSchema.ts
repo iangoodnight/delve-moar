@@ -11,9 +11,9 @@ export const listCampaignsV1CampaignsGetQueryLimitSchema = z.int().min(1).max(10
 
 export const listCampaignsV1CampaignsGetQueryOffsetSchema = z.int().min(0).optional().default(0)
 
-export const listCampaignsV1CampaignsGetQueryOrderBySchema = z.string().nullish().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: created_at, name, updated_at.')
+export const listCampaignsV1CampaignsGetQueryOrderBySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: created_at, name, updated_at.')
 
-export const listCampaignsV1CampaignsGetQuerySearchSchema = z.string().nullish().describe('Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones.')
+export const listCampaignsV1CampaignsGetQuerySearchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones.')
 
 export const listCampaignsV1CampaignsGetStatus200Schema = paginatedResultsetCampaignSummarySchema
 

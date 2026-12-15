@@ -14,9 +14,9 @@ export const listBookSpellsV1BooksBookIdSpellsGetQueryLimitSchema = z.int().min(
 
 export const listBookSpellsV1BooksBookIdSpellsGetQueryOffsetSchema = z.int().min(0).optional().default(0)
 
-export const listBookSpellsV1BooksBookIdSpellsGetQueryOrderBySchema = z.string().nullish().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: level, name, school.')
+export const listBookSpellsV1BooksBookIdSpellsGetQueryOrderBySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: level, name, school.')
 
-export const listBookSpellsV1BooksBookIdSpellsGetQuerySearchSchema = z.string().nullish().describe('Case-insensitive substring search. Matches against name. Results are relevance-ordered: earlier columns rank higher than later ones.')
+export const listBookSpellsV1BooksBookIdSpellsGetQuerySearchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Case-insensitive substring search. Matches against name. Results are relevance-ordered: earlier columns rank higher than later ones.')
 
 export const listBookSpellsV1BooksBookIdSpellsGetStatus200Schema = paginatedResultsetSpellSummarySchema
 

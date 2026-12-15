@@ -14,9 +14,9 @@ export const listCampaignBooksV1CampaignsCampaignIdBooksGetQueryLimitSchema = z.
 
 export const listCampaignBooksV1CampaignsCampaignIdBooksGetQueryOffsetSchema = z.int().min(0).optional().default(0)
 
-export const listCampaignBooksV1CampaignsCampaignIdBooksGetQueryOrderBySchema = z.string().nullish().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: name.')
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetQueryOrderBySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: name.')
 
-export const listCampaignBooksV1CampaignsCampaignIdBooksGetQuerySearchSchema = z.string().nullish().describe('Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones.')
+export const listCampaignBooksV1CampaignsCampaignIdBooksGetQuerySearchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones.')
 
 export const listCampaignBooksV1CampaignsCampaignIdBooksGetStatus200Schema = paginatedResultsetBookSummarySchema
 

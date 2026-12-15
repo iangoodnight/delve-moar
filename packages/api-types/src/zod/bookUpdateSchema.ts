@@ -7,5 +7,5 @@ import * as z from 'zod'
 
 export const bookUpdateSchema = z.object({
   name: z.string().min(1).max(255).optional().describe('New display name for the book. Cannot be null.'),
-  description: z.string().max(2000).nullish().describe('New description for the book, or null to clear it.'),
+  description: z.union([z.string().max(2000), z.null().nullable()]).optional().describe('New description for the book, or null to clear it.'),
 }).describe('A JSON Merge Patch for a book (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nMembers a book does not have are ignored.')

@@ -9,8 +9,8 @@ import { authorSchema } from './authorSchema.ts'
 export const bookDetailSchema = z.object({
   id: z.uuid().describe('Unique identifier for the book.'),
   name: z.string().describe('Display name of the book.'),
-  slug: z.string().nullable().describe('Stable handle for system books; null for user books.'),
-  description: z.string().nullable().describe('Longer description, if any.'),
+  slug: z.union([z.string(), z.null().nullable()]).describe('Stable handle for system books; null for user books.'),
+  description: z.union([z.string(), z.null().nullable()]).describe('Longer description, if any.'),
   isPublic: z.boolean().describe('Whether the book is readable by anyone.'),
   isSystem: z.boolean().describe('Whether this is a read-only system book (e.g. the SRD).'),
   owner: z.union([authorSchema, z.null().nullable()]).describe('Public author projection, or null for a system book.'),

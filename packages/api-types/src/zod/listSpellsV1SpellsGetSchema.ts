@@ -9,23 +9,23 @@ import { paginatedResultsetSpellSummarySchema } from './paginatedResultsetSpellS
 
 export const listSpellsV1SpellsGetQueryEditionSchema = z.enum(['2014', '2024']).optional().default('2014').describe('SRD edition: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Defaults to \'2014\'.')
 
-export const listSpellsV1SpellsGetQuerySchoolSchema = z.string().nullish().describe('Exact match on spell school (e.g. \'evocation\').')
+export const listSpellsV1SpellsGetQuerySchoolSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Exact match on spell school (e.g. \'evocation\').')
 
-export const listSpellsV1SpellsGetQueryLevelMinSchema = z.int().min(0).max(9).nullish().describe('Inclusive minimum spell level (0-9).')
+export const listSpellsV1SpellsGetQueryLevelMinSchema = z.union([z.int().min(0).max(9), z.null().nullable()]).optional().describe('Inclusive minimum spell level (0-9).')
 
-export const listSpellsV1SpellsGetQueryLevelMaxSchema = z.int().min(0).max(9).nullish().describe('Inclusive maximum spell level (0-9).')
+export const listSpellsV1SpellsGetQueryLevelMaxSchema = z.union([z.int().min(0).max(9), z.null().nullable()]).optional().describe('Inclusive maximum spell level (0-9).')
 
-export const listSpellsV1SpellsGetQueryBookSchema = z.array(z.uuid()).nullish().describe('Filter to spells in any of these books (repeat for multiple). Each must be a book you can read, else 404.')
+export const listSpellsV1SpellsGetQueryBookSchema = z.union([z.array(z.uuid()), z.null().nullable()]).optional().describe('Filter to spells in any of these books (repeat for multiple). Each must be a book you can read, else 404.')
 
 export const listSpellsV1SpellsGetQueryLimitSchema = z.int().min(1).max(100).optional().default(20)
 
 export const listSpellsV1SpellsGetQueryOffsetSchema = z.int().min(0).optional().default(0)
 
-export const listSpellsV1SpellsGetQueryOrderBySchema = z.string().nullish().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: level, name, school.')
+export const listSpellsV1SpellsGetQueryOrderBySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: level, name, school.')
 
-export const listSpellsV1SpellsGetQuerySearchSchema = z.string().nullish().describe('Case-insensitive substring search. Matches against name. Results are relevance-ordered: earlier columns rank higher than later ones.')
+export const listSpellsV1SpellsGetQuerySearchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Case-insensitive substring search. Matches against name. Results are relevance-ordered: earlier columns rank higher than later ones.')
 
-export const listSpellsV1SpellsGetQueryIncludeSchema = z.string().nullish().describe('Comma-separated optional response expansions. Supported: \'book_memberships\' annotates each entry with the signed-in user\'s own books that contain it.')
+export const listSpellsV1SpellsGetQueryIncludeSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated optional response expansions. Supported: \'book_memberships\' annotates each entry with the signed-in user\'s own books that contain it.')
 
 export const listSpellsV1SpellsGetStatus200Schema = paginatedResultsetSpellSummarySchema
 

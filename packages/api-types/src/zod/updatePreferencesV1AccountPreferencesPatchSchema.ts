@@ -8,9 +8,9 @@ import { accountPreferencesPatchSchema } from './accountPreferencesPatchSchema.t
 import { accountPreferencesSchema } from './accountPreferencesSchema.ts'
 import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const updatePreferencesV1AccountPreferencesPatchHeaderIfMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
+export const updatePreferencesV1AccountPreferencesPatchHeaderIfMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
 
-export const updatePreferencesV1AccountPreferencesPatchHeaderIfNoneMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
+export const updatePreferencesV1AccountPreferencesPatchHeaderIfNoneMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
 
 export const updatePreferencesV1AccountPreferencesPatchStatus200Schema = accountPreferencesSchema.describe('The account\'s preferences. Owner-only.')
 

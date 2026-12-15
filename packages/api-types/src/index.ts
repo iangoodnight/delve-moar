@@ -1094,9 +1094,8 @@ export interface components {
             /**
              * Preferrededition
              * @description The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
-             * @enum {string|null}
              */
-            preferredEdition: "2014" | "2024" | null;
+            preferredEdition: ("2014" | "2024") | null;
         };
         /**
          * AccountPreferencesPatch
@@ -1110,9 +1109,8 @@ export interface components {
             /**
              * Preferrededition
              * @description The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
-             * @enum {string|null}
              */
-            preferredEdition?: "2014" | "2024" | null;
+            preferredEdition?: ("2014" | "2024") | null;
         };
         /**
          * ActionEntry
@@ -1152,7 +1150,7 @@ export interface components {
             type: string;
             /** Value */
             value: number;
-            condition?: components["schemas"]["SrdReference"];
+            condition?: components["schemas"]["SrdReference"] | null;
         } & {
             [key: string]: unknown;
         };
@@ -1227,7 +1225,7 @@ export interface components {
              */
             isSystem: boolean;
             /** @description Public author projection, or null for a system book. */
-            owner: components["schemas"]["Author"];
+            owner: components["schemas"]["Author"] | null;
             /**
              * Role
              * @description Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
@@ -1321,7 +1319,7 @@ export interface components {
              */
             isSystem: boolean;
             /** @description Public author projection, or null for a system book. */
-            owner: components["schemas"]["Author"];
+            owner: components["schemas"]["Author"] | null;
             /**
              * Role
              * @description Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
@@ -1732,9 +1730,8 @@ export interface components {
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
-             * @enum {string|null}
              */
-            edition: "2014" | "2024" | null;
+            edition: ("2014" | "2024") | null;
             /**
              * Itemcategory
              * @description Category (e.g. 'weapon', 'potion'), if available.
@@ -1779,9 +1776,8 @@ export interface components {
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
-             * @enum {string|null}
              */
-            edition: "2014" | "2024" | null;
+            edition: ("2014" | "2024") | null;
             /**
              * Itemcategory
              * @description Category (e.g. 'weapon', 'potion'), if available.
@@ -1878,9 +1874,8 @@ export interface components {
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
-             * @enum {string|null}
              */
-            edition: "2014" | "2024" | null;
+            edition: ("2014" | "2024") | null;
             /**
              * Monstertype
              * @description Type or category (e.g. 'dragon').
@@ -1925,9 +1920,8 @@ export interface components {
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
-             * @enum {string|null}
              */
-            edition: "2014" | "2024" | null;
+            edition: ("2014" | "2024") | null;
             /**
              * Monstertype
              * @description Type or category (e.g. 'dragon').
@@ -2193,9 +2187,8 @@ export interface components {
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
-             * @enum {string|null}
              */
-            edition: "2014" | "2024" | null;
+            edition: ("2014" | "2024") | null;
             /**
              * Level
              * @description Level as a display string (e.g. 'Cantrip', '1st').
@@ -2240,9 +2233,8 @@ export interface components {
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
-             * @enum {string|null}
              */
-            edition: "2014" | "2024" | null;
+            edition: ("2014" | "2024") | null;
             /**
              * Level
              * @description Level as a display string (e.g. 'Cantrip', '1st').
@@ -2268,22 +2260,22 @@ export interface components {
             name: string;
             /** Desc */
             desc?: string[] | null;
-            cost?: components["schemas"]["Cost"];
+            cost?: components["schemas"]["Cost"] | null;
             /** Weight */
             weight?: number | null;
             /** Weaponcategory */
             weaponCategory?: string | null;
             /** Weaponrange */
             weaponRange?: string | null;
-            damage?: components["schemas"]["Damage"];
-            twoHandedDamage?: components["schemas"]["Damage"];
+            damage?: components["schemas"]["Damage"] | null;
+            twoHandedDamage?: components["schemas"]["Damage"] | null;
             /** Properties */
             properties?: components["schemas"]["SrdReference"][] | null;
-            range?: components["schemas"]["Range"];
-            mastery?: components["schemas"]["SrdReference"];
+            range?: components["schemas"]["Range"] | null;
+            mastery?: components["schemas"]["SrdReference"] | null;
             /** Armorcategory */
             armorCategory?: string | null;
-            armorClass?: components["schemas"]["ArmorClass"];
+            armorClass?: components["schemas"]["ArmorClass"] | null;
             /** Strminimum */
             strMinimum?: number | null;
             /** Stealthdisadvantage */
@@ -2434,7 +2426,6 @@ export interface components {
             email: string;
             /**
              * Pendingemail
-             * Format: email
              * @description A requested new address awaiting confirmation, if any. Owner-only, like ``email``.
              */
             pendingEmail?: string | null;
@@ -4987,7 +4978,7 @@ export interface operations {
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
                 include?: string | null;
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
-                edition?: "2014" | "2024" | null;
+                edition?: ("2014" | "2024") | null;
                 /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
                 namespace?: string | null;
             };
@@ -5036,9 +5027,9 @@ export interface operations {
                 /** @description Exact match on monster type (e.g. 'undead'). */
                 type?: string | null;
                 /** @description Inclusive minimum challenge rating. */
-                cr_min?: (number | string) | null;
+                cr_min?: number | string | null;
                 /** @description Inclusive maximum challenge rating. */
-                cr_max?: (number | string) | null;
+                cr_max?: number | string | null;
                 /** @description Filter to monsters in any of these books (repeat for multiple). Each must be a book you can read, else 404. */
                 book?: string[] | null;
                 limit?: number;
@@ -5082,7 +5073,7 @@ export interface operations {
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
                 include?: string | null;
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
-                edition?: "2014" | "2024" | null;
+                edition?: ("2014" | "2024") | null;
                 /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
                 namespace?: string | null;
             };
@@ -5177,7 +5168,7 @@ export interface operations {
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
                 include?: string | null;
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
-                edition?: "2014" | "2024" | null;
+                edition?: ("2014" | "2024") | null;
                 /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
                 namespace?: string | null;
             };

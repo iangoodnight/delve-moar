@@ -12,10 +12,10 @@ export const spellDetailSchema = z.object({
   id: z.uuid().describe('Unique identifier for the spell.'),
   slug: z.string().describe('URL-safe unique identifier.'),
   name: z.string().describe('The spell\'s name.'),
-  edition: z.enum(['2014', '2024']).nullable().describe('SRD edition of the entry: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Null for homebrew content.'),
+  edition: z.union([z.enum(['2014', '2024']), z.null().nullable()]).describe('SRD edition of the entry: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Null for homebrew content.'),
   level: z.string().describe('Level as a display string (e.g. \'Cantrip\', \'1st\').'),
-  school: z.string().nullable().describe('School of magic (e.g. \'evocation\').'),
-  bookMemberships: z.array(bookMembershipSchema).nullish().describe('The signed-in user\'s own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.'),
+  school: z.union([z.string(), z.null().nullable()]).describe('School of magic (e.g. \'evocation\').'),
+  bookMemberships: z.union([z.array(bookMembershipSchema), z.null().nullable()]).optional().describe('The signed-in user\'s own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.'),
   content: srdSpellContentSchema.describe('Full source payload, with all original fields preserved.'),
   contentSource: contentSourceSchema.describe('Provenance and licensing metadata for the entry.'),
 }).describe('Full spell details, used in the detail endpoint.')

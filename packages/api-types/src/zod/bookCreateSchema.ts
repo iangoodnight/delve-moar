@@ -7,5 +7,5 @@ import * as z from 'zod'
 
 export const bookCreateSchema = z.object({
   name: z.string().min(1).max(255).describe('Display name for the book.'),
-  description: z.string().max(2000).nullish().describe('Optional longer description of the book.'),
+  description: z.union([z.string().max(2000), z.null().nullable()]).optional().describe('Optional longer description of the book.'),
 }).describe('Payload to create a book.')

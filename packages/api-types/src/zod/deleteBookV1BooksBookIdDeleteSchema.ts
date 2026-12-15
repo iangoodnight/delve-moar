@@ -9,9 +9,9 @@ import { errorResponseSchema } from './errorResponseSchema.ts'
 
 export const deleteBookV1BooksBookIdDeletePathBookIdSchema = z.uuid()
 
-export const deleteBookV1BooksBookIdDeleteHeaderIfMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
+export const deleteBookV1BooksBookIdDeleteHeaderIfMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
 
-export const deleteBookV1BooksBookIdDeleteHeaderIfNoneMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
+export const deleteBookV1BooksBookIdDeleteHeaderIfNoneMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
 
 export const deleteBookV1BooksBookIdDeleteStatus204Schema = z.unknown()
 

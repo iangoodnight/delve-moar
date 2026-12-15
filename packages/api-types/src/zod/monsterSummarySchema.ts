@@ -10,8 +10,8 @@ export const monsterSummarySchema = z.object({
   id: z.uuid().describe('Unique identifier for the monster.'),
   slug: z.string().describe('URL-safe unique identifier.'),
   name: z.string().describe('The monster\'s name.'),
-  edition: z.enum(['2014', '2024']).nullable().describe('SRD edition of the entry: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Null for homebrew content.'),
-  monsterType: z.string().nullable().describe('Type or category (e.g. \'dragon\').'),
+  edition: z.union([z.enum(['2014', '2024']), z.null().nullable()]).describe('SRD edition of the entry: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Null for homebrew content.'),
+  monsterType: z.union([z.string(), z.null().nullable()]).describe('Type or category (e.g. \'dragon\').'),
   challengeRating: z.string().describe('Challenge rating as a display string (e.g. \'1/2\', \'5\').'),
-  bookMemberships: z.array(bookMembershipSchema).nullish().describe('The signed-in user\'s own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.'),
+  bookMemberships: z.union([z.array(bookMembershipSchema), z.null().nullable()]).optional().describe('The signed-in user\'s own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.'),
 }).describe('Summary info for a monster, used in list endpoints.')

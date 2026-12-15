@@ -8,5 +8,5 @@ import * as z from 'zod'
 export const bookMembershipSchema = z.object({
   id: z.uuid().describe('Unique identifier for the book.'),
   name: z.string().describe('Display name of the book.'),
-  slug: z.string().nullable().describe('Stable handle for system books; null for user books.'),
+  slug: z.union([z.string(), z.null().nullable()]).describe('Stable handle for system books; null for user books.'),
 }).describe('A book owned by the requesting user that contains this content.')

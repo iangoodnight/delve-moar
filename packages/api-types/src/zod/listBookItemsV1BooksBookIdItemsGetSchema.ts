@@ -14,9 +14,9 @@ export const listBookItemsV1BooksBookIdItemsGetQueryLimitSchema = z.int().min(1)
 
 export const listBookItemsV1BooksBookIdItemsGetQueryOffsetSchema = z.int().min(0).optional().default(0)
 
-export const listBookItemsV1BooksBookIdItemsGetQueryOrderBySchema = z.string().nullish().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: item_category, name, rarity.')
+export const listBookItemsV1BooksBookIdItemsGetQueryOrderBySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: item_category, name, rarity.')
 
-export const listBookItemsV1BooksBookIdItemsGetQuerySearchSchema = z.string().nullish().describe('Case-insensitive substring search. Matches against name, item_category. Results are relevance-ordered: earlier columns rank higher than later ones.')
+export const listBookItemsV1BooksBookIdItemsGetQuerySearchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Case-insensitive substring search. Matches against name, item_category. Results are relevance-ordered: earlier columns rank higher than later ones.')
 
 export const listBookItemsV1BooksBookIdItemsGetStatus200Schema = paginatedResultsetItemSummarySchema
 

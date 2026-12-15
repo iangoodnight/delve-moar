@@ -14,9 +14,9 @@ export const listBookMonstersV1BooksBookIdMonstersGetQueryLimitSchema = z.int().
 
 export const listBookMonstersV1BooksBookIdMonstersGetQueryOffsetSchema = z.int().min(0).optional().default(0)
 
-export const listBookMonstersV1BooksBookIdMonstersGetQueryOrderBySchema = z.string().nullish().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: challenge_rating, monster_type, name.')
+export const listBookMonstersV1BooksBookIdMonstersGetQueryOrderBySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: challenge_rating, monster_type, name.')
 
-export const listBookMonstersV1BooksBookIdMonstersGetQuerySearchSchema = z.string().nullish().describe('Case-insensitive substring search. Matches against name, monster_type. Results are relevance-ordered: earlier columns rank higher than later ones.')
+export const listBookMonstersV1BooksBookIdMonstersGetQuerySearchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Case-insensitive substring search. Matches against name, monster_type. Results are relevance-ordered: earlier columns rank higher than later ones.')
 
 export const listBookMonstersV1BooksBookIdMonstersGetStatus200Schema = paginatedResultsetMonsterSummarySchema
 

@@ -9,9 +9,9 @@ import { errorResponseSchema } from './errorResponseSchema.ts'
 
 export const deleteCampaignV1CampaignsCampaignIdDeletePathCampaignIdSchema = z.uuid()
 
-export const deleteCampaignV1CampaignsCampaignIdDeleteHeaderIfMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
+export const deleteCampaignV1CampaignsCampaignIdDeleteHeaderIfMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
 
-export const deleteCampaignV1CampaignsCampaignIdDeleteHeaderIfNoneMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
+export const deleteCampaignV1CampaignsCampaignIdDeleteHeaderIfNoneMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
 
 export const deleteCampaignV1CampaignsCampaignIdDeleteStatus204Schema = z.unknown()
 

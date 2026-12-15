@@ -9,11 +9,11 @@ import { monsterDetailSchema } from './monsterDetailSchema.ts'
 
 export const getMonsterV1MonstersSlugGetPathSlugSchema = z.string()
 
-export const getMonsterV1MonstersSlugGetQueryIncludeSchema = z.string().nullish().describe('Comma-separated optional response expansions. Supported: \'book_memberships\' annotates each entry with the signed-in user\'s own books that contain it.')
+export const getMonsterV1MonstersSlugGetQueryIncludeSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated optional response expansions. Supported: \'book_memberships\' annotates each entry with the signed-in user\'s own books that contain it.')
 
-export const getMonsterV1MonstersSlugGetQueryEditionSchema = z.enum(['2014', '2024']).nullish().describe('SRD edition: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Defaults to \'2014\'.')
+export const getMonsterV1MonstersSlugGetQueryEditionSchema = z.union([z.enum(['2014', '2024']), z.null().nullable()]).optional().describe('SRD edition: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Defaults to \'2014\'.')
 
-export const getMonsterV1MonstersSlugGetQueryNamespaceSchema = z.string().nullish().describe('Source namespace, for homebrew content: \'user:{user_id}\'. Use edition for SRD content; send one or the other, not both.')
+export const getMonsterV1MonstersSlugGetQueryNamespaceSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Source namespace, for homebrew content: \'user:{user_id}\'. Use edition for SRD content; send one or the other, not both.')
 
 export const getMonsterV1MonstersSlugGetStatus200Schema = monsterDetailSchema.describe('Full monster details, used in detail endpoints.')
 

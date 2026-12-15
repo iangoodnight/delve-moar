@@ -7,5 +7,5 @@ import * as z from 'zod'
 
 export const rangeSchema = z.looseObject({
   normal: z.number(),
-  long: z.number().nullish(),
+  long: z.union([z.number(), z.null().nullable()]).optional(),
 }).describe('Weapon range in feet. `long` is omitted on melee weapons.')

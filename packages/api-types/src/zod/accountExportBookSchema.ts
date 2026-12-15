@@ -8,8 +8,8 @@ import * as z from 'zod'
 export const accountExportBookSchema = z.object({
   id: z.uuid().describe('Unique identifier for the book.'),
   name: z.string().describe('Display name of the book.'),
-  slug: z.string().nullable().describe('Stable handle for system books; null for user books.'),
-  description: z.string().nullable().describe('Longer description, if any.'),
+  slug: z.union([z.string(), z.null().nullable()]).describe('Stable handle for system books; null for user books.'),
+  description: z.union([z.string(), z.null().nullable()]).describe('Longer description, if any.'),
   isPublic: z.boolean().describe('Whether the book is readable by anyone.'),
   isSystem: z.boolean().describe('Whether this is a read-only system book.'),
   createdAt: z.iso.datetime().describe('When the book was created.'),

@@ -6,6 +6,6 @@
 import * as z from 'zod'
 
 export const linksSchema = z.object({
-  prev: z.string().nullable().describe('URL of the previous page, or null on the first page.'),
-  next: z.string().nullable().describe('URL of the next page, or null on the last page.'),
+  prev: z.union([z.string(), z.null().nullable()]).describe('URL of the previous page, or null on the first page.'),
+  next: z.union([z.string(), z.null().nullable()]).describe('URL of the next page, or null on the last page.'),
 }).describe('Prev/next navigation links for a paginated resultset.')

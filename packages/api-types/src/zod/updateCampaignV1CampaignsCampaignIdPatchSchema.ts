@@ -11,9 +11,9 @@ import { errorResponseSchema } from './errorResponseSchema.ts'
 
 export const updateCampaignV1CampaignsCampaignIdPatchPathCampaignIdSchema = z.uuid()
 
-export const updateCampaignV1CampaignsCampaignIdPatchHeaderIfMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
+export const updateCampaignV1CampaignsCampaignIdPatchHeaderIfMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
 
-export const updateCampaignV1CampaignsCampaignIdPatchHeaderIfNoneMatchSchema = z.string().nullish().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
+export const updateCampaignV1CampaignsCampaignIdPatchHeaderIfNoneMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
 
 export const updateCampaignV1CampaignsCampaignIdPatchStatus200Schema = campaignDetailSchema.describe('A single campaign with its member and enabled-book counts.')
 

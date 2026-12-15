@@ -6,10 +6,10 @@
 import * as z from 'zod'
 
 export const speedSchema = z.looseObject({
-  walk: z.string().nullish(),
-  fly: z.string().nullish(),
-  swim: z.string().nullish(),
-  climb: z.string().nullish(),
-  burrow: z.string().nullish(),
-  hover: z.boolean().nullish(),
+  walk: z.union([z.string(), z.null().nullable()]).optional(),
+  fly: z.union([z.string(), z.null().nullable()]).optional(),
+  swim: z.union([z.string(), z.null().nullable()]).optional(),
+  climb: z.union([z.string(), z.null().nullable()]).optional(),
+  burrow: z.union([z.string(), z.null().nullable()]).optional(),
+  hover: z.union([z.boolean(), z.null().nullable()]).optional(),
 }).describe('Movement speeds. Strings like \'40 ft.\' verbatim from the SRD.')

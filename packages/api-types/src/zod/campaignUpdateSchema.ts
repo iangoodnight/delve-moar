@@ -7,5 +7,5 @@ import * as z from 'zod'
 
 export const campaignUpdateSchema = z.strictObject({
   name: z.string().min(1).max(255).optional().describe('New display name for the campaign. Cannot be null.'),
-  description: z.string().max(2000).nullish().describe('New description for the campaign, or null to clear it.'),
+  description: z.union([z.string().max(2000), z.null().nullable()]).optional().describe('New description for the campaign, or null to clear it.'),
 }).describe('A JSON Merge Patch for a campaign (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nA member a campaign does not have is a 422.')

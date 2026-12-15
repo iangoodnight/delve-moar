@@ -8,5 +8,5 @@ import * as z from 'zod'
 export const armorClassSchema = z.looseObject({
   base: z.int(),
   dexBonus: z.boolean(),
-  maxBonus: z.int().nullish(),
+  maxBonus: z.union([z.int(), z.null().nullable()]).optional(),
 }).describe('Armor\'s base AC plus Dex-bonus rules.')

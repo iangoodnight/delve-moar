@@ -9,23 +9,23 @@ import { paginatedResultsetMonsterSummarySchema } from './paginatedResultsetMons
 
 export const listMonstersV1MonstersGetQueryEditionSchema = z.enum(['2014', '2024']).optional().default('2014').describe('SRD edition: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Defaults to \'2014\'.')
 
-export const listMonstersV1MonstersGetQueryTypeSchema = z.string().nullish().describe('Exact match on monster type (e.g. \'undead\').')
+export const listMonstersV1MonstersGetQueryTypeSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Exact match on monster type (e.g. \'undead\').')
 
-export const listMonstersV1MonstersGetQueryCrMinSchema = z.union([z.union([z.number().min(0), z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/)]), z.null().nullable()]).optional().describe('Inclusive minimum challenge rating.')
+export const listMonstersV1MonstersGetQueryCrMinSchema = z.union([z.number().min(0), z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/), z.null().nullable()]).optional().describe('Inclusive minimum challenge rating.')
 
-export const listMonstersV1MonstersGetQueryCrMaxSchema = z.union([z.union([z.number().min(0), z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/)]), z.null().nullable()]).optional().describe('Inclusive maximum challenge rating.')
+export const listMonstersV1MonstersGetQueryCrMaxSchema = z.union([z.number().min(0), z.string().regex(/^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$/), z.null().nullable()]).optional().describe('Inclusive maximum challenge rating.')
 
-export const listMonstersV1MonstersGetQueryBookSchema = z.array(z.uuid()).nullish().describe('Filter to monsters in any of these books (repeat for multiple). Each must be a book you can read, else 404.')
+export const listMonstersV1MonstersGetQueryBookSchema = z.union([z.array(z.uuid()), z.null().nullable()]).optional().describe('Filter to monsters in any of these books (repeat for multiple). Each must be a book you can read, else 404.')
 
 export const listMonstersV1MonstersGetQueryLimitSchema = z.int().min(1).max(100).optional().default(20)
 
 export const listMonstersV1MonstersGetQueryOffsetSchema = z.int().min(0).optional().default(0)
 
-export const listMonstersV1MonstersGetQueryOrderBySchema = z.string().nullish().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: challenge_rating, monster_type, name.')
+export const listMonstersV1MonstersGetQueryOrderBySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: challenge_rating, monster_type, name.')
 
-export const listMonstersV1MonstersGetQuerySearchSchema = z.string().nullish().describe('Case-insensitive substring search. Matches against name, monster_type. Results are relevance-ordered: earlier columns rank higher than later ones.')
+export const listMonstersV1MonstersGetQuerySearchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Case-insensitive substring search. Matches against name, monster_type. Results are relevance-ordered: earlier columns rank higher than later ones.')
 
-export const listMonstersV1MonstersGetQueryIncludeSchema = z.string().nullish().describe('Comma-separated optional response expansions. Supported: \'book_memberships\' annotates each entry with the signed-in user\'s own books that contain it.')
+export const listMonstersV1MonstersGetQueryIncludeSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated optional response expansions. Supported: \'book_memberships\' annotates each entry with the signed-in user\'s own books that contain it.')
 
 export const listMonstersV1MonstersGetStatus200Schema = paginatedResultsetMonsterSummarySchema
 

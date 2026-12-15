@@ -17,6 +17,15 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Changed
 
+- API: `/openapi.json` is now an OpenAPI 3.1 document, as FastAPI builds it,
+  instead of a copy converted to OpenAPI 3.0.3. It describes the same endpoints,
+  fields, and responses. A nullable field is written as an `anyOf` with
+  `{"type": "null"}` instead of `nullable: true`, so code generators now see
+  that nine object fields can be `null`, such as a book's `owner`, which is
+  `null` for a system book: OpenAPI 3.0 tools ignored `nullable` next to a
+  reference. A tool that reads only OpenAPI 3.0 needs a version that reads 3.1.
+  (#585)
+
 ### Deprecated
 
 ### Removed

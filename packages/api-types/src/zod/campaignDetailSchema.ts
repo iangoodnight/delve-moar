@@ -9,7 +9,7 @@ import { authorSchema } from './authorSchema.ts'
 export const campaignDetailSchema = z.object({
   id: z.uuid().describe('Unique identifier for the campaign.'),
   name: z.string().describe('Display name of the campaign.'),
-  description: z.string().nullable().describe('Longer description, if any.'),
+  description: z.union([z.string(), z.null().nullable()]).describe('Longer description, if any.'),
   owner: authorSchema.describe('Public author projection of the campaign\'s owner.'),
   role: z.enum(['owner', 'member']).describe('The viewer\'s relationship to this campaign.'),
   createdAt: z.iso.datetime().describe('When the campaign was created.'),

@@ -3,12 +3,12 @@ import { Text } from '@/components/ui/typography';
 import type { BookSummary } from '../api/get-books';
 
 interface SharedByProps {
-  readonly book: Pick<BookSummary, 'isSystem' | 'owner' | 'role'>;
+  readonly book: Pick<BookSummary, 'owner' | 'role'>;
 }
 
-// owner is null only on a system book, and nobody shares one of those
+// a system book has no owner to name
 export function SharedBy({ book }: Readonly<SharedByProps>) {
-  if (book.role === 'owner' || book.isSystem) {
+  if (book.role === 'owner' || book.owner === null) {
     return null;
   }
   return (
