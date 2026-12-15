@@ -76,40 +76,55 @@ You should run it any time you change:
 - A FastAPI router signature, response model, query params, or status codes
 - The OpenAPI metadata (title, version, tags, descriptions) in
   `apps/api/app/main.py`
-- Anything that changes how the schema is serialized (e.g. the OpenAPI 3.0
-  downgrade in `apps/api/app/openapi.py`)
+- What the API adds to the document in `apps/api/app/openapi.py`
 
 Forgetting is harmless locally, because CI catches it.
 
-## The OpenAPI 3.1 to 3.0.3 downgrade
+## OpenAPI 3.1
 
-FastAPI plus Pydantic v2 emits OpenAPI 3.1 by default. The API downgrades the
-schema to 3.0.3 at serve time, as
-[ADR 0005](../decisions/0005-openapi-30-downgrade.md) decided, because the Go
-CLI's generator, `oapi-codegen`, could not read 3.1. The CLI left the repository
-in [#621](https://github.com/iangoodnight/delve-moar/issues/621), so nothing
-needs 3.0 any more.
-
-The implementation lives in `apps/api/app/openapi.py` and is wired up at the
+FastAPI builds an OpenAPI 3.1 document from the routes and the Pydantic schemas,
+and the API serves it as built
+([ADR 0020](../decisions/0020-openapi-31-native.md)). The one addition is
+documentation the routes leave out: `apps/api/app/openapi.py` adds the
+`WWW-Authenticate` challenge to every documented 401. It is wired up at the
 bottom of `apps/api/app/main.py`:
 
 ```python
 _base_openapi = app.openapi
 
-def _openapi_30() -> dict[str, Any]:
-    return downgrade_to_openapi_30(_base_openapi())
+def _openapi() -> dict[str, Any]:
+    return document_401_challenge(_base_openapi())
 
-app.openapi = _openapi_30  # type: ignore[method-assign]
+app.openapi = _openapi  # type: ignore[method-assign]
 ```
 
-This is a temporary workaround.
-[#585](https://github.com/iangoodnight/delve-moar/issues/585) will serve 3.1
-natively and remove the override, the helper, and this note.
+Until [#585](https://github.com/iangoodnight/delve-moar/issues/585), the API
+converted the document to 3.0.3 for the Go CLI's generator
+([ADR 0005](../decisions/0005-openapi-30-downgrade.md), superseded by 0020).
 
-If you see codegen fail with a parser error on your local machine but the same
-schema works in the browser at `/docs`, the most likely cause is that the
-downgrade helper is mishandling something new in your schema. Open an issue and
-tag it `area:api`.
+### Nullable fields
+
+A field that can be `null` (`T | None` in a Pydantic schema) is an `anyOf` with
+`{"type": "null"}` in the document, around a type or a reference. Both
+generators keep the `null`:
+
+- openapi-typescript types the field `T | null`, so `tsc` makes callers handle
+  it. A book's `owner`, for example, is `Author | null`, and it is `null` on a
+  system book.
+- Kubb writes a `z.union` of the type and `z.null()`, with `.optional()` when
+  the field may be left out, and keeps limits such as `.max(2000)` inside the
+  union.
+
+### Adding or upgrading a generator
+
+Every generator in the pipeline reads OpenAPI 3.1. Before adding one, or taking
+a new major of one, generate from the current document and read the diff. Kubb 4
+read 3.1 but kept only the first rule of each union branch, so the limits on
+nullable fields would have dropped out of the Zod schemas with no error.
+
+If a generator fails on the document, or drops something from it, while `/docs`
+shows it correctly, check that generator's 3.1 support first. If the document
+itself is wrong, open an issue and tag it `area:api`.
 
 ## CI drift check
 
@@ -178,5 +193,7 @@ comment at the top for this reason.
   pipeline is exercised end-to-end
 - `scripts/gen_types.sh`, the script itself
 - `packages/api-types/kubb.config.ts`, the Zod generator config
-- `apps/api/app/openapi.py`, the 3.1 to 3.0.3 downgrade helper
+- `apps/api/app/openapi.py`, what the API adds to FastAPI's document
+- [ADR 0020](../decisions/0020-openapi-31-native.md), why the document is served
+  as FastAPI builds it
 - `.github/workflows/ci.yml`, the `gen-types-check` job
