@@ -1,3 +1,4 @@
+import { useHoverPrefetch } from '@goodnight-dev/react-hooks';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link as ReactRouterLink } from 'react-router-dom';
 
@@ -8,7 +9,6 @@ import { Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
 import { DEFAULT_EDITION, withDetailEdition } from '@/constants/editions';
 import { prefetchSpell, type SpellSummary } from '@/features/spells/api';
-import { useHoverPrefetch } from '@/hooks/use-hover-prefetch';
 
 import styles from './spell-card.module.css';
 

@@ -193,10 +193,11 @@ to respect the boundary rules:
   `queryClient.prefetchQuery(getMonsterQueryOptions(slug))`, and
   `prefetchMonsters(queryClient, filters?)` the list. They are fire-and-forget
   and respect `staleTime`, so warming an already-fresh entry is a no-op.
-- **`hooks/use-hover-prefetch`** is the generic primitive. Given a `prefetch`
-  closure it returns pointer/focus handlers to spread onto a link; it fires once
-  per hover after a short debounce (cancelled if the cursor leaves first) and
-  no-ops when handed `undefined`.
+- **`useHoverPrefetch`**, from `@goodnight-dev/react-hooks`, is the generic
+  primitive. Given a `prefetch` closure it returns pointer/focus handlers to
+  spread onto a link; it fires once per hover after a short debounce (cancelled
+  if the cursor leaves first), no-ops when handed `undefined`, and skips the
+  prefetch when the browser asks to save data.
 - **`lib/prefetch`** holds a path-keyed registry (`usePathPrefetch`) so a
   component can warm a route by its path without importing feature code.
 - **`app/prefetch.ts`** builds the concrete nav registry, mapping each nav path

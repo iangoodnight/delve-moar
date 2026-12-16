@@ -1,3 +1,4 @@
+import { useHoverPrefetch } from '@goodnight-dev/react-hooks';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { Card } from '@/components/ui/card';
@@ -5,7 +6,6 @@ import { Column, Row } from '@/components/ui/layout';
 import { RouterLink } from '@/components/ui/navigation';
 import { Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
-import { useHoverPrefetch } from '@/hooks/use-hover-prefetch';
 
 import { prefetchCampaign } from '../api/get-campaign';
 import type { CampaignSummary } from '../api/get-campaigns';
