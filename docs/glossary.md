@@ -99,8 +99,10 @@ types, assets. Cross-feature imports are blocked. See
 A membership and sharing layer that anchors multi-tenancy. A campaign does not
 hold content directly; per [ADR 0014](decisions/0014-book-model.md) it reaches
 content by enabling [books](#book), which grants members read access to that
-content. The `campaigns` table exists from Phase 0 but is not yet surfaced in
-the UI; campaigns are still to come.
+content. In the web app, a DM creates a campaign, chooses which of their books
+it shares, and invites players by username. A player accepts or declines the
+invite, reads the shared books under "Shared with you" in My books, and can
+leave the campaign.
 
 ### catalog
 

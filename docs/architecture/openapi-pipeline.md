@@ -83,6 +83,22 @@ You should run it any time you change:
 
 Forgetting is harmless locally, because CI catches it.
 
+## Using the Zod schemas
+
+The schemas import `zod`, which `@delve-moar/api-types` declares as a peer
+dependency: an app that imports `@delve-moar/api-types/zod` lists `zod` 4 in its
+own dependencies, as the web app and the MCP server do.
+
+The generated files import each other with `.ts` extensions, which Node needs to
+run them as source. The web app's TypeScript config allows them
+(`allowImportingTsExtensions`), and the MCP server's rewrites them
+(`rewriteRelativeImportExtensions`), so its `nodenext` build accepts them.
+
+Coercion is off: a number field accepts a number, never the string `"5"`, in
+request bodies and query parameters alike. Kubb's `coercion` option applies to
+every schema at once, so code that validates query parameters read from a URL
+converts them first.
+
 ## OpenAPI 3.1
 
 FastAPI builds an OpenAPI 3.1 document from the routes and the Pydantic schemas,
