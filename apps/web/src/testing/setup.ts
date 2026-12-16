@@ -69,12 +69,26 @@ Object.defineProperty(globalThis, 'ResizeObserver', {
   value: StubResizeObserver,
 });
 
+// width queries answer from jsdom's window (1024 wide), as a browser that size
+// would, so breakpoint layouts render as they do there; nothing else matches
+const WIDTH_QUERY = /^\((min|max)-width:\s*(\d+)px\)$/;
+
+function matchesWidthQuery(query: string): boolean {
+  const [, bound, px] = WIDTH_QUERY.exec(query.trim()) ?? [];
+  if (bound === undefined || px === undefined) {
+    return false;
+  }
+  return bound === 'min'
+    ? globalThis.innerWidth >= Number(px)
+    : globalThis.innerWidth <= Number(px);
+}
+
 // jsdom does not implement matchMedia. sonner's <Toaster theme="system" />
 // calls it on mount, so without this stub every renderWithProvider tree
 // (AppProvider mounts the Toaster) throws.
 function stubMatchMedia(query: string): MediaQueryList {
   return {
-    matches: false,
+    matches: matchesWidthQuery(query),
     media: query,
     onchange: null,
     addEventListener: () => undefined,

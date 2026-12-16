@@ -1,8 +1,8 @@
+import { useHoverPrefetch } from '@goodnight-dev/react-hooks';
 import * as NavigationMenu from '@radix-ui/react-navigation-menu';
 import type { LinkProps } from 'react-router-dom';
 import { Link, useLocation } from 'react-router-dom';
 
-import { useHoverPrefetch } from '@/hooks/use-hover-prefetch';
 import { usePathPrefetch } from '@/lib/prefetch';
 import { classNames } from '@/utils/style/class-names';
 
