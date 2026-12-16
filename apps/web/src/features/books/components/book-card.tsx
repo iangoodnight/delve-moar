@@ -1,3 +1,4 @@
+import { useHoverPrefetch } from '@goodnight-dev/react-hooks';
 import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Ref } from 'react';
@@ -8,7 +9,6 @@ import { Column, Row } from '@/components/ui/layout';
 import { RouterLink } from '@/components/ui/navigation';
 import { Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
-import { useHoverPrefetch } from '@/hooks/use-hover-prefetch';
 
 import { prefetchBook } from '../api/get-book';
 import type { BookSummary } from '../api/get-books';

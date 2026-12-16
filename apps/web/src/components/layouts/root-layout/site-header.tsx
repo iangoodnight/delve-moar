@@ -1,14 +1,17 @@
+import { useMediaQuery } from '@goodnight-dev/react-hooks';
+
 import { BrandMark } from '@/components/brand';
 import { Row } from '@/components/ui/layout';
 import { MD } from '@/constants/breakpoints';
-import { useWindowDimensions } from '@/hooks/use-window-dimensions';
 
 import { NavProgress } from './nav-progress';
 import { SiteNavigation } from './site-navigation';
 
+const MD_AND_UP = `(min-width: ${String(MD)}px)`;
+
 export function SiteHeader() {
-  const { width } = useWindowDimensions();
-  const shouldBrandMarkShrink = width < MD;
+  // undefined (not read yet) counts as narrow
+  const shouldBrandMarkShrink = useMediaQuery(MD_AND_UP) !== true;
 
   return (
     <>

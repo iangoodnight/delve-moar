@@ -1,3 +1,4 @@
+import { useHoverPrefetch } from '@goodnight-dev/react-hooks';
 import {
   BooksIcon,
   SignInIcon,
@@ -12,7 +13,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { IconButton } from '@/components/ui/button';
 import { DropdownMenu } from '@/components/ui/dropdown-menu';
 import { paths } from '@/config/paths';
-import { useHoverPrefetch } from '@/hooks/use-hover-prefetch';
 import { useAuth, useLogout } from '@/lib/auth';
 import { usePathPrefetch } from '@/lib/prefetch';
 

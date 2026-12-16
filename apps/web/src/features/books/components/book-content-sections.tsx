@@ -1,3 +1,4 @@
+import { useDebouncedValue } from '@goodnight-dev/react-hooks';
 import { capitalize } from '@goodnight-dev/string';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import type { RefObject } from 'react';
@@ -25,7 +26,6 @@ import {
   MONSTER_SORT_OPTIONS,
   SPELL_SORT_OPTIONS,
 } from '../constants';
-import { useDebouncedValue } from '../hooks';
 
 import type { BookContentBadge, BookContentRowData } from './book-content-row';
 import { BookContentSection } from './book-content-section';

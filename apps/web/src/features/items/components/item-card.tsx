@@ -1,3 +1,4 @@
+import { useHoverPrefetch } from '@goodnight-dev/react-hooks';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link as ReactRouterLink } from 'react-router-dom';
 
@@ -11,7 +12,6 @@ import { DEFAULT_EDITION, withDetailEdition } from '@/constants/editions';
 import { getItemCategoryLabel } from '@/constants/item-categories';
 import { getRarityOption } from '@/constants/item-rarities';
 import { type ItemSummary, prefetchItem } from '@/features/items/api';
-import { useHoverPrefetch } from '@/hooks/use-hover-prefetch';
 
 import styles from './item-card.module.css';
 
