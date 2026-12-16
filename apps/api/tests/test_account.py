@@ -7,16 +7,19 @@ rather than backfilled by a migration.
 """
 
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.main import app
 from app.models import (
     Book,
     BookMonster,
+    CampaignInvite,
     EmailToken,
     Monster,
     Session,
@@ -24,6 +27,7 @@ from app.models import (
 )
 
 ACCOUNT = "/v1/account"
+CAMPAIGNS = "/v1/campaigns"
 PASSWORD = "supersecret"
 NEW_PASSWORD = "newsupersecret"
 
@@ -211,11 +215,223 @@ async def test_export_returns_account_and_owned_books(
     assert exported["spellIds"] == []
     assert exported["itemIds"] == []
 
+    assert body["campaigns"] == []
+    assert body["campaignMemberships"] == []
+    assert body["campaignInvites"] == []
+
 
 async def test_export_requires_authentication(db_client: AsyncClient) -> None:
     """An anonymous caller cannot export an account."""
     resp = await db_client.get(f"{ACCOUNT}/export")
     assert resp.status_code == 401
+
+
+def _other_client() -> AsyncClient:
+    """A second browser: its own cookies, the same app and test transaction."""
+    return AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
+
+
+async def _create_campaign(
+    client: AsyncClient, name: str, description: str | None = None
+) -> str:
+    resp = await client.post(
+        CAMPAIGNS,
+        json={"name": name, "description": description},
+        headers=_csrf_header(client),
+    )
+    assert resp.status_code == 201
+    campaign_id: str = resp.json()["id"]
+    return campaign_id
+
+
+async def _share_book(
+    client: AsyncClient, campaign_id: str, book_name: str
+) -> str:
+    """Create a book and enable it on the campaign; return the book id."""
+    create = await client.post(
+        "/v1/books", json={"name": book_name}, headers=_csrf_header(client)
+    )
+    assert create.status_code == 201
+    book_id: str = create.json()["id"]
+    enable = await client.put(
+        f"{CAMPAIGNS}/{campaign_id}/books/{book_id}",
+        headers=_csrf_header(client),
+    )
+    assert enable.status_code == 201
+    return book_id
+
+
+async def _invite(client: AsyncClient, campaign_id: str, handle: str) -> str:
+    resp = await client.post(
+        f"{CAMPAIGNS}/{campaign_id}/invites",
+        json={"handle": handle},
+        headers=_csrf_header(client),
+    )
+    assert resp.status_code == 201
+    invite_id: str = resp.json()["id"]
+    return invite_id
+
+
+async def _join(client: AsyncClient, campaign_id: str, invite_id: str) -> None:
+    resp = await client.post(
+        f"{CAMPAIGNS}/{campaign_id}/members",
+        json={"inviteId": invite_id},
+        headers=_csrf_header(client),
+    )
+    assert resp.status_code == 201
+
+
+async def _lapse(db_session: AsyncSession, invite_id: str) -> None:
+    """Move an invite's expiry into the past, as if nobody answered it."""
+    invite = await db_session.get(CampaignInvite, uuid.UUID(invite_id))
+    assert invite is not None
+    invite.expires_at = datetime.now(UTC) - timedelta(days=1)
+    await db_session.flush()
+
+
+def _assert_no_private_details(resp: Response, *others: dict[str, Any]) -> None:
+    """Other users may appear by handle, never by their email or id."""
+    for other in others:
+        assert other["email"] not in resp.text
+        assert other["id"] not in resp.text
+
+
+async def test_export_carries_the_campaigns_the_user_runs(
+    db_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    """A DM's export has each campaign's books, players, and invites."""
+    await _signup(db_client, "dungeonmaster")
+    campaign_id = await _create_campaign(
+        db_client, "The Sunken Keep", "A drowned fortress"
+    )
+    book_id = await _share_book(db_client, campaign_id, "Keep Notes")
+    async with (
+        _other_client() as fighter,
+        _other_client() as rogue,
+        _other_client() as bard,
+    ):
+        others = [
+            await _signup(fighter, "fighter"),
+            await _signup(rogue, "rogue"),
+            await _signup(bard, "bard"),
+        ]
+        await _join(
+            fighter,
+            campaign_id,
+            await _invite(db_client, campaign_id, "fighter"),
+        )
+        await _invite(db_client, campaign_id, "rogue")
+        await _lapse(db_session, await _invite(db_client, campaign_id, "bard"))
+
+    resp = await db_client.get(f"{ACCOUNT}/export")
+    assert resp.status_code == 200
+    body = resp.json()
+
+    [campaign] = body["campaigns"]
+    assert campaign["id"] == campaign_id
+    assert campaign["name"] == "The Sunken Keep"
+    assert campaign["slug"] is None
+    assert campaign["description"] == "A drowned fortress"
+    assert {"createdAt", "updatedAt"} <= campaign.keys()
+    assert campaign["bookIds"] == [book_id]
+
+    [member] = campaign["members"]
+    assert member.keys() == {"user", "joinedAt"}
+    assert member["user"] == {"username": "fighter"}
+
+    # an unanswered invite stays stored after it lapses, so it is exported
+    lapsed, pending = campaign["invites"]
+    assert pending.keys() == {"invitee", "createdAt", "expiresAt"}
+    assert pending["invitee"] == {"username": "rogue"}
+    assert datetime.fromisoformat(pending["expiresAt"]) > datetime.now(UTC)
+    assert lapsed["invitee"] == {"username": "bard"}
+    assert datetime.fromisoformat(lapsed["expiresAt"]) < datetime.now(UTC)
+
+    assert body["campaignMemberships"] == []
+    assert body["campaignInvites"] == []
+    _assert_no_private_details(resp, *others)
+
+
+async def test_export_carries_the_campaigns_the_user_plays_in(
+    db_client: AsyncClient,
+) -> None:
+    """A player's export names each campaign and its DM, nothing more."""
+    await _signup(db_client, "warlock")
+    async with _other_client() as keeper, _other_client() as cleric:
+        others = [
+            await _signup(keeper, "keeper"),
+            await _signup(cleric, "cleric"),
+        ]
+        campaign_id = await _create_campaign(
+            keeper, "The Jade Jungle", "Jungle crawl"
+        )
+        book_id = await _share_book(keeper, campaign_id, "Jungle Notes")
+        await _join(
+            db_client,
+            campaign_id,
+            await _invite(keeper, campaign_id, "warlock"),
+        )
+        await _join(
+            cleric, campaign_id, await _invite(keeper, campaign_id, "cleric")
+        )
+
+    resp = await db_client.get(f"{ACCOUNT}/export")
+    assert resp.status_code == 200
+    body = resp.json()
+
+    [membership] = body["campaignMemberships"]
+    assert membership.keys() == {"id", "name", "owner", "joinedAt"}
+    assert membership["id"] == campaign_id
+    assert membership["name"] == "The Jade Jungle"
+    assert membership["owner"] == {"username": "keeper"}
+
+    # the DM's campaign is theirs to export: not its books or other players
+    assert body["campaigns"] == []
+    assert book_id not in resp.text
+    assert "cleric" not in resp.text
+    assert body["campaignInvites"] == []
+    _assert_no_private_details(resp, *others)
+
+
+async def test_export_carries_the_invites_waiting_for_the_user(
+    db_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    """An invitee's export has their invites, lapsed ones included."""
+    await _signup(db_client, "ranger")
+    async with _other_client() as inviter:
+        others = [await _signup(inviter, "inviter")]
+        await _invite(
+            inviter,
+            await _create_campaign(inviter, "Below the Mountain"),
+            "ranger",
+        )
+        await _lapse(
+            db_session,
+            await _invite(
+                inviter,
+                await _create_campaign(inviter, "The Frozen March"),
+                "ranger",
+            ),
+        )
+
+    resp = await db_client.get(f"{ACCOUNT}/export")
+    assert resp.status_code == 200
+    body = resp.json()
+
+    invites = {
+        invite["campaignName"]: invite for invite in body["campaignInvites"]
+    }
+    assert invites.keys() == {"Below the Mountain", "The Frozen March"}
+    pending = invites["Below the Mountain"]
+    assert pending.keys() == {"campaignName", "owner", "createdAt", "expiresAt"}
+    assert pending["owner"] == {"username": "inviter"}
+    assert datetime.fromisoformat(pending["expiresAt"]) > datetime.now(UTC)
+    lapsed = invites["The Frozen March"]
+    assert datetime.fromisoformat(lapsed["expiresAt"]) < datetime.now(UTC)
+
+    assert body["campaigns"] == []
+    assert body["campaignMemberships"] == []
+    _assert_no_private_details(resp, *others)
 
 
 # ── change password ──────────────────────────────────────────────────────────

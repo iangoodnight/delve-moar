@@ -5,10 +5,16 @@
 
 import * as z from 'zod'
 import { accountExportBookSchema } from './accountExportBookSchema.ts'
+import { accountExportCampaignSchema } from './accountExportCampaignSchema.ts'
+import { accountExportMembershipSchema } from './accountExportMembershipSchema.ts'
+import { accountExportReceivedInviteSchema } from './accountExportReceivedInviteSchema.ts'
 import { userResponseSchema } from './userResponseSchema.ts'
 
 export const accountExportSchema = z.object({
   exportedAt: z.iso.datetime().describe('When this export was generated.'),
   account: userResponseSchema.describe('The account record (the owner\'s own view).'),
   books: z.array(accountExportBookSchema).describe('The books the account owns, with their content ids.'),
-}).describe('A portable copy of everything stored for the current account.')
+  campaigns: z.array(accountExportCampaignSchema).describe('The campaigns the account runs.'),
+  campaignMemberships: z.array(accountExportMembershipSchema).describe('The campaigns the account plays in.'),
+  campaignInvites: z.array(accountExportReceivedInviteSchema).describe('Invites to the account not yet answered, including any that have lapsed.'),
+}).describe('A portable copy of everything stored for the current account.\n\nOther users appear only by their public handle, never by email or id.')

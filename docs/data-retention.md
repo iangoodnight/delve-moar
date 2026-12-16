@@ -101,10 +101,35 @@ procedures.
 
 ## Getting your data out
 
-The account export endpoint (`GET /v1/account/export`) returns the account's
-profile (preferences included) and its books with their contents, so a user can
-take their data before deleting the account. It is the "get my data" path that
-complements deletion.
+The account export endpoint (`GET /v1/account/export`) returns the data stored
+for the account, so a user can take it before deleting the account. It is the
+"get my data" path that complements deletion. The export holds:
+
+- The account's profile, preferences included.
+- The books it owns, with the monsters, spells, and items curated into them.
+  These are SRD entries, public to everyone, so they are listed by id rather
+  than copied.
+- The campaigns it runs: each one's name and description, the books it shares
+  (by id), its members, and its invites.
+- The campaigns it plays in: each one's name, its owner, and when the account
+  joined.
+- The invites waiting for it: each campaign's name, its owner, and when the
+  invite was sent and when it lapses.
+
+Other people appear only by their public handle, never by email or id. A
+player's export names the campaign and its owner, but not the campaign's books
+or its other players: those are the owner's to export. Invites are exported as
+stored, so an unanswered invite that has lapsed stays in the export, with its
+expiry in the past, until the cleanup in
+[#381](https://github.com/iangoodnight/delve-moar/issues/381) deletes it.
+
+The export leaves out sessions and email tokens. They are short-lived
+credentials, each a hashed token with its timestamps, and there is nothing in
+them to take elsewhere.
+
+A test in the API suite keeps the export in step with what is stored: it fails
+when a table that holds a user's data is neither in the export nor left out with
+a recorded reason.
 
 ## Self-hosting
 
