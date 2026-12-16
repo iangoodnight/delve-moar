@@ -7,6 +7,7 @@
     "moduleResolution": "nodenext",
     "moduleDetection": "force",
     "verbatimModuleSyntax": true,
+    "rewriteRelativeImportExtensions": true,
     "types": ["node"],
     "skipLibCheck": true,
     "rootDir": "src",
