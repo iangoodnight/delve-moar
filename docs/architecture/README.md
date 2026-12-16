@@ -96,8 +96,8 @@ sequenceDiagram
 Authenticated requests add two things to this path: the browser sends an opaque,
 server-side session cookie, and it echoes a readable CSRF cookie in a header on
 state-changing requests (double-submit CSRF). Signed-in users can manage their
-account and curate catalog content into books. Per-user homebrew authoring and
-campaigns are still to come.
+account, curate catalog content into books, and run or join campaigns that share
+those books. Per-user homebrew authoring is still to come.
 
 ## Versioning and contracts
 
