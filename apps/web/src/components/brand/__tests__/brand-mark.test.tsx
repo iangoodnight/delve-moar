@@ -1,14 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
+import { axe } from 'vitest-axe';
 
 import { BrandMark } from '../brand-mark';
 
-// The wordmark is composed from multiple <span>s ("D" + "elve" + "M" + "oar")
-// rather than a single text node, so text queries target the individual parts.
-// Note: `short={true}` wraps "elve" and "oar" in <VisuallyHidden> rather than
-// removing them — they're CSS-hidden but remain in the accessible tree, so the
-// visible difference is not testable from jsdom and is verified via Storybook.
+// the visible letters are separate aria-hidden spans ("D", "elve", "M",
+// "oar"), so text queries target the parts; the accessible name comes from
+// one visually hidden string, so it can be checked in both states (#647)
 
 describe('BrandMark', () => {
   describe('asLink={false} (default)', () => {
@@ -21,19 +20,45 @@ describe('BrandMark', () => {
       expect(screen.getByText('oar')).toBeInTheDocument();
       expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
+
+    it('shows only the initials when short', () => {
+      render(<BrandMark short />);
+
+      expect(screen.getByText('D')).toBeInTheDocument();
+      expect(screen.getByText('M')).toBeInTheDocument();
+      expect(screen.queryByText('elve')).not.toBeInTheDocument();
+      expect(screen.queryByText('oar')).not.toBeInTheDocument();
+    });
   });
 
   describe('asLink={true}', () => {
-    it('renders the wordmark as a link to home with an accessible "Home" suffix', () => {
-      render(
-        <MemoryRouter initialEntries={['/monsters']}>
-          <BrandMark asLink />
-        </MemoryRouter>,
-      );
+    it.each([false, true])(
+      'links home, named exactly "DelveMoar Home", with short={%s}',
+      (short) => {
+        render(
+          <MemoryRouter initialEntries={['/monsters']}>
+            <BrandMark asLink short={short} />
+          </MemoryRouter>,
+        );
 
-      const link = screen.getByRole('link', { name: /delvemoar.*home/i });
-      expect(link).toHaveAttribute('href', '/');
-    });
+        const link = screen.getByRole('link');
+        expect(link).toHaveAccessibleName('DelveMoar Home');
+        expect(link).toHaveAttribute('href', '/');
+      },
+    );
+
+    it.each([false, true])(
+      'has no accessibility violations with short={%s}',
+      async (short) => {
+        const { container } = render(
+          <MemoryRouter initialEntries={['/monsters']}>
+            <BrandMark asLink short={short} />
+          </MemoryRouter>,
+        );
+
+        expect(await axe(container)).toHaveNoViolations();
+      },
+    );
 
     it('marks the link as current when on the home route', () => {
       render(
