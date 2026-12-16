@@ -173,7 +173,9 @@ When you change a router or schema, regenerate the client code:
 task gen:types
 ```
 
-Commit any diff in:
+The script starts its own API server from this checkout's code, on a free port,
+so it works whether or not the Docker stack is running, and from a git worktree
+it reads that worktree's API. Commit any diff in:
 
 - `packages/api-types/src/index.ts` (TypeScript types)
 - `packages/api-types/src/zod/` (Zod schemas)
