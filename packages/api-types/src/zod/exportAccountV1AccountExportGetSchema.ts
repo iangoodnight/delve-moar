@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { accountExportSchema } from './accountExportSchema.ts'
 import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const exportAccountV1AccountExportGetStatus200Schema = accountExportSchema.describe('A portable copy of everything stored for the current account.')
+export const exportAccountV1AccountExportGetStatus200Schema = accountExportSchema.describe('A portable copy of everything stored for the current account.\n\nOther users appear only by their public handle, never by email or id.')
 
 export const exportAccountV1AccountExportGetStatus401Schema = errorResponseSchema.describe('Standard error response schema.')
 

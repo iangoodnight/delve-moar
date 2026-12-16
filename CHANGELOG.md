@@ -15,6 +15,12 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Added
 
+- API: the account export (`GET /v1/account/export`) now includes the campaigns
+  the account runs, with their shared books, members, and invites; the campaigns
+  it plays in; and the invites waiting for it. Other users appear only by their
+  public handle, never by email or id. The new fields, `campaigns`,
+  `campaignMemberships`, and `campaignInvites`, are additive. (#590)
+
 ### Changed
 
 - API: `/openapi.json` is now an OpenAPI 3.1 document, as FastAPI builds it,
