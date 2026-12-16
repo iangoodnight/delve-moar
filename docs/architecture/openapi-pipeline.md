@@ -37,20 +37,23 @@ flowchart LR
     D --> E[Stop uvicorn<br/>via trap on EXIT]
 ```
 
-1. **Start the API in the background.** `uv run uvicorn app.main:app` on port
-   8000, log level `warning`. The script captures the PID and sets a `trap` so
-   the server is killed on exit, even if a later step fails.
-2. **Wait for `/health` to respond.** Up to 30 seconds. If the API never becomes
-   healthy, the script bails with a pointer to check `apps/api` for errors.
-3. **Generate TypeScript types.** `pnpm dlx openapi-typescript` reads
-   `http://localhost:8000/openapi.json` and writes
-   `packages/api-types/src/index.ts`. The web app imports from
-   `@delve-moar/api-types`, which is a workspace package.
+1. **Start the API in the background.** `uv run uvicorn app.main:app` on
+   `127.0.0.1`, on a free port the operating system picks, log level `warning`.
+   Not port 8000: the Docker stack's API publishes it, and a server from another
+   checkout (the main one, seen from a git worktree) would answer the health
+   check and hand over its own document. The script captures the PID and sets a
+   `trap` so the server is killed on exit, even if a later step fails.
+2. **Wait for `/health` to respond.** Up to 30 seconds. If the server exits
+   first, or never becomes healthy, the script stops with an error.
+3. **Generate TypeScript types.** `pnpm dlx openapi-typescript` reads the
+   server's `/openapi.json` and writes `packages/api-types/src/index.ts`. The
+   web app imports from `@delve-moar/api-types`, which is a workspace package.
 4. **Generate the Zod schemas.** Kubb (configured in
-   `packages/api-types/kubb.config.ts`) reads the same URL and writes the
-   schemas under `packages/api-types/src/zod/`. The script then trims trailing
-   whitespace and adds the final newline, as the pre-commit hooks would, so the
-   CI drift check sees the same output.
+   `packages/api-types/kubb.config.ts`) reads the same document, from the URL
+   the script passes in `OPENAPI_URL`, and writes the schemas under
+   `packages/api-types/src/zod/`. The script then trims trailing whitespace and
+   adds the final newline, as the pre-commit hooks would, so the CI drift check
+   sees the same output.
 
 When you regenerate, commit anything that diffs in:
 
@@ -167,13 +170,15 @@ queue with confusing drift failures).
 
 ## Common failure modes
 
-### `task gen:types` hangs forever
+### `task gen:types` stops before generating anything
 
-The API is not becoming healthy. Check the script output for the API's own log
-messages, or run the API directly:
+"The API server exited before it answered" means the API failed to start; its
+errors are in the output just above. "API did not start after 30s" means it
+never answered `/health`. Either way, run the API directly to see why (on a port
+the Docker stack leaves free):
 
 ```sh
-cd apps/api && uv run uvicorn app.main:app --port 8000
+cd apps/api && uv run uvicorn app.main:app --port 8001
 ```
 
 Most likely: a Python import error, a config validation error, or postgres not

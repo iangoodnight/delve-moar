@@ -10,7 +10,8 @@ import { defineConfig } from 'kubb';
 // `scripts/gen_types.sh` (which also starts the API server first).
 export default defineConfig({
   root: '.',
-  input: 'http://localhost:8000/openapi.json',
+  // gen_types.sh passes the server it started; 8000 is for a run by hand
+  input: process.env.OPENAPI_URL ?? 'http://localhost:8000/openapi.json',
   output: {
     path: 'src/zod',
     clean: true,
