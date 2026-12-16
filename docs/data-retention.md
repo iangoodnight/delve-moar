@@ -58,8 +58,9 @@ that hangs off it:
 - The user's own memberships in, and pending invites to, other people's
   campaigns.
 
-Nothing owned by the account survives it. The public SRD system book has no
-owner and is never touched by a user deletion.
+Nothing owned by the account survives it, except in backups taken before the
+deletion, until they expire (see [Backups](#backups)). The public SRD system
+book has no owner and is never touched by a user deletion.
 
 ### Shared content when someone leaves
 
@@ -72,6 +73,31 @@ what happens to shared content depends on who leaves:
 - **A member (player) leaves or deletes their account.** Only their membership
   is removed. The campaign, its enabled books, and the owner's content are
   untouched, and other members keep their access.
+
+## Backups
+
+Production data is copied in two ways, for recovery. Each copy holds every
+account, email addresses and password hashes included, so each has a fixed
+lifetime:
+
+| Backup                        | Kept for                                   | Notes                                                                                                                                                                                                                                     |
+| ----------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Volume snapshot               | 5 days                                     | Taken daily by Fly, which hosts the database, encrypted and stored in the same region. Fly deletes each one after 5 days.                                                                                                                 |
+| Logical dump (`task db:dump`) | Until its work is done, and 7 days at most | Taken by hand onto an operator's machine, before every release that runs a migration and occasionally for a restore drill. A release's dump is deleted once that release's deploy is verified healthy; any dump is deleted within 7 days. |
+
+A dump restored into a local database, for a drill or to inspect a problem, is
+dropped when that work is done, together with the dump file.
+
+Deleting an account does not reach into a backup taken before the deletion. The
+account stays in a snapshot until Fly expires it, up to 5 days later, and in a
+dump until the dump is deleted, up to 7 days later. Restoring production from
+such a backup would bring the account back.
+
+Scheduled backups to storage outside Fly are not yet in place; they are tracked
+in [#227](https://github.com/iangoodnight/delve-moar/issues/227), which adds
+their lifetime here. The
+[backup and restore runbook](runbooks/postgres-backup-restore.md) has the
+procedures.
 
 ## Getting your data out
 
@@ -90,6 +116,8 @@ this deployment's policy; adapt it for yours.
 
 - Account export and deletion (#280), the endpoints this policy describes.
 - The [analytics doc](analytics.md), for the analytics detail.
+- The [backup and restore runbook](runbooks/postgres-backup-restore.md), for how
+  backups are taken, restored, and deleted.
 - ADR [0011](decisions/0011-campaign-model.md) (campaign model) and ADR
   [0014](decisions/0014-book-model.md) (book model), for how sharing is
   structured.

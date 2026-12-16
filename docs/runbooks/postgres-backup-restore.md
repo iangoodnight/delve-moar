@@ -81,8 +81,13 @@ task db:dump
 
 **The dump contains live data.** Once auth ships it includes the `users`,
 `sessions`, and `email_tokens` tables: argon2id password hashes and email
-addresses. The `backups/` directory is gitignored; never commit a dump, and
-delete local copies when you are done.
+addresses. The `backups/` directory is gitignored; never commit a dump. Delete
+each dump when the work it was taken for is done, and within 7 days in any case
+(the rule is in [data-retention.md](../data-retention.md#backups)):
+
+```sh
+rm backups/delvemoar-db-<timestamp>.dump
+```
 
 ## Recovery procedures
 
@@ -106,7 +111,7 @@ docker exec infra-postgres-1 psql -U dm -d delve_moar_restore \
   -tAc "select version_num from alembic_version;"
 ```
 
-Drop the throwaway database when finished:
+Drop the throwaway database when finished, then delete the dump file as above:
 
 ```sh
 docker exec infra-postgres-1 psql -U dm -d postgres \
@@ -171,9 +176,10 @@ export PROD_DATABASE_URL=$(fly ssh console -a delvemoar-api -C 'printenv DATABAS
 task db:dump
 ```
 
-Keep the dump until the deploy has been verified healthy, then delete it. This
-step is referenced from the release checklist in
-[`CONTRIBUTING.md`](../../CONTRIBUTING.md).
+Delete the dump once the deploy has been verified healthy, and within 7 days of
+the release even if verification is still open; after that, Fly's daily
+snapshots are the fallback. This step is referenced from the release checklist
+in [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
 ## Drill log
 

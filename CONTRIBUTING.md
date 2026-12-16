@@ -351,7 +351,9 @@ after the release PR merges.
    export PROD_DATABASE_URL=$(fly ssh console -a delvemoar-api -C 'printenv DATABASE_URL')
    task db:dump
    ```
-   Keep the dump until the deploy is verified healthy, then delete it. See the
+   The dump holds every account's email address and password hash, so step 6
+   deletes it once the deploy is verified, and in any case within 7 days of the
+   release ([data-retention.md](docs/data-retention.md#backups)). See the
    [Postgres backup and restore runbook](docs/runbooks/postgres-backup-restore.md).
 6. **Create a GitHub Release** pointing at the tag, using the new `[X.Y.Z]`
    section as the body. The production CD workflow fires on the tag and deploys
@@ -368,7 +370,12 @@ after the release PR merges.
    `release: done`.
 
    Confirm the swap with `curl https://api.delvemoar.com/health`: `version`
-   should read `X.Y.Z` and `commit` the tagged SHA.
+   should read `X.Y.Z` and `commit` the tagged SHA. If step 5 took a dump,
+   delete it now:
+
+   ```bash
+   rm backups/delvemoar-db-<timestamp>.dump
+   ```
 
 7. **Back-merge `main` into `dev`.** Once the deploy is verified healthy, merge
    `main` back into `dev` so `main` stays an ancestor of `dev` and the next
