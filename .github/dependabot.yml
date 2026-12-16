@@ -14,7 +14,7 @@
 # titles that pass the commitlint first-parent check.
 version: 2
 updates:
-  # ── JavaScript / pnpm workspace (apps/web + packages/*) ────────────────────
+  # ── JavaScript / pnpm workspace (apps/web, apps/mcp, packages/*) ───────────
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -93,11 +93,12 @@ updates:
         applies-to: version-updates
         patterns: ["*"]
 
-  # ── Docker base images (apps/api + apps/web) ───────────────────────────────
+  # ── Docker base images (apps/api, apps/web, apps/mcp) ──────────────────────
   - package-ecosystem: docker
     directories:
       - /apps/api
       - /apps/web
+      - /apps/mcp
     schedule:
       interval: weekly
       day: monday
