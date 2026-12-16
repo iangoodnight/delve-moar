@@ -41,6 +41,10 @@ For the per-PR convention and the manual release ritual, see the
 
 ### Fixed
 
+- Web: below 1024px wide, where the logo at the top of every page shrinks to
+  "DM", screen readers now read its link as "DelveMoar Home". They used to read
+  "D elve M oar Home". (#647)
+
 ### Security
 
 ## [0.1.6] - 2026-12-14
