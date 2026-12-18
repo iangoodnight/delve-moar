@@ -1,8 +1,8 @@
 # Architecture overview
 
-DelveMoar is three apps in one monorepo, bound together by a single OpenAPI
-contract. This document is the high-level map. Each section below links to a
-deeper doc.
+DelveMoar is three apps in one monorepo, bound together by a single
+OpenAPI contract. This document is the high-level map. Each section
+below links to a deeper doc.
 
 ## The apps
 
@@ -45,9 +45,10 @@ Plus one shared package today:
 
 ## How the apps stay in sync
 
-The API's `openapi.json` is the single source of truth for the contract. The web
-app and MCP server use the generated TypeScript types, and CI fails any PR that
-lets the generated files drift from the schema.
+The API's `openapi.json` is the single source of truth for the
+contract. The web app and MCP server use the generated TypeScript
+types, and CI fails any PR that lets the generated files drift from
+the schema.
 
 ```mermaid
 sequenceDiagram
@@ -67,8 +68,9 @@ sequenceDiagram
     CI->>CI: git diff --exit-code (fails on drift)
 ```
 
-See [openapi-pipeline.md](openapi-pipeline.md) for the full pipeline, how the
-generators read OpenAPI 3.1, and what to do when the CI drift check fails.
+See [openapi-pipeline.md](openapi-pipeline.md) for the full pipeline,
+how the generators read OpenAPI 3.1, and what to do when the CI drift
+check fails.
 
 ## Request flow (public catalog read)
 
@@ -93,35 +95,42 @@ sequenceDiagram
     W-->>U: rendered list
 ```
 
-Authenticated requests add two things to this path: the browser sends an opaque,
-server-side session cookie, and it echoes a readable CSRF cookie in a header on
-state-changing requests (double-submit CSRF). Signed-in users can manage their
-account, curate catalog content into books, and run or join campaigns that share
-those books. Per-user homebrew authoring is still to come.
+Authenticated requests add two things to this path: the browser sends
+an opaque, server-side session cookie, and it echoes a readable CSRF
+cookie in a header on state-changing requests (double-submit CSRF).
+Signed-in users can manage their account, curate catalog content into
+books, and run or join campaigns that share those books. Per-user
+homebrew authoring is still to come.
 
 ## Versioning and contracts
 
-- The API mounts resource routers under `/v1/`. `/health` is intentionally
-  unversioned because it is infrastructure, not a resource.
-- The OpenAPI schema is served at `/openapi.json` as the OpenAPI 3.1 document
-  FastAPI builds ([ADR 0020](../decisions/0020-openapi-31-native.md)). See
-  [openapi-pipeline.md](openapi-pipeline.md) for how the generators read it.
+- The API mounts resource routers under `/v1/`. `/health` is
+  intentionally unversioned because it is infrastructure, not a
+  resource.
+- The OpenAPI schema is served at `/openapi.json` as the OpenAPI 3.1
+  document FastAPI builds
+  ([ADR 0020](../decisions/0020-openapi-31-native.md)). See
+  [openapi-pipeline.md](openapi-pipeline.md) for how the generators
+  read it.
 - Pagination follows the
   [White House API standards](https://github.com/WhiteHouse/api-standards):
-  envelopes carry the records under `data`, and `metadata` with the `resultset`
-  counters and `links`. Schemas live in `apps/api/app/schemas/pagination.py`.
-  The [HTTP API conventions](../conventions/http-api.md) cover the rest of the
-  contract's HTTP rules.
+  envelopes carry the records under `data`, and `metadata` with the
+  `resultset` counters and `links`. Schemas live in
+  `apps/api/app/schemas/pagination.py`. The
+  [HTTP API conventions](../conventions/http-api.md) cover the rest of
+  the contract's HTTP rules.
 
 ## Web architecture
 
 The web app uses a
-[bulletproof-react](https://github.com/alan2207/bulletproof-react) features
-layout, with architectural boundaries enforced by ESLint via
-`eslint-plugin-boundaries`. Cross-feature imports are blocked outright.
+[bulletproof-react](https://github.com/alan2207/bulletproof-react)
+features layout, with architectural boundaries enforced by ESLint via
+`eslint-plugin-boundaries`. Cross-feature imports are blocked
+outright.
 
-See [web-features-layout.md](web-features-layout.md) for the layer hierarchy,
-what is allowed where, and where to put new code that does not fit a feature.
+See [web-features-layout.md](web-features-layout.md) for the layer
+hierarchy, what is allowed where, and where to put new code that does
+not fit a feature.
 
 ## Where to look next
 
