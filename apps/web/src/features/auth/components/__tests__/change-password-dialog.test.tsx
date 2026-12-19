@@ -13,23 +13,6 @@ import { ChangePasswordDialog } from '../change-password-dialog';
 
 const mock = new MockAdapter(apiClient);
 
-function renderDialog() {
-  return renderWithProvider(
-    <MemoryRouter>
-      <ChangePasswordDialog>
-        <Button>Change password</Button>
-      </ChangePasswordDialog>
-    </MemoryRouter>,
-  );
-}
-
-async function openDialog(
-  user: ReturnType<typeof userEvent.setup>,
-): Promise<HTMLElement> {
-  await user.click(screen.getByRole('button', { name: 'Change password' }));
-  return screen.findByRole('dialog');
-}
-
 async function fill(
   container: HTMLElement,
   user: ReturnType<typeof userEvent.setup>,
@@ -41,6 +24,23 @@ async function fill(
   await user.type(dialog.getByLabelText('Current password'), current);
   await user.type(dialog.getByLabelText('New password'), next);
   await user.type(dialog.getByLabelText('Confirm new password'), confirm);
+}
+
+async function openDialog(
+  user: ReturnType<typeof userEvent.setup>,
+): Promise<HTMLElement> {
+  await user.click(screen.getByRole('button', { name: 'Change password' }));
+  return screen.findByRole('dialog');
+}
+
+function renderDialog() {
+  return renderWithProvider(
+    <MemoryRouter>
+      <ChangePasswordDialog>
+        <Button>Change password</Button>
+      </ChangePasswordDialog>
+    </MemoryRouter>,
+  );
 }
 
 describe('ChangePasswordDialog', () => {
@@ -77,11 +77,11 @@ describe('ChangePasswordDialog', () => {
   it('shows an inline error on a wrong current password and stays open', async () => {
     const user = userEvent.setup();
     mock.onPut('/v1/account/password').reply(403, {
-      status: 403,
-      errorCode: 'INVALID_PASSWORD',
       developerMessage: 'Re-authentication password is incorrect.',
-      userMessage: 'That password is incorrect.',
+      errorCode: 'INVALID_PASSWORD',
       moreInfo: '',
+      status: 403,
+      userMessage: 'That password is incorrect.',
     });
     renderDialog();
 

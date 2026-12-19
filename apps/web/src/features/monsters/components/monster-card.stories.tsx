@@ -10,16 +10,7 @@ import { MonsterCard } from './monster-card';
 import { MonsterCardSkeleton } from './monster-card-skeleton';
 
 const meta: Meta<typeof MonsterCard> = {
-  title: 'Features/Monsters/MonsterCard',
   component: MonsterCard,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'Single monster summary card. The full surface is a router link to the detail page. Used in the catalog grid on `/monsters`.',
-      },
-    },
-  },
   decorators: [
     (Story) => (
       <Column gap="3" style={{ maxWidth: '480px' }}>
@@ -39,6 +30,15 @@ const meta: Meta<typeof MonsterCard> = {
       );
     },
   ],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Single monster summary card. The full surface is a router link to the detail page. Used in the catalog grid on `/monsters`.',
+      },
+    },
+  },
+  title: 'Features/Monsters/MonsterCard',
 };
 
 export default meta;
@@ -46,57 +46,57 @@ export default meta;
 type Story = StoryObj<typeof MonsterCard>;
 
 const ADULT_RED_DRAGON: MonsterSummary = {
-  id: 'deeb81cf-7762-428e-b86b-d60f7db33fb7',
-  slug: 'adult-red-dragon',
-  name: 'Adult Red Dragon',
-  edition: '2014',
-  monsterType: 'dragon',
   challengeRating: '17',
+  edition: '2014',
+  id: 'deeb81cf-7762-428e-b86b-d60f7db33fb7',
+  monsterType: 'dragon',
+  name: 'Adult Red Dragon',
+  slug: 'adult-red-dragon',
 };
 
 const TARRASQUE: MonsterSummary = {
-  id: 'ebde252d-0ffd-4633-909d-88538ce73915',
-  slug: 'tarrasque',
-  name: 'Tarrasque',
-  edition: '2014',
-  monsterType: 'monstrosity',
   challengeRating: '30',
+  edition: '2014',
+  id: 'ebde252d-0ffd-4633-909d-88538ce73915',
+  monsterType: 'monstrosity',
+  name: 'Tarrasque',
+  slug: 'tarrasque',
 };
 
 const KOBOLD: MonsterSummary = {
-  id: '064966f4-f73b-46c6-ad95-6bf83ee165b2',
-  slug: 'kobold',
-  name: 'Kobold',
-  edition: '2014',
-  monsterType: 'humanoid',
   challengeRating: '1/8',
+  edition: '2014',
+  id: '064966f4-f73b-46c6-ad95-6bf83ee165b2',
+  monsterType: 'humanoid',
+  name: 'Kobold',
+  slug: 'kobold',
 };
 
 const SWARM: MonsterSummary = {
-  id: '4df09db6-ba5d-4b51-bd95-f8c8e65ae064',
-  slug: 'swarm-of-rats',
-  name: 'Swarm of Rats',
-  edition: '2014',
-  monsterType: 'swarm of tiny beasts',
   challengeRating: '1/4',
+  edition: '2014',
+  id: '4df09db6-ba5d-4b51-bd95-f8c8e65ae064',
+  monsterType: 'swarm of tiny beasts',
+  name: 'Swarm of Rats',
+  slug: 'swarm-of-rats',
 };
 
 const UNTYPED: MonsterSummary = {
-  id: '55cd38aa-c3b2-4790-979b-fd240bbb5213',
-  slug: 'something-strange',
-  name: 'Something Strange and Long-Named',
-  edition: '2014',
-  monsterType: null,
   challengeRating: '5',
+  edition: '2014',
+  id: '55cd38aa-c3b2-4790-979b-fd240bbb5213',
+  monsterType: null,
+  name: 'Something Strange and Long-Named',
+  slug: 'something-strange',
 };
 
 const GOBLIN_WARRIOR: MonsterSummary = {
-  id: '3f1b7c0e-6d1a-4c55-9b55-2f7a3c7e9a01',
-  slug: 'goblin-warrior',
-  name: 'Goblin Warrior',
-  edition: '2024',
-  monsterType: 'fey',
   challengeRating: '1/4',
+  edition: '2024',
+  id: '3f1b7c0e-6d1a-4c55-9b55-2f7a3c7e9a01',
+  monsterType: 'fey',
+  name: 'Goblin Warrior',
+  slug: 'goblin-warrior',
 };
 
 export const Default: Story = {

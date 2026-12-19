@@ -11,30 +11,6 @@ interface MemberArgs {
   readonly handle: string;
 }
 
-// one address for both: the owner removes anyone, a member only themselves
-async function removeMember({ campaignId, handle }: MemberArgs): Promise<void> {
-  await apiClient.delete(
-    `/v1/campaigns/${campaignId}/members/${encodeURIComponent(handle)}`,
-  );
-}
-
-export function useRemovePlayer() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: removeMember,
-    onSuccess: (_data, { campaignId }) => {
-      void queryClient.invalidateQueries({
-        queryKey: getCampaignMembersQueryOptions(campaignId).queryKey,
-      });
-      // the player count, and so the etag, moved with the roster
-      void queryClient.invalidateQueries({
-        queryKey: getCampaignQueryOptions(campaignId).queryKey,
-        exact: true,
-      });
-    },
-  });
-}
-
 export function useLeaveCampaign() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -51,4 +27,28 @@ export function useLeaveCampaign() {
       });
     },
   });
+}
+
+export function useRemovePlayer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: removeMember,
+    onSuccess: (_data, { campaignId }) => {
+      void queryClient.invalidateQueries({
+        queryKey: getCampaignMembersQueryOptions(campaignId).queryKey,
+      });
+      // the player count, and so the etag, moved with the roster
+      void queryClient.invalidateQueries({
+        exact: true,
+        queryKey: getCampaignQueryOptions(campaignId).queryKey,
+      });
+    },
+  });
+}
+
+// one address for both: the owner removes anyone, a member only themselves
+async function removeMember({ campaignId, handle }: MemberArgs): Promise<void> {
+  await apiClient.delete(
+    `/v1/campaigns/${campaignId}/members/${encodeURIComponent(handle)}`,
+  );
 }

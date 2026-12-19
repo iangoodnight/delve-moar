@@ -19,8 +19,8 @@ const newPassword = z
   );
 
 function passwordsMatch(data: {
-  readonly password: string;
   readonly confirmPassword: string;
+  readonly password: string;
 }): boolean {
   return data.password === data.confirmPassword;
 }
@@ -39,10 +39,10 @@ export type LoginValues = z.infer<typeof loginSchema>;
 
 export const signupSchema = z
   .object({
-    username: usernameSchema,
+    confirmPassword: z.string(),
     email: z.email('Enter a valid email address.'),
     password: newPassword,
-    confirmPassword: z.string(),
+    username: usernameSchema,
   })
   .refine(passwordsMatch, PASSWORD_MISMATCH);
 export type SignupValues = z.infer<typeof signupSchema>;
@@ -54,8 +54,8 @@ export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 
 export const resetPasswordSchema = z
   .object({
-    password: newPassword,
     confirmPassword: z.string(),
+    password: newPassword,
   })
   .refine(passwordsMatch, PASSWORD_MISMATCH);
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
@@ -64,9 +64,9 @@ export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 // the server verifies it), then applies the new password with the shared rules.
 export const changePasswordSchema = z
   .object({
+    confirmNewPassword: z.string(),
     currentPassword: z.string().min(1, 'Enter your current password.'),
     newPassword,
-    confirmNewPassword: z.string(),
   })
   .refine((data) => data.newPassword === data.confirmNewPassword, {
     error: 'Passwords do not match.',
@@ -76,8 +76,8 @@ export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
 
 // Changing the email re-authenticates with the current password (present-only).
 export const changeEmailSchema = z.object({
-  newEmail: z.email('Enter a valid email address.'),
   currentPassword: z.string().min(1, 'Enter your current password.'),
+  newEmail: z.email('Enter a valid email address.'),
 });
 export type ChangeEmailValues = z.infer<typeof changeEmailSchema>;
 

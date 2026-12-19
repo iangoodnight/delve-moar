@@ -7,13 +7,13 @@ import { env } from '@/config/env';
 
 declare global {
   interface Window {
+    // legacy DNT signal some older browsers expose on window
+    doNotTrack?: string | null;
     // injected by the Plausible script once loaded; absent until then
     plausible?: (
       event: string,
-      options?: { props?: Record<string, string | number | boolean> },
+      options?: { props?: Record<string, boolean | number | string> },
     ) => void;
-    // legacy DNT signal some older browsers expose on window
-    doNotTrack?: string | null;
   }
 }
 
@@ -49,7 +49,7 @@ export function initAnalytics(): void {
 // script has loaded (disabled, DNT, or not yet ready)
 export function trackEvent(
   name: string,
-  props?: Record<string, string | number | boolean>,
+  props?: Record<string, boolean | number | string>,
 ): void {
   window.plausible?.(name, props ? { props } : undefined);
 }

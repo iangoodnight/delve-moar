@@ -10,14 +10,8 @@ import {
 } from './api.js';
 
 interface FetchCall {
-  url: string;
   init: RequestInit | undefined;
-}
-
-function urlOf(input: string | URL | Request): string {
-  if (typeof input === 'string') return input;
-  if (input instanceof URL) return input.href;
-  return input.url;
+  url: string;
 }
 
 function requireDefined<T>(value: T | undefined): T {
@@ -27,25 +21,31 @@ function requireDefined<T>(value: T | undefined): T {
 
 function stubFetch(payload: unknown, ok = true, status = 200) {
   const calls: FetchCall[] = [];
-  const fn = vi.fn((input: string | URL | Request, init?: RequestInit) => {
-    calls.push({ url: urlOf(input), init });
+  const fn = vi.fn((input: Request | string | URL, init?: RequestInit) => {
+    calls.push({ init, url: urlOf(input) });
     return Promise.resolve({
+      json: () => Promise.resolve(payload),
       ok,
       status,
       statusText: 'Status',
-      json: () => Promise.resolve(payload),
     } as unknown as Response);
   });
   vi.stubGlobal('fetch', fn);
   return calls;
 }
 
+function urlOf(input: Request | string | URL): string {
+  if (typeof input === 'string') return input;
+  if (input instanceof URL) return input.href;
+  return input.url;
+}
+
 const emptyPage = {
-  metadata: {
-    resultset: { count: 0, offset: 0, limit: 20 },
-    links: { prev: null, next: null },
-  },
   data: [],
+  metadata: {
+    links: { next: null, prev: null },
+    resultset: { count: 0, limit: 20, offset: 0 },
+  },
 };
 
 afterEach(() => {
@@ -58,11 +58,11 @@ describe('listMonsters', () => {
     const calls = stubFetch(emptyPage);
 
     await listMonsters({
+      crMax: 5,
+      crMin: 1,
+      limit: 10,
       search: 'goblin',
       type: 'humanoid',
-      crMin: 1,
-      crMax: 5,
-      limit: 10,
     });
 
     expect(calls).toHaveLength(1);
@@ -89,7 +89,7 @@ describe('listMonsters', () => {
   it('passes the edition through', async () => {
     const calls = stubFetch(emptyPage);
 
-    await listMonsters({ search: 'goblin', edition: '2024' });
+    await listMonsters({ edition: '2024', search: 'goblin' });
 
     const url = new URL(requireDefined(calls[0]).url);
     expect(url.searchParams.get('edition')).toBe('2024');

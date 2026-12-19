@@ -10,9 +10,6 @@ import {
 } from './auth-story-helpers';
 
 const meta: Meta<typeof AccountPanel> = {
-  title: 'Features/Auth/AccountPanel',
-  component: AccountPanel,
-  decorators: [withAuthProviders],
   beforeEach: [
     resetAuthStory,
     () => {
@@ -23,6 +20,9 @@ const meta: Meta<typeof AccountPanel> = {
       };
     },
   ],
+  component: AccountPanel,
+  decorators: [withAuthProviders],
+  title: 'Features/Auth/AccountPanel',
 };
 
 export default meta;

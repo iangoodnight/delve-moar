@@ -8,11 +8,11 @@ export interface NavCounts {
 
 export const NavCountsContext = createContext<NavCounts>({ pendingInvites: 0 });
 
-export function useNavCounts(): NavCounts {
-  return use(NavCountsContext);
-}
-
 // a bare number in a link's or button's name says nothing; these words do
 export function pendingInvitesText(count: number): string {
   return `${String(count)} pending invite${count === 1 ? '' : 's'}`;
+}
+
+export function useNavCounts(): NavCounts {
+  return use(NavCountsContext);
 }

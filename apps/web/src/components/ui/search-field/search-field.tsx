@@ -10,43 +10,32 @@ import styles from './search-field.module.css';
 
 interface SearchFieldProps extends Omit<
   ComponentPropsWithoutRef<typeof TextField.Root>,
-  'value' | 'defaultValue' | 'onChange' | 'onSubmit'
+  'defaultValue' | 'onChange' | 'onSubmit' | 'value'
 > {
-  // controlled value; omit (with defaultValue) for an uncontrolled field
-  readonly value?: string;
   readonly defaultValue?: string;
-  readonly onChange?: (value: string) => void;
-  // fired on Enter, e.g. to move focus into the results
-  readonly onSubmit?: (value: string) => void;
-  // overrides the default clear (which empties the field)
-  readonly onClear?: () => void;
   // opt in to a global "/" shortcut that focuses this field
   readonly focusOnSlash?: boolean;
+  readonly onChange?: (value: string) => void;
+  // overrides the default clear (which empties the field)
+  readonly onClear?: () => void;
+  // fired on Enter, e.g. to move focus into the results
+  readonly onSubmit?: (value: string) => void;
   readonly ref?: Ref<HTMLInputElement>;
-}
-
-function isTypingTarget(element: Element | null): boolean {
-  if (!(element instanceof HTMLElement)) return false;
-  const tag = element.tagName;
-  return (
-    tag === 'INPUT' ||
-    tag === 'TEXTAREA' ||
-    tag === 'SELECT' ||
-    element.isContentEditable
-  );
+  // controlled value; omit (with defaultValue) for an uncontrolled field
+  readonly value?: string;
 }
 
 // see the Design System > SearchField doc for usage guidance
 export function SearchField({
-  value,
-  defaultValue,
-  onChange,
-  onSubmit,
-  onClear,
-  focusOnSlash = false,
   className,
+  defaultValue,
+  focusOnSlash = false,
+  onChange,
+  onClear,
   onKeyDown,
+  onSubmit,
   ref,
+  value,
   ...props
 }: Readonly<SearchFieldProps>) {
   const innerRef = useRef<HTMLInputElement>(null);
@@ -137,5 +126,16 @@ export function SearchField({
         </TextField.Slot>
       )}
     </TextField.Root>
+  );
+}
+
+function isTypingTarget(element: Element | null): boolean {
+  if (!(element instanceof HTMLElement)) return false;
+  const tag = element.tagName;
+  return (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    element.isContentEditable
   );
 }

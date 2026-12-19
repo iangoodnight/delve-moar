@@ -9,12 +9,12 @@ import { SrdAttribution } from '../srd-attribution';
 type ContentSource = components['schemas']['ContentSource'];
 
 const CONTENT_SOURCE: ContentSource = {
-  type: 'srd',
-  license: 'CC BY 4.0',
-  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
   attribution: 'Wizards of the Coast LLC',
   dataProvider: '5e-bits/5e-database',
   dataProviderUrl: 'https://github.com/5e-bits/5e-database',
+  license: 'CC BY 4.0',
+  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  type: 'srd',
 };
 
 function renderAttribution() {

@@ -21,7 +21,7 @@ import { SharedBooks } from './shared-books';
 const SKELETON_COUNT = 3;
 
 export function MyBooks() {
-  const { data, error, isLoading, isError } = useQuery(
+  const { data, error, isError, isLoading } = useQuery(
     getOwnedBooksQueryOptions(),
   );
   const books = data?.data ?? [];

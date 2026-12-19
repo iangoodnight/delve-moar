@@ -20,12 +20,12 @@ afterAll(() => {
 });
 
 const mcpHeaders = {
-  'Content-Type': 'application/json',
   Accept: 'application/json, text/event-stream',
+  'Content-Type': 'application/json',
 };
 const toolsList = JSON.stringify({
-  jsonrpc: '2.0',
   id: 1,
+  jsonrpc: '2.0',
   method: 'tools/list',
 });
 
@@ -34,7 +34,7 @@ function postMcpStatus(host: string): Promise<number | undefined> {
   return new Promise((resolve, reject) => {
     const req = request(
       `${baseUrl}/mcp`,
-      { method: 'POST', headers: { ...mcpHeaders, Host: host } },
+      { headers: { ...mcpHeaders, Host: host }, method: 'POST' },
       (res) => {
         res.resume();
         resolve(res.statusCode);
@@ -55,9 +55,9 @@ describe('createApp', () => {
 
   it('serves the tools over the Streamable HTTP transport', async () => {
     const response = await fetch(`${baseUrl}/mcp`, {
-      method: 'POST',
-      headers: mcpHeaders,
       body: toolsList,
+      headers: mcpHeaders,
+      method: 'POST',
     });
 
     expect(response.status).toBe(200);

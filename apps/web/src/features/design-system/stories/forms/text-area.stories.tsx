@@ -6,8 +6,21 @@ import { Form, FormTextArea, TextArea } from '@/components/ui/form';
 import { Column } from '@/components/ui/layout';
 
 const meta: Meta<typeof TextArea> = {
-  title: 'Design System/Forms/TextArea',
+  args: {
+    label: 'Description',
+    placeholder: 'What is this collection for?',
+  },
   component: TextArea,
+  decorators: [
+    // A fixed-width column so the (inline-flex) fields grow to fill it via
+    // align-items: stretch, rather than collapsing to their help-text width.
+    // The preview's centered layout keeps the column centered.
+    (Story) => (
+      <Column gap="2" width="360px">
+        <Story />
+      </Column>
+    ),
+  ],
   parameters: {
     docs: {
       description: {
@@ -19,20 +32,7 @@ const meta: Meta<typeof TextArea> = {
       },
     },
   },
-  args: {
-    label: 'Description',
-    placeholder: 'What is this collection for?',
-  },
-  decorators: [
-    // A fixed-width column so the (inline-flex) fields grow to fill it via
-    // align-items: stretch, rather than collapsing to their help-text width.
-    // The preview's centered layout keeps the column centered.
-    (Story) => (
-      <Column gap="2" width="360px">
-        <Story />
-      </Column>
-    ),
-  ],
+  title: 'Design System/Forms/TextArea',
 };
 
 export default meta;
@@ -51,8 +51,8 @@ export const WithError: Story = {
 
 export const Disabled: Story = {
   args: {
-    disabled: true,
     defaultValue: 'Stat blocks and items for the Barovia arc.',
+    disabled: true,
     helpText: 'This field is read-only here.',
   },
 };

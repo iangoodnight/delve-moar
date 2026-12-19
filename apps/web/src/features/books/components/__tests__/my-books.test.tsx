@@ -16,61 +16,57 @@ import { MyBooks } from '../my-books';
 const mock = new MockAdapter(apiClient);
 
 const BOOK: BookSummary = {
-  id: '11111111-1111-1111-1111-111111111111',
-  name: 'Curse of Strahd prep',
-  slug: null,
+  createdAt: '2026-01-01T00:00:00Z',
   description: 'Barovia.',
+  id: '11111111-1111-1111-1111-111111111111',
   isPublic: false,
   isSystem: false,
+  name: 'Curse of Strahd prep',
   owner: { username: 'mara' },
   role: 'owner',
-  createdAt: '2026-01-01T00:00:00Z',
+  slug: null,
   updatedAt: '2026-06-27T00:00:00Z',
 };
 
 const SHARED_BOOK: BookSummary = {
   ...BOOK,
+  description: 'Jungle hazards.',
   id: '22222222-2222-2222-2222-222222222222',
   name: 'Chult survival guide',
-  description: 'Jungle hazards.',
   owner: { username: 'theo' },
   role: 'reader',
 };
 
 const SECOND_BOOK: BookSummary = {
   ...BOOK,
+  description: 'Chult.',
   id: '33333333-3333-3333-3333-333333333333',
   name: 'Tomb of Annihilation prep',
-  description: 'Chult.',
 };
 
 const SERVER_ERROR = {
-  status: 500,
-  errorCode: 'INTERNAL',
   developerMessage: 'boom',
-  userMessage: 'Boom.',
+  errorCode: 'INTERNAL',
   moreInfo: '',
+  status: 500,
+  userMessage: 'Boom.',
 };
-
-function listResponse(books: BookSummary[]): BookListResponse {
-  return {
-    data: books,
-    metadata: {
-      resultset: { count: books.length, offset: 0, limit: 100 },
-      links: { prev: null, next: null },
-    },
-  };
-}
-
-type ListReply = BookSummary[] | 'error';
 
 interface BookLists {
   readonly owned?: ListReply;
   readonly shared?: ListReply;
 }
 
-function scopeOf(params: unknown): string | undefined {
-  return (params as { scope?: string } | undefined)?.scope;
+type ListReply = 'error' | BookSummary[];
+
+function listResponse(books: BookSummary[]): BookListResponse {
+  return {
+    data: books,
+    metadata: {
+      links: { next: null, prev: null },
+      resultset: { count: books.length, limit: 100, offset: 0 },
+    },
+  };
 }
 
 // My Books asks for two lists from one endpoint; answer each by its scope
@@ -78,24 +74,6 @@ function mockBooks({ owned = [], shared = [] }: BookLists) {
   mock.onGet('/v1/books').reply((config) => {
     const reply = scopeOf(config.params) === 'shared' ? shared : owned;
     return reply === 'error' ? [500, SERVER_ERROR] : [200, listResponse(reply)];
-  });
-}
-
-// your own books as the server holds them: deleting one takes it out. each
-// response is a copy, as over the wire
-function serveOwnedBooks(books: BookSummary[]) {
-  mock
-    .onGet('/v1/books')
-    .reply((config) => [
-      200,
-      listResponse(scopeOf(config.params) === 'shared' ? [] : [...books]),
-    ]);
-  mock.onDelete(/\/v1\/books\/.+/).reply(({ url }) => {
-    const index = books.findIndex(({ id }) => url?.endsWith(id) === true);
-    if (index !== -1) {
-      books.splice(index, 1);
-    }
-    return [204];
   });
 }
 
@@ -115,6 +93,28 @@ function renderMyBooks() {
     </QueryClientProvider>,
   );
   return { ...view, queryClient };
+}
+
+function scopeOf(params: unknown): string | undefined {
+  return (params as { scope?: string } | undefined)?.scope;
+}
+
+// your own books as the server holds them: deleting one takes it out. each
+// response is a copy, as over the wire
+function serveOwnedBooks(books: BookSummary[]) {
+  mock
+    .onGet('/v1/books')
+    .reply((config) => [
+      200,
+      listResponse(scopeOf(config.params) === 'shared' ? [] : [...books]),
+    ]);
+  mock.onDelete(/\/v1\/books\/.+/).reply(({ url }) => {
+    const index = books.findIndex(({ id }) => url?.endsWith(id) === true);
+    if (index !== -1) {
+      books.splice(index, 1);
+    }
+    return [204];
+  });
 }
 
 afterEach(() => {

@@ -21,10 +21,10 @@ export function ItemGrid() {
     data,
     error,
     fetchNextPage,
+    hasNextPage,
     isError,
     isFetchingNextPage,
     isLoading,
-    hasNextPage,
   } = useInfiniteQuery(getItemsInfiniteQueryOptions(filters));
 
   if (isLoading) {

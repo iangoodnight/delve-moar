@@ -11,8 +11,8 @@ function makePage(
   return {
     data: [],
     metadata: {
-      resultset: { count, offset, limit },
-      links: { prev: null, next: null },
+      links: { next: null, prev: null },
+      resultset: { count, limit, offset },
     },
   };
 }
@@ -21,13 +21,13 @@ describe('getSpellsInfiniteQueryOptions', () => {
   it('keys the cache by filter object', () => {
     const opts = getSpellsInfiniteQueryOptions({
       edition: '2024',
-      search: 'fire',
       school: 'evocation',
+      search: 'fire',
     });
     expect(opts.queryKey).toEqual([
       'spells',
       'list',
-      { edition: '2024', search: 'fire', school: 'evocation' },
+      { edition: '2024', school: 'evocation', search: 'fire' },
     ]);
   });
 

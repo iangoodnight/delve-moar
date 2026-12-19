@@ -2,25 +2,17 @@
 // unit-tested without rendering React.
 import type { components } from '@delve-moar/api-types';
 
-type SrdMonsterContent = components['schemas']['SrdMonsterContent'];
 type ArmorClassEntry = SrdMonsterContent['armorClass'][number];
+interface PartitionedProficiencies {
+  saves: Proficiency[];
+  skills: Proficiency[];
+}
 type Proficiency = SrdMonsterContent['proficiencies'][number];
-type SrdReference = components['schemas']['SrdReference'];
 type Senses = SrdMonsterContent['senses'];
 type Speed = SrdMonsterContent['speed'];
+type SrdMonsterContent = components['schemas']['SrdMonsterContent'];
 
-export function formatModifier(score: number): string {
-  const mod = Math.floor((score - 10) / 2);
-  return `${mod >= 0 ? '+' : ''}${String(mod)}`;
-}
-
-export function formatSignedNumber(n: number): string {
-  return `${n >= 0 ? '+' : ''}${String(n)}`;
-}
-
-export function formatXp(xp: number): string {
-  return xp.toLocaleString('en-US');
-}
+type SrdReference = components['schemas']['SrdReference'];
 
 export function formatArmorClass(entries: ArmorClassEntry[]): string {
   return entries
@@ -32,6 +24,39 @@ export function formatArmorClass(entries: ArmorClassEntry[]): string {
       return entry.type ? `${valueStr} (${entry.type})` : valueStr;
     })
     .join(', ');
+}
+
+export function formatModifier(score: number): string {
+  const mod = Math.floor((score - 10) / 2);
+  return `${mod >= 0 ? '+' : ''}${String(mod)}`;
+}
+
+export function formatProficiency(p: Proficiency): string {
+  // "Skill: Perception" -> "Perception"; "Saving Throw: DEX" -> "DEX".
+  const label = p.proficiency.name.split(': ')[1] ?? p.proficiency.name;
+  return `${label} ${formatSignedNumber(p.value)}`;
+}
+
+export function formatProficiencyList(profs: Proficiency[]): string {
+  return profs.map(formatProficiency).join(', ');
+}
+
+export function formatReferenceList(refs: SrdReference[]): string {
+  return refs.map((r) => r.name).join(', ');
+}
+
+export function formatSenses(senses: Senses): string {
+  const parts: string[] = [];
+  if (senses.blindsight) parts.push(`Blindsight ${senses.blindsight}`);
+  if (senses.darkvision) parts.push(`Darkvision ${senses.darkvision}`);
+  if (senses.tremorsense) parts.push(`Tremorsense ${senses.tremorsense}`);
+  if (senses.truesight) parts.push(`Truesight ${senses.truesight}`);
+  parts.push(`Passive Perception ${String(senses.passivePerception)}`);
+  return parts.join(', ');
+}
+
+export function formatSignedNumber(n: number): string {
+  return `${n >= 0 ? '+' : ''}${String(n)}`;
 }
 
 export function formatSpeed(speed: Speed): string {
@@ -46,23 +71,8 @@ export function formatSpeed(speed: Speed): string {
   return parts.length > 0 ? parts.join(', ') : '0 ft.';
 }
 
-export function formatSenses(senses: Senses): string {
-  const parts: string[] = [];
-  if (senses.blindsight) parts.push(`Blindsight ${senses.blindsight}`);
-  if (senses.darkvision) parts.push(`Darkvision ${senses.darkvision}`);
-  if (senses.tremorsense) parts.push(`Tremorsense ${senses.tremorsense}`);
-  if (senses.truesight) parts.push(`Truesight ${senses.truesight}`);
-  parts.push(`Passive Perception ${String(senses.passivePerception)}`);
-  return parts.join(', ');
-}
-
-export function formatReferenceList(refs: SrdReference[]): string {
-  return refs.map((r) => r.name).join(', ');
-}
-
-interface PartitionedProficiencies {
-  saves: Proficiency[];
-  skills: Proficiency[];
+export function formatXp(xp: number): string {
+  return xp.toLocaleString('en-US');
 }
 
 export function partitionProficiencies(
@@ -78,14 +88,4 @@ export function partitionProficiencies(
     }
   }
   return { saves, skills };
-}
-
-export function formatProficiency(p: Proficiency): string {
-  // "Skill: Perception" -> "Perception"; "Saving Throw: DEX" -> "DEX".
-  const label = p.proficiency.name.split(': ')[1] ?? p.proficiency.name;
-  return `${label} ${formatSignedNumber(p.value)}`;
-}
-
-export function formatProficiencyList(profs: Proficiency[]): string {
-  return profs.map(formatProficiency).join(', ');
 }

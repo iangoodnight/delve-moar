@@ -21,10 +21,10 @@ export function MonsterGrid() {
     data,
     error,
     fetchNextPage,
+    hasNextPage,
     isError,
     isFetchingNextPage,
     isLoading,
-    hasNextPage,
   } = useInfiniteQuery(getMonstersInfiniteQueryOptions(filters));
 
   if (isLoading) {

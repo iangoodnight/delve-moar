@@ -17,21 +17,21 @@ export type FormMethods<
 > = UseFormReturn<TInput, unknown, TOutput>;
 
 interface FormProps<TOutput extends FieldValues, TInput extends FieldValues> {
-  readonly schema: z.ZodType<TOutput, TInput>;
+  // Render-prop exposing the RHF methods. Fields subscribe to their own state
+  // via context, so reactive form state is never read here.
+  readonly children: (methods: FormMethods<TOutput, TInput>) => ReactNode;
+  // a css module's class reads as possibly undefined
+  readonly className?: string | undefined;
+  // read once, when the form mounts
+  readonly defaultValues?: DefaultValues<TInput> | undefined;
+  readonly id?: string;
   // Receives the schema's parsed (output) values plus the RHF methods, so
   // handlers can map server errors onto fields via methods.setError.
   readonly onSubmit: (
     values: TOutput,
     methods: FormMethods<TOutput, TInput>,
   ) => unknown;
-  // Render-prop exposing the RHF methods. Fields subscribe to their own state
-  // via context, so reactive form state is never read here.
-  readonly children: (methods: FormMethods<TOutput, TInput>) => ReactNode;
-  // read once, when the form mounts
-  readonly defaultValues?: DefaultValues<TInput> | undefined;
-  readonly id?: string;
-  // a css module's class reads as possibly undefined
-  readonly className?: string | undefined;
+  readonly schema: z.ZodType<TOutput, TInput>;
 }
 
 // Thin wrapper that binds react-hook-form to a zod schema and shares the form
@@ -40,12 +40,12 @@ interface FormProps<TOutput extends FieldValues, TInput extends FieldValues> {
 // split lets schemas transform (e.g. trim) without losing types: fields
 // register against the input shape, onSubmit receives the parsed output.
 export function Form<TOutput extends FieldValues, TInput extends FieldValues>({
-  schema,
-  onSubmit,
   children,
+  className,
   defaultValues,
   id,
-  className,
+  onSubmit,
+  schema,
 }: Readonly<FormProps<TOutput, TInput>>) {
   const methods = useForm<TInput, unknown, TOutput>({
     resolver: zodResolver(schema),

@@ -26,20 +26,6 @@ import { AccountDangerZone } from './account-danger-zone';
 import { ChangeEmailDialog } from './change-email-dialog';
 import { ChangePasswordDialog } from './change-password-dialog';
 
-function DataListValue({
-  children,
-}: {
-  readonly children: Readonly<ReactNode>;
-}) {
-  return (
-    <DataList.Value>
-      <Column gap="1" minWidth="0">
-        {children}
-      </Column>
-    </DataList.Value>
-  );
-}
-
 export function AccountPanel() {
   const { user } = useAuth();
   const resendVerification = useResendVerification();
@@ -170,5 +156,19 @@ export function AccountPanel() {
         </Row>
       </Column>
     </Column>
+  );
+}
+
+function DataListValue({
+  children,
+}: {
+  readonly children: Readonly<ReactNode>;
+}) {
+  return (
+    <DataList.Value>
+      <Column gap="1" minWidth="0">
+        {children}
+      </Column>
+    </DataList.Value>
   );
 }

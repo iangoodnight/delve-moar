@@ -7,10 +7,10 @@ import { resetAuthStory, withAuthProviders } from './auth-story-helpers';
 import { ChangeEmailDialog } from './change-email-dialog';
 
 const meta: Meta<typeof ChangeEmailDialog> = {
-  title: 'Features/Auth/ChangeEmailDialog',
+  beforeEach: resetAuthStory,
   component: ChangeEmailDialog,
   decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
+  title: 'Features/Auth/ChangeEmailDialog',
 };
 
 export default meta;
@@ -26,11 +26,6 @@ export const Default: Story = {
 };
 
 export const Open: Story = {
-  render: () => (
-    <ChangeEmailDialog>
-      <Button>Change email</Button>
-    </ChangeEmailDialog>
-  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Change email' }));
@@ -38,4 +33,9 @@ export const Open: Story = {
     const dialog = within(await within(document.body).findByRole('dialog'));
     await expect(dialog.getByLabelText('New email')).toBeInTheDocument();
   },
+  render: () => (
+    <ChangeEmailDialog>
+      <Button>Change email</Button>
+    </ChangeEmailDialog>
+  ),
 };

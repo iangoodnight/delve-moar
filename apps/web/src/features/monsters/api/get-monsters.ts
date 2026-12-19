@@ -4,45 +4,28 @@ import { infiniteQueryOptions, type QueryClient } from '@tanstack/react-query';
 import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
 
-export type MonsterSummary = components['schemas']['MonsterSummary'];
-export type MonsterListResponse =
-  components['schemas']['PaginatedResultset_MonsterSummary_'];
-
 export interface MonsterFilters {
-  edition: Edition;
+  crMax?: number | undefined;
   // `| undefined` is required for `exactOptionalPropertyTypes: true` —
   // it lets callers pass either an absent property or an explicit undefined,
   // which matches how the URL-derived hook assigns each field.
   crMin?: number | undefined;
-  crMax?: number | undefined;
+  edition: Edition;
   search?: string | undefined;
   type?: string | undefined;
 }
+export type MonsterListResponse =
+  components['schemas']['PaginatedResultset_MonsterSummary_'];
+
+export type MonsterSummary = components['schemas']['MonsterSummary'];
 
 const LIMIT = 20;
 
-function getMonsters(
-  filters: MonsterFilters,
-  offset = 0,
-): Promise<MonsterListResponse> {
-  return apiClient.get<MonsterListResponse>('/v1/monsters', {
-    params: {
-      edition: filters.edition,
-      ...(filters.search && { search: filters.search }),
-      ...(filters.type && { type: filters.type }),
-      ...(filters.crMin !== undefined && { cr_min: filters.crMin }),
-      ...(filters.crMax !== undefined && { cr_max: filters.crMax }),
-      limit: LIMIT,
-      offset,
-    },
-  });
-}
-
 export function getMonstersInfiniteQueryOptions(filters: MonsterFilters) {
   return infiniteQueryOptions({
-    queryKey: ['monsters', 'list', filters] as const,
-    queryFn: ({ pageParam }) => getMonsters(filters, pageParam),
     initialPageParam: 0,
+    queryFn: ({ pageParam }) => getMonsters(filters, pageParam),
+    queryKey: ['monsters', 'list', filters] as const,
     getNextPageParam: (lastPage) => {
       const { count, limit, offset } = lastPage.metadata.resultset;
       return offset + limit < count ? offset + limit : undefined;
@@ -61,4 +44,21 @@ export function prefetchMonsters(
   void queryClient.prefetchInfiniteQuery(
     getMonstersInfiniteQueryOptions(filters),
   );
+}
+
+function getMonsters(
+  filters: MonsterFilters,
+  offset = 0,
+): Promise<MonsterListResponse> {
+  return apiClient.get<MonsterListResponse>('/v1/monsters', {
+    params: {
+      edition: filters.edition,
+      ...(filters.search && { search: filters.search }),
+      ...(filters.type && { type: filters.type }),
+      ...(filters.crMin !== undefined && { cr_min: filters.crMin }),
+      ...(filters.crMax !== undefined && { cr_max: filters.crMax }),
+      limit: LIMIT,
+      offset,
+    },
+  });
 }

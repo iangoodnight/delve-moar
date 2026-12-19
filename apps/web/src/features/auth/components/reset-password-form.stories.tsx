@@ -20,13 +20,13 @@ async function fillReset(canvasElement: HTMLElement) {
 }
 
 const meta: Meta<typeof ResetPasswordForm> = {
-  title: 'Features/Auth/ResetPasswordForm',
+  beforeEach: resetAuthStory,
   component: ResetPasswordForm,
+  decorators: [withAuthProviders],
   parameters: {
     router: { initialEntries: ['/reset-password?token=demo-token'] },
   },
-  decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
+  title: 'Features/Auth/ResetPasswordForm',
 };
 
 export default meta;

@@ -25,6 +25,12 @@ const HELP_TEXT = 'Ask your player for the username they sign in with.';
 
 const mock = new MockAdapter(apiClient);
 
+function renderPlayers({ canManage = false } = {}) {
+  return renderRouted(
+    <CampaignPlayers campaignId={CAMPAIGN_ID} canManage={canManage} />,
+  );
+}
+
 // the campaign's invites as the server holds them: revoking one takes it out.
 // each response is a copy, as over the wire, and can take `delay` ms to land
 function serveInvites(invites: CampaignInvite[], delay = 0): CampaignInvite[] {
@@ -59,12 +65,6 @@ function serveMembers(members: CampaignMember[]) {
     }
     return [204];
   });
-}
-
-function renderPlayers({ canManage = false } = {}) {
-  return renderRouted(
-    <CampaignPlayers campaignId={CAMPAIGN_ID} canManage={canManage} />,
-  );
 }
 
 afterEach(() => {

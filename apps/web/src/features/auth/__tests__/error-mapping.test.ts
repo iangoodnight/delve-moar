@@ -10,12 +10,12 @@ import {
 
 function apiError(errorCode: string, userMessage = 'A message.'): ApiError {
   return new ApiError({
-    status: 400,
-    errorCode,
     developerMessage: 'dev',
-    userMessage,
-    moreInfo: '',
     envelope: null,
+    errorCode,
+    moreInfo: '',
+    status: 400,
+    userMessage,
   });
 }
 

@@ -1,22 +1,9 @@
+import type { StorybookConfig } from '@storybook/react-vite';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { StorybookConfig } from '@storybook/react-vite';
 import remarkGfm from 'remark-gfm';
 
 const config: StorybookConfig = {
-  framework: {
-    name: getAbsolutePath('@storybook/react-vite'),
-    options: {},
-  },
-  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|ts|tsx)'],
-  storySorts: [
-    {
-      order: [
-        'Design System',
-        ['Typography', ['Overview'], 'Forms', ['Overview']],
-      ],
-    },
-  ],
   addons: [
     {
       name: getAbsolutePath('@storybook/addon-docs'),
@@ -29,6 +16,19 @@ const config: StorybookConfig = {
       },
     },
     getAbsolutePath('@storybook/addon-a11y'),
+  ],
+  framework: {
+    name: getAbsolutePath('@storybook/react-vite'),
+    options: {},
+  },
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|ts|tsx)'],
+  storySorts: [
+    {
+      order: [
+        'Design System',
+        ['Typography', ['Overview'], 'Forms', ['Overview']],
+      ],
+    },
   ],
 };
 

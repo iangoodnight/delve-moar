@@ -11,33 +11,33 @@ import AccountCampaignDetail from '../campaign-detail';
 const CAMPAIGN_ID = '22222222-2222-2222-2222-222222222222';
 
 const OWNED = {
-  id: CAMPAIGN_ID,
-  name: 'Curse of Strahd',
+  bookCount: 0,
+  createdAt: '2026-01-01T00:00:00Z',
   description: null,
+  id: CAMPAIGN_ID,
+  memberCount: 3,
+  name: 'Curse of Strahd',
   owner: { username: 'mara' },
   role: 'owner',
-  createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-06-27T00:00:00Z',
-  memberCount: 3,
-  bookCount: 0,
 };
 
-const PLAYED = { ...OWNED, role: 'member', owner: { username: 'theo' } };
+const PLAYED = { ...OWNED, owner: { username: 'theo' }, role: 'member' };
 
 const USER = {
-  id: '11111111-1111-1111-1111-111111111111',
-  username: 'mara',
+  createdAt: '2026-01-01T00:00:00Z',
   email: 'mara@example.com',
   emailVerified: true,
+  id: '11111111-1111-1111-1111-111111111111',
   preferences: { preferredEdition: null },
-  createdAt: '2026-01-01T00:00:00Z',
+  username: 'mara',
 };
 
 const EMPTY_PAGE = {
   data: [],
   metadata: {
-    resultset: { count: 0, offset: 0, limit: 100 },
-    links: { prev: null, next: null },
+    links: { next: null, prev: null },
+    resultset: { count: 0, limit: 100, offset: 0 },
   },
 };
 
@@ -46,13 +46,6 @@ const MEMBERS_URL = `${DETAIL_URL}/members`;
 const INVITES_URL = `${DETAIL_URL}/invites`;
 
 const mock = new MockAdapter(apiClient);
-
-function renderDetail() {
-  return renderRouted(<AccountCampaignDetail />, {
-    path: `/account/campaigns/${CAMPAIGN_ID}`,
-    route: '/account/campaigns/:campaignId',
-  });
-}
 
 // the DM's page also asks for their own books and the pending invites
 function mockOwnedCampaign() {
@@ -67,6 +60,13 @@ function mockPlayedCampaign() {
   mock.onGet(DETAIL_URL).reply(200, PLAYED, { ETag: '"v1"' });
   mock.onGet(`${DETAIL_URL}/books`).reply(200, EMPTY_PAGE);
   mock.onGet(MEMBERS_URL).reply(200, []);
+}
+
+function renderDetail() {
+  return renderRouted(<AccountCampaignDetail />, {
+    path: `/account/campaigns/${CAMPAIGN_ID}`,
+    route: '/account/campaigns/:campaignId',
+  });
 }
 
 function signIn() {
@@ -112,7 +112,7 @@ describe('AccountCampaignDetail', () => {
     mock
       .onGet(MEMBERS_URL)
       .reply(200, [
-        { user: { username: 'sable' }, joinedAt: '2026-07-02T12:00:00Z' },
+        { joinedAt: '2026-07-02T12:00:00Z', user: { username: 'sable' } },
       ]);
     renderDetail();
 
@@ -149,11 +149,11 @@ describe('AccountCampaignDetail', () => {
 
   it('says so when the campaign does not exist or is not shared', async () => {
     mock.onGet(DETAIL_URL).reply(404, {
-      status: 404,
-      errorCode: 'NOT_FOUND',
       developerMessage: 'campaign not found',
-      userMessage: 'Not found.',
+      errorCode: 'NOT_FOUND',
       moreInfo: '',
+      status: 404,
+      userMessage: 'Not found.',
     });
     renderDetail();
 

@@ -32,7 +32,7 @@ describe('DesktopNavigation', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Primary' });
 
-    for (const { to, label } of LINKS) {
+    for (const { label, to } of LINKS) {
       const link = within(nav).getByRole('link', { name: label });
       expect(link).toHaveAttribute('href', to);
     }

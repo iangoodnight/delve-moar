@@ -25,10 +25,10 @@ async function fillSignup(
 }
 
 const meta: Meta<typeof SignupForm> = {
-  title: 'Features/Auth/SignupForm',
+  beforeEach: resetAuthStory,
   component: SignupForm,
   decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
+  title: 'Features/Auth/SignupForm',
 };
 
 export default meta;
@@ -52,11 +52,11 @@ export const PasswordMismatch: Story = {
 export const UsernameTaken: Story = {
   beforeEach: () => {
     authMock.onPost('/v1/auth/signup').reply(409, {
-      status: 409,
-      errorCode: 'USERNAME_TAKEN',
       developerMessage: "Username 'mara' is already taken.",
-      userMessage: 'That username is taken.',
+      errorCode: 'USERNAME_TAKEN',
       moreInfo: '',
+      status: 409,
+      userMessage: 'That username is taken.',
     });
   },
   play: async ({ canvasElement }) => {

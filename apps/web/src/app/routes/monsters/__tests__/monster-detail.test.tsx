@@ -15,13 +15,13 @@ import { AuthProvider } from '@/lib/auth';
 import MonsterDetail from '../monster-detail';
 
 const API_RESPONSE = {
-  id: adultRedDragonMonster.id,
-  slug: adultRedDragonMonster.slug,
-  name: adultRedDragonMonster.name,
-  monsterType: adultRedDragonMonster.monsterType,
   challengeRating: adultRedDragonMonster.challengeRating,
   content: adultRedDragonMonster.content,
   contentSource: adultRedDragonMonster.contentSource,
+  id: adultRedDragonMonster.id,
+  monsterType: adultRedDragonMonster.monsterType,
+  name: adultRedDragonMonster.name,
+  slug: adultRedDragonMonster.slug,
 };
 
 const mock = new MockAdapter(apiClient);
@@ -132,11 +132,11 @@ describe('MonsterDetail route', () => {
 
   it('renders "Monster not found." on 404', async () => {
     mock.onGet(`/v1/monsters/${adultRedDragonMonster.slug}`).reply(404, {
-      status: 404,
       developerMessage: `Monster not found: ${adultRedDragonMonster.slug}`,
-      userMessage: 'That monster could not be found.',
       errorCode: 'monster_not_found',
       moreInfo: '',
+      status: 404,
+      userMessage: 'That monster could not be found.',
     });
 
     renderDetail();
@@ -149,11 +149,11 @@ describe('MonsterDetail route', () => {
 
   it('renders a generic error callout on non-404 failures', async () => {
     mock.onGet(`/v1/monsters/${adultRedDragonMonster.slug}`).reply(500, {
-      status: 500,
       developerMessage: 'Database is down',
-      userMessage: 'Something went wrong on our end.',
       errorCode: 'internal_error',
       moreInfo: '',
+      status: 500,
+      userMessage: 'Something went wrong on our end.',
     });
 
     renderDetail();

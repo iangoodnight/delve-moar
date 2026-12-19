@@ -106,16 +106,16 @@ describe('MonsterStatBlock — 2024 content', () => {
         <MonsterStatBlock
           monster={{
             ...adultRedDragonMonster,
-            edition: '2024',
             content: {
               ...adultRedDragonMonster.content,
               bonusActions: [
                 {
-                  name: 'Nimble Escape',
                   desc: 'The goblin takes the Disengage or Hide action.',
+                  name: 'Nimble Escape',
                 },
               ],
             },
+            edition: '2024',
           }}
         />
       </Theme>,

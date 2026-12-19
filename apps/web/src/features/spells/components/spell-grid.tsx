@@ -21,10 +21,10 @@ export function SpellGrid() {
     data,
     error,
     fetchNextPage,
+    hasNextPage,
     isError,
     isFetchingNextPage,
     isLoading,
-    hasNextPage,
   } = useInfiniteQuery(getSpellsInfiniteQueryOptions(filters));
 
   if (isLoading) {

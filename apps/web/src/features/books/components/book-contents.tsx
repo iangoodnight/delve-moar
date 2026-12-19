@@ -15,13 +15,13 @@ import {
 } from './book-content-sections';
 
 const TABS = ['monsters', 'spells', 'items'] as const;
-type ContentTab = (typeof TABS)[number];
-
 interface ContentFilter {
   readonly search: string;
   readonly sortColumn: string;
   readonly sortDirection: SortDirection;
 }
+
+type ContentTab = (typeof TABS)[number];
 
 type FilterState = Record<ContentTab, ContentFilter>;
 
@@ -32,9 +32,9 @@ const INITIAL_FILTER: ContentFilter = {
 };
 
 const INITIAL_FILTERS: FilterState = {
+  items: INITIAL_FILTER,
   monsters: INITIAL_FILTER,
   spells: INITIAL_FILTER,
-  items: INITIAL_FILTER,
 };
 
 interface BookContentsProps {

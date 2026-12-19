@@ -21,14 +21,14 @@ const BOOKS_URL = `/v1/campaigns/${CAMPAIGN_ID}/books`;
 
 const mock = new MockAdapter(apiClient);
 
-function renderAsPlayer() {
-  return renderRouted(<CampaignBooks campaignId={CAMPAIGN_ID} />);
-}
-
 function renderAsOwner(ownedBooks: readonly CampaignBook[] | undefined) {
   return renderRouted(
     <CampaignBooks campaignId={CAMPAIGN_ID} manage={{ ownedBooks }} />,
   );
+}
+
+function renderAsPlayer() {
+  return renderRouted(<CampaignBooks campaignId={CAMPAIGN_ID} />);
 }
 
 afterEach(() => {

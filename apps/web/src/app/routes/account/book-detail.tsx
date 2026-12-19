@@ -15,7 +15,7 @@ export default function AccountBookDetail() {
   const { bookId } = useParams<{ bookId: string }>();
   const safeId = bookId ?? '';
 
-  const { data: book, error, isLoading, isError } = useBook({ bookId: safeId });
+  const { data: book, error, isError, isLoading } = useBook({ bookId: safeId });
   const isNotFound = error instanceof ApiError && error.status === 404;
 
   return (

@@ -16,13 +16,6 @@ export function scrubUrlQuery(url?: string): string | undefined {
   return queryIndex === -1 ? url : url.slice(0, queryIndex);
 }
 
-function beforeSend(event: ErrorEvent): ErrorEvent {
-  if (event.request?.url !== undefined) {
-    event.request.url = scrubUrlQuery(event.request.url);
-  }
-  return event;
-}
-
 function beforeBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb {
   const data = breadcrumb.data;
   if (data === undefined) {
@@ -37,7 +30,21 @@ function beforeBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb {
   return breadcrumb;
 }
 
+function beforeSend(event: ErrorEvent): ErrorEvent {
+  if (event.request?.url !== undefined) {
+    event.request.url = scrubUrlQuery(event.request.url);
+  }
+  return event;
+}
+
 let initialized = false;
+
+export function captureError(error: unknown): void {
+  if (env.SENTRY_DSN === undefined) {
+    return;
+  }
+  Sentry.captureException(error);
+}
 
 // thin seam over @sentry/react so features never import it directly. Inert
 // until VITE_APP_SENTRY_DSN is set (unset in dev, CI, tests). Session Replay is
@@ -48,26 +55,19 @@ export function initMonitoring(): void {
     return;
   }
   Sentry.init({
-    dsn: env.SENTRY_DSN,
-    environment: import.meta.env.MODE,
-    tracesSampleRate: 0,
+    beforeBreadcrumb,
+    beforeSend,
     // v11 replaced sendDefaultPii with dataCollection and flipped the default to
     // collect-everything, so keep the PII vectors off explicitly (was sendDefaultPii: false).
     dataCollection: {
-      userInfo: false,
       cookies: false,
       httpHeaders: false,
       urlQueryParams: false,
+      userInfo: false,
     },
-    beforeSend,
-    beforeBreadcrumb,
+    dsn: env.SENTRY_DSN,
+    environment: import.meta.env.MODE,
+    tracesSampleRate: 0,
   });
   initialized = true;
-}
-
-export function captureError(error: unknown): void {
-  if (env.SENTRY_DSN === undefined) {
-    return;
-  }
-  Sentry.captureException(error);
 }

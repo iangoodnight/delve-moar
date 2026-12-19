@@ -6,39 +6,39 @@ import { AlertDialog } from '@/components/ui/dialog';
 import { Row } from '@/components/ui/layout';
 import { Tooltip } from '@/components/ui/tooltip';
 
-type ContentProps = ComponentProps<typeof AlertDialog.Content>;
-
 interface ConfirmDestructiveProps extends Omit<
   ContentProps,
-  'title' | 'children'
+  'children' | 'title'
 > {
-  readonly open: boolean;
+  // extra body above the actions, e.g. a re-auth password field.
+  readonly children?: ReactNode;
+  readonly confirmLoading?: boolean;
+  readonly confirmText: ReactNode;
+  readonly description: ReactNode;
+  readonly formId?: string;
+  readonly onConfirm?: () => void;
   readonly onOpenChange: (open: boolean) => void;
+  readonly open: boolean;
+  readonly title: ReactNode;
   // omit for list-driven dialogs opened from an external control.
   readonly trigger?: ReactNode;
   readonly triggerTooltip?: string;
-  readonly title: ReactNode;
-  readonly description: ReactNode;
-  // extra body above the actions, e.g. a re-auth password field.
-  readonly children?: ReactNode;
-  readonly confirmText: ReactNode;
-  readonly confirmLoading?: boolean;
-  readonly onConfirm?: () => void;
-  readonly formId?: string;
 }
 
+type ContentProps = ComponentProps<typeof AlertDialog.Content>;
+
 export function ConfirmDestructive({
-  open,
+  children,
+  confirmLoading = false,
+  confirmText,
+  description,
+  formId,
+  onConfirm,
   onOpenChange,
+  open,
+  title,
   trigger,
   triggerTooltip,
-  title,
-  description,
-  children,
-  confirmText,
-  confirmLoading = false,
-  onConfirm,
-  formId,
   ...props
 }: Readonly<ConfirmDestructiveProps>) {
   return (

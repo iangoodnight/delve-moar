@@ -7,8 +7,8 @@ import { Text } from '@/components/ui/typography';
 import { AddCard } from './add-card';
 
 const meta = {
-  component: AddCard,
   args: { label: 'New book' },
+  component: AddCard,
   parameters: {
     docs: {
       description: {

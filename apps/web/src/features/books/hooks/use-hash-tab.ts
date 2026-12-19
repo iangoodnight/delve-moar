@@ -19,7 +19,7 @@ export function useHashTab<T extends string>(
 
   const setActive = (value: string) => {
     void navigate(
-      { pathname: location.pathname, search: location.search, hash: value },
+      { hash: value, pathname: location.pathname, search: location.search },
       { replace: true },
     );
   };

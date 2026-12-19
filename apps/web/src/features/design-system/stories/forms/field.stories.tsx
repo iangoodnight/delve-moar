@@ -6,8 +6,21 @@ import { Form, FormTextField, TextField } from '@/components/ui/form';
 import { Column } from '@/components/ui/layout';
 
 const meta: Meta<typeof TextField> = {
-  title: 'Design System/Forms/Field',
+  args: {
+    label: 'Email',
+    placeholder: 'you@example.com',
+  },
   component: TextField,
+  decorators: [
+    // A fixed-width column so the (inline-flex) fields grow to fill it via
+    // align-items: stretch, rather than collapsing to their help-text width.
+    // The preview's centered layout keeps the column centered.
+    (Story) => (
+      <Column gap="2" width="360px">
+        <Story />
+      </Column>
+    ),
+  ],
   parameters: {
     docs: {
       description: {
@@ -20,20 +33,7 @@ const meta: Meta<typeof TextField> = {
       },
     },
   },
-  args: {
-    label: 'Email',
-    placeholder: 'you@example.com',
-  },
-  decorators: [
-    // A fixed-width column so the (inline-flex) fields grow to fill it via
-    // align-items: stretch, rather than collapsing to their help-text width.
-    // The preview's centered layout keeps the column centered.
-    (Story) => (
-      <Column gap="2" width="360px">
-        <Story />
-      </Column>
-    ),
-  ],
+  title: 'Design System/Forms/Field',
 };
 
 export default meta;
@@ -53,15 +53,15 @@ export const WithError: Story = {
 // Error wins the message row even when help text is also provided.
 export const ErrorWithHelpText: Story = {
   args: {
-    helpText: 'We will only use this to send account emails.',
     error: 'Enter a valid email address.',
+    helpText: 'We will only use this to send account emails.',
   },
 };
 
 export const Disabled: Story = {
   args: {
-    disabled: true,
     defaultValue: 'mara@example.com',
+    disabled: true,
     helpText: 'Email changes happen in account settings.',
   },
 };
@@ -91,8 +91,8 @@ export const States: Story = {
 };
 
 const accountSchema = z.object({
-  username: z.string().min(3, 'At least 3 characters.'),
   email: z.email('Enter a valid email address.'),
+  username: z.string().min(3, 'At least 3 characters.'),
 });
 
 // Live form: submit empty to see validation drive the field states.

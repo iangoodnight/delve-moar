@@ -1,21 +1,21 @@
 import { paths } from '@/config/paths';
 
 export interface LinkDescriptor {
-  readonly to: string;
   readonly label: string;
+  readonly to: string;
 }
 
 export const LINKS: readonly LinkDescriptor[] = [
   {
-    to: paths.monsters.path,
     label: 'Monsters',
+    to: paths.monsters.path,
   },
   {
-    to: paths.items.path,
     label: 'Items',
+    to: paths.items.path,
   },
   {
-    to: paths.spells.path,
     label: 'Spells',
+    to: paths.spells.path,
   },
 ];

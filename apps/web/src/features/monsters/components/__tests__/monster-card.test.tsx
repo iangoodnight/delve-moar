@@ -11,21 +11,21 @@ import { createTestQueryClient } from '@/testing/setup';
 import { MonsterCard } from '../monster-card';
 
 const ADULT_RED_DRAGON: MonsterSummary = {
-  id: 'c334f14c-dd9e-409a-b05a-aee853f6f6a5',
-  slug: 'adult-red-dragon',
-  name: 'Adult Red Dragon',
-  edition: '2014',
-  monsterType: 'dragon',
   challengeRating: '17',
+  edition: '2014',
+  id: 'c334f14c-dd9e-409a-b05a-aee853f6f6a5',
+  monsterType: 'dragon',
+  name: 'Adult Red Dragon',
+  slug: 'adult-red-dragon',
 };
 
 const UNTYPED: MonsterSummary = {
-  id: 'fec25bca-53fa-48d1-9259-972717c84052',
-  slug: 'something-strange',
-  name: 'Something Strange',
-  edition: '2014',
-  monsterType: null,
   challengeRating: '5',
+  edition: '2014',
+  id: 'fec25bca-53fa-48d1-9259-972717c84052',
+  monsterType: null,
+  name: 'Something Strange',
+  slug: 'something-strange',
 };
 
 function renderCard(monster: MonsterSummary) {
@@ -106,12 +106,12 @@ describe('MonsterCard', () => {
 
 describe('MonsterCard — edition', () => {
   const GOBLIN_WARRIOR: MonsterSummary = {
-    id: '3f1b7c0e-6d1a-4c55-9b55-2f7a3c7e9a01',
-    slug: 'goblin-warrior',
-    name: 'Goblin Warrior',
-    edition: '2024',
-    monsterType: 'fey',
     challengeRating: '1/4',
+    edition: '2024',
+    id: '3f1b7c0e-6d1a-4c55-9b55-2f7a3c7e9a01',
+    monsterType: 'fey',
+    name: 'Goblin Warrior',
+    slug: 'goblin-warrior',
   };
 
   it('badges the edition', () => {

@@ -29,14 +29,11 @@ export function SignupForm() {
         onSubmit={(values, methods) => {
           signupMutation.mutate(
             {
-              username: values.username,
               email: values.email,
               password: values.password,
+              username: values.username,
             },
             {
-              onSuccess: () => {
-                void navigate(paths.account.getHref(), { replace: true });
-              },
               onError: (error) => {
                 // Taken username/email show inline at the field (and are
                 // skipped by the global toast); anything else toasts.
@@ -46,6 +43,9 @@ export function SignupForm() {
                     message: getApiErrorMessage(error),
                   });
                 }
+              },
+              onSuccess: () => {
+                void navigate(paths.account.getHref(), { replace: true });
               },
             },
           );

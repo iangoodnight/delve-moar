@@ -30,7 +30,7 @@ export function CampaignPlayers({
   campaignId,
   canManage = false,
 }: Readonly<CampaignPlayersProps>) {
-  const { data, error, isLoading, isError } = useQuery(
+  const { data, error, isError, isLoading } = useQuery(
     getCampaignMembersQueryOptions(campaignId),
   );
   const members = data ?? [];
@@ -72,7 +72,7 @@ export function CampaignPlayers({
 
         {members.length > 0 && (
           <ul className={listStyles['list']}>
-            {members.map(({ user, joinedAt }) => (
+            {members.map(({ joinedAt, user }) => (
               <li key={user.username} className={listStyles['row']}>
                 <Row align="center" gap="3" justify="between">
                   <Column gap="1">

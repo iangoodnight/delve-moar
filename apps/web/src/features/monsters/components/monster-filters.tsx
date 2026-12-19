@@ -22,14 +22,8 @@ const CR_MIN_VALUE = 0;
 const CR_MAX_VALUE = 30;
 const SEARCH_DEBOUNCE_MS = 300;
 
-function parseCrInput(raw: string): number | undefined {
-  if (raw === '') return undefined;
-  const parsed = Number(raw);
-  return Number.isFinite(parsed) ? parsed : undefined;
-}
-
 export function MonsterFilters() {
-  const { filters, setEdition, setSearch, setType, setCrMin, setCrMax } =
+  const { filters, setCrMax, setCrMin, setEdition, setSearch, setType } =
     useMonsterFilters();
   const rememberEdition = useRememberEdition();
   const urlSearch = filters.search ?? '';
@@ -162,4 +156,10 @@ export function MonsterFilters() {
       </Column>
     </Row>
   );
+}
+
+function parseCrInput(raw: string): number | undefined {
+  if (raw === '') return undefined;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }

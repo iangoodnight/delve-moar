@@ -9,26 +9,24 @@ import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
 import type { QueryConfig } from '@/lib/react-query';
 
-export type ItemDetailResponse = components['schemas']['ItemDetail'];
-
 // Item is the codegenned ItemDetail shape verbatim. The API validates the
 // payload at the boundary via Pydantic; the FE no longer parses with Zod.
 // `Item` stays as an alias rather than `= ItemDetailResponse` for callers
 // who imported the named type before the boundary parse went away.
 export type Item = ItemDetailResponse;
 
-function getItem(slug: string, edition: Edition): Promise<Item> {
-  // book_memberships powers the add-to-book control; the API omits it for
-  // anonymous requests.
-  return apiClient.get<Item>(`/v1/items/${slug}`, {
-    params: { edition, include: 'book_memberships' },
-  });
+export type ItemDetailResponse = components['schemas']['ItemDetail'];
+
+interface UseItemOptions {
+  edition: Edition;
+  queryConfig?: QueryConfig<typeof getItemQueryOptions>;
+  slug: string;
 }
 
 export function getItemQueryOptions(slug: string, edition: Edition) {
   return queryOptions({
-    queryKey: ['items', 'detail', slug, edition] as const,
     queryFn: () => getItem(slug, edition),
+    queryKey: ['items', 'detail', slug, edition] as const,
   });
 }
 
@@ -42,15 +40,17 @@ export function prefetchItem(
   void queryClient.prefetchQuery(getItemQueryOptions(slug, edition));
 }
 
-interface UseItemOptions {
-  slug: string;
-  edition: Edition;
-  queryConfig?: QueryConfig<typeof getItemQueryOptions>;
-}
-
-export function useItem({ slug, edition, queryConfig }: UseItemOptions) {
+export function useItem({ edition, queryConfig, slug }: UseItemOptions) {
   return useQuery({
     ...getItemQueryOptions(slug, edition),
     ...queryConfig,
+  });
+}
+
+function getItem(slug: string, edition: Edition): Promise<Item> {
+  // book_memberships powers the add-to-book control; the API omits it for
+  // anonymous requests.
+  return apiClient.get<Item>(`/v1/items/${slug}`, {
+    params: { edition, include: 'book_memberships' },
   });
 }

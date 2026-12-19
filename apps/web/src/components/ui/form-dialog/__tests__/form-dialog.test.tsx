@@ -13,6 +13,8 @@ import { FormDialog } from '../form-dialog';
 const schema = z.object({ name: z.string().min(1, 'Enter a name.') });
 
 interface RenderOptions {
+  readonly defaultValues?: { name: string };
+  readonly onOpenChange?: (open: boolean) => void;
   readonly onSubmit?: (
     values: { name: string },
     methods: unknown,
@@ -20,16 +22,21 @@ interface RenderOptions {
   ) => void;
   readonly submitting?: boolean;
   readonly triggerTooltip?: string;
-  readonly defaultValues?: { name: string };
-  readonly onOpenChange?: (open: boolean) => void;
+}
+
+async function open(
+  user: ReturnType<typeof userEvent.setup>,
+): Promise<HTMLElement> {
+  await user.click(screen.getByRole('button', { name: 'Open' }));
+  return screen.findByRole('dialog');
 }
 
 function renderDialog({
+  defaultValues,
+  onOpenChange,
   onSubmit = vi.fn(),
   submitting = false,
   triggerTooltip,
-  defaultValues,
-  onOpenChange,
 }: RenderOptions = {}) {
   return renderWithProvider(
     <FormDialog
@@ -47,13 +54,6 @@ function renderDialog({
       {() => <FormTextField helpText="Your name." label="Name" name="name" />}
     </FormDialog>,
   );
-}
-
-async function open(
-  user: ReturnType<typeof userEvent.setup>,
-): Promise<HTMLElement> {
-  await user.click(screen.getByRole('button', { name: 'Open' }));
-  return screen.findByRole('dialog');
 }
 
 describe('FormDialog', () => {

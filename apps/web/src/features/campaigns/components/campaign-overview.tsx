@@ -11,10 +11,6 @@ import { DeleteCampaignDialog } from './delete-campaign-dialog';
 import { LeaveCampaignDialog } from './leave-campaign-dialog';
 import { RoleBadge } from './role-badge';
 
-function countOf(count: number, noun: string): string {
-  return `${String(count)} ${noun}${count === 1 ? '' : 's'}`;
-}
-
 interface CampaignOverviewProps {
   readonly campaign: CampaignVersion;
   // who is reading: a player leaves under their own handle
@@ -74,4 +70,8 @@ export function CampaignOverview({
       )}
     </Column>
   );
+}
+
+function countOf(count: number, noun: string): string {
+  return `${String(count)} ${noun}${count === 1 ? '' : 's'}`;
 }

@@ -29,9 +29,9 @@ export default function MonsterDetail() {
   const {
     data: monster,
     error,
-    isLoading,
     isError,
-  } = useMonster({ slug: safeSlug, edition });
+    isLoading,
+  } = useMonster({ edition, slug: safeSlug });
 
   const isNotFound = error instanceof ApiError && error.status === 404;
 

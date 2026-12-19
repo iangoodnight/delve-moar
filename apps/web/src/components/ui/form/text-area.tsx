@@ -7,25 +7,25 @@ interface TextAreaProps extends Omit<
   ComponentPropsWithoutRef<typeof RadixTextArea>,
   'id'
 > {
-  readonly label: ReactNode;
   readonly error?: string | undefined;
   readonly helpText?: ReactNode;
   readonly id?: string | undefined;
+  readonly label: ReactNode;
   // React 19 passes ref as a plain prop; spread RHF register()/field onto this.
   readonly ref?: Ref<HTMLTextAreaElement>;
 }
 
 export function TextArea({
-  label,
   error,
   helpText,
   id,
+  label,
   ref,
   ...props
 }: Readonly<TextAreaProps>) {
   return (
     <FieldWrapper error={error} helpText={helpText} id={id} label={label}>
-      {({ id: fieldId, describedBy, invalid }) => (
+      {({ describedBy, id: fieldId, invalid }) => (
         <RadixTextArea
           aria-describedby={describedBy}
           aria-invalid={invalid ? true : undefined}

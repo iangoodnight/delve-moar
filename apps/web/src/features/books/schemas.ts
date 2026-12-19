@@ -6,6 +6,13 @@ export const BOOK_NAME_MAX_LENGTH = 255;
 export const BOOK_DESCRIPTION_MAX_LENGTH = 2_000;
 
 export const bookFormSchema = z.object({
+  description: z
+    .string()
+    .trim()
+    .max(
+      BOOK_DESCRIPTION_MAX_LENGTH,
+      `Use at most ${String(BOOK_DESCRIPTION_MAX_LENGTH)} characters.`,
+    ),
   name: z
     .string()
     .trim()
@@ -13,13 +20,6 @@ export const bookFormSchema = z.object({
     .max(
       BOOK_NAME_MAX_LENGTH,
       `Use at most ${String(BOOK_NAME_MAX_LENGTH)} characters.`,
-    ),
-  description: z
-    .string()
-    .trim()
-    .max(
-      BOOK_DESCRIPTION_MAX_LENGTH,
-      `Use at most ${String(BOOK_DESCRIPTION_MAX_LENGTH)} characters.`,
     ),
 });
 export type BookFormValues = z.infer<typeof bookFormSchema>;

@@ -8,10 +8,6 @@ import { CAMPAIGNS_QUERY_KEY } from './get-campaigns';
 
 export type CampaignCreate = components['schemas']['CampaignCreate'];
 
-function createCampaign(data: CampaignCreate): Promise<Campaign> {
-  return apiClient.post<Campaign>('/v1/campaigns', data);
-}
-
 export function useCreateCampaign() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -22,4 +18,8 @@ export function useCreateCampaign() {
       });
     },
   });
+}
+
+function createCampaign(data: CampaignCreate): Promise<Campaign> {
+  return apiClient.post<Campaign>('/v1/campaigns', data);
 }

@@ -1,29 +1,29 @@
+export interface ItemRarityOption {
+  badgeColor: 'amber' | 'blue' | 'gray' | 'green' | 'orange' | 'purple' | 'red';
+  label: string;
+  value: ItemRarityValue;
+}
+
 // Rarity values mirror what the seeder stores: lowercase strings matching
 // the SRD `rarity.name` field. Badge colors use the Radix accent palette.
 // Shared across features (items browse, books contents).
 export type ItemRarityValue =
-  | 'common'
-  | 'uncommon'
-  | 'rare'
-  | 'very rare'
-  | 'legendary'
   | 'artifact'
-  | 'varies';
-
-export interface ItemRarityOption {
-  value: ItemRarityValue;
-  label: string;
-  badgeColor: 'gray' | 'green' | 'blue' | 'purple' | 'orange' | 'red' | 'amber';
-}
+  | 'common'
+  | 'legendary'
+  | 'rare'
+  | 'uncommon'
+  | 'varies'
+  | 'very rare';
 
 export const ITEM_RARITIES: ItemRarityOption[] = [
-  { value: 'common', label: 'Common', badgeColor: 'gray' },
-  { value: 'uncommon', label: 'Uncommon', badgeColor: 'green' },
-  { value: 'rare', label: 'Rare', badgeColor: 'blue' },
-  { value: 'very rare', label: 'Very Rare', badgeColor: 'purple' },
-  { value: 'legendary', label: 'Legendary', badgeColor: 'orange' },
-  { value: 'artifact', label: 'Artifact', badgeColor: 'red' },
-  { value: 'varies', label: 'Varies', badgeColor: 'amber' },
+  { badgeColor: 'gray', label: 'Common', value: 'common' },
+  { badgeColor: 'green', label: 'Uncommon', value: 'uncommon' },
+  { badgeColor: 'blue', label: 'Rare', value: 'rare' },
+  { badgeColor: 'purple', label: 'Very Rare', value: 'very rare' },
+  { badgeColor: 'orange', label: 'Legendary', value: 'legendary' },
+  { badgeColor: 'red', label: 'Artifact', value: 'artifact' },
+  { badgeColor: 'amber', label: 'Varies', value: 'varies' },
 ];
 
 export function getRarityOption(

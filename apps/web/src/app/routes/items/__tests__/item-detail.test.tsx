@@ -15,13 +15,13 @@ import { AuthProvider } from '@/lib/auth';
 import ItemDetail from '../item-detail';
 
 const API_RESPONSE = {
-  id: longswordItem.id,
-  slug: longswordItem.slug,
-  name: longswordItem.name,
-  itemCategory: longswordItem.itemCategory,
-  rarity: longswordItem.rarity,
   content: longswordItem.content,
   contentSource: longswordItem.contentSource,
+  id: longswordItem.id,
+  itemCategory: longswordItem.itemCategory,
+  name: longswordItem.name,
+  rarity: longswordItem.rarity,
+  slug: longswordItem.slug,
 };
 
 const mock = new MockAdapter(apiClient);
@@ -118,11 +118,11 @@ describe('ItemDetail route', () => {
 
   it('renders "Item not found." on 404', async () => {
     mock.onGet(`/v1/items/${longswordItem.slug}`).reply(404, {
-      status: 404,
       developerMessage: `Item not found: ${longswordItem.slug}`,
-      userMessage: 'That item could not be found.',
       errorCode: 'item_not_found',
       moreInfo: '',
+      status: 404,
+      userMessage: 'That item could not be found.',
     });
 
     renderDetail();
@@ -135,11 +135,11 @@ describe('ItemDetail route', () => {
 
   it('renders a generic error callout on non-404 failures', async () => {
     mock.onGet(`/v1/items/${longswordItem.slug}`).reply(500, {
-      status: 500,
       developerMessage: 'Database is down',
-      userMessage: 'Something went wrong on our end.',
       errorCode: 'internal_error',
       moreInfo: '',
+      status: 500,
+      userMessage: 'Something went wrong on our end.',
     });
 
     renderDetail();

@@ -5,9 +5,6 @@ import { AccountDangerZone } from './account-danger-zone';
 import { resetAuthStory, withAuthProviders } from './auth-story-helpers';
 
 const meta: Meta<typeof AccountDangerZone> = {
-  title: 'Features/Auth/AccountDangerZone',
-  component: AccountDangerZone,
-  decorators: [withAuthProviders],
   beforeEach: [
     resetAuthStory,
     () => {
@@ -17,6 +14,9 @@ const meta: Meta<typeof AccountDangerZone> = {
       };
     },
   ],
+  component: AccountDangerZone,
+  decorators: [withAuthProviders],
+  title: 'Features/Auth/AccountDangerZone',
 };
 
 export default meta;

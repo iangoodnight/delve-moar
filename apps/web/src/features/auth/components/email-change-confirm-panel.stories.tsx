@@ -9,13 +9,13 @@ import {
 import { EmailChangeConfirmPanel } from './email-change-confirm-panel';
 
 const meta: Meta<typeof EmailChangeConfirmPanel> = {
-  title: 'Features/Auth/EmailChangeConfirmPanel',
+  beforeEach: resetAuthStory,
   component: EmailChangeConfirmPanel,
+  decorators: [withAuthProviders],
   parameters: {
     router: { initialEntries: ['/confirm-email-change?token=demo-token'] },
   },
-  decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
+  title: 'Features/Auth/EmailChangeConfirmPanel',
 };
 
 export default meta;
@@ -37,11 +37,11 @@ export const Confirmed: Story = {
 export const InvalidToken: Story = {
   beforeEach: () => {
     authMock.onPost('/v1/auth/email-change/confirm').reply(400, {
-      status: 400,
-      errorCode: 'INVALID_TOKEN',
       developerMessage: 'Email token is invalid, expired, or already used.',
-      userMessage: 'This link is invalid or has expired.',
+      errorCode: 'INVALID_TOKEN',
       moreInfo: '',
+      status: 400,
+      userMessage: 'This link is invalid or has expired.',
     });
   },
   play: async ({ canvasElement }) => {

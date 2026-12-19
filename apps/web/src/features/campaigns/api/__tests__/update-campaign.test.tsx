@@ -46,9 +46,9 @@ describe('useUpdateCampaign', () => {
     const { queryClient, result } = renderUpdate();
 
     await result.current.mutateAsync({
+      base: BASE,
       campaignId: CAMPAIGN_ID,
       data: CHANGES,
-      base: BASE,
     });
 
     const headers = mock.history.patch[0]?.headers;
@@ -64,9 +64,9 @@ describe('useUpdateCampaign', () => {
     const { result } = renderUpdate();
 
     await result.current.mutateAsync({
+      base: { body: OWNED_CAMPAIGN, etag: undefined },
       campaignId: CAMPAIGN_ID,
       data: CHANGES,
-      base: { body: OWNED_CAMPAIGN, etag: undefined },
     });
 
     expect(mock.history.patch[0]?.headers?.['If-Match']).toBeUndefined();
@@ -84,9 +84,9 @@ describe('useUpdateCampaign', () => {
     const { result } = renderUpdate();
 
     const version = await result.current.mutateAsync({
+      base: BASE,
       campaignId: CAMPAIGN_ID,
       data: CHANGES,
-      base: BASE,
     });
 
     expect(version.etag).toBe('"v3"');
@@ -105,14 +105,14 @@ describe('useUpdateCampaign', () => {
     const { result } = renderUpdate();
 
     const version = await result.current.mutateAsync({
+      base: BASE,
       campaignId: CAMPAIGN_ID,
       data: CHANGES,
-      base: BASE,
     });
 
     expect(version.body).toMatchObject({
-      name: RENAMED.name,
       description: 'Changed elsewhere.',
+      name: RENAMED.name,
     });
     expect(mock.history.patch[1]?.headers?.['If-Match']).toBe('"v2"');
     expect(JSON.parse(mock.history.patch[1]?.data as string)).toEqual(CHANGES);
@@ -125,7 +125,7 @@ describe('useUpdateCampaign', () => {
     const { result } = renderUpdate();
 
     const error: unknown = await result.current
-      .mutateAsync({ campaignId: CAMPAIGN_ID, data: CHANGES, base: BASE })
+      .mutateAsync({ base: BASE, campaignId: CAMPAIGN_ID, data: CHANGES })
       .catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(CampaignEditConflict);
@@ -148,9 +148,9 @@ describe('useUpdateCampaign', () => {
 
     await expect(
       result.current.mutateAsync({
+        base: BASE,
         campaignId: CAMPAIGN_ID,
         data: CHANGES,
-        base: BASE,
       }),
     ).rejects.toBeInstanceOf(CampaignEditConflict);
     expect(mock.history.patch).toHaveLength(2);
@@ -161,7 +161,7 @@ describe('useUpdateCampaign', () => {
     const { result } = renderUpdate();
 
     const error: unknown = await result.current
-      .mutateAsync({ campaignId: CAMPAIGN_ID, data: CHANGES, base: BASE })
+      .mutateAsync({ base: BASE, campaignId: CAMPAIGN_ID, data: CHANGES })
       .catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ApiError);

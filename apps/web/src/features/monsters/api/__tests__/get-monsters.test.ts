@@ -11,8 +11,8 @@ function makePage(
   return {
     data: [],
     metadata: {
-      resultset: { count, offset, limit },
-      links: { prev: null, next: null },
+      links: { next: null, prev: null },
+      resultset: { count, limit, offset },
     },
   };
 }

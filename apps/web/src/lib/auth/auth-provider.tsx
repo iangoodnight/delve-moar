@@ -26,8 +26,8 @@ export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
   }
 
   const value: AuthContextValue = {
-    user: query.data ?? null,
     status,
+    user: query.data ?? null,
   };
 
   return <AuthContext value={value}>{children}</AuthContext>;

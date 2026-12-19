@@ -10,16 +10,8 @@ import type { Spell } from '@/features/spells/api';
 import styles from './spell-detail-block.module.css';
 
 interface SpellDetailBlockProps {
-  readonly spell: Spell;
   readonly headerAction?: ReactNode;
-}
-
-function formatComponents(spell: Readonly<Spell>): string {
-  const parts = [...spell.content.components];
-  if (spell.content.material) {
-    return `${parts.join(', ')} (${spell.content.material})`;
-  }
-  return parts.join(', ');
+  readonly spell: Spell;
 }
 
 interface SpellDetailRowProps {
@@ -28,22 +20,9 @@ interface SpellDetailRowProps {
   readonly term: string;
 }
 
-function SpellDetailRow({
-  children,
-  className,
-  term,
-}: Readonly<SpellDetailRowProps>) {
-  return (
-    <DataList.Item className={className}>
-      <DataList.Label>{term}</DataList.Label>
-      <DataList.Value className="text-constraint">{children}</DataList.Value>
-    </DataList.Item>
-  );
-}
-
 export function SpellDetailBlock({
-  spell,
   headerAction,
+  spell,
 }: Readonly<SpellDetailBlockProps>) {
   const { content } = spell;
   const classes = content.classes ?? [];
@@ -126,5 +105,26 @@ export function SpellDetailBlock({
         </Section>
       )}
     </Column>
+  );
+}
+
+function formatComponents(spell: Readonly<Spell>): string {
+  const parts = [...spell.content.components];
+  if (spell.content.material) {
+    return `${parts.join(', ')} (${spell.content.material})`;
+  }
+  return parts.join(', ');
+}
+
+function SpellDetailRow({
+  children,
+  className,
+  term,
+}: Readonly<SpellDetailRowProps>) {
+  return (
+    <DataList.Item className={className}>
+      <DataList.Label>{term}</DataList.Label>
+      <DataList.Value className="text-constraint">{children}</DataList.Value>
+    </DataList.Item>
   );
 }

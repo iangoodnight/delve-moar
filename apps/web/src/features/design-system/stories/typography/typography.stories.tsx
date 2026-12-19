@@ -22,10 +22,10 @@ import { PairingExample } from './specimens/pairing-example';
 import { SpecimenBlock } from './specimens/specimen-block';
 
 const meta: Meta = {
-  title: 'Design System/Typography/Specimens',
   parameters: {
     layout: 'fullscreen',
   },
+  title: 'Design System/Typography/Specimens',
 };
 
 export default meta;
@@ -41,9 +41,9 @@ export const Wordmark: Story = {
           align="center"
           as="div"
           style={{
+            color: 'var(--gray-11)',
             fontFamily: 'var(--font-body)',
             fontSize: '18px',
-            color: 'var(--gray-11)',
             maxWidth: '40ch',
           }}
         >
@@ -142,10 +142,10 @@ export const BodySpecimen: Story = {
         <Column gap="2">
           <div
             style={{
+              color: 'var(--gray-12)',
               fontFamily: 'var(--font-body)',
               fontSize: '24px',
               letterSpacing: '0.05em',
-              color: 'var(--gray-12)',
             }}
           >
             Il1 / O0 / rn m / Cc Gg
@@ -253,13 +253,13 @@ export const MonoSpecimen: Story = {
       <SpecimenBlock label="Stat block" meta="14px / 1.5">
         <pre
           style={{
+            background: 'var(--gray-3)',
+            borderRadius: '8px',
             fontFamily: 'var(--font-mono)',
             fontSize: '14px',
             lineHeight: 'var(--line-height-mono)',
-            background: 'var(--gray-3)',
-            padding: '14px 16px',
-            borderRadius: '8px',
             margin: 0,
+            padding: '14px 16px',
           }}
         >
           {`STR 30 (+10)   DEX 11 (+0)   CON 30 (+10)

@@ -30,10 +30,6 @@ export function ChangePasswordDialog({
             newPassword: values.newPassword,
           },
           {
-            onSuccess: () => {
-              close();
-              notify.success('Your password has been changed.');
-            },
             onError: (error) => {
               // A wrong current password shows inline; the rest toast.
               const field = changePasswordFieldForError(error);
@@ -42,6 +38,10 @@ export function ChangePasswordDialog({
                   message: getApiErrorMessage(error),
                 });
               }
+            },
+            onSuccess: () => {
+              close();
+              notify.success('Your password has been changed.');
             },
           },
         );

@@ -18,8 +18,8 @@ describe('QueryConfig', () => {
   it('accepts a queryOptions factory and preserves passthrough keys', () => {
     const factory = (slug: string) =>
       queryOptions({
-        queryKey: ['x', slug] as const,
         queryFn: () => Promise.resolve({ slug }),
+        queryKey: ['x', slug] as const,
       });
 
     type Config = QueryConfig<typeof factory>;

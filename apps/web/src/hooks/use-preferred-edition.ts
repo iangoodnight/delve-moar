@@ -13,12 +13,10 @@ import { USER_QUERY_KEY, useUpdatePreferences, useUser } from '@/lib/auth';
 // anonymous visitors' choice; signed-in users keep theirs on the account
 export const EDITION_STORAGE_KEY = 'delve-moar:edition';
 
-function resolve(user: User | null | undefined, stored: unknown): Edition {
-  return (
-    user?.preferences.preferredEdition ??
-    parseEdition(stored) ??
-    DEFAULT_EDITION
-  );
+// non-hook variant for route prefetches, which run outside render
+export function getPreferredEdition(queryClient: QueryClient): Edition {
+  const user = queryClient.getQueryData<User | null>(USER_QUERY_KEY);
+  return resolve(user, readStoredEdition());
 }
 
 // the account's saved edition, else this browser's, else the API default
@@ -26,21 +24,6 @@ export function usePreferredEdition(): Edition {
   const user = useUser();
   const [stored] = useLocalStorage<unknown>(EDITION_STORAGE_KEY, null);
   return resolve(user, stored);
-}
-
-function readStoredEdition(): unknown {
-  try {
-    const raw = window.localStorage.getItem(EDITION_STORAGE_KEY);
-    return raw === null ? null : JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
-// non-hook variant for route prefetches, which run outside render
-export function getPreferredEdition(queryClient: QueryClient): Edition {
-  const user = queryClient.getQueryData<User | null>(USER_QUERY_KEY);
-  return resolve(user, readStoredEdition());
 }
 
 // saves a choice as the viewer's default: on the account when signed in,
@@ -59,5 +42,22 @@ export function useRememberEdition(): (edition: Edition) => void {
       }
     },
     [mutate, setStored, user],
+  );
+}
+
+function readStoredEdition(): unknown {
+  try {
+    const raw = window.localStorage.getItem(EDITION_STORAGE_KEY);
+    return raw === null ? null : JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+function resolve(user: User | null | undefined, stored: unknown): Edition {
+  return (
+    user?.preferences.preferredEdition ??
+    parseEdition(stored) ??
+    DEFAULT_EDITION
   );
 }
