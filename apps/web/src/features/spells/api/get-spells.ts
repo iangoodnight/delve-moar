@@ -4,17 +4,18 @@ import { infiniteQueryOptions, type QueryClient } from '@tanstack/react-query';
 import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
 
+// `| undefined` on each optional field is required for
+// `exactOptionalPropertyTypes: true`
 export interface SpellFilters {
   edition: Edition;
   levelMax?: number | undefined;
   levelMin?: number | undefined;
   school?: string | undefined;
-  // `| undefined` required for `exactOptionalPropertyTypes: true`
   search?: string | undefined;
 }
+
 export type SpellListResponse =
   components['schemas']['PaginatedResultset_SpellSummary_'];
-
 export type SpellSummary = components['schemas']['SpellSummary'];
 
 const LIMIT = 20;

@@ -4,19 +4,20 @@ import { infiniteQueryOptions, type QueryClient } from '@tanstack/react-query';
 import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
 
+// `| undefined` on each optional field is required for
+// `exactOptionalPropertyTypes: true`. It lets callers pass either an absent
+// property or an explicit undefined, which matches how the URL-derived hook
+// assigns each field.
 export interface MonsterFilters {
   crMax?: number | undefined;
-  // `| undefined` is required for `exactOptionalPropertyTypes: true` —
-  // it lets callers pass either an absent property or an explicit undefined,
-  // which matches how the URL-derived hook assigns each field.
   crMin?: number | undefined;
   edition: Edition;
   search?: string | undefined;
   type?: string | undefined;
 }
+
 export type MonsterListResponse =
   components['schemas']['PaginatedResultset_MonsterSummary_'];
-
 export type MonsterSummary = components['schemas']['MonsterSummary'];
 
 const LIMIT = 20;

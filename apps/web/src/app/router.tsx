@@ -80,6 +80,7 @@ function createAppRouter(queryClient: QueryClientType) {
           path: paths.spellDetail.path,
         },
         {
+          // Shared centered-card shell for the auth pages.
           children: [
             {
               HydrateFallback: DefaultHydrateFallback,
@@ -124,12 +125,12 @@ function createAppRouter(queryClient: QueryClientType) {
               path: paths.confirmEmailChange.path,
             },
           ],
-          // Shared centered-card shell for the auth pages.
           HydrateFallback: DefaultHydrateFallback,
           lazy: () =>
             import('./routes/auth/auth-layout').then(convert(queryClient)),
         },
         {
+          // Account hub: protected section with a persistent side nav.
           children: [
             {
               HydrateFallback: DefaultHydrateFallback,
@@ -166,7 +167,6 @@ function createAppRouter(queryClient: QueryClientType) {
               path: paths.accountCampaignDetail.path,
             },
           ],
-          // Account hub: protected section with a persistent side nav.
           HydrateFallback: DefaultHydrateFallback,
           lazy: () =>
             import('./routes/account/account-layout').then(

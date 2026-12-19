@@ -3,12 +3,13 @@ import type { components } from '@delve-moar/api-types';
 export type Edition = NonNullable<
   components['schemas']['MonsterSummary']['edition']
 >;
+
+// `| undefined` on each optional field is deliberate: exactOptionalPropertyTypes
+// otherwise rejects passing a possibly-undefined value through from a tool arg.
 export interface ItemListParams extends ListParams {
   category?: string | undefined;
   rarity?: string | undefined;
 }
-// `| undefined` on each optional field is deliberate: exactOptionalPropertyTypes
-// otherwise rejects passing a possibly-undefined value through from a tool arg.
 export interface ListParams {
   edition?: Edition | undefined;
   limit?: number | undefined;
@@ -25,14 +26,13 @@ export interface SpellListParams extends ListParams {
   levelMin?: number | undefined;
   school?: string | undefined;
 }
-type ErrorResponse = components['schemas']['ErrorResponse'];
-type ItemDetail = components['schemas']['ItemDetail'];
 
-type ItemList = components['schemas']['PaginatedResultset_ItemSummary_'];
-
-type MonsterDetail = components['schemas']['MonsterDetail'];
 // Response shapes come straight from the generated OpenAPI types, so the client
 // never drifts from the contract the web app consumes.
+type ErrorResponse = components['schemas']['ErrorResponse'];
+type ItemDetail = components['schemas']['ItemDetail'];
+type ItemList = components['schemas']['PaginatedResultset_ItemSummary_'];
+type MonsterDetail = components['schemas']['MonsterDetail'];
 type MonsterList = components['schemas']['PaginatedResultset_MonsterSummary_'];
 type SpellDetail = components['schemas']['SpellDetail'];
 type SpellList = components['schemas']['PaginatedResultset_SpellSummary_'];
@@ -65,11 +65,11 @@ export class ApiError extends Error {
   }
 }
 
+// Test seams.
 export function cacheSize(): number {
   return cache.size;
 }
 
-// Test seams.
 export function clearCache(): void {
   cache.clear();
 }

@@ -16,10 +16,10 @@ export const navPrefetch: PrefetchRegistry = {
     prefetchCampaigns(queryClient);
     prefetchMyInvites(queryClient);
   },
+  // each list opens on the viewer's preferred edition, so warm that one
   [paths.items.path]: (queryClient) => {
     prefetchItems(queryClient, { edition: getPreferredEdition(queryClient) });
   },
-  // each list opens on the viewer's preferred edition, so warm that one
   [paths.monsters.path]: (queryClient) => {
     prefetchMonsters(queryClient, {
       edition: getPreferredEdition(queryClient),

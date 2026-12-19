@@ -4,16 +4,17 @@ import { infiniteQueryOptions, type QueryClient } from '@tanstack/react-query';
 import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
 
+// `| undefined` on each optional field is required for
+// `exactOptionalPropertyTypes: true`
 export interface ItemFilters {
   category?: string | undefined;
   edition: Edition;
   rarity?: string | undefined;
-  // `| undefined` required for `exactOptionalPropertyTypes: true`
   search?: string | undefined;
 }
+
 export type ItemListResponse =
   components['schemas']['PaginatedResultset_ItemSummary_'];
-
 export type ItemSummary = components['schemas']['ItemSummary'];
 
 const LIMIT = 20;

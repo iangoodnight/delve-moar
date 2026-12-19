@@ -60,10 +60,10 @@ const COMPONENTS: Components = {
     </Table.Root>
   ),
   tbody: ({ children }) => <Table.Body>{children}</Table.Body>,
+  // style only ever carries the column's text-align
   td: ({ children, style }) => (
     <Table.Cell style={style}>{children}</Table.Cell>
   ),
-  // style only ever carries the column's text-align
   th: ({ children, style }) => (
     <Table.ColumnHeaderCell style={style}>{children}</Table.ColumnHeaderCell>
   ),

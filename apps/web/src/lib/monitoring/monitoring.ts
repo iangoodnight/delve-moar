@@ -39,6 +39,10 @@ function beforeSend(event: ErrorEvent): ErrorEvent {
 
 let initialized = false;
 
+// thin seam over @sentry/react so features never import it directly. Inert
+// until VITE_APP_SENTRY_DSN is set (unset in dev, CI, tests). Session Replay is
+// intentionally not enabled (it captures the DOM); tracing is off (errors only)
+// to stay within the free quota.
 export function captureError(error: unknown): void {
   if (env.SENTRY_DSN === undefined) {
     return;
@@ -46,10 +50,6 @@ export function captureError(error: unknown): void {
   Sentry.captureException(error);
 }
 
-// thin seam over @sentry/react so features never import it directly. Inert
-// until VITE_APP_SENTRY_DSN is set (unset in dev, CI, tests). Session Replay is
-// intentionally not enabled (it captures the DOM); tracing is off (errors only)
-// to stay within the free quota.
 export function initMonitoring(): void {
   if (initialized || env.SENTRY_DSN === undefined) {
     return;

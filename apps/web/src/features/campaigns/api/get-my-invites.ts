@@ -20,9 +20,9 @@ export function getMyInvitesQueryOptions() {
   return queryOptions({
     queryFn: getMyInvites,
     queryKey: [...CAMPAIGNS_QUERY_KEY, 'my-invites'] as const,
-    refetchOnWindowFocus: true,
     // nothing else tells an invitee yet, so look again when they come back
     // to the tab, at most once a minute
+    refetchOnWindowFocus: true,
     staleTime: 60 * 1_000,
   });
 }

@@ -1,12 +1,13 @@
+// Rarity values mirror what the seeder stores: lowercase strings matching
+// the SRD `rarity.name` field. Badge colors use the Radix accent palette.
+// Shared across features (items browse, books contents).
+
 export interface ItemRarityOption {
   badgeColor: 'amber' | 'blue' | 'gray' | 'green' | 'orange' | 'purple' | 'red';
   label: string;
   value: ItemRarityValue;
 }
 
-// Rarity values mirror what the seeder stores: lowercase strings matching
-// the SRD `rarity.name` field. Badge colors use the Radix accent palette.
-// Shared across features (items browse, books contents).
 export type ItemRarityValue =
   | 'artifact'
   | 'common'
