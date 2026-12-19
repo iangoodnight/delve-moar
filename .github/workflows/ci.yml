@@ -60,20 +60,22 @@ jobs:
           enable-cache: true
           cache-dependency-glob: apps/api/uv.lock
 
+      # --locked fails on a stale uv.lock instead of locking again in the
+      # runner; --frozen below runs exactly what this step installed.
       - name: Install dependencies
-        run: uv sync --group dev
+        run: uv sync --locked --group dev
 
       - name: ruff check
-        run: uv run ruff check .
+        run: uv run --frozen ruff check .
 
       - name: ruff format check
-        run: uv run ruff format --check .
+        run: uv run --frozen ruff format --check .
 
       - name: mypy
-        run: uv run mypy .
+        run: uv run --frozen mypy .
 
       - name: pytest
-        run: uv run pytest
+        run: uv run --frozen pytest
         env:
           # Auth tests use a real Postgres; conftest derives a dedicated
           # "<db>_test" database from this URL (never the dev database).
@@ -218,7 +220,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install API dependencies
-        run: uv sync
+        run: uv sync --locked
         working-directory: apps/api
 
       - name: Run gen_types.sh

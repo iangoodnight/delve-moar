@@ -128,7 +128,7 @@ repos:
       - id: test-api
         name: pytest (api)
         language: system
-        entry: bash -c 'cd apps/api && uv run pytest'
+        entry: bash -c 'cd apps/api && uv run --locked pytest'
         pass_filenames: false
         stages: [pre-push]
 
