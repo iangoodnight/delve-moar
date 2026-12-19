@@ -20,6 +20,13 @@ concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
+# The uv that every job installs (setup-uv's `version`). It changes only
+# through a commit, as Node (.nvmrc) and pnpm (packageManager) do. Not a
+# required-version in pyproject.toml: the uv in Dependabot's updater exits
+# on one it does not match.
+env:
+  UV_VERSION: "0.14.0"
+
 # Each timeout-minutes is several times that job's longest recent run
 # (2026-12), so a hung step fails in minutes, not after six hours.
 jobs:
@@ -57,6 +64,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: ${{ env.UV_VERSION }}
           enable-cache: true
           cache-dependency-glob: apps/api/uv.lock
 
@@ -205,6 +213,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: ${{ env.UV_VERSION }}
           enable-cache: true
           cache-dependency-glob: apps/api/uv.lock
 
@@ -259,6 +268,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: ${{ env.UV_VERSION }}
           enable-cache: true
           cache-dependency-glob: apps/api/uv.lock
 
