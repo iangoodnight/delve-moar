@@ -487,6 +487,31 @@ sibling feature, the right move is usually to lift shared logic into
 `src/lib/` or `src/components/` rather than punching through the
 boundary.
 
+## Lint and formatting
+
+ESLint and Prettier hold the conventions in
+[`docs/conventions/`](docs/conventions/README.md). In `apps/web` and
+`apps/mcp`, `pnpm lint` and `pnpm format:check` only report, while
+`pnpm lint:fix` and `pnpm format` apply fixes; `task format:docs`
+reflows the Markdown at 70 columns. The pre-commit hooks fix what they
+can in the staged files, and CI fails on any error or warning left.
+
+An ESLint rule may be broken at one site only (a line, a literal, a
+function), never for a whole file or the repository, and the directive
+gives the reason after `--`:
+
+```ts
+// eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
+```
+
+A reason too long for one line goes in a block comment, which may
+wrap. A literal that spans lines takes a disable and enable pair
+around it, each with its reason, because a fix would sort the lines
+that a next-line directive leaves uncovered. A measured speed-up is a
+reason too, and the directive then names the measurement. ESLint fails
+on a directive without a reason and on one that no longer suppresses
+anything.
+
 ## Issues and labels
 
 - New work: open an issue using one of the templates in

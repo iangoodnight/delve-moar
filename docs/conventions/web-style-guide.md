@@ -158,14 +158,34 @@ introduce:
 
 ## Imports
 
-- `simple-import-sort` owns order: externals, then `@/`, then `../`,
-  then `./`, auto-fixed on save. Don't reorder by hand.
+- `perfectionist` owns order: packages, then `@/`, then `../`, then
+  `./`, each group in order with types beside values, and side-effect
+  imports (the stylesheets) first. `pnpm lint:fix` applies it; don't
+  reorder by hand.
 - `import type`, inlined, for type-only imports.
 - Named exports by default. Defaults only where a framework demands
   one: route modules (`lazy()`) and Storybook `meta`.
 - A barrel (`index.ts`) exists to serve a real boundary (a feature's
   public surface, a `ui/*` layer), not as a generic shorthand.
   Deep-import past a barrel only to break a cycle.
+
+## Sorting
+
+- `perfectionist` (`recommended-natural`) sorts the rest the same way:
+  object keys, interface and type members, unions, JSX props, class
+  members, exports, and a module's declarations, in natural order
+  (`item2` before `item10`). `pnpm lint:fix` applies it.
+- The config keeps an order that carries meaning, with the reason
+  beside the rule in `eslint.config.js`: `key` first among JSX props;
+  TanStack Query's inference order (`queryFn` before the page-param
+  getters, `onMutate` before the callbacks that receive its context);
+  Radix responsive values from the smallest breakpoint up; `null` and
+  `undefined` last in a union.
+- When one literal's order is the point (a test of key order, a tool's
+  output), keep it with a disable comment that gives the reason. A
+  literal on one line takes `eslint-disable-next-line`; a longer one
+  needs a disable and enable pair around it, since a fix sorts the
+  lines a next-line directive leaves uncovered.
 
 ## CSS & styling
 
@@ -244,7 +264,8 @@ reports.
 | Rule                               | Enforced by                                    |
 | ---------------------------------- | ---------------------------------------------- |
 | kebab files and folders            | `check-file`                                   |
-| import order                       | `simple-import-sort`                           |
+| import order                       | `perfectionist/sort-imports`                   |
+| sorted keys, members, unions       | `perfectionist` (`recommended-natural`)        |
 | `import type`, inlined             | `consistent-type-imports`                      |
 | module-level function decls        | `no-restricted-syntax`                         |
 | no `enum`                          | `no-restricted-syntax`                         |
@@ -252,7 +273,7 @@ reports.
 | floating promises (use `void`)     | `no-floating-promises` (strict)                |
 | accessibility                      | `jsx-a11y` (strict)                            |
 | hooks rules, compiler              | `react-hooks` (every rule an error)            |
-| sorted JSX props                   | `jsx-sort-props`                               |
+| sorted JSX props, `key` first      | `perfectionist/sort-jsx-props`                 |
 | list items have a `key`            | `jsx-key`                                      |
 | feature boundaries                 | `boundaries/dependencies`                      |
 | Radix/sonner via barrels           | `no-restricted-imports`                        |

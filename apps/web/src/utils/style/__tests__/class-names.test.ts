@@ -29,6 +29,8 @@ describe('classNames', () => {
   });
 
   it('handles an object with boolean values', () => {
+    /* eslint-disable-next-line perfectionist/sort-objects -- the classes
+       follow the keys' order, which is what this test checks */
     const result = classNames({ foo: true, bar: false, baz: true });
     expect(result).toBe('foo baz');
   });
@@ -37,7 +39,7 @@ describe('classNames', () => {
     const result = classNames(
       'foo',
       ['bar', 'baz'],
-      { qux: true, quux: false },
+      { quux: false, qux: true },
       null,
       undefined,
     );

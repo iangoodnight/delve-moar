@@ -3,7 +3,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import vitest from '@vitest/eslint-plugin';
-import simpleImportSort from 'eslint-plugin-simple-import-sort';
+import perfectionist from 'eslint-plugin-perfectionist';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
@@ -47,15 +47,36 @@ export default tseslint.config(
   },
   {
     files: ['**/*.ts'],
-    plugins: { 'simple-import-sort': simpleImportSort },
+    extends: [perfectionist.configs['recommended-natural']],
+    // natural order (item2 before item10), the preset's, for the rules set
+    // below too
+    settings: { perfectionist: { type: 'natural' } },
     rules: {
-      'simple-import-sort/imports': [
+      // imports group by where they come from, types beside values: packages,
+      // then parents, then siblings. side effects lead and keep their order
+      'perfectionist/sort-imports': [
         'error',
         {
-          groups: [['^\\u0000', '^node:', '^@?\\w'], ['^\\.\\./'], ['^\\.']],
+          groups: [
+            'side-effect',
+            [
+              'type-builtin',
+              'value-builtin',
+              'type-external',
+              'value-external',
+            ],
+            ['type-parent', 'value-parent'],
+            ['type-sibling', 'value-sibling', 'type-index', 'value-index'],
+            'ts-equals-import',
+            'unknown',
+          ],
         },
       ],
-      'simple-import-sort/exports': 'error',
+      // a union with null or undefined reads "a T, or nothing"
+      'perfectionist/sort-union-types': [
+        'error',
+        { groups: ['unknown', 'nullish'] },
+      ],
     },
   },
   {

@@ -299,8 +299,11 @@ So:
   others), mostly as `error`. Code must be compatible with the React
   Compiler's rules (no mid-render mutations of props, state, or
   external values).
-- **`simple-import-sort/imports`**: imports are sorted into four
-  groups (external, `@/` alias, parent-relative, sibling-relative).
+- **`perfectionist`** (`recommended-natural`): imports sort into four
+  groups (external, `@/` alias, parent-relative, sibling-relative),
+  and object keys, members, unions, and JSX props sort too. The
+  [web style guide](../conventions/web-style-guide.md#sorting) lists
+  the orders it keeps.
 - **No top-level arrow functions**: at module scope, use
   `function foo() {}` instead of `const foo = () => {}`. Arrow
   functions inside expressions are fine.
