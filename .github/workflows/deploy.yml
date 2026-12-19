@@ -4,7 +4,7 @@ on:
   release:
     types: [published]
 
-# No token permissions by default; the job asks for what it uses.
+# No token permissions by default; each job asks for what it uses.
 permissions: {}
 
 # Prevent concurrent deploys; a new release cancels an in-progress one.
@@ -12,10 +12,37 @@ concurrency:
   group: deploy-production
   cancel-in-progress: true
 
+# A release deploys the API, then the web, so the new web never runs against
+# the old API (#514). Each job holds one credential: the Fly token or the
+# Vercel token.
 jobs:
+  # ── Vercel access, checked before anything deploys ───────────────────────
+  check-web:
+    name: Check Vercel access
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # to check out the repository
+    environment: production
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check that the Vercel token can read the web project
+        # a bad or expired token stops the release here, while nothing has
+        # deployed, instead of after the API
+        run: bash scripts/deploy_web.sh check
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+
   # ── API: build, migrate, deploy ──────────────────────────────────────────
   deploy-api:
     name: Deploy API to Fly.io
+    needs: check-web
     runs-on: ubuntu-latest
     # several times the longest deploy so far (about 3 minutes), with room
     # for flyctl's own waits on the release command and the machine
@@ -66,3 +93,51 @@ jobs:
         run: flyctl deploy --config fly.toml --image "$IMAGE" --ha=false
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Confirm the API serves this release
+        # flyctl returns once the new machine passes its health check; this
+        # reads /health on the public domain until it names this commit (#516),
+        # so the web deploys only once the new API answers there
+        run: |
+          for attempt in $(seq 1 24); do
+            if commit="$(curl -fsS --max-time 10 https://api.delvemoar.com/health | jq -r .commit)" \
+              && [ "$commit" = "$GIT_SHA" ]; then
+              echo "https://api.delvemoar.com serves $GIT_SHA"
+              exit 0
+            fi
+            echo "attempt $attempt: /health names ${commit:-nothing yet}, waiting for $GIT_SHA"
+            sleep 5
+          done
+          echo "::error::https://api.delvemoar.com/health never named $GIT_SHA"
+          exit 1
+        env:
+          GIT_SHA: ${{ github.sha }}
+
+  # ── Web: Vercel builds the release's commit, then serves it ──────────────
+  deploy-web:
+    name: Deploy web to Vercel
+    needs: deploy-api
+    runs-on: ubuntu-latest
+    # a Vercel build takes a few minutes, and the script gives up after 20
+    timeout-minutes: 30
+    permissions:
+      contents: read # to check out the repository
+    environment: production
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Deploy the release to production
+        # Vercel builds the tagged commit itself; the script cancels the build,
+        # and fails, if Vercel builds any other commit. Vercel's Git
+        # integration does not build main (apps/web/vercel.json), so only this
+        # job deploys a release's web.
+        run: bash scripts/deploy_web.sh deploy --production "$REF" "$SHA"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          REF: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
