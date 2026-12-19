@@ -22,13 +22,13 @@ import {
 
 import styles from './add-to-book-control.module.css';
 
-type BookMembership = components['schemas']['BookMembership'];
-
 interface AddToBookControlProps {
-  readonly contentType: ContentType;
   readonly contentId: string;
+  readonly contentType: ContentType;
   readonly memberships: BookMembership[] | null | undefined;
 }
+
+type BookMembership = components['schemas']['BookMembership'];
 
 // Splits on auth so each branch keeps a stable hook order. Mount this keyed by
 // contentId so the optimistic state resets when the content changes.
@@ -40,43 +40,9 @@ export function AddToBookControl(props: Readonly<AddToBookControlProps>) {
   return <AddToBookMenu {...props} />;
 }
 
-// Anonymous: the muted control opens a popover (tap-friendly, so it works on
-// touch and by keyboard) prompting sign-in, carrying the current URL so login
-// returns here.
-function SignInToSavePrompt() {
-  const location = useLocation();
-  const returnTo = `${location.pathname}${location.search}`;
-  return (
-    <Popover.Root>
-      <Popover.Trigger>
-        <Button
-          className={classNames(styles['trigger'], styles['disabled-trigger'])}
-          color="gray"
-          variant="soft"
-        >
-          <BookmarkSimpleIcon aria-hidden="true" />
-          <span className={styles['trigger-label']}>Add to book</span>
-        </Button>
-      </Popover.Trigger>
-      <Popover.Content maxWidth="18rem" size="1">
-        <Text size="2">
-          <RouterLink
-            state={{ from: returnTo }}
-            to={paths.login.getHref()}
-            underline="always"
-          >
-            Log in
-          </RouterLink>{' '}
-          to save this to one of your books.
-        </Text>
-      </Popover.Content>
-    </Popover.Root>
-  );
-}
-
 function AddToBookMenu({
-  contentType,
   contentId,
+  contentType,
   memberships,
 }: Readonly<AddToBookControlProps>) {
   const { data, isLoading } = useQuery(getOwnedBooksQueryOptions());
@@ -94,7 +60,7 @@ function AddToBookMenu({
     setCheckedIds((prev) => withMembership(prev, bookId, nextChecked));
     const mutation = nextChecked ? addMutation : removeMutation;
     mutation.mutate(
-      { bookId, contentType, contentId },
+      { bookId, contentId, contentType },
       {
         onError: () => {
           setCheckedIds((prev) => withMembership(prev, bookId, !nextChecked));
@@ -144,6 +110,40 @@ function AddToBookMenu({
         ))}
       </DropdownMenu.Content>
     </DropdownMenu.Root>
+  );
+}
+
+// Anonymous: the muted control opens a popover (tap-friendly, so it works on
+// touch and by keyboard) prompting sign-in, carrying the current URL so login
+// returns here.
+function SignInToSavePrompt() {
+  const location = useLocation();
+  const returnTo = `${location.pathname}${location.search}`;
+  return (
+    <Popover.Root>
+      <Popover.Trigger>
+        <Button
+          className={classNames(styles['trigger'], styles['disabled-trigger'])}
+          color="gray"
+          variant="soft"
+        >
+          <BookmarkSimpleIcon aria-hidden="true" />
+          <span className={styles['trigger-label']}>Add to book</span>
+        </Button>
+      </Popover.Trigger>
+      <Popover.Content maxWidth="18rem" size="1">
+        <Text size="2">
+          <RouterLink
+            state={{ from: returnTo }}
+            to={paths.login.getHref()}
+            underline="always"
+          >
+            Log in
+          </RouterLink>{' '}
+          to save this to one of your books.
+        </Text>
+      </Popover.Content>
+    </Popover.Root>
   );
 }
 

@@ -9,10 +9,6 @@ import { PendingInvitesBadge, useNavCounts } from '../nav-counts';
 
 import styles from './account-nav.module.css';
 
-function linkClass({ isActive }: { isActive: boolean }) {
-  return classNames(styles['link'], isActive ? styles['active'] : undefined);
-}
-
 export function AccountNav() {
   const { pendingInvites } = useNavCounts();
 
@@ -32,4 +28,8 @@ export function AccountNav() {
       </nav>
     </Flex>
   );
+}
+
+function linkClass({ isActive }: { isActive: boolean }) {
+  return classNames(styles['link'], isActive ? styles['active'] : undefined);
 }

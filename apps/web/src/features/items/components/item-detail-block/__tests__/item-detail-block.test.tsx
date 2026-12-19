@@ -13,11 +13,11 @@ describe('ItemDetailBlock — 2024 content', () => {
         <ItemDetailBlock
           item={{
             ...longswordItem,
-            edition: '2024',
             content: {
               ...longswordItem.content,
               mastery: { index: 'sap', name: 'Sap' },
             },
+            edition: '2024',
           }}
         />
       </Theme>,

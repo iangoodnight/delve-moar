@@ -13,8 +13,8 @@ interface AddCardProps extends ComponentPropsWithRef<'button'> {
 
 // spreads props and ref onto the button so it can be a dialog trigger
 export function AddCard({
-  label,
   className,
+  label,
   ...props
 }: Readonly<AddCardProps>) {
   return (

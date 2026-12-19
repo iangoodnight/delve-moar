@@ -1,45 +1,45 @@
 export interface ItemCategoryOption {
-  value: string;
   label: string;
   rarityCapable: boolean;
+  value: string;
 }
 
 export const ITEM_CATEGORIES: ItemCategoryOption[] = [
-  { value: 'weapon', label: 'Weapon', rarityCapable: true },
-  { value: 'armor', label: 'Armor', rarityCapable: true },
+  { label: 'Weapon', rarityCapable: true, value: 'weapon' },
+  { label: 'Armor', rarityCapable: true, value: 'armor' },
   {
-    value: 'adventuring-gear',
     label: 'Adventuring Gear',
     rarityCapable: false,
+    value: 'adventuring-gear',
   },
-  { value: 'ammunition', label: 'Ammunition', rarityCapable: false },
-  { value: 'equipment-packs', label: 'Equipment Packs', rarityCapable: false },
-  { value: 'tools', label: 'Tools', rarityCapable: false },
+  { label: 'Ammunition', rarityCapable: false, value: 'ammunition' },
+  { label: 'Equipment Packs', rarityCapable: false, value: 'equipment-packs' },
+  { label: 'Tools', rarityCapable: false, value: 'tools' },
   {
-    value: 'mounts-and-vehicles',
     label: 'Mounts & Vehicles',
     rarityCapable: false,
+    value: 'mounts-and-vehicles',
   },
-  { value: 'trade-goods', label: 'Trade Goods', rarityCapable: false },
-  { value: 'wondrous-items', label: 'Wondrous Items', rarityCapable: true },
-  { value: 'potion', label: 'Potions', rarityCapable: true },
-  { value: 'ring', label: 'Rings', rarityCapable: true },
-  { value: 'rod', label: 'Rods', rarityCapable: true },
-  { value: 'scroll', label: 'Scrolls', rarityCapable: true },
-  { value: 'staff', label: 'Staves', rarityCapable: true },
-  { value: 'wand', label: 'Wands', rarityCapable: true },
+  { label: 'Trade Goods', rarityCapable: false, value: 'trade-goods' },
+  { label: 'Wondrous Items', rarityCapable: true, value: 'wondrous-items' },
+  { label: 'Potions', rarityCapable: true, value: 'potion' },
+  { label: 'Rings', rarityCapable: true, value: 'ring' },
+  { label: 'Rods', rarityCapable: true, value: 'rod' },
+  { label: 'Scrolls', rarityCapable: true, value: 'scroll' },
+  { label: 'Staves', rarityCapable: true, value: 'staff' },
+  { label: 'Wands', rarityCapable: true, value: 'wand' },
 ];
-
-export function isRarityCapable(category: string | undefined): boolean {
-  if (!category) return true;
-  return (
-    ITEM_CATEGORIES.find((c) => c.value === category)?.rarityCapable ?? false
-  );
-}
 
 export function getItemCategoryLabel(
   category: string | null | undefined,
 ): string {
   if (!category) return 'Uncategorized';
   return ITEM_CATEGORIES.find((c) => c.value === category)?.label ?? category;
+}
+
+export function isRarityCapable(category: string | undefined): boolean {
+  if (!category) return true;
+  return (
+    ITEM_CATEGORIES.find((c) => c.value === category)?.rarityCapable ?? false
+  );
 }

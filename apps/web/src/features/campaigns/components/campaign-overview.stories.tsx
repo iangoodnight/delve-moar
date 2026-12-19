@@ -8,8 +8,8 @@ import {
 } from './campaign-story-helpers';
 
 const meta = {
-  component: CampaignOverview,
   args: { campaign: { body: DEMO_OWNED_CAMPAIGN, etag: '"demo"' } },
+  component: CampaignOverview,
   decorators: [withSeededQueries()],
   parameters: {
     docs: {

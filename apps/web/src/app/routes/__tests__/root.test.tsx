@@ -32,29 +32,29 @@ vi.mock('@/lib/preload-errors', async () => {
 const mock = new MockAdapter(apiClient);
 
 const USER = {
-  id: '11111111-1111-1111-1111-111111111111',
-  username: 'mara',
+  createdAt: '2026-01-01T00:00:00Z',
   email: 'mara@example.com',
   emailVerified: true,
+  id: '11111111-1111-1111-1111-111111111111',
   preferences: { preferredEdition: null },
-  createdAt: '2026-01-01T00:00:00Z',
+  username: 'mara',
 };
 
 const INVITE = {
-  id: '88888888-8888-8888-8888-888888888888',
   campaignId: '33333333-3333-3333-3333-333333333333',
   campaignName: 'Heroes of the Sunken Road',
-  owner: { username: 'theo' },
   createdAt: '2026-07-03T12:00:00Z',
   expiresAt: '2026-07-17T12:00:00Z',
+  id: '88888888-8888-8888-8888-888888888888',
+  owner: { username: 'theo' },
 };
 
 function renderRoot() {
   const router = createMemoryRouter([
     {
-      path: '/',
+      children: [{ element: <p>Page contents</p>, index: true }],
       Component: AppRoot,
-      children: [{ index: true, element: <p>Page contents</p> }],
+      path: '/',
     },
   ]);
   return renderWithProvider(<RouterProvider router={router} />);
@@ -104,13 +104,8 @@ function renderFailingRoute({ fromVite }: { fromVite: boolean }) {
   const router = createMemoryRouter(
     [
       {
-        path: '/',
-        Component: AppRoot,
-        HydrateFallback,
-        ErrorBoundary,
         children: [
           {
-            path: 'monsters',
             lazy: () => {
               if (fromVite) {
                 window.dispatchEvent(
@@ -122,8 +117,13 @@ function renderFailingRoute({ fromVite }: { fromVite: boolean }) {
               }
               return Promise.reject(error);
             },
+            path: 'monsters',
           },
         ],
+        Component: AppRoot,
+        ErrorBoundary,
+        HydrateFallback,
+        path: '/',
       },
     ],
     { initialEntries: ['/monsters'] },

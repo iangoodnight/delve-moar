@@ -5,9 +5,9 @@ import type * as ApiModule from './api.js';
 import type * as MonitoringModule from './monitoring.js';
 
 const sdk = vi.hoisted(() => ({
-  loaded: vi.fn(),
-  init: vi.fn<(options: NodeOptions) => void>(),
   captureException: vi.fn(),
+  init: vi.fn<(options: NodeOptions) => void>(),
+  loaded: vi.fn(),
   onUnhandledRejectionIntegration: vi.fn((options: { mode: string }) => ({
     name: 'OnUnhandledRejection',
     options,
@@ -17,8 +17,8 @@ const sdk = vi.hoisted(() => ({
 vi.mock('@sentry/node', () => {
   sdk.loaded();
   return {
-    init: sdk.init,
     captureException: sdk.captureException,
+    init: sdk.init,
     onUnhandledRejectionIntegration: sdk.onUnhandledRejectionIntegration,
   };
 });
@@ -94,13 +94,13 @@ describe('monitoring with a DSN', () => {
 
     const options = initOptions();
     expect(options.dataCollection).toEqual({
-      userInfo: false,
       cookies: false,
-      httpHeaders: false,
       httpBodies: [],
-      urlQueryParams: false,
+      httpHeaders: false,
       mcp: { inputs: false, outputs: false },
       stackFrameVariables: false,
+      urlQueryParams: false,
+      userInfo: false,
     });
     expect(options.tracesSampleRate).toBeUndefined();
     expect(options.enhanceFetchErrorMessages).toBe('report-only');

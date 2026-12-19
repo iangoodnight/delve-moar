@@ -34,7 +34,7 @@
     "@vitest/eslint-plugin": "^1.6.28",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "eslint-plugin-perfectionist": "^5.14.0",
     "eslint-plugin-unicorn": "^81.0.1",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",

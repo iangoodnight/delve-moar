@@ -48,15 +48,15 @@ export type ApiFnReturnType<
   FnType extends (...args: never[]) => Promise<unknown>,
 > = Awaited<ReturnType<FnType>>;
 
-export type QueryConfig<T extends (...args: never[]) => unknown> = Omit<
-  ReturnType<T>,
-  'queryKey' | 'queryFn'
->;
-
 export type MutationConfig<
   MutationFnType extends (...args: never[]) => Promise<unknown>,
 > = UseMutationOptions<
   ApiFnReturnType<MutationFnType>,
   Error,
   Parameters<MutationFnType>[0]
+>;
+
+export type QueryConfig<T extends (...args: never[]) => unknown> = Omit<
+  ReturnType<T>,
+  'queryFn' | 'queryKey'
 >;

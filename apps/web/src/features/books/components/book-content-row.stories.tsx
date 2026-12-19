@@ -9,9 +9,15 @@ function noop() {
 }
 
 const meta: Meta<typeof BookContentRow> = {
-  title: 'Features/Books/BookContentRow',
-  component: BookContentRow,
   args: { onRemove: noop },
+  component: BookContentRow,
+  decorators: [
+    (Story) => (
+      <Column gap="2" style={{ maxWidth: 480 }}>
+        <Story />
+      </Column>
+    ),
+  ],
   parameters: {
     docs: {
       description: {
@@ -22,13 +28,7 @@ const meta: Meta<typeof BookContentRow> = {
       },
     },
   },
-  decorators: [
-    (Story) => (
-      <Column gap="2" style={{ maxWidth: 480 }}>
-        <Story />
-      </Column>
-    ),
-  ],
+  title: 'Features/Books/BookContentRow',
 };
 
 export default meta;
@@ -37,27 +37,27 @@ type Story = StoryObj<typeof BookContentRow>;
 
 export const Monster: Story = {
   args: {
-    name: 'Adult Red Dragon',
-    href: '/monsters/adult-red-dragon',
     badges: [{ label: 'Dragon' }, { label: 'CR 17' }],
+    href: '/monsters/adult-red-dragon',
+    name: 'Adult Red Dragon',
   },
 };
 
 export const Spell: Story = {
   args: {
-    name: 'Fireball',
-    href: '/spells/fireball',
     badges: [{ label: 'Evocation' }, { label: '3rd Level' }],
+    href: '/spells/fireball',
+    name: 'Fireball',
   },
 };
 
 export const Item: Story = {
   args: {
-    name: 'Bag of Holding',
-    href: '/items/bag-of-holding',
     badges: [
       { label: 'Wondrous Items' },
-      { label: 'Uncommon', color: 'green' },
+      { color: 'green', label: 'Uncommon' },
     ],
+    href: '/items/bag-of-holding',
+    name: 'Bag of Holding',
   },
 };

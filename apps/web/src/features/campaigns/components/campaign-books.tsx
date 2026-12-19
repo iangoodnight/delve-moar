@@ -16,49 +16,26 @@ import { ManageCampaignBooks } from './manage-campaign-books';
 
 const HEADING_ID = 'campaign-books-heading';
 
-interface ManageOptions {
-  // undefined while the owner's books are still loading
-  readonly ownedBooks: readonly CampaignBook[] | undefined;
-}
-
 interface CampaignBooksProps {
   readonly campaignId: string;
   // the owner's books to offer; omitted for a player, who can't manage them
   readonly manage?: ManageOptions;
 }
 
-interface NoBooksProps {
-  readonly manage: ManageOptions | undefined;
+interface ManageOptions {
+  // undefined while the owner's books are still loading
+  readonly ownedBooks: readonly CampaignBook[] | undefined;
 }
 
-function NoBooks({ manage }: Readonly<NoBooksProps>) {
-  if (manage === undefined) {
-    return <Text size="2">Your DM hasn&apos;t shared any books yet.</Text>;
-  }
-  if (manage.ownedBooks?.length === 0) {
-    return (
-      <Text size="2">
-        You don&apos;t have any books yet.{' '}
-        <RouterLink to={paths.accountBooks.getHref()} underline="always">
-          Create one in My books
-        </RouterLink>{' '}
-        to share it here.
-      </Text>
-    );
-  }
-  return (
-    <Text size="2">
-      No books are turned on yet. Use Manage books to share one with your
-      players.
-    </Text>
-  );
+interface NoBooksProps {
+  readonly manage: ManageOptions | undefined;
 }
 
 export function CampaignBooks({
   campaignId,
   manage,
 }: Readonly<CampaignBooksProps>) {
-  const { data, error, isLoading, isError } = useQuery(
+  const { data, error, isError, isLoading } = useQuery(
     getCampaignBooksQueryOptions(campaignId),
   );
   const books = data?.data ?? [];
@@ -127,5 +104,28 @@ export function CampaignBooks({
         )}
       </section>
     </Column>
+  );
+}
+
+function NoBooks({ manage }: Readonly<NoBooksProps>) {
+  if (manage === undefined) {
+    return <Text size="2">Your DM hasn&apos;t shared any books yet.</Text>;
+  }
+  if (manage.ownedBooks?.length === 0) {
+    return (
+      <Text size="2">
+        You don&apos;t have any books yet.{' '}
+        <RouterLink to={paths.accountBooks.getHref()} underline="always">
+          Create one in My books
+        </RouterLink>{' '}
+        to share it here.
+      </Text>
+    );
+  }
+  return (
+    <Text size="2">
+      No books are turned on yet. Use Manage books to share one with your
+      players.
+    </Text>
   );
 }

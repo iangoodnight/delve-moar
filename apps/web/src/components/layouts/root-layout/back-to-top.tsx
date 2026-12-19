@@ -31,9 +31,9 @@ export function BackToTop({ focusTargetId }: Readonly<BackToTopProps>) {
 
   const handleClick = () => {
     window.scrollTo({
-      top: 0,
       // undefined means not known yet, so it counts as reduced
       behavior: prefersReducedMotion === false ? 'smooth' : 'auto',
+      top: 0,
     });
     document.getElementById(focusTargetId)?.focus({ preventScroll: true });
   };

@@ -14,8 +14,8 @@ import {
 } from './campaign-story-helpers';
 
 const meta = {
-  component: CampaignCard,
   args: { campaign: toDemoSummary(DEMO_OWNED_CAMPAIGN) },
+  component: CampaignCard,
   decorators: [
     withSeededQueries(),
     (Story) => (
@@ -57,9 +57,9 @@ export const LongContent: Story = {
   args: {
     campaign: toDemoSummary({
       ...DEMO_PLAYER_CAMPAIGN,
-      name: 'The Wild Beyond the Witchlight, the extended cut with every side quest',
       description:
         'A carnival, a feywild, and three hags with opinions. '.repeat(4),
+      name: 'The Wild Beyond the Witchlight, the extended cut with every side quest',
     }),
   },
 };

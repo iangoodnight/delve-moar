@@ -19,15 +19,15 @@ const FIELD = 'Invite a player by username';
 
 const mock = new MockAdapter(apiClient);
 
-function renderForm() {
-  return renderRouted(<InvitePlayerForm campaignId={CAMPAIGN_ID} />);
-}
-
 function postedHandle(): unknown {
   const body = JSON.parse(String(mock.history.post[0]?.data)) as {
     handle?: unknown;
   };
   return body.handle;
+}
+
+function renderForm() {
+  return renderRouted(<InvitePlayerForm campaignId={CAMPAIGN_ID} />);
 }
 
 afterEach(() => {

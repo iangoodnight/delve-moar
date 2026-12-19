@@ -9,11 +9,6 @@ import { TestAuthProviders } from '@/testing/auth-providers';
 
 import { SpellFilters } from '../spell-filters';
 
-function SearchParamsProbe() {
-  const [params] = useSearchParams();
-  return <div data-testid="search-params">{params.toString()}</div>;
-}
-
 function renderFilters(initialEntry = '/spells') {
   return render(
     <TestAuthProviders>
@@ -29,6 +24,11 @@ function renderFilters(initialEntry = '/spells') {
 
 function searchParamsNode() {
   return screen.getByTestId('search-params');
+}
+
+function SearchParamsProbe() {
+  const [params] = useSearchParams();
+  return <div data-testid="search-params">{params.toString()}</div>;
 }
 
 describe('SpellFilters', () => {

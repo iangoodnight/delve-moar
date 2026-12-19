@@ -19,21 +19,12 @@ interface TraitRowProps {
   readonly term: string;
 }
 
-function TraitRow({ children, className, term }: Readonly<TraitRowProps>) {
-  return (
-    <DataList.Item className={className}>
-      <DataList.Label>{term}</DataList.Label>
-      <DataList.Value className="text-constraint">{children}</DataList.Value>
-    </DataList.Item>
-  );
-}
-
 interface TraitsBlockProps {
   readonly monster: Monster;
 }
 
 export function TraitsBlock({ monster }: Readonly<TraitsBlockProps>) {
-  const { content, challengeRating } = monster;
+  const { challengeRating, content } = monster;
   const { saves, skills } = partitionProficiencies(content.proficiencies);
 
   return (
@@ -94,5 +85,14 @@ export function TraitsBlock({ monster }: Readonly<TraitsBlockProps>) {
           )}
       </DataList.Root>
     </figure>
+  );
+}
+
+function TraitRow({ children, className, term }: Readonly<TraitRowProps>) {
+  return (
+    <DataList.Item className={className}>
+      <DataList.Label>{term}</DataList.Label>
+      <DataList.Value className="text-constraint">{children}</DataList.Value>
+    </DataList.Item>
   );
 }

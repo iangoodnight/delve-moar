@@ -20,13 +20,13 @@ function makeUser(
   }> = {},
 ) {
   return {
-    id: '11111111-1111-1111-1111-111111111111',
-    username: 'mara',
-    email: 'mara@example.com',
-    pendingEmail: overrides.pendingEmail ?? null,
-    emailVerified: overrides.emailVerified ?? true,
-    preferences: { preferredEdition: overrides.preferredEdition ?? null },
     createdAt: '2026-01-01T00:00:00Z',
+    email: 'mara@example.com',
+    emailVerified: overrides.emailVerified ?? true,
+    id: '11111111-1111-1111-1111-111111111111',
+    pendingEmail: overrides.pendingEmail ?? null,
+    preferences: { preferredEdition: overrides.preferredEdition ?? null },
+    username: 'mara',
   };
 }
 
@@ -50,7 +50,7 @@ describe('AccountPanel', () => {
     renderAccountPanel();
 
     expect(
-      await screen.findByRole('heading', { name: 'My Profile', level: 1 }),
+      await screen.findByRole('heading', { level: 1, name: 'My Profile' }),
     ).toBeInTheDocument();
     expect(screen.getByText('mara')).toBeInTheDocument();
     expect(screen.getByText('mara@example.com')).toBeInTheDocument();

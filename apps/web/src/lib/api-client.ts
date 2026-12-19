@@ -13,20 +13,20 @@ type ErrorResponse = components['schemas']['ErrorResponse'];
 type HTTPValidationError = components['schemas']['HTTPValidationError'];
 
 export class ApiError extends Error {
-  readonly status: number;
-  readonly errorCode: string;
   readonly developerMessage: string;
-  readonly userMessage: string;
-  readonly moreInfo: string;
   readonly envelope: ErrorResponse | HTTPValidationError | null;
+  readonly errorCode: string;
+  readonly moreInfo: string;
+  readonly status: number;
+  readonly userMessage: string;
 
   constructor(init: {
-    status: number;
-    errorCode: string;
     developerMessage: string;
-    userMessage: string;
-    moreInfo: string;
     envelope: ErrorResponse | HTTPValidationError | null;
+    errorCode: string;
+    moreInfo: string;
+    status: number;
+    userMessage: string;
   }) {
     super(init.userMessage || init.developerMessage);
     this.name = 'ApiError';
@@ -54,11 +54,11 @@ export function getApiErrorMessage(error: unknown): string {
 // to avoid showing the same problem twice. Most bind to a field; a 412 is the
 // edit conflict a form that sent If-Match explains in place.
 export const INLINE_ERROR_CODES = new Set([
-  'USERNAME_TAKEN',
   'EMAIL_TAKEN',
   'EMAIL_UNCHANGED',
   'INVALID_PASSWORD',
   'PRECONDITION_FAILED',
+  'USERNAME_TAKEN',
   'validation_error',
 ]);
 
@@ -86,12 +86,12 @@ function toApiError(error: AxiosError): ApiError {
 
   if (isErrorResponse(body)) {
     return new ApiError({
-      status: body.status,
-      errorCode: body.errorCode,
       developerMessage: body.developerMessage,
-      userMessage: body.userMessage,
-      moreInfo: body.moreInfo,
       envelope: body,
+      errorCode: body.errorCode,
+      moreInfo: body.moreInfo,
+      status: body.status,
+      userMessage: body.userMessage,
     });
   }
 
@@ -102,22 +102,22 @@ function toApiError(error: AxiosError): ApiError {
         ? detail.map((v) => `${v.loc.join('.')}: ${v.msg}`).join('; ')
         : 'Request validation failed';
     return new ApiError({
-      status,
-      errorCode: 'validation_error',
       developerMessage,
-      userMessage: 'The request was invalid.',
-      moreInfo: '',
       envelope: body,
+      errorCode: 'validation_error',
+      moreInfo: '',
+      status,
+      userMessage: 'The request was invalid.',
     });
   }
 
   return new ApiError({
-    status,
-    errorCode: 'unknown_error',
     developerMessage: error.message,
-    userMessage: 'Something went wrong. Please try again.',
-    moreInfo: '',
     envelope: null,
+    errorCode: 'unknown_error',
+    moreInfo: '',
+    status,
+    userMessage: 'Something went wrong. Please try again.',
   });
 }
 
@@ -126,18 +126,7 @@ function toApiError(error: AxiosError): ApiError {
 // state-changing requests (see apps/api/app/auth/csrf.py).
 const CSRF_COOKIE_NAME = 'dm_csrf';
 const CSRF_HEADER_NAME = 'X-CSRF-Token';
-const MUTATING_METHODS = new Set(['post', 'put', 'patch', 'delete']);
-
-function readCookie(name: string): string | null {
-  const prefix = `${name}=`;
-  const cookies = document.cookie ? document.cookie.split('; ') : [];
-  for (const cookie of cookies) {
-    if (cookie.startsWith(prefix)) {
-      return decodeURIComponent(cookie.slice(prefix.length));
-    }
-  }
-  return null;
-}
+const MUTATING_METHODS = new Set(['delete', 'patch', 'post', 'put']);
 
 function onRequest(config: InternalAxiosRequestConfig) {
   config.headers.Accept = 'application/json';
@@ -153,11 +142,22 @@ function onRequest(config: InternalAxiosRequestConfig) {
   return config;
 }
 
+function readCookie(name: string): string | null {
+  const prefix = `${name}=`;
+  const cookies = document.cookie ? document.cookie.split('; ') : [];
+  for (const cookie of cookies) {
+    if (cookie.startsWith(prefix)) {
+      return decodeURIComponent(cookie.slice(prefix.length));
+    }
+  }
+  return null;
+}
+
 export const apiClient = axios.create({
   baseURL: env.API_URL,
+  headers: { 'Content-Type': 'application/json' },
   // Send and receive the session/CSRF cookies on cross-origin API calls.
   withCredentials: true,
-  headers: { 'Content-Type': 'application/json' },
 });
 
 // a response body with the ETag it came with, for a later If-Match
@@ -190,13 +190,13 @@ apiClient.interceptors.response.use(
     }
     return Promise.reject(
       new ApiError({
-        status: 0,
-        errorCode: 'unknown_error',
         developerMessage:
           error instanceof Error ? error.message : String(error),
-        userMessage: 'Something went wrong. Please try again.',
-        moreInfo: '',
         envelope: null,
+        errorCode: 'unknown_error',
+        moreInfo: '',
+        status: 0,
+        userMessage: 'Something went wrong. Please try again.',
       }),
     );
   },

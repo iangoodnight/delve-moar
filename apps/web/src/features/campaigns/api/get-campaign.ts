@@ -14,19 +14,17 @@ export type Campaign = components['schemas']['CampaignDetail'];
 // the detail plus the ETag an edit sends back as If-Match
 export type CampaignVersion = WithEtag<Campaign>;
 
-function getCampaign(campaignId: string): Promise<CampaignVersion> {
-  return requestWithEtag<Campaign>({
-    method: 'get',
-    url: `/v1/campaigns/${campaignId}`,
-  });
+interface UseCampaignOptions {
+  campaignId: string;
+  queryConfig?: QueryConfig<typeof getCampaignQueryOptions>;
 }
 
 // the campaign's books and roster nest under this key, so invalidating it
 // covers them too
 export function getCampaignQueryOptions(campaignId: string) {
   return queryOptions({
-    queryKey: [...CAMPAIGNS_QUERY_KEY, 'detail', campaignId] as const,
     queryFn: () => getCampaign(campaignId),
+    queryKey: [...CAMPAIGNS_QUERY_KEY, 'detail', campaignId] as const,
   });
 }
 
@@ -39,14 +37,16 @@ export function prefetchCampaign(
   void queryClient.prefetchQuery(getCampaignQueryOptions(campaignId));
 }
 
-interface UseCampaignOptions {
-  campaignId: string;
-  queryConfig?: QueryConfig<typeof getCampaignQueryOptions>;
-}
-
 export function useCampaign({ campaignId, queryConfig }: UseCampaignOptions) {
   return useQuery({
     ...getCampaignQueryOptions(campaignId),
     ...queryConfig,
+  });
+}
+
+function getCampaign(campaignId: string): Promise<CampaignVersion> {
+  return requestWithEtag<Campaign>({
+    method: 'get',
+    url: `/v1/campaigns/${campaignId}`,
   });
 }

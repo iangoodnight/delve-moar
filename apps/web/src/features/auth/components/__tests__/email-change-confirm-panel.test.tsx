@@ -41,11 +41,11 @@ describe('EmailChangeConfirmPanel', () => {
 
   it('shows an invalid state when the token is rejected', async () => {
     mock.onPost('/v1/auth/email-change/confirm').reply(400, {
-      status: 400,
-      errorCode: 'INVALID_TOKEN',
       developerMessage: 'Email token is invalid, expired, or already used.',
-      userMessage: 'This link is invalid or has expired.',
+      errorCode: 'INVALID_TOKEN',
       moreInfo: '',
+      status: 400,
+      userMessage: 'This link is invalid or has expired.',
     });
     renderPanel('/confirm-email-change?token=bad-token');
 

@@ -9,28 +9,28 @@ import { classNames } from '@/utils/style/class-names';
 import styles from './field-wrapper.module.css';
 
 interface FieldRenderProps {
-  readonly id: string;
   readonly describedBy: string | undefined;
+  readonly id: string;
   readonly invalid: boolean;
 }
 
 interface FieldWrapperProps {
-  readonly label: ReactNode;
-  readonly error?: string | undefined;
-  readonly helpText?: ReactNode;
-  readonly id?: string | undefined;
   // Render-prop: wires the wrapper's id / aria-describedby / invalid state
   // onto the control (Radix input, textarea, custom), keeping aria ownership
   // in one place so any control composes the same way.
   readonly children: (field: Readonly<FieldRenderProps>) => ReactNode;
+  readonly error?: string | undefined;
+  readonly helpText?: ReactNode;
+  readonly id?: string | undefined;
+  readonly label: ReactNode;
 }
 
 export function FieldWrapper({
-  label,
+  children,
   error,
   helpText,
   id,
-  children,
+  label,
 }: Readonly<FieldWrapperProps>) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
@@ -57,8 +57,8 @@ export function FieldWrapper({
         {label}
       </Label>
       {children({
-        id: fieldId,
         describedBy: hasMessage ? messageId : undefined,
+        id: fieldId,
         invalid: hasError,
       })}
       <div className={styles['message']} id={messageId}>

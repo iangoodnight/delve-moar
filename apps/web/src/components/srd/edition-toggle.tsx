@@ -8,16 +8,16 @@ import { type Edition, EDITIONS, parseEdition } from '@/constants/editions';
 import styles from './edition-toggle.module.css';
 
 interface EditionToggleProps {
-  readonly value: Edition;
-  readonly onChange: (edition: Edition) => void;
   // a visible label, as in a filter row; hidden below md
   readonly label?: string;
+  readonly onChange: (edition: Edition) => void;
+  readonly value: Edition;
 }
 
 export function EditionToggle({
-  value,
-  onChange,
   label,
+  onChange,
+  value,
 }: Readonly<EditionToggleProps>) {
   const labelId = useId();
 

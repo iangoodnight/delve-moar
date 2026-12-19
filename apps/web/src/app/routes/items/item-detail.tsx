@@ -29,9 +29,9 @@ export default function ItemDetail() {
   const {
     data: item,
     error,
-    isLoading,
     isError,
-  } = useItem({ slug: safeSlug, edition });
+    isLoading,
+  } = useItem({ edition, slug: safeSlug });
 
   const isNotFound = error instanceof ApiError && error.status === 404;
 

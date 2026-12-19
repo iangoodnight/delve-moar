@@ -7,33 +7,29 @@ export type Edition = NonNullable<
 >;
 
 export interface EditionOption {
-  value: Edition;
-  label: string;
-  description: string;
   badgeColor: 'gray' | 'iris';
+  description: string;
+  label: string;
+  value: Edition;
 }
 
 export const EDITIONS: readonly EditionOption[] = [
   {
-    value: '2014',
-    label: '2014',
-    description: '2014 rules (SRD 5.1)',
     badgeColor: 'gray',
+    description: '2014 rules (SRD 5.1)',
+    label: '2014',
+    value: '2014',
   },
   {
-    value: '2024',
-    label: '2024',
-    description: '2024 rules (SRD 5.2)',
     badgeColor: 'iris',
+    description: '2024 rules (SRD 5.2)',
+    label: '2024',
+    value: '2024',
   },
 ];
 
 // what the API serves when a request names no edition
 export const DEFAULT_EDITION: Edition = '2014';
-
-export function parseEdition(value: unknown): Edition | undefined {
-  return EDITIONS.find((option) => option.value === value)?.value;
-}
 
 export function getEditionOption(
   edition: Edition | null | undefined,
@@ -41,8 +37,8 @@ export function getEditionOption(
   return EDITIONS.find((option) => option.value === edition);
 }
 
-function appendEdition(href: string, edition: Edition): string {
-  return `${href}${href.includes('?') ? '&' : '?'}edition=${edition}`;
+export function parseEdition(value: unknown): Edition | undefined {
+  return EDITIONS.find((option) => option.value === value)?.value;
 }
 
 // detail urls without an edition resolve to the API default, so links to
@@ -60,4 +56,8 @@ export function withDetailEdition(
 // back to a list always names the edition it came from
 export function withListEdition(href: string, edition: Edition): string {
   return appendEdition(href, edition);
+}
+
+function appendEdition(href: string, edition: Edition): string {
+  return `${href}${href.includes('?') ? '&' : '?'}edition=${edition}`;
 }

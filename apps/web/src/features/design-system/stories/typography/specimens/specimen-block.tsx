@@ -4,16 +4,16 @@ import { Column, Row } from '@/components/ui/layout';
 import { Label } from '@/components/ui/typography';
 
 interface SpecimenBlockProps {
+  readonly children: ReactNode;
   readonly label: string;
   readonly meta?: string;
-  readonly children: ReactNode;
   readonly style?: CSSProperties;
 }
 
 export function SpecimenBlock({
+  children,
   label,
   meta,
-  children,
   style,
 }: Readonly<SpecimenBlockProps>) {
   return (

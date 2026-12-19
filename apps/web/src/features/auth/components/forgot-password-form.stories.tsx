@@ -10,10 +10,10 @@ import {
 import { ForgotPasswordForm } from './forgot-password-form';
 
 const meta: Meta<typeof ForgotPasswordForm> = {
-  title: 'Features/Auth/ForgotPasswordForm',
+  beforeEach: resetAuthStory,
   component: ForgotPasswordForm,
   decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
+  title: 'Features/Auth/ForgotPasswordForm',
 };
 
 export default meta;

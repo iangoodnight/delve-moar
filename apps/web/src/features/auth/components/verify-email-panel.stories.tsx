@@ -10,13 +10,13 @@ import {
 import { VerifyEmailPanel } from './verify-email-panel';
 
 const meta: Meta<typeof VerifyEmailPanel> = {
-  title: 'Features/Auth/VerifyEmailPanel',
+  beforeEach: resetAuthStory,
   component: VerifyEmailPanel,
+  decorators: [withAuthProviders],
   parameters: {
     router: { initialEntries: ['/verify-email?token=demo-token'] },
   },
-  decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
+  title: 'Features/Auth/VerifyEmailPanel',
 };
 
 export default meta;
@@ -45,11 +45,11 @@ export const Verified: Story = {
 export const Invalid: Story = {
   beforeEach: () => {
     authMock.onPost('/v1/auth/verify-email').reply(400, {
-      status: 400,
-      errorCode: 'INVALID_TOKEN',
       developerMessage: 'Token is invalid.',
-      userMessage: 'This link is invalid or has expired.',
+      errorCode: 'INVALID_TOKEN',
       moreInfo: '',
+      status: 400,
+      userMessage: 'This link is invalid or has expired.',
     });
   },
   play: async ({ canvasElement }) => {

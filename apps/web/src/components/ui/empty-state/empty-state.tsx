@@ -6,17 +6,17 @@ import { Box, Column } from '@/components/ui/layout';
 import { Heading, Text } from '@/components/ui/typography';
 
 interface EmptyStateProps {
+  readonly action?: ReactNode;
+  readonly description: ReactNode;
   readonly icon: Icon;
   readonly title: string;
-  readonly description: ReactNode;
-  readonly action?: ReactNode;
 }
 
 export function EmptyState({
+  action,
+  description,
   icon: StateIcon,
   title,
-  description,
-  action,
 }: Readonly<EmptyStateProps>) {
   return (
     <Card size="4">

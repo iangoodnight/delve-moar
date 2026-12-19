@@ -7,20 +7,20 @@ import { CAMPAIGNS_QUERY_KEY } from './get-campaigns';
 
 export type CampaignInvite = components['schemas']['CampaignInviteSummary'];
 
-// the owner's view: pending, unexpired invites, sorted by handle
-function getCampaignInvites(campaignId: string): Promise<CampaignInvite[]> {
-  return apiClient.get<CampaignInvite[]>(`/v1/campaigns/${campaignId}/invites`);
-}
-
 // nested under the campaign's detail key, like its books and roster
 export function getCampaignInvitesQueryOptions(campaignId: string) {
   return queryOptions({
+    queryFn: () => getCampaignInvites(campaignId),
     queryKey: [
       ...CAMPAIGNS_QUERY_KEY,
       'detail',
       campaignId,
       'invites',
     ] as const,
-    queryFn: () => getCampaignInvites(campaignId),
   });
+}
+
+// the owner's view: pending, unexpired invites, sorted by handle
+function getCampaignInvites(campaignId: string): Promise<CampaignInvite[]> {
+  return apiClient.get<CampaignInvite[]>(`/v1/campaigns/${campaignId}/invites`);
 }

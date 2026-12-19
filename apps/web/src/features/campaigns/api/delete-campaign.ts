@@ -5,10 +5,6 @@ import { apiClient } from '@/lib/api-client';
 import { getCampaignQueryOptions } from './get-campaign';
 import { CAMPAIGNS_QUERY_KEY } from './get-campaigns';
 
-async function deleteCampaign(campaignId: string): Promise<void> {
-  await apiClient.delete(`/v1/campaigns/${campaignId}`);
-}
-
 export function useDeleteCampaign() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -25,4 +21,8 @@ export function useDeleteCampaign() {
       });
     },
   });
+}
+
+async function deleteCampaign(campaignId: string): Promise<void> {
+  await apiClient.delete(`/v1/campaigns/${campaignId}`);
 }

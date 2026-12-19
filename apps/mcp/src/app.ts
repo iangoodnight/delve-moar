@@ -17,19 +17,6 @@ const ALLOWED_HOSTS = (
   .map((host) => host.trim())
   .filter((host) => host.length > 0);
 
-async function handleMcp(req: Request, res: Response): Promise<void> {
-  // Stateless: a fresh server + transport per request, torn down on close.
-  // Omitting sessionIdGenerator is what selects stateless mode.
-  const server = createServer();
-  const transport = new StreamableHTTPServerTransport();
-  res.on('close', () => {
-    void transport.close();
-    void server.close();
-  });
-  await server.connect(transport);
-  await transport.handleRequest(req, res, req.body as unknown);
-}
-
 export function createApp(): Express {
   const app = express();
   app.use(express.json());
@@ -49,4 +36,17 @@ export function createApp(): Express {
   });
 
   return app;
+}
+
+async function handleMcp(req: Request, res: Response): Promise<void> {
+  // Stateless: a fresh server + transport per request, torn down on close.
+  // Omitting sessionIdGenerator is what selects stateless mode.
+  const server = createServer();
+  const transport = new StreamableHTTPServerTransport();
+  res.on('close', () => {
+    void transport.close();
+    void server.close();
+  });
+  await server.connect(transport);
+  await transport.handleRequest(req, res, req.body as unknown);
 }

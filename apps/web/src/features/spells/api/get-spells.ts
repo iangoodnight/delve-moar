@@ -4,43 +4,27 @@ import { infiniteQueryOptions, type QueryClient } from '@tanstack/react-query';
 import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
 
-export type SpellSummary = components['schemas']['SpellSummary'];
-export type SpellListResponse =
-  components['schemas']['PaginatedResultset_SpellSummary_'];
-
+// `| undefined` on each optional field is required for
+// `exactOptionalPropertyTypes: true`
 export interface SpellFilters {
   edition: Edition;
-  // `| undefined` required for `exactOptionalPropertyTypes: true`
-  search?: string | undefined;
-  school?: string | undefined;
-  levelMin?: number | undefined;
   levelMax?: number | undefined;
+  levelMin?: number | undefined;
+  school?: string | undefined;
+  search?: string | undefined;
 }
+
+export type SpellListResponse =
+  components['schemas']['PaginatedResultset_SpellSummary_'];
+export type SpellSummary = components['schemas']['SpellSummary'];
 
 const LIMIT = 20;
 
-function getSpells(
-  filters: SpellFilters,
-  offset = 0,
-): Promise<SpellListResponse> {
-  return apiClient.get<SpellListResponse>('/v1/spells', {
-    params: {
-      edition: filters.edition,
-      ...(filters.search && { search: filters.search }),
-      ...(filters.school && { school: filters.school }),
-      ...(filters.levelMin !== undefined && { level_min: filters.levelMin }),
-      ...(filters.levelMax !== undefined && { level_max: filters.levelMax }),
-      limit: LIMIT,
-      offset,
-    },
-  });
-}
-
 export function getSpellsInfiniteQueryOptions(filters: SpellFilters) {
   return infiniteQueryOptions({
-    queryKey: ['spells', 'list', filters] as const,
-    queryFn: ({ pageParam }) => getSpells(filters, pageParam),
     initialPageParam: 0,
+    queryFn: ({ pageParam }) => getSpells(filters, pageParam),
+    queryKey: ['spells', 'list', filters] as const,
     getNextPageParam: (lastPage) => {
       const { count, limit, offset } = lastPage.metadata.resultset;
       return offset + limit < count ? offset + limit : undefined;
@@ -58,4 +42,21 @@ export function prefetchSpells(
   void queryClient.prefetchInfiniteQuery(
     getSpellsInfiniteQueryOptions(filters),
   );
+}
+
+function getSpells(
+  filters: SpellFilters,
+  offset = 0,
+): Promise<SpellListResponse> {
+  return apiClient.get<SpellListResponse>('/v1/spells', {
+    params: {
+      edition: filters.edition,
+      ...(filters.search && { search: filters.search }),
+      ...(filters.school && { school: filters.school }),
+      ...(filters.levelMin !== undefined && { level_min: filters.levelMin }),
+      ...(filters.levelMax !== undefined && { level_max: filters.levelMax }),
+      limit: LIMIT,
+      offset,
+    },
+  });
 }

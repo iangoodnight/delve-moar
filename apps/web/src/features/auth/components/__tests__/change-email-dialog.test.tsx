@@ -14,14 +14,19 @@ import { ChangeEmailDialog } from '../change-email-dialog';
 const mock = new MockAdapter(apiClient);
 
 const USER = {
-  id: '11111111-1111-1111-1111-111111111111',
-  username: 'mara',
-  email: 'mara@example.com',
-  pendingEmail: 'new@example.com',
-  emailVerified: true,
-  preferences: { preferredEdition: null },
   createdAt: '2026-01-01T00:00:00Z',
+  email: 'mara@example.com',
+  emailVerified: true,
+  id: '11111111-1111-1111-1111-111111111111',
+  pendingEmail: 'new@example.com',
+  preferences: { preferredEdition: null },
+  username: 'mara',
 };
+
+async function openDialog(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Change email' }));
+  return within(await screen.findByRole('dialog'));
+}
 
 function renderDialog() {
   return renderWithProvider(
@@ -31,11 +36,6 @@ function renderDialog() {
       </ChangeEmailDialog>
     </MemoryRouter>,
   );
-}
-
-async function openDialog(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: 'Change email' }));
-  return within(await screen.findByRole('dialog'));
 }
 
 describe('ChangeEmailDialog', () => {
@@ -61,8 +61,8 @@ describe('ChangeEmailDialog', () => {
       );
       expect(request).toBeDefined();
       expect(JSON.parse(request?.data as string)).toEqual({
-        newEmail: 'new@example.com',
         currentPassword: 'oldpassword',
+        newEmail: 'new@example.com',
       });
     });
     await waitFor(() => {
@@ -73,11 +73,11 @@ describe('ChangeEmailDialog', () => {
   it('shows an inline error when the address is already taken', async () => {
     const user = userEvent.setup();
     mock.onPut('/v1/account/email').reply(409, {
-      status: 409,
-      errorCode: 'EMAIL_TAKEN',
       developerMessage: "Email 'taken@example.com' is already registered.",
-      userMessage: 'That email is already registered.',
+      errorCode: 'EMAIL_TAKEN',
       moreInfo: '',
+      status: 409,
+      userMessage: 'That email is already registered.',
     });
     renderDialog();
 

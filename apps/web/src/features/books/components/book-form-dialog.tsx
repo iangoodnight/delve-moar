@@ -13,7 +13,7 @@ import { bookFormSchema } from '../schemas';
 
 interface BookFormDialogProps {
   // present -> edit that book; absent -> create a new one
-  readonly book?: BookSummary | Book;
+  readonly book?: Book | BookSummary;
   readonly children: ReactNode;
   // wraps the trigger so an icon-only button gets a hover/focus label
   readonly tooltip?: string;
@@ -33,7 +33,7 @@ export function BookFormDialog({
     <FormDialog
       defaultValues={
         isEdit
-          ? { name: book.name, description: book.description ?? '' }
+          ? { description: book.description ?? '', name: book.name }
           : undefined
       }
       description={
@@ -46,7 +46,7 @@ export function BookFormDialog({
           values.description === '' ? null : values.description;
         if (isEdit) {
           updateBook.mutate(
-            { bookId: book.id, data: { name: values.name, description } },
+            { bookId: book.id, data: { description, name: values.name } },
             {
               onSuccess: () => {
                 close();
@@ -57,7 +57,7 @@ export function BookFormDialog({
           return;
         }
         createBook.mutate(
-          { name: values.name, description },
+          { description, name: values.name },
           {
             onSuccess: () => {
               close();

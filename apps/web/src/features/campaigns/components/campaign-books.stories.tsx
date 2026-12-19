@@ -14,8 +14,8 @@ const ENABLED = DEMO_BOOKS.slice(0, 2);
 const BOOKS_KEY = getCampaignBooksQueryOptions(DEMO_CAMPAIGN_ID).queryKey;
 
 const meta = {
-  component: CampaignBooks,
   args: { campaignId: DEMO_CAMPAIGN_ID },
+  component: CampaignBooks,
   decorators: [
     (Story) => (
       <div style={{ maxWidth: 720 }}>

@@ -5,10 +5,10 @@ import { TextField } from './text-field';
 
 interface FormTextFieldProps extends Omit<
   ComponentPropsWithoutRef<typeof TextField>,
-  'error' | 'name' | 'ref' | 'value' | 'defaultValue'
+  'defaultValue' | 'error' | 'name' | 'ref' | 'value'
 > {
-  readonly name: string;
   readonly label: ReactNode;
+  readonly name: string;
 }
 
 // react-hook-form-bound text field. Subscribing to field state here (rather
@@ -16,17 +16,17 @@ interface FormTextFieldProps extends Omit<
 // reactive under the React Compiler: useController re-renders this component
 // when its own value or error changes.
 export function FormTextField({
-  name,
   label,
+  name,
   ...props
 }: Readonly<FormTextFieldProps>) {
   const { control } = useFormContext();
   // defaultValue '' makes this a controlled-from-empty string field, so the
   // schema validates '' (its own rules) rather than tripping on undefined.
   const { field, fieldState } = useController({
-    name,
     control,
     defaultValue: '',
+    name,
   });
 
   return (

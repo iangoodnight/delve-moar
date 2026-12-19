@@ -1,5 +1,6 @@
 import '@radix-ui/themes/styles.css';
 import '@/styles/index.css';
+
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 

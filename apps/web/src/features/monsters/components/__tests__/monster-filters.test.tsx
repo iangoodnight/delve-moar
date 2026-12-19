@@ -9,15 +9,6 @@ import { TestAuthProviders } from '@/testing/auth-providers';
 
 import { MonsterFilters } from '../monster-filters';
 
-// Render the URL search params into the DOM so tests can assert via DOM queries
-// rather than capturing closures (which the React Compiler rightly rejects).
-// The probe re-renders whenever the URL changes, so the testid node always
-// reflects current URL state.
-function SearchParamsProbe() {
-  const [params] = useSearchParams();
-  return <div data-testid="search-params">{params.toString()}</div>;
-}
-
 function renderFilters(initialEntry = '/monsters') {
   return render(
     <TestAuthProviders>
@@ -33,6 +24,15 @@ function renderFilters(initialEntry = '/monsters') {
 
 function searchParamsNode() {
   return screen.getByTestId('search-params');
+}
+
+// Render the URL search params into the DOM so tests can assert via DOM queries
+// rather than capturing closures (which the React Compiler rightly rejects).
+// The probe re-renders whenever the URL changes, so the testid node always
+// reflects current URL state.
+function SearchParamsProbe() {
+  const [params] = useSearchParams();
+  return <div data-testid="search-params">{params.toString()}</div>;
 }
 
 describe('MonsterFilters', () => {

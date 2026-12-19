@@ -7,8 +7,6 @@ import { SearchField } from './search-field';
 
 const meta = {
   component: SearchField,
-  parameters: { layout: 'fullscreen' },
-  title: 'Design System/SearchField',
   decorators: [
     (Story) => (
       <Box maxWidth="24rem" width="100%">
@@ -16,6 +14,8 @@ const meta = {
       </Box>
     ),
   ],
+  parameters: { layout: 'fullscreen' },
+  title: 'Design System/SearchField',
 } satisfies Meta<typeof SearchField>;
 
 export default meta;

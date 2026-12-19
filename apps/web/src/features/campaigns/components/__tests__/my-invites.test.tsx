@@ -61,8 +61,8 @@ describe('MyInvites', () => {
     const user = userEvent.setup();
     mock.onGet(MY_INVITES_URL).reply(200, MY_INVITES);
     mock.onPost(`/v1/campaigns/${TOMB_INVITE.campaignId}/members`).reply(201, {
-      user: { username: 'mara' },
       joinedAt: '2026-07-04T12:00:00Z',
+      user: { username: 'mara' },
     });
     renderMyInvites();
 

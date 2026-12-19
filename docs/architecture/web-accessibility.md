@@ -1,28 +1,31 @@
 # Web accessibility strategy
 
-Accessibility is enforced at four layers: static analysis during authoring,
-runtime checks during development, assertions in unit tests, and visual
-inspection in Storybook. Each layer catches different classes of issues.
+Accessibility is enforced at four layers: static analysis during
+authoring, runtime checks during development, assertions in unit
+tests, and visual inspection in Storybook. Each layer catches
+different classes of issues.
 
 ## The four layers
 
 ### 1. Static analysis -- eslint-plugin-jsx-a11y
 
-`eslint-plugin-jsx-a11y` runs on every `*.tsx` file at `strict` level. It flags
-missing `alt` attributes, invalid `aria-*` usage, inaccessible interactive
-elements, and other WCAG violations that can be detected statically from JSX.
+`eslint-plugin-jsx-a11y` runs on every `*.tsx` file at `strict` level.
+It flags missing `alt` attributes, invalid `aria-*` usage,
+inaccessible interactive elements, and other WCAG violations that can
+be detected statically from JSX.
 
 Runs via `pnpm lint` and blocks CI on failure.
 
 ### 2. Development runtime -- @axe-core/react
 
-During local development (`import.meta.env.DEV`), axe-core re-scans the rendered
-DOM 1 second after each update and logs any violations to the browser DevTools
-console. The guard is statically evaluated by Vite so the axe code is
-tree-shaken out of production builds entirely.
+During local development (`import.meta.env.DEV`), axe-core re-scans
+the rendered DOM 1 second after each update and logs any violations to
+the browser DevTools console. The guard is statically evaluated by
+Vite so the axe code is tree-shaken out of production builds entirely.
 
-To use: run `pnpm dev`, open the app in a browser, open DevTools console.
-Violations appear as errors with a rule description and affected element.
+To use: run `pnpm dev`, open the app in a browser, open DevTools
+console. Violations appear as errors with a rule description and
+affected element.
 
 ### 3. Unit tests -- vitest-axe
 
@@ -46,9 +49,10 @@ Runs via `pnpm test` and blocks CI on failure.
 
 ### 4. Storybook -- @storybook/addon-a11y
 
-The Storybook a11y addon runs axe-core inside the Storybook preview for every
-story and surfaces violations in the Accessibility panel. Use this for visual
-and interactive review of design-system components.
+The Storybook a11y addon runs axe-core inside the Storybook preview
+for every story and surfaces violations in the Accessibility panel.
+Use this for visual and interactive review of design-system
+components.
 
 Run `pnpm storybook` and click the Accessibility tab on any story.
 

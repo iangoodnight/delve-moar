@@ -1,8 +1,8 @@
+import type { ErrorEvent, NodeOptions } from '@sentry/node';
+import * as Sentry from '@sentry/node';
 import { once } from 'node:events';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { ErrorEvent, NodeOptions } from '@sentry/node';
-import * as Sentry from '@sentry/node';
 import {
   afterAll,
   beforeAll,
@@ -41,10 +41,10 @@ vi.mock('@sentry/node', async (importOriginal) => {
 });
 
 const secrets = {
-  query: 'secret-search-term',
-  header: 'secret-header-value',
   cookie: 'secret-cookie-value',
+  header: 'secret-header-value',
   param: 'secret-query-param',
+  query: 'secret-search-term',
 };
 
 // monster lookups 404, monster searches 503, everything else is a non-JSON page
@@ -100,23 +100,32 @@ async function callTool(
   args: Record<string, unknown>,
 ): Promise<string> {
   const response = await fetch(`${appUrl}/mcp?probe=${secrets.param}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json, text/event-stream',
-      'X-Probe': secrets.header,
-      Cookie: `probe=${secrets.cookie}`,
-    },
     body: JSON.stringify({
-      jsonrpc: '2.0',
       id: 1,
+      jsonrpc: '2.0',
       method: 'tools/call',
-      params: { name, arguments: args },
+      params: { arguments: args, name },
     }),
+    headers: {
+      Accept: 'application/json, text/event-stream',
+      'Content-Type': 'application/json',
+      Cookie: `probe=${secrets.cookie}`,
+      'X-Probe': secrets.header,
+    },
+    method: 'POST',
   });
   const text = await response.text();
   await Sentry.flush(2_000);
   return text;
+}
+
+function onlyEvent(): ErrorEvent {
+  const events = sentEvents();
+  const [event] = events;
+  if (event === undefined || events.length > 1) {
+    throw new Error(`expected one event, got ${String(events.length)}`);
+  }
+  return event;
 }
 
 function sentEvents(): ErrorEvent[] {
@@ -131,15 +140,6 @@ function sentEvents(): ErrorEvent[] {
     }
   }
   return events;
-}
-
-function onlyEvent(): ErrorEvent {
-  const events = sentEvents();
-  const [event] = events;
-  if (event === undefined || events.length > 1) {
-    throw new Error(`expected one event, got ${String(events.length)}`);
-  }
-  return event;
 }
 
 describe('error tracking with a DSN', () => {

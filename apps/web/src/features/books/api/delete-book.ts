@@ -4,10 +4,6 @@ import { apiClient } from '@/lib/api-client';
 
 import { BOOKS_QUERY_KEY } from './get-books';
 
-async function deleteBook(bookId: string): Promise<void> {
-  await apiClient.delete(`/v1/books/${bookId}`);
-}
-
 export function useDeleteBook() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -16,4 +12,8 @@ export function useDeleteBook() {
       void queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
     },
   });
+}
+
+async function deleteBook(bookId: string): Promise<void> {
+  await apiClient.delete(`/v1/books/${bookId}`);
 }

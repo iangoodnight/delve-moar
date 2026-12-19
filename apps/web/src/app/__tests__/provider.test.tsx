@@ -15,6 +15,14 @@ function QueryClientProbe() {
   return <span data-testid="qc">provided</span>;
 }
 
+function rootTheme() {
+  const root = document.querySelector('.radix-themes');
+  if (!root) {
+    throw new Error('no root Radix theme rendered');
+  }
+  return root;
+}
+
 // a matchMedia whose dark-scheme answer the test controls; the returned
 // setter flips it and notifies subscribers the way a system change would.
 function stubColorScheme(prefersDark: boolean) {
@@ -22,20 +30,20 @@ function stubColorScheme(prefersDark: boolean) {
   const listeners = new Set<ChangeListener>();
   vi.stubGlobal('matchMedia', (query: string) => {
     return {
+      addEventListener: (_type: string, listener: ChangeListener) => {
+        listeners.add(listener);
+      },
+      addListener: () => undefined,
+      dispatchEvent: () => false,
       get matches() {
         return query === DARK_QUERY && dark;
       },
       media: query,
       onchange: null,
-      addEventListener: (_type: string, listener: ChangeListener) => {
-        listeners.add(listener);
-      },
       removeEventListener: (_type: string, listener: ChangeListener) => {
         listeners.delete(listener);
       },
-      addListener: () => undefined,
       removeListener: () => undefined,
-      dispatchEvent: () => false,
     };
   });
   return (nextDark: boolean) => {
@@ -44,14 +52,6 @@ function stubColorScheme(prefersDark: boolean) {
       listener({ matches: nextDark });
     }
   };
-}
-
-function rootTheme() {
-  const root = document.querySelector('.radix-themes');
-  if (!root) {
-    throw new Error('no root Radix theme rendered');
-  }
-  return root;
 }
 
 describe('AppProvider', () => {

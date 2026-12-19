@@ -9,15 +9,15 @@ import type { BookSummary } from '../../api/get-books';
 import { BookCard } from '../book-card';
 
 const BOOK: BookSummary = {
-  id: '11111111-1111-1111-1111-111111111111',
-  name: 'Curse of Strahd prep',
-  slug: null,
+  createdAt: '2026-01-01T00:00:00Z',
   description: 'Stat blocks and items for the Barovia arc.',
+  id: '11111111-1111-1111-1111-111111111111',
   isPublic: false,
   isSystem: false,
+  name: 'Curse of Strahd prep',
   owner: { username: 'mara' },
   role: 'owner',
-  createdAt: '2026-01-01T00:00:00Z',
+  slug: null,
   updatedAt: '2026-06-27T00:00:00Z',
 };
 
@@ -78,11 +78,11 @@ describe('BookCard', () => {
   it('does not call a system book shared', () => {
     renderCard({
       ...BOOK,
-      name: 'SRD 5.1',
-      slug: 'srd-5.1',
       isSystem: true,
+      name: 'SRD 5.1',
       owner: null,
       role: 'reader',
+      slug: 'srd-5.1',
     });
     expect(screen.queryByText(/shared by/i)).not.toBeInTheDocument();
   });

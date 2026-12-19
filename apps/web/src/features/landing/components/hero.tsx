@@ -7,18 +7,8 @@ import { paths } from '@/config/paths';
 import styles from './hero.module.css';
 
 interface HeroLink {
-  readonly to: string;
   readonly children: string;
-}
-
-function HeroLink({ to, children }: Readonly<HeroLink>) {
-  return (
-    <li>
-      <Link asChild size="6" weight="bold">
-        <RouterLink to={to}>{children}</RouterLink>
-      </Link>
-    </li>
-  );
+  readonly to: string;
 }
 
 export function Hero() {
@@ -49,5 +39,15 @@ export function Hero() {
         </Row>
       </Column>
     </Section>
+  );
+}
+
+function HeroLink({ children, to }: Readonly<HeroLink>) {
+  return (
+    <li>
+      <Link asChild size="6" weight="bold">
+        <RouterLink to={to}>{children}</RouterLink>
+      </Link>
+    </li>
   );
 }

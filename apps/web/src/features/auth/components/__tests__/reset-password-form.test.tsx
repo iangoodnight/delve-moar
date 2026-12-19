@@ -50,20 +50,20 @@ describe('ResetPasswordForm', () => {
       await screen.findByText(/your password has been reset/i),
     ).toBeInTheDocument();
     expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
-      token: 'reset-token',
       password: 'brand new pw',
+      token: 'reset-token',
     });
   });
 
   it('shows an error when the token is rejected', async () => {
     const user = userEvent.setup();
     mock.onPost('/v1/auth/password-reset/confirm').reply(400, {
-      status: 400,
-      errorCode: 'INVALID_TOKEN',
       developerMessage: 'Token is invalid.',
+      errorCode: 'INVALID_TOKEN',
+      moreInfo: '',
+      status: 400,
       userMessage:
         'This link is invalid or has expired. Please request a new one.',
-      moreInfo: '',
     });
     renderResetPasswordForm();
 

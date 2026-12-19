@@ -14,24 +14,24 @@ const mock = new MockAdapter(apiClient);
 const CONTENT_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 
 const USER = {
-  id: '99999999-9999-9999-9999-999999999999',
-  username: 'mara',
+  createdAt: '2026-01-01T00:00:00Z',
   email: 'mara@example.com',
   emailVerified: true,
+  id: '99999999-9999-9999-9999-999999999999',
   preferences: { preferredEdition: null },
-  createdAt: '2026-01-01T00:00:00Z',
+  username: 'mara',
 };
 
 const BOOK: BookSummary = {
-  id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
-  name: 'Curse of Strahd prep',
-  slug: null,
+  createdAt: '2026-01-01T00:00:00Z',
   description: null,
+  id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
   isPublic: false,
   isSystem: false,
+  name: 'Curse of Strahd prep',
   owner: { username: 'mara' },
   role: 'owner',
-  createdAt: '2026-01-01T00:00:00Z',
+  slug: null,
   updatedAt: '2026-06-27T00:00:00Z',
 };
 
@@ -39,8 +39,8 @@ function booksList(books: BookSummary[]) {
   return {
     data: books,
     metadata: {
-      resultset: { count: books.length, offset: 0, limit: 100 },
-      links: { prev: null, next: null },
+      links: { next: null, prev: null },
+      resultset: { count: books.length, limit: 100, offset: 0 },
     },
   };
 }

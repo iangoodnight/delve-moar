@@ -22,6 +22,11 @@ const mock = new MockAdapter(apiClient);
 
 let createObjectURL: Mock<(obj: Blob | MediaSource) => string>;
 
+async function openDeleteDialog(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Delete account' }));
+  return within(await screen.findByRole('alertdialog'));
+}
+
 function renderDangerZone() {
   document.cookie = 'dm_csrf=token';
   return renderWithProvider(
@@ -29,11 +34,6 @@ function renderDangerZone() {
       <AccountDangerZone />
     </MemoryRouter>,
   );
-}
-
-async function openDeleteDialog(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: 'Delete account' }));
-  return within(await screen.findByRole('alertdialog'));
 }
 
 describe('AccountDangerZone', () => {
@@ -58,9 +58,9 @@ describe('AccountDangerZone', () => {
   it('downloads the export when Export my data is clicked', async () => {
     const user = userEvent.setup();
     mock.onGet('/v1/account/export').reply(200, {
-      exportedAt: '2026-01-01T00:00:00Z',
       account: {},
       books: [],
+      exportedAt: '2026-01-01T00:00:00Z',
     });
     renderDangerZone();
 
@@ -97,11 +97,11 @@ describe('AccountDangerZone', () => {
   it('shows an inline error and stays open on a wrong password', async () => {
     const user = userEvent.setup();
     mock.onDelete('/v1/account').reply(403, {
-      status: 403,
-      errorCode: 'INVALID_PASSWORD',
       developerMessage: 'Re-authentication password is incorrect.',
-      userMessage: 'That password is incorrect.',
+      errorCode: 'INVALID_PASSWORD',
       moreInfo: '',
+      status: 403,
+      userMessage: 'That password is incorrect.',
     });
     renderDangerZone();
 

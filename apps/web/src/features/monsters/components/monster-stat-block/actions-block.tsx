@@ -7,11 +7,11 @@ import { H2 } from '@/components/ui/typography';
 type ActionEntry = components['schemas']['ActionEntry'];
 
 interface ActionsBlockProps {
-  readonly title: string;
   readonly entries: readonly ActionEntry[];
+  readonly title: string;
 }
 
-export function ActionsBlock({ title, entries }: Readonly<ActionsBlockProps>) {
+export function ActionsBlock({ entries, title }: Readonly<ActionsBlockProps>) {
   if (entries.length === 0) return null;
   return (
     <Section size="1">

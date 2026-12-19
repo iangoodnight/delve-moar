@@ -15,8 +15,8 @@ import Items from '../items';
 const EMPTY_RESPONSE = {
   data: [],
   metadata: {
-    resultset: { count: 0, offset: 0, limit: 20 },
-    links: { prev: null, next: null },
+    links: { next: null, prev: null },
+    resultset: { count: 0, limit: 20, offset: 0 },
   },
 };
 

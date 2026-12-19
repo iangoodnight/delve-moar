@@ -13,12 +13,12 @@ import { ProtectedRoute } from '../protected-route';
 const mock = new MockAdapter(apiClient);
 
 const USER: User = {
-  id: '11111111-1111-1111-1111-111111111111',
-  username: 'mara',
+  createdAt: '2026-01-01T00:00:00Z',
   email: 'mara@example.com',
   emailVerified: true,
+  id: '11111111-1111-1111-1111-111111111111',
   preferences: { preferredEdition: null },
-  createdAt: '2026-01-01T00:00:00Z',
+  username: 'mara',
 };
 
 function renderAccountRoute() {

@@ -6,8 +6,15 @@ import { withQueryClient } from './book-story-helpers';
 import { BooksEmptyState } from './books-empty-state';
 
 const meta: Meta<typeof BooksEmptyState> = {
-  title: 'Features/Books/BooksEmptyState',
   component: BooksEmptyState,
+  decorators: [
+    withQueryClient,
+    (Story) => (
+      <Box style={{ maxWidth: 640, width: '100%' }}>
+        <Story />
+      </Box>
+    ),
+  ],
   parameters: {
     docs: {
       description: {
@@ -17,14 +24,7 @@ const meta: Meta<typeof BooksEmptyState> = {
       },
     },
   },
-  decorators: [
-    withQueryClient,
-    (Story) => (
-      <Box style={{ maxWidth: 640, width: '100%' }}>
-        <Story />
-      </Box>
-    ),
-  ],
+  title: 'Features/Books/BooksEmptyState',
 };
 
 export default meta;

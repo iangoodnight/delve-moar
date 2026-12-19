@@ -5,25 +5,25 @@ import { TextArea } from './text-area';
 
 interface FormTextAreaProps extends Omit<
   ComponentPropsWithoutRef<typeof TextArea>,
-  'error' | 'name' | 'ref' | 'value' | 'defaultValue'
+  'defaultValue' | 'error' | 'name' | 'ref' | 'value'
 > {
-  readonly name: string;
   readonly label: ReactNode;
+  readonly name: string;
 }
 
 // react-hook-form-bound textarea. Subscribing to field state here (rather than
 // reading formState in the parent render-prop) keeps it reactive under the
 // React Compiler, matching FormTextField.
 export function FormTextArea({
-  name,
   label,
+  name,
   ...props
 }: Readonly<FormTextAreaProps>) {
   const { control } = useFormContext();
   const { field, fieldState } = useController({
-    name,
     control,
     defaultValue: '',
+    name,
   });
 
   return (

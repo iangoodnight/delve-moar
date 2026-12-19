@@ -134,7 +134,7 @@ export function MobileMenu() {
               >
                 Browse
               </Heading>
-              {LINKS.map(({ to, label }) => (
+              {LINKS.map(({ label, to }) => (
                 <Dialog.Close key={to}>
                   <Link className={styles['link']} to={to}>
                     {label}
