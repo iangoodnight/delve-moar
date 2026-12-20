@@ -14,6 +14,14 @@
 #   deploy_web.sh deploy [--production] <ref> <sha>
 #       Builds <sha> (from the branch or tag <ref>) and waits until it is
 #       ready: a preview by default, or the production site with --production.
+#   deploy_web.sh alias <sha> <host>
+#       Finds Vercel's own preview of <sha> (its GitHub integration builds
+#       every pull request), waits until it is ready, and assigns it <host>.
+#       Each pull request's preview gets pr-<number>.staging.delvemoar.com
+#       this way, a host the staging API trusts (#664).
+#   deploy_web.sh unalias <host>
+#       Takes <host> off whichever deployment has it. A host that is not
+#       assigned counts as done.
 #
 # Environment:
 #   VERCEL_TOKEN          a Vercel access token for the web project
@@ -43,7 +51,9 @@ die() {
 
 usage() {
   die "usage: deploy_web.sh check
-       deploy_web.sh deploy [--production] <ref> <sha>"
+       deploy_web.sh deploy [--production] <ref> <sha>
+       deploy_web.sh alias <sha> <host>
+       deploy_web.sh unalias <host>"
 }
 
 require_tools() {
@@ -230,6 +240,73 @@ deploy() {
   fi
 }
 
+# A host goes into a URL path, so only a plain DNS name is accepted.
+require_host() {
+  [[ "$1" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]] \
+    || die "not a host name: $1"
+}
+
+# Vercel's GitHub integration starts its build on the same push that starts
+# this job, so the deployment may not exist yet: wait until it does. Prints the
+# newest preview of <sha>; another commit's build or a production one never
+# counts.
+find_preview() {
+  local sha="$1" deadline=$((SECONDS + DEPLOY_WEB_TIMEOUT)) list id
+  while :; do
+    list="$(api GET "/v7/deployments?projectId=${VERCEL_PROJECT_ID}&teamId=${VERCEL_TEAM_ID}&sha=${sha}&limit=20")" \
+      || die "cannot list the project's deployments"
+    id="$(jq -r --arg sha "${sha}" \
+      '[.deployments[]? | select((.gitSource.sha // .meta.githubCommitSha) == $sha and .target != "production")][0].uid // empty' \
+      <<<"${list}")"
+    if [[ -n "${id}" ]]; then
+      printf '%s\n' "${id}"
+      return 0
+    fi
+    ((SECONDS < deadline)) || die "Vercel has no preview of ${sha} after ${DEPLOY_WEB_TIMEOUT}s"
+    sleep "${DEPLOY_WEB_INTERVAL}"
+  done
+}
+
+assign_host() {
+  [[ $# -eq 2 ]] || usage
+  local sha="$1" host="$2"
+  [[ "${sha}" =~ ^[0-9a-f]{40}$ ]] || die "not a full commit SHA: ${sha}"
+  require_host "${host}"
+  require_env VERCEL_TOKEN VERCEL_TEAM_ID VERCEL_PROJECT_ID
+
+  local id body
+  id="$(find_preview "${sha}")"
+  echo "deploy_web: Vercel's preview of ${sha:0:12} is deployment ${id}"
+  wait_until_live "${id}" preview
+  body="$(jq -n -c --arg alias "${host}" '{alias: $alias}')"
+  api POST "/v2/deployments/${id}/aliases?teamId=${VERCEL_TEAM_ID}" "${body}" >/dev/null \
+    || die "Vercel did not assign ${host} to deployment ${id}"
+  echo "deploy_web: deployment ${id} is at https://${host}"
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    echo "Web: preview of ${sha:0:12} at https://${host}" >>"${GITHUB_STEP_SUMMARY}"
+  fi
+}
+
+# Vercel answers 404 for a host that is not assigned, which is the goal
+# already reached. api() fails on every error status, so this reads the status
+# itself.
+remove_host() {
+  [[ $# -eq 1 ]] || usage
+  local host="$1" code status=0
+  require_host "${host}"
+  require_env VERCEL_TOKEN VERCEL_TEAM_ID VERCEL_PROJECT_ID
+  code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+    --connect-timeout 10 --max-time 30 --request DELETE \
+    --header @<(printf 'Authorization: Bearer %s\n' "${VERCEL_TOKEN}") \
+    "${VERCEL_API}/v2/aliases/${host}?teamId=${VERCEL_TEAM_ID}")" || status=$?
+  ((status == 0)) || die "cannot reach Vercel to remove ${host} (curl exit ${status})"
+  case "${code}" in
+    200) echo "deploy_web: removed ${host}" ;;
+    404) echo "deploy_web: ${host} was not assigned" ;;
+    *) die "Vercel answered ${code} when asked to remove ${host}" ;;
+  esac
+}
+
 main() {
   require_tools
   local cmd="${1:-}"
@@ -237,6 +314,8 @@ main() {
   case "${cmd}" in
     check) check "$@" ;;
     deploy) deploy "$@" ;;
+    alias) assign_host "$@" ;;
+    unalias) remove_host "$@" ;;
     *) usage ;;
   esac
 }

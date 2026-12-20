@@ -1,11 +1,13 @@
 #!/usr/bin/env bats
 #
-# Unit tests for scripts/deploy_web.sh, the release's web deploy (#514).
+# Unit tests for scripts/deploy_web.sh, the release's web deploy (#514), and
+# the staging hosts it gives pull request previews (#664).
 #
 # Hermetic: `curl` is stubbed onto PATH, so nothing reaches Vercel. The stub
 # logs each call's arguments, keeps the headers and bodies handed to it, and
 # answers from fixture files. Each read of a deployment answers the next line
-# of the states file and repeats the last one.
+# of the states file and repeats the last one, and each listing of deployments
+# does the same with the lists file.
 
 setup() {
   PROJECT_ROOT="$(cd "$(dirname "${BATS_TEST_FILENAME}")/.." && pwd)"
@@ -19,10 +21,12 @@ setup() {
   export CURL_STATES="${BATS_TEST_TMPDIR}/states"
   export CURL_PROJECT="${BATS_TEST_TMPDIR}/project.json"
   export CURL_CREATED="${BATS_TEST_TMPDIR}/created.json"
+  export CURL_LISTS="${BATS_TEST_TMPDIR}/lists"
   : >"${CURL_LOG}"
   : >"${CURL_HEADERS}"
   : >"${CURL_BODIES}"
   : >"${CURL_STATES}"
+  : >"${CURL_LISTS}"
   echo '{"id":"prj_test","name":"delvemoar-web"}' >"${CURL_PROJECT}"
   echo '{"id":"dpl_1","url":"web-abc.vercel.app","inspectorUrl":"https://vercel.com/inspect/dpl_1","readyState":"QUEUED"}' \
     >"${CURL_CREATED}"
@@ -45,6 +49,16 @@ for ((i = 0; i < ${#args[@]}; i++)); do
   esac
 done
 url="${!#}"
+# the next line of a queue file, or its last line once one is left
+next_answer() {
+  if [[ "$(wc -l <"$1")" -gt 1 ]]; then
+    head -n 1 "$1"
+    tail -n +2 "$1" >"$1.next"
+    mv "$1.next" "$1"
+  else
+    cat "$1"
+  fi
+}
 echo "${method} ${url} | $*" >>"${CURL_LOG}"
 path="${url#https://api.vercel.com}"
 path="${path%%\?*}"
@@ -57,15 +71,11 @@ case "${method} ${path}" in
   "GET /v9/projects/"*) cat "${CURL_PROJECT}" ;;
   "POST /v13/deployments") cat "${CURL_CREATED}" ;;
   "PATCH /v12/deployments/"*) echo '{}' ;;
-  "GET /v13/deployments/"*)
-    if [[ "$(wc -l <"${CURL_STATES}")" -gt 1 ]]; then
-      head -n 1 "${CURL_STATES}"
-      tail -n +2 "${CURL_STATES}" >"${CURL_STATES}.next"
-      mv "${CURL_STATES}.next" "${CURL_STATES}"
-    else
-      cat "${CURL_STATES}"
-    fi
-    ;;
+  "GET /v13/deployments/"*) next_answer "${CURL_STATES}" ;;
+  "GET /v7/deployments") next_answer "${CURL_LISTS}" ;;
+  "POST /v2/deployments/"*"/aliases") echo '{"uid":"als_1","alias":"set"}' ;;
+  # unalias reads only the status, through --write-out
+  "DELETE /v2/aliases/"*) printf '%s' "${CURL_DELETE_CODE:-200}" ;;
   *)
     echo "unexpected request: ${method} ${path}" >&2
     exit 2
@@ -247,4 +257,121 @@ answer() {
   run env DEPLOY_WEB_TIMEOUT=0 bash "${SCRIPT}" deploy --production v0.1.7 "${SHA}"
   [ "${status}" -ne 0 ]
   [[ "${output}" == *"still BUILDING after 0s"* ]]
+}
+
+# ── alias / unalias ──────────────────────────────────────────────────────────
+
+HOST=pr-7.staging.delvemoar.com
+
+# listing JSON: queues one answer to a listing of the project's deployments
+listing() {
+  printf '%s\n' "$1" >>"${CURL_LISTS}"
+}
+
+# the preview of the commit, as a listing names it
+preview_of_commit() {
+  jq -nc --arg sha "${SHA}" '{deployments: [{uid: "dpl_pr", gitSource: {sha: $sha}, target: null}]}'
+}
+
+@test "alias gives Vercel's preview of the commit its host" {
+  listing "$(preview_of_commit)"
+  answer '{"readyState": "READY"}'
+
+  run bash "${SCRIPT}" alias "${SHA}" "${HOST}"
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *"Vercel's preview of 0123456789ab is deployment dpl_pr"* ]]
+  [[ "${output}" == *"deployment dpl_pr is at https://${HOST}"* ]]
+  grep -q "^GET https://api.vercel.com/v7/deployments?projectId=prj_test&teamId=team_test&sha=${SHA}&limit=20 " "${CURL_LOG}"
+  grep -q "^POST https://api.vercel.com/v2/deployments/dpl_pr/aliases?teamId=team_test " "${CURL_LOG}"
+  grep -qx "{\"alias\":\"${HOST}\"}" "${CURL_BODIES}"
+  grep -qx "Authorization: Bearer test-token-value" "${CURL_HEADERS}"
+  [ "$(grep -c test-token-value "${CURL_LOG}")" -eq 0 ]
+  grep -q "https://${HOST}" "${GITHUB_STEP_SUMMARY}"
+}
+
+@test "alias waits for Vercel to start and finish the build" {
+  listing '{"deployments": []}'
+  listing "$(preview_of_commit)"
+  answer '{"readyState": "BUILDING"}'
+  answer '{"readyState": "READY"}'
+
+  run bash "${SCRIPT}" alias "${SHA}" "${HOST}"
+  [ "${status}" -eq 0 ]
+  [ "$(grep -c "^GET https://api.vercel.com/v7/deployments" "${CURL_LOG}")" -eq 2 ]
+  [[ "${output}" == *"BUILDING"* ]]
+  [ "$(grep -c "/aliases" "${CURL_LOG}")" -eq 1 ]
+}
+
+@test "alias takes neither another commit's build nor a production one" {
+  listing "$(jq -nc --arg sha "${SHA}" '{deployments: [
+    {uid: "dpl_other", gitSource: {sha: "ffffffffffffffffffffffffffffffffffffffff"}},
+    {uid: "dpl_prod", gitSource: {sha: $sha}, target: "production"}]}')"
+
+  run env DEPLOY_WEB_TIMEOUT=0 bash "${SCRIPT}" alias "${SHA}" "${HOST}"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"Vercel has no preview of ${SHA} after 0s"* ]]
+  [ "$(grep -c "/aliases" "${CURL_LOG}")" -eq 0 ]
+}
+
+@test "alias finds the commit in Vercel's Git metadata too" {
+  listing "$(jq -nc --arg sha "${SHA}" '{deployments: [{uid: "dpl_meta", meta: {githubCommitSha: $sha}}]}')"
+  answer '{"readyState": "READY"}'
+
+  run bash "${SCRIPT}" alias "${SHA}" "${HOST}"
+  [ "${status}" -eq 0 ]
+  grep -q "^POST https://api.vercel.com/v2/deployments/dpl_meta/aliases" "${CURL_LOG}"
+}
+
+@test "alias assigns nothing when the preview's build fails" {
+  listing "$(preview_of_commit)"
+  answer '{"readyState": "ERROR", "errorMessage": "Build failed"}'
+
+  run bash "${SCRIPT}" alias "${SHA}" "${HOST}"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"ended ERROR: Build failed"* ]]
+  [ "$(grep -c "/aliases" "${CURL_LOG}")" -eq 0 ]
+}
+
+@test "alias carries Vercel's message when the host is refused" {
+  listing "$(preview_of_commit)"
+  answer '{"readyState": "READY"}'
+
+  run env CURL_FAIL_ON="POST /v2/deployments/*/aliases" bash "${SCRIPT}" alias "${SHA}" "${HOST}"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"Not authorized"* ]]
+  [[ "${output}" == *"Vercel did not assign ${HOST} to deployment dpl_pr"* ]]
+}
+
+@test "alias and unalias refuse a bad SHA or host before any request" {
+  run bash "${SCRIPT}" alias 0123456 "${HOST}"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"not a full commit SHA"* ]]
+  run bash "${SCRIPT}" alias "${SHA}" "${HOST}/../v9/projects"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"not a host name"* ]]
+  run bash "${SCRIPT}" unalias "PR-7.staging.delvemoar.com?teamId=x"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"not a host name"* ]]
+  [ ! -s "${CURL_LOG}" ]
+}
+
+@test "unalias takes the host off its deployment" {
+  run bash "${SCRIPT}" unalias "${HOST}"
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *"removed ${HOST}"* ]]
+  grep -q "^DELETE https://api.vercel.com/v2/aliases/${HOST}?teamId=team_test " "${CURL_LOG}"
+  grep -qx "Authorization: Bearer test-token-value" "${CURL_HEADERS}"
+  [ "$(grep -c test-token-value "${CURL_LOG}")" -eq 0 ]
+}
+
+@test "unalias counts a host that is not assigned as done" {
+  run env CURL_DELETE_CODE=404 bash "${SCRIPT}" unalias "${HOST}"
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *"${HOST} was not assigned"* ]]
+}
+
+@test "unalias fails on any other answer" {
+  run env CURL_DELETE_CODE=403 bash "${SCRIPT}" unalias "${HOST}"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"Vercel answered 403 when asked to remove ${HOST}"* ]]
 }
