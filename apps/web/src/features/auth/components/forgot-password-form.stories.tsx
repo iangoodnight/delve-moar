@@ -1,12 +1,12 @@
+import { delay, http, HttpResponse } from 'msw';
 import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
+import { apiUrl } from '@/testing/msw/api';
 
-import { authMock, pendingForever, resetAuthStory } from './auth-story-helpers';
 import { ForgotPasswordForm } from './forgot-password-form';
 
 const meta = preview.meta({
-  beforeEach: resetAuthStory,
   component: ForgotPasswordForm,
   title: 'Features/Auth/ForgotPasswordForm',
 });
@@ -14,10 +14,17 @@ const meta = preview.meta({
 export const Default = meta.story();
 
 export const Submitted = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/password-reset').reply(202, {
-      message: 'If that account exists, a reset link is on its way.',
-    });
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/password-reset'), () =>
+          HttpResponse.json(
+            { message: 'If that account exists, a reset link is on its way.' },
+            { status: 202 },
+          ),
+        ),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -35,8 +42,12 @@ export const Submitted = meta.story({
 });
 
 export const Submitting = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/password-reset').reply(pendingForever);
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/password-reset'), () => delay('infinite')),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -1,12 +1,12 @@
+import { delay, http } from 'msw';
 import { expect, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
+import { apiError, apiUrl, noContent } from '@/testing/msw/api';
 
-import { authMock, pendingForever, resetAuthStory } from './auth-story-helpers';
 import { VerifyEmailPanel } from './verify-email-panel';
 
 const meta = preview.meta({
-  beforeEach: resetAuthStory,
   component: VerifyEmailPanel,
   parameters: {
     router: { initialEntries: ['/verify-email?token=demo-token'] },
@@ -16,14 +16,20 @@ const meta = preview.meta({
 
 // Auto-submits on mount; the request never settles, so it stays "verifying".
 export const Verifying = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/verify-email').reply(pendingForever);
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/verify-email'), () => delay('infinite')),
+      ],
+    },
   },
 });
 
 export const Verified = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/verify-email').reply(204);
+  parameters: {
+    msw: {
+      handlers: [http.post(apiUrl('/v1/auth/verify-email'), noContent)],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -34,14 +40,20 @@ export const Verified = meta.story({
 });
 
 export const Invalid = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/verify-email').reply(400, {
-      developerMessage: 'Token is invalid.',
-      errorCode: 'INVALID_TOKEN',
-      moreInfo: '',
-      status: 400,
-      userMessage: 'This link is invalid or has expired.',
-    });
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/verify-email'), () =>
+          apiError({
+            developerMessage: 'Token is invalid.',
+            errorCode: 'INVALID_TOKEN',
+            moreInfo: '',
+            status: 400,
+            userMessage: 'This link is invalid or has expired.',
+          }),
+        ),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

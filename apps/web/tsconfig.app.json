@@ -38,6 +38,7 @@
     "src",
     ".storybook/msw.ts",
     ".storybook/preview.tsx",
+    ".storybook/session.ts",
     ".storybook/story-providers.tsx"
   ]
 }

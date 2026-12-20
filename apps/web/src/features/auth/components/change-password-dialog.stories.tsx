@@ -3,11 +3,9 @@ import { expect, userEvent, within } from 'storybook/test';
 import preview from '#.storybook/preview';
 import { Button } from '@/components/ui/button';
 
-import { resetAuthStory } from './auth-story-helpers';
 import { ChangePasswordDialog } from './change-password-dialog';
 
 const meta = preview.meta({
-  beforeEach: resetAuthStory,
   component: ChangePasswordDialog,
   title: 'Features/Auth/ChangePasswordDialog',
 });

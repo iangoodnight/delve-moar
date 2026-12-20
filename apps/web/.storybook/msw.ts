@@ -15,7 +15,8 @@ interface MswParameters {
 const REQUEST_SETTLE_MS = 50;
 
 const apiOrigin = new URL(env.API_URL).origin;
-const worker = setupWorker();
+// shared with the session addon, which answers /v1/auth/me for a signed-in story
+export const worker = setupWorker();
 const unmocked: string[] = [];
 
 export const mswAddon = {

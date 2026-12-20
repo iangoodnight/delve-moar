@@ -1,12 +1,12 @@
+import { delay, http } from 'msw';
 import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
+import { apiError, apiUrl } from '@/testing/msw/api';
 
-import { authMock, pendingForever, resetAuthStory } from './auth-story-helpers';
 import { LoginForm } from './login-form';
 
 const meta = preview.meta({
-  beforeEach: resetAuthStory,
   component: LoginForm,
   title: 'Features/Auth/LoginForm',
 });
@@ -14,8 +14,10 @@ const meta = preview.meta({
 export const Default = meta.story();
 
 export const Submitting = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/login').reply(pendingForever);
+  parameters: {
+    msw: {
+      handlers: [http.post(apiUrl('/v1/auth/login'), () => delay('infinite'))],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -26,14 +28,20 @@ export const Submitting = meta.story({
 });
 
 export const WithFormError = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/login').reply(401, {
-      developerMessage: 'Identifier or password is incorrect.',
-      errorCode: 'INVALID_CREDENTIALS',
-      moreInfo: '',
-      status: 401,
-      userMessage: 'Invalid username/email or password.',
-    });
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/login'), () =>
+          apiError({
+            developerMessage: 'Identifier or password is incorrect.',
+            errorCode: 'INVALID_CREDENTIALS',
+            moreInfo: '',
+            status: 401,
+            userMessage: 'Invalid username/email or password.',
+          }),
+        ),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

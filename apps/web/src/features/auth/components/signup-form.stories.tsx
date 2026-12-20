@@ -1,8 +1,9 @@
+import { delay, http } from 'msw';
 import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
+import { apiError, apiUrl } from '@/testing/msw/api';
 
-import { authMock, pendingForever, resetAuthStory } from './auth-story-helpers';
 import { SignupForm } from './signup-form';
 
 async function fillSignup(
@@ -21,7 +22,6 @@ async function fillSignup(
 }
 
 const meta = preview.meta({
-  beforeEach: resetAuthStory,
   component: SignupForm,
   title: 'Features/Auth/SignupForm',
 });
@@ -41,14 +41,20 @@ export const PasswordMismatch = meta.story({
 });
 
 export const UsernameTaken = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/signup').reply(409, {
-      developerMessage: "Username 'mara' is already taken.",
-      errorCode: 'USERNAME_TAKEN',
-      moreInfo: '',
-      status: 409,
-      userMessage: 'That username is taken.',
-    });
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/signup'), () =>
+          apiError({
+            developerMessage: "Username 'mara' is already taken.",
+            errorCode: 'USERNAME_TAKEN',
+            moreInfo: '',
+            status: 409,
+            userMessage: 'That username is taken.',
+          }),
+        ),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = await fillSignup(canvasElement);
@@ -62,8 +68,10 @@ export const UsernameTaken = meta.story({
 });
 
 export const Submitting = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/signup').reply(pendingForever);
+  parameters: {
+    msw: {
+      handlers: [http.post(apiUrl('/v1/auth/signup'), () => delay('infinite'))],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = await fillSignup(canvasElement);
