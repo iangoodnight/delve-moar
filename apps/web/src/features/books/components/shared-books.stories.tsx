@@ -1,10 +1,13 @@
+import { http } from 'msw';
+import { expect, within } from 'storybook/test';
+
 import preview from '#.storybook/preview';
 import { DEMO_SHARED_BOOK } from '@/testing/fixtures/books';
-import { demoPage } from '@/testing/fixtures/page';
+import { apiError, apiUrl } from '@/testing/msw/api';
+import { bookList } from '@/testing/msw/books';
 
 import type { BookSummary } from '../api/get-books';
 
-import { booksApiMock, mockBooksApi } from './book-story-helpers';
 import { SharedBooks } from './shared-books';
 
 // a second campaign, a second DM
@@ -17,7 +20,6 @@ const RUMORS: BookSummary = {
 };
 
 const meta = preview.meta({
-  beforeEach: [mockBooksApi],
   component: SharedBooks,
   parameters: {
     docs: {
@@ -34,21 +36,31 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
-  beforeEach: () => {
-    booksApiMock
-      .onGet('/v1/books')
-      .reply(200, demoPage([DEMO_SHARED_BOOK, RUMORS]));
+  parameters: { msw: { handlers: [bookList([DEMO_SHARED_BOOK, RUMORS])] } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText(RUMORS.name)).toBeInTheDocument();
   },
 });
 
 export const LoadError = meta.story({
-  beforeEach: () => {
-    booksApiMock.onGet('/v1/books').reply(500, {
-      developerMessage: 'boom',
-      errorCode: 'INTERNAL',
-      moreInfo: '',
-      status: 500,
-      userMessage: 'Something went wrong. Try again in a moment.',
-    });
+  parameters: {
+    msw: {
+      handlers: [
+        http.get(apiUrl('/v1/books'), () =>
+          apiError({
+            developerMessage: 'boom',
+            errorCode: 'INTERNAL',
+            moreInfo: '',
+            status: 500,
+            userMessage: 'Something went wrong. Try again in a moment.',
+          }),
+        ),
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole('alert')).toBeInTheDocument();
   },
 });

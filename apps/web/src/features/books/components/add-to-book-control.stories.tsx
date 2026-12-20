@@ -1,12 +1,13 @@
+import { expect, waitFor, within } from 'storybook/test';
+
 import preview from '#.storybook/preview';
 import { DEMO_USER } from '@/testing/fixtures/auth';
 import { DEMO_BOOK } from '@/testing/fixtures/books';
-import { demoPage } from '@/testing/fixtures/page';
+import { bookList } from '@/testing/msw/books';
 
 import type { BookSummary } from '../api/get-books';
 
 import { AddToBookControl } from './add-to-book-control';
-import { booksApiMock, mockBooksApi } from './book-story-helpers';
 
 const CONTENT_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 
@@ -16,25 +17,8 @@ const SECOND_BOOK: BookSummary = {
   name: 'Homebrew drafts',
 };
 
-function signIn() {
-  document.cookie = 'dm_csrf=story-token';
-  booksApiMock.onGet('/v1/auth/me').reply(200, DEMO_USER);
-}
-
-function signOut() {
-  document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-}
-
 const meta = preview.meta({
   args: { contentId: CONTENT_ID, contentType: 'monster', memberships: [] },
-  beforeEach: [
-    mockBooksApi,
-    // start signed out, and leave no session cookie behind for other stories
-    () => {
-      signOut();
-      return signOut;
-    },
-  ],
   component: AddToBookControl,
   parameters: {
     docs: {
@@ -53,10 +37,19 @@ const meta = preview.meta({
 // Signed out: a muted control that opens a sign-in popover.
 export const Anonymous = meta.story();
 
+// Signed in, the trigger opens the reader's book menu instead of the prompt.
 export const NoBooksYet = meta.story({
-  beforeEach: () => {
-    signIn();
-    booksApiMock.onGet('/v1/books').reply(200, demoPage([]));
+  parameters: {
+    auth: { user: DEMO_USER },
+    msw: { handlers: [bookList([])] },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(async () => {
+      await expect(
+        canvas.getByRole('button', { name: 'Add to book' }),
+      ).toHaveAttribute('aria-haspopup', 'menu');
+    });
   },
 });
 
@@ -66,10 +59,14 @@ export const WithBooks = meta.story({
       { id: DEMO_BOOK.id, name: DEMO_BOOK.name, slug: DEMO_BOOK.slug },
     ],
   },
-  beforeEach: () => {
-    signIn();
-    booksApiMock
-      .onGet('/v1/books')
-      .reply(200, demoPage([DEMO_BOOK, SECOND_BOOK]));
+  parameters: {
+    auth: { user: DEMO_USER },
+    msw: { handlers: [bookList([DEMO_BOOK, SECOND_BOOK])] },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole('button', { name: 'In 1 book' }),
+    ).toBeInTheDocument();
   },
 });
