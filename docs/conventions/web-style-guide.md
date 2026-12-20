@@ -158,10 +158,10 @@ introduce:
 
 ## Imports
 
-- `perfectionist` owns order: packages, then `@/`, then `../`, then
-  `./`, each group in order with types beside values, and side-effect
-  imports (the stylesheets) first. `pnpm lint:fix` applies it; don't
-  reorder by hand.
+- `perfectionist` owns order: packages, then `@/` and `#` subpath
+  imports, then `../`, then `./`, each group in order with types
+  beside values, and side-effect imports (the stylesheets) first.
+  `pnpm lint:fix` applies it; don't reorder by hand.
 - `import type`, inlined, for type-only imports.
 - Named exports by default. Defaults only where a framework demands
   one: route modules (`lazy()`) and Storybook `meta`.
