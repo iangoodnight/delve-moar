@@ -1,12 +1,13 @@
 import preview from '#.storybook/preview';
+import { DEMO_USER } from '@/testing/fixtures/auth';
+import { DEMO_BOOK } from '@/testing/fixtures/books';
+import { demoPage } from '@/testing/fixtures/page';
 
 import type { BookSummary } from '../api/get-books';
 
 import { AddToBookControl } from './add-to-book-control';
 import {
   booksApiMock,
-  DEMO_BOOK,
-  DEMO_USER,
   mockBooksApi,
   withAuthProviders,
 } from './book-story-helpers';
@@ -18,16 +19,6 @@ const SECOND_BOOK: BookSummary = {
   id: '22222222-2222-2222-2222-222222222222',
   name: 'Homebrew drafts',
 };
-
-function booksList(books: BookSummary[]) {
-  return {
-    data: books,
-    metadata: {
-      links: { next: null, prev: null },
-      resultset: { count: books.length, limit: 100, offset: 0 },
-    },
-  };
-}
 
 function signIn() {
   document.cookie = 'dm_csrf=story-token';
@@ -70,7 +61,7 @@ export const Anonymous = meta.story();
 export const NoBooksYet = meta.story({
   beforeEach: () => {
     signIn();
-    booksApiMock.onGet('/v1/books').reply(200, booksList([]));
+    booksApiMock.onGet('/v1/books').reply(200, demoPage([]));
   },
 });
 
@@ -84,6 +75,6 @@ export const WithBooks = meta.story({
     signIn();
     booksApiMock
       .onGet('/v1/books')
-      .reply(200, booksList([DEMO_BOOK, SECOND_BOOK]));
+      .reply(200, demoPage([DEMO_BOOK, SECOND_BOOK]));
   },
 });

@@ -1,4 +1,9 @@
 import preview from '#.storybook/preview';
+import {
+  DEMO_CAMPAIGN_ID,
+  DEMO_INVITES,
+  DEMO_MEMBERS,
+} from '@/testing/fixtures/campaigns';
 
 import {
   getCampaignInvitesQueryOptions,
@@ -6,12 +11,7 @@ import {
 } from '../api';
 
 import { CampaignPlayers } from './campaign-players';
-import {
-  DEMO_CAMPAIGN_ID,
-  DEMO_INVITES,
-  DEMO_MEMBERS,
-  withSeededQueries,
-} from './campaign-story-helpers';
+import { withSeededQueries } from './campaign-story-helpers';
 
 const MEMBERS_KEY = getCampaignMembersQueryOptions(DEMO_CAMPAIGN_ID).queryKey;
 const INVITES_KEY = getCampaignInvitesQueryOptions(DEMO_CAMPAIGN_ID).queryKey;

@@ -1,10 +1,11 @@
 import preview from '#.storybook/preview';
+import { DEMO_SHARED_BOOK } from '@/testing/fixtures/books';
+import { demoPage } from '@/testing/fixtures/page';
 
 import type { BookSummary } from '../api/get-books';
 
 import {
   booksApiMock,
-  DEMO_SHARED_BOOK,
   mockBooksApi,
   withQueryClient,
 } from './book-story-helpers';
@@ -18,16 +19,6 @@ const RUMORS: BookSummary = {
   name: 'Port Nyanzaru rumors',
   owner: { username: 'rhea' },
 };
-
-function booksList(books: BookSummary[]) {
-  return {
-    data: books,
-    metadata: {
-      links: { next: null, prev: null },
-      resultset: { count: books.length, limit: 100, offset: 0 },
-    },
-  };
-}
 
 const meta = preview.meta({
   beforeEach: [mockBooksApi],
@@ -51,7 +42,7 @@ export const Default = meta.story({
   beforeEach: () => {
     booksApiMock
       .onGet('/v1/books')
-      .reply(200, booksList([DEMO_SHARED_BOOK, RUMORS]));
+      .reply(200, demoPage([DEMO_SHARED_BOOK, RUMORS]));
   },
 });
 

@@ -34,7 +34,8 @@ import prettier from 'eslint-config-prettier';
 //           styles     < CSS files (no internal imports)
 //           constants  < numeric / string constants (no internal imports)
 //
-//   testing            < test utilities; unrestricted (never imported by app)
+//   testing            < test utilities and story fixtures; unrestricted
+//                        (imported by tests and stories, never by app code)
 // ---------------------------------------------------------------------------
 const BOUNDARY_ELEMENTS = [
   { type: 'app', pattern: 'src/app/**' },
@@ -289,6 +290,7 @@ export default tseslint.config(
     plugins: { boundaries },
     settings: {
       'boundaries/elements': BOUNDARY_ELEMENTS,
+      'boundaries/files': [{ category: 'story', pattern: '**/*.stories.tsx' }],
       // only classify files under src/** - anything else (workspace packages
       // in packages/**, node_modules) is treated as external and exempt.
       'boundaries/include': ['src/**'],
@@ -379,6 +381,11 @@ export default tseslint.config(
               allow: ['app', 'pages', 'features', ...SHARED_LAYERS].map(
                 (type) => ({ to: { element: { type } } }),
               ),
+            },
+            // stories also take their data from the shared fixtures in testing
+            {
+              from: { file: { categories: 'story' } },
+              allow: { to: { element: { type: 'testing' } } },
             },
           ],
         },

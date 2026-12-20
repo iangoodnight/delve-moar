@@ -1,10 +1,11 @@
 import { createRef } from 'react';
 
 import preview from '#.storybook/preview';
+import { DEMO_MY_INVITES } from '@/testing/fixtures/campaigns';
 
 import { getMyInvitesQueryOptions } from '../api';
 
-import { DEMO_MY_INVITES, withSeededQueries } from './campaign-story-helpers';
+import { withSeededQueries } from './campaign-story-helpers';
 import { MyInvites } from './my-invites';
 
 const MY_INVITES_KEY = getMyInvitesQueryOptions().queryKey;

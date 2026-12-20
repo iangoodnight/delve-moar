@@ -18,6 +18,12 @@ import { mutationCacheConfig } from '@/lib/react-query';
 // story files load in any order. each auth meta's resetAuthStory routes it here
 export const authMock = new MockAdapter(axios.create());
 
+// A reply that never settles, used to park a mutation in its pending state so
+// the submitting/loading styling stays on screen.
+export function pendingForever(): Promise<never> {
+  return new Promise(() => undefined);
+}
+
 // story files share module state: point apiClient at this mock, and clear the
 // toasts sonner would otherwise replay into the next story's toaster
 export function resetAuthStory(): () => void {
@@ -28,22 +34,6 @@ export function resetAuthStory(): () => void {
     authMock.reset();
     notify.dismiss();
   };
-}
-
-// User fixture for the authenticated stories.
-export const DEMO_USER = {
-  createdAt: '2026-01-01T00:00:00Z',
-  email: 'mara@example.com',
-  emailVerified: true,
-  id: '11111111-1111-1111-1111-111111111111',
-  preferences: { preferredEdition: null },
-  username: 'mara',
-};
-
-// A reply that never settles, used to park a mutation in its pending state so
-// the submitting/loading styling stays on screen.
-export function pendingForever(): Promise<never> {
-  return new Promise(() => undefined);
 }
 
 // query + auth providers and the app's error toasts (the preview supplies

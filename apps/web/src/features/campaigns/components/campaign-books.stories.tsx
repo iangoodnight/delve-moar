@@ -1,14 +1,11 @@
 import preview from '#.storybook/preview';
+import { DEMO_BOOKS, DEMO_CAMPAIGN_ID } from '@/testing/fixtures/campaigns';
+import { demoPage } from '@/testing/fixtures/page';
 
 import { getCampaignBooksQueryOptions } from '../api';
 
 import { CampaignBooks } from './campaign-books';
-import {
-  DEMO_BOOKS,
-  DEMO_CAMPAIGN_ID,
-  demoPage,
-  withSeededQueries,
-} from './campaign-story-helpers';
+import { withSeededQueries } from './campaign-story-helpers';
 
 const ENABLED = DEMO_BOOKS.slice(0, 2);
 const BOOKS_KEY = getCampaignBooksQueryOptions(DEMO_CAMPAIGN_ID).queryKey;

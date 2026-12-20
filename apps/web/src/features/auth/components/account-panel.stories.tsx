@@ -1,11 +1,11 @@
 import { expect, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
+import { DEMO_USER } from '@/testing/fixtures/auth';
 
 import { AccountPanel } from './account-panel';
 import {
   authMock,
-  DEMO_USER,
   resetAuthStory,
   withAuthProviders,
 } from './auth-story-helpers';

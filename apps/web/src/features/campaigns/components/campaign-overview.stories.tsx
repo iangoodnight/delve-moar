@@ -1,11 +1,11 @@
 import preview from '#.storybook/preview';
-
-import { CampaignOverview } from './campaign-overview';
 import {
   DEMO_OWNED_CAMPAIGN,
   DEMO_PLAYER_CAMPAIGN,
-  withSeededQueries,
-} from './campaign-story-helpers';
+} from '@/testing/fixtures/campaigns';
+
+import { CampaignOverview } from './campaign-overview';
+import { withSeededQueries } from './campaign-story-helpers';
 
 const meta = preview.meta({
   args: { campaign: { body: DEMO_OWNED_CAMPAIGN, etag: '"demo"' } },
