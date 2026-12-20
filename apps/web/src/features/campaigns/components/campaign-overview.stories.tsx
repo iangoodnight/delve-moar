@@ -5,12 +5,10 @@ import {
 } from '@/testing/fixtures/campaigns';
 
 import { CampaignOverview } from './campaign-overview';
-import { withSeededQueries } from './campaign-story-helpers';
 
 const meta = preview.meta({
   args: { campaign: { body: DEMO_OWNED_CAMPAIGN, etag: '"demo"' } },
   component: CampaignOverview,
-  decorators: [withSeededQueries()],
   parameters: {
     docs: {
       description: {
