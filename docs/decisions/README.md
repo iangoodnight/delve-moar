@@ -88,7 +88,7 @@ status updates as part of the lifecycle above).
 | [0003](0003-per-pr-session-model.md)          | Per-PR session model with a local planning workspace                                          | accepted           |
 | [0004](0004-versioning-model.md)              | Versioning: per-app semver plus monorepo `0.x.y` at phase milestones                          | accepted           |
 | [0005](0005-openapi-30-downgrade.md)          | Serve OpenAPI 3.0.3 from a 3.1 source until oapi-codegen catches up                           | superseded by 0020 |
-| [0006](0006-changelog-convention.md)          | Changelog convention: Keep a Changelog, inline edits, manual release cuts                     | accepted           |
+| [0006](0006-changelog-convention.md)          | Changelog convention: Keep a Changelog, inline edits, manual release cuts                     | superseded by 0022 |
 | [0007](0007-web-typography-system.md)         | Web typography system: token layering, scoped Radix overrides, design-system contract         | accepted           |
 | [0008](0008-frontend-coverage-policy.md)      | Front-end coverage policy under React Compiler                                                | proposed           |
 | [0009](0009-branch-model.md)                  | Branch model: `dev` for integration, `main` for tagged releases                               | superseded by 0018 |
@@ -104,3 +104,4 @@ status updates as part of the lifecycle above).
 | [0019](0019-homebrew-content-model.md)        | Homebrew content: owned catalog rows, private until shared through books                      | accepted           |
 | [0020](0020-openapi-31-native.md)             | Serve the OpenAPI document as 3.1, as FastAPI builds it                                       | accepted           |
 | [0021](0021-one-branch-signed-tags.md)        | Branch model: one branch, `main`, and releases from signed tags                               | accepted           |
+| [0022](0022-changesets-changelog.md)          | Changelog convention: a changeset per pull request, Keep a Changelog sections at release      | accepted           |
