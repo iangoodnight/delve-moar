@@ -185,6 +185,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # scripts/release_version.mjs runs under Node; its tests are bats tests
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
       - name: Set up Bats
         uses: bats-core/bats-action@3566550e0f594451ac0f58fcbfdeca93aa29a45e # 4.1.0
         with:
