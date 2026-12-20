@@ -121,3 +121,13 @@ addopts = "--cov=app --cov-report=term-missing --cov-fail-under=90"
 # continuation after an awaited DB call, under-reporting routes that are
 # in fact fully exercised by the DB-backed tests.
 concurrency = ["thread", "greenlet"]
+
+# =============================================================================
+# uv — dependency resolution
+# =============================================================================
+[tool.uv]
+# Resolve only to releases uploaded at least three days ago, as pnpm's
+# minimumReleaseAge does for the JavaScript workspace. A fix that can't wait
+# goes in exclude-newer-package, e.g. { fastapi = false } to lift the limit
+# for that package; remove the entry once the release is three days old.
+exclude-newer = "3 days"
