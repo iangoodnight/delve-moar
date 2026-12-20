@@ -6,11 +6,7 @@ import { demoPage } from '@/testing/fixtures/page';
 import type { BookSummary } from '../api/get-books';
 
 import { AddToBookControl } from './add-to-book-control';
-import {
-  booksApiMock,
-  mockBooksApi,
-  withAuthProviders,
-} from './book-story-helpers';
+import { booksApiMock, mockBooksApi } from './book-story-helpers';
 
 const CONTENT_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 
@@ -40,7 +36,6 @@ const meta = preview.meta({
     },
   ],
   component: AddToBookControl,
-  decorators: [withAuthProviders],
   parameters: {
     docs: {
       description: {

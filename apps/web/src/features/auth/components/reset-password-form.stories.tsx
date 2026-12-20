@@ -2,12 +2,7 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
 
-import {
-  authMock,
-  pendingForever,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
+import { authMock, pendingForever, resetAuthStory } from './auth-story-helpers';
 import { ResetPasswordForm } from './reset-password-form';
 
 async function fillReset(canvasElement: HTMLElement) {
@@ -23,7 +18,6 @@ async function fillReset(canvasElement: HTMLElement) {
 const meta = preview.meta({
   beforeEach: resetAuthStory,
   component: ResetPasswordForm,
-  decorators: [withAuthProviders],
   parameters: {
     router: { initialEntries: ['/reset-password?token=demo-token'] },
   },

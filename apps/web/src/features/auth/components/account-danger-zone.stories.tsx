@@ -3,7 +3,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import preview from '#.storybook/preview';
 
 import { AccountDangerZone } from './account-danger-zone';
-import { resetAuthStory, withAuthProviders } from './auth-story-helpers';
+import { resetAuthStory } from './auth-story-helpers';
 
 const meta = preview.meta({
   beforeEach: [
@@ -16,7 +16,6 @@ const meta = preview.meta({
     },
   ],
   component: AccountDangerZone,
-  decorators: [withAuthProviders],
   title: 'Features/Auth/AccountDangerZone',
 });
 

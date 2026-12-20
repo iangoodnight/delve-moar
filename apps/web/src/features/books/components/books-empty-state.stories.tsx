@@ -1,13 +1,11 @@
 import preview from '#.storybook/preview';
 import { Box } from '@/components/ui/layout';
 
-import { withQueryClient } from './book-story-helpers';
 import { BooksEmptyState } from './books-empty-state';
 
 const meta = preview.meta({
   component: BooksEmptyState,
   decorators: [
-    withQueryClient,
     (Story) => (
       <Box style={{ maxWidth: 640, width: '100%' }}>
         <Story />

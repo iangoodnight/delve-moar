@@ -2,18 +2,12 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
 
-import {
-  authMock,
-  pendingForever,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
+import { authMock, pendingForever, resetAuthStory } from './auth-story-helpers';
 import { LoginForm } from './login-form';
 
 const meta = preview.meta({
   beforeEach: resetAuthStory,
   component: LoginForm,
-  decorators: [withAuthProviders],
   title: 'Features/Auth/LoginForm',
 });
 

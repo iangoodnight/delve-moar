@@ -2,18 +2,12 @@ import { expect, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
 
-import {
-  authMock,
-  pendingForever,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
+import { authMock, pendingForever, resetAuthStory } from './auth-story-helpers';
 import { VerifyEmailPanel } from './verify-email-panel';
 
 const meta = preview.meta({
   beforeEach: resetAuthStory,
   component: VerifyEmailPanel,
-  decorators: [withAuthProviders],
   parameters: {
     router: { initialEntries: ['/verify-email?token=demo-token'] },
   },

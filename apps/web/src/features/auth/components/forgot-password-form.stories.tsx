@@ -2,18 +2,12 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
 
-import {
-  authMock,
-  pendingForever,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
+import { authMock, pendingForever, resetAuthStory } from './auth-story-helpers';
 import { ForgotPasswordForm } from './forgot-password-form';
 
 const meta = preview.meta({
   beforeEach: resetAuthStory,
   component: ForgotPasswordForm,
-  decorators: [withAuthProviders],
   title: 'Features/Auth/ForgotPasswordForm',
 });
 

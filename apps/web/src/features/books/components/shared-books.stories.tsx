@@ -4,11 +4,7 @@ import { demoPage } from '@/testing/fixtures/page';
 
 import type { BookSummary } from '../api/get-books';
 
-import {
-  booksApiMock,
-  mockBooksApi,
-  withQueryClient,
-} from './book-story-helpers';
+import { booksApiMock, mockBooksApi } from './book-story-helpers';
 import { SharedBooks } from './shared-books';
 
 // a second campaign, a second DM
@@ -23,7 +19,6 @@ const RUMORS: BookSummary = {
 const meta = preview.meta({
   beforeEach: [mockBooksApi],
   component: SharedBooks,
-  decorators: [withQueryClient],
   parameters: {
     docs: {
       description: {

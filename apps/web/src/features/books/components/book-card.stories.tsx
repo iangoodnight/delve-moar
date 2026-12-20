@@ -8,12 +8,10 @@ import type { BookSummary } from '../api/get-books';
 import { BookCard } from './book-card';
 import { BookCardSkeleton } from './book-card-skeleton';
 import { BookFormDialog } from './book-form-dialog';
-import { withQueryClient } from './book-story-helpers';
 
 const meta = preview.meta({
   component: BookCard,
   decorators: [
-    withQueryClient,
     (Story) => (
       <Column gap="4" style={{ maxWidth: 360 }}>
         <Story />

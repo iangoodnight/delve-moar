@@ -4,11 +4,7 @@ import preview from '#.storybook/preview';
 import { DEMO_USER } from '@/testing/fixtures/auth';
 
 import { AccountPanel } from './account-panel';
-import {
-  authMock,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
+import { authMock, resetAuthStory } from './auth-story-helpers';
 
 const meta = preview.meta({
   beforeEach: [
@@ -22,7 +18,6 @@ const meta = preview.meta({
     },
   ],
   component: AccountPanel,
-  decorators: [withAuthProviders],
   title: 'Features/Auth/AccountPanel',
 });
 

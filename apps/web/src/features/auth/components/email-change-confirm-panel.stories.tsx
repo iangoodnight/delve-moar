@@ -2,17 +2,12 @@ import { expect, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
 
-import {
-  authMock,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
+import { authMock, resetAuthStory } from './auth-story-helpers';
 import { EmailChangeConfirmPanel } from './email-change-confirm-panel';
 
 const meta = preview.meta({
   beforeEach: resetAuthStory,
   component: EmailChangeConfirmPanel,
-  decorators: [withAuthProviders],
   parameters: {
     router: { initialEntries: ['/confirm-email-change?token=demo-token'] },
   },
