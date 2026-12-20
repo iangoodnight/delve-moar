@@ -1,26 +1,21 @@
 import { ApiError } from '@/lib/api-client';
 
-// Signup is allowed to disclose which field collided (the form has to tell the
-// user the handle or email is taken); other flows stay enumeration-resistant.
-export function signupFieldForError(
+// On the change-email form a wrong password maps to currentPassword, and a
+// taken or unchanged address maps to newEmail; anything else toasts.
+export function changeEmailFieldForError(
   error: unknown,
-): 'username' | 'email' | null {
+): 'currentPassword' | 'newEmail' | null {
   if (!(error instanceof ApiError)) {
     return null;
   }
-  if (error.errorCode === 'USERNAME_TAKEN') {
-    return 'username';
+  if (error.errorCode === 'INVALID_PASSWORD') {
+    return 'currentPassword';
   }
-  if (error.errorCode === 'EMAIL_TAKEN') {
-    return 'email';
-  }
-  return null;
-}
-
-// A wrong re-auth password on account deletion maps to the password field.
-export function deleteAccountFieldForError(error: unknown): 'password' | null {
-  if (error instanceof ApiError && error.errorCode === 'INVALID_PASSWORD') {
-    return 'password';
+  if (
+    error.errorCode === 'EMAIL_TAKEN' ||
+    error.errorCode === 'EMAIL_UNCHANGED'
+  ) {
+    return 'newEmail';
   }
   return null;
 }
@@ -36,22 +31,27 @@ export function changePasswordFieldForError(
   return null;
 }
 
-// On the change-email form a wrong password maps to currentPassword, and a
-// taken or unchanged address maps to newEmail; anything else toasts.
-export function changeEmailFieldForError(
+// A wrong re-auth password on account deletion maps to the password field.
+export function deleteAccountFieldForError(error: unknown): 'password' | null {
+  if (error instanceof ApiError && error.errorCode === 'INVALID_PASSWORD') {
+    return 'password';
+  }
+  return null;
+}
+
+// Signup is allowed to disclose which field collided (the form has to tell the
+// user the handle or email is taken); other flows stay enumeration-resistant.
+export function signupFieldForError(
   error: unknown,
-): 'newEmail' | 'currentPassword' | null {
+): 'email' | 'username' | null {
   if (!(error instanceof ApiError)) {
     return null;
   }
-  if (error.errorCode === 'INVALID_PASSWORD') {
-    return 'currentPassword';
+  if (error.errorCode === 'USERNAME_TAKEN') {
+    return 'username';
   }
-  if (
-    error.errorCode === 'EMAIL_TAKEN' ||
-    error.errorCode === 'EMAIL_UNCHANGED'
-  ) {
-    return 'newEmail';
+  if (error.errorCode === 'EMAIL_TAKEN') {
+    return 'email';
   }
   return null;
 }

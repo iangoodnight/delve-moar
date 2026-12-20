@@ -7,21 +7,6 @@ import { useMyInvites } from '@/features/campaigns/api';
 import { useAuth } from '@/lib/auth';
 import { claimReload, isPreloadError, reloadPage } from '@/lib/preload-errors';
 
-export function ErrorBoundary() {
-  const stale = isPreloadError(useRouteError());
-
-  // a chunk a newer deploy replaced: reload this page onto the new deploy
-  useEffect(() => {
-    if (stale && claimReload()) reloadPage();
-  }, [stale]);
-
-  return (
-    <RootLayout>
-      <h1>Something went wrong.</h1>
-    </RootLayout>
-  );
-}
-
 export default function AppRoot() {
   const { status } = useAuth();
   // the navs can't reach the campaigns feature, so the root counts for them
@@ -35,5 +20,20 @@ export default function AppRoot() {
         <Outlet />
       </RootLayout>
     </NavCountsContext>
+  );
+}
+
+export function ErrorBoundary() {
+  const stale = isPreloadError(useRouteError());
+
+  // a chunk a newer deploy replaced: reload this page onto the new deploy
+  useEffect(() => {
+    if (stale && claimReload()) reloadPage();
+  }, [stale]);
+
+  return (
+    <RootLayout>
+      <h1>Something went wrong.</h1>
+    </RootLayout>
   );
 }

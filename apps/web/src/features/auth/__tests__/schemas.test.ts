@@ -23,10 +23,10 @@ describe('loginSchema', () => {
 
 describe('signupSchema', () => {
   const base = {
-    username: 'mara',
+    confirmPassword: 'longenough',
     email: 'mara@example.com',
     password: 'longenough',
-    confirmPassword: 'longenough',
+    username: 'mara',
   };
 
   it('accepts a valid signup', () => {
@@ -49,8 +49,8 @@ describe('signupSchema', () => {
     expect(
       signupSchema.safeParse({
         ...base,
-        password: 'short',
         confirmPassword: 'short',
+        password: 'short',
       }).success,
     ).toBe(false);
   });
@@ -77,8 +77,8 @@ describe('resetPasswordSchema', () => {
   it('requires matching passwords', () => {
     expect(
       resetPasswordSchema.safeParse({
-        password: 'longenough',
         confirmPassword: 'different',
+        password: 'longenough',
       }).success,
     ).toBe(false);
   });

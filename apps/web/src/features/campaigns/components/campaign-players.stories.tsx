@@ -17,8 +17,8 @@ const MEMBERS_KEY = getCampaignMembersQueryOptions(DEMO_CAMPAIGN_ID).queryKey;
 const INVITES_KEY = getCampaignInvitesQueryOptions(DEMO_CAMPAIGN_ID).queryKey;
 
 const meta = {
-  component: CampaignPlayers,
   args: { campaignId: DEMO_CAMPAIGN_ID },
+  component: CampaignPlayers,
   decorators: [
     (Story) => (
       <div style={{ maxWidth: 720 }}>

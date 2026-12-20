@@ -20,9 +20,9 @@ export function AppToaster() {
   return (
     <Toaster
       icons={{
-        success: <CheckCircleIcon aria-hidden size={ICON_SIZE} />,
         error: <XCircleIcon aria-hidden size={ICON_SIZE} />,
         info: <InfoIcon aria-hidden size={ICON_SIZE} />,
+        success: <CheckCircleIcon aria-hidden size={ICON_SIZE} />,
         warning: <WarningIcon aria-hidden size={ICON_SIZE} />,
       }}
       position="bottom-right"

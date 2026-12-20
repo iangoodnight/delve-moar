@@ -23,67 +23,67 @@ import type { BookContentRowData } from './book-content-row';
 import { BookContentRow } from './book-content-row';
 import styles from './book-content-section.module.css';
 
+interface BookContentSectionProps {
+  readonly emptyLabel: string;
+  // takes focus once the last row is removed
+  readonly fallbackRef: RefObject<HTMLElement | null>;
+  readonly list: ListState;
+  // left out for a book the viewer can only read, so rows offer no remove
+  readonly onRemoveRow?: (id: string) => void;
+  readonly search: SearchControl;
+  readonly sort: SortControl;
+  // lower-cased into the copy; the tab supplies the visible label.
+  readonly title: string;
+}
+
+interface ListState {
+  readonly errorMessage: string | undefined;
+  readonly hasNextPage: boolean;
+  readonly isError: boolean;
+  readonly isFetchingNextPage: boolean;
+  readonly isLoading: boolean;
+  readonly onLoadMore: () => void;
+  readonly rows: readonly BookContentRowData[];
+}
+
 interface SearchControl {
-  readonly value: string;
-  readonly placeholder: string;
   // the debounced query is non-empty, so an empty result means "no matches".
   readonly hasActiveQuery: boolean;
   readonly onChange: (value: string) => void;
+  readonly placeholder: string;
+  readonly value: string;
 }
 
 interface SortControl {
   readonly column: string;
   readonly direction: SortDirection;
-  readonly options: readonly BookSortOption[];
   readonly onColumnChange: (value: string) => void;
   readonly onDirectionToggle: () => void;
-}
-
-interface ListState {
-  readonly rows: readonly BookContentRowData[];
-  readonly isLoading: boolean;
-  readonly isError: boolean;
-  readonly errorMessage: string | undefined;
-  readonly hasNextPage: boolean;
-  readonly isFetchingNextPage: boolean;
-  readonly onLoadMore: () => void;
-}
-
-interface BookContentSectionProps {
-  // lower-cased into the copy; the tab supplies the visible label.
-  readonly title: string;
-  readonly emptyLabel: string;
-  readonly search: SearchControl;
-  readonly sort: SortControl;
-  readonly list: ListState;
-  // left out for a book the viewer can only read, so rows offer no remove
-  readonly onRemoveRow?: (id: string) => void;
-  // takes focus once the last row is removed
-  readonly fallbackRef: RefObject<HTMLElement | null>;
+  readonly options: readonly BookSortOption[];
 }
 
 export function BookContentSection({
-  title,
   emptyLabel,
-  search,
-  sort,
+  fallbackRef,
   list,
   onRemoveRow,
-  fallbackRef,
+  search,
+  sort,
+  title,
 }: Readonly<BookContentSectionProps>) {
   const [pendingRemoval, setPendingRemoval] = useState<{
-    key: string;
     id: string;
+    key: string;
     name: string;
   } | null>(null);
   const {
-    rows,
-    isLoading,
-    isError,
     errorMessage,
     hasNextPage,
+    isError,
     isFetchingNextPage,
+    isLoading,
     onLoadMore,
+    rows,
   } = list;
   const focus = useRemovalFocus(
     rows.map(({ key }) => key),
@@ -182,8 +182,8 @@ export function BookContentSection({
                 {...(onRemoveRow !== undefined && {
                   onRemove: () => {
                     setPendingRemoval({
-                      key: row.key,
                       id: row.id,
+                      key: row.key,
                       name: row.name,
                     });
                   },

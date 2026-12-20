@@ -17,21 +17,6 @@ import {
 import { deleteAccountFieldForError } from '../error-mapping';
 import { deleteAccountSchema } from '../schemas';
 
-// Serialize the export to a file the browser downloads. Building the anchor
-// in code keeps it CSP-friendly (no inline handlers) and needs no server round
-// trip beyond the fetch that produced `data`.
-function downloadAccountExport(data: AccountExport): void {
-  const blob = new Blob([JSON.stringify(data, null, 2)], {
-    type: 'application/json',
-  });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = 'delvemoar-account-export.json';
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
-
 // The export and delete controls for the account "Actions" section. Rendered
 // inline (no heading) so the account panel can group them with the other
 // account actions.
@@ -84,10 +69,6 @@ export function AccountDangerZone() {
             deleteAccount.mutate(
               { password: values.password },
               {
-                onSuccess: () => {
-                  setConfirmOpen(false);
-                  void navigate(paths.home.getHref(), { replace: true });
-                },
                 onError: (error) => {
                   // A wrong password shows inline; other failures toast.
                   const field = deleteAccountFieldForError(error);
@@ -96,6 +77,10 @@ export function AccountDangerZone() {
                       message: getApiErrorMessage(error),
                     });
                   }
+                },
+                onSuccess: () => {
+                  setConfirmOpen(false);
+                  void navigate(paths.home.getHref(), { replace: true });
                 },
               },
             );
@@ -117,4 +102,19 @@ export function AccountDangerZone() {
       </ConfirmDestructive>
     </>
   );
+}
+
+// Serialize the export to a file the browser downloads. Building the anchor
+// in code keeps it CSP-friendly (no inline handlers) and needs no server round
+// trip beyond the fetch that produced `data`.
+function downloadAccountExport(data: AccountExport): void {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {
+    type: 'application/json',
+  });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = 'delvemoar-account-export.json';
+  anchor.click();
+  URL.revokeObjectURL(url);
 }

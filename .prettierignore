@@ -1,4 +1,5 @@
-# This root Prettier config governs Markdown only (see task format:docs).
+# This root Prettier config formats Markdown (see task format:docs). Its YAML
+# width applies only when a YAML file is formatted by hand or in an editor.
 # Everything below is either not ours to format or must never be touched.
 
 # Local working folders (gitignored) -- never reformat these.

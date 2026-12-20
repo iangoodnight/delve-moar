@@ -1,22 +1,12 @@
 import '@radix-ui/themes/styles.css';
 import '../src/styles/index.css';
 import '../src/styles/fonts.local.css';
+
 import { Flex, Theme, ThemePanel } from '@radix-ui/themes';
 import type { Preview } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router-dom';
 
 const preview: Preview = {
-  parameters: {
-    // Fill the canvas so the Theme (and its dark/light appearance) covers the
-    // whole surface; the decorator handles centering and padding.
-    layout: 'fullscreen',
-    controls: {
-      matchers: {
-        color: /(background|color)$/i,
-        date: /Date$/i,
-      },
-    },
-  },
   decorators: [
     (Story, context) => {
       // Stories that depend on the URL (e.g. a ?token= param) set
@@ -50,6 +40,17 @@ const preview: Preview = {
       );
     },
   ],
+  parameters: {
+    controls: {
+      matchers: {
+        color: /(background|color)$/i,
+        date: /Date$/i,
+      },
+    },
+    // Fill the canvas so the Theme (and its dark/light appearance) covers the
+    // whole surface; the decorator handles centering and padding.
+    layout: 'fullscreen',
+  },
 };
 
 export default preview;

@@ -6,47 +6,47 @@ import { apiClient } from '@/lib/api-client';
 import { getMonsterQueryOptions } from '../get-monster';
 
 const minimalContent = {
-  name: 'Test Monster',
-  size: 'Medium',
-  type: 'humanoid',
+  actions: [],
   alignment: 'neutral',
   armorClass: [{ type: 'natural', value: 12 }],
-  hitPoints: 10,
-  hitDice: '1d8',
-  speed: { walk: '30 ft.' },
-  strength: 10,
-  dexterity: 10,
-  constitution: 10,
-  intelligence: 10,
-  wisdom: 10,
+  challengeRating: 0,
   charisma: 10,
-  proficiencies: [],
+  conditionImmunities: [],
+  constitution: 10,
   damageImmunities: [],
   damageResistances: [],
   damageVulnerabilities: [],
-  conditionImmunities: [],
-  senses: { passivePerception: 10 },
+  dexterity: 10,
+  hitDice: '1d8',
+  hitPoints: 10,
+  intelligence: 10,
   languages: 'Common',
-  challengeRating: 0,
-  xp: 0,
-  actions: [],
+  name: 'Test Monster',
+  proficiencies: [],
+  senses: { passivePerception: 10 },
+  size: 'Medium',
   specialAbilities: [],
+  speed: { walk: '30 ft.' },
+  strength: 10,
+  type: 'humanoid',
+  wisdom: 10,
+  xp: 0,
 };
 
 const minimalResponse = {
-  slug: 'test-monster',
-  name: 'Test Monster',
-  monsterType: 'humanoid',
   challengeRating: '0',
   content: minimalContent,
   contentSource: {
-    type: 'srd',
-    license: 'CC BY 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     attribution: 'Wizards of the Coast LLC',
     dataProvider: '5e-bits/5e-database',
     dataProviderUrl: 'https://github.com/5e-bits/5e-database',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    type: 'srd',
   },
+  monsterType: 'humanoid',
+  name: 'Test Monster',
+  slug: 'test-monster',
 };
 
 describe('getMonsterQueryOptions', () => {
@@ -71,10 +71,10 @@ describe('getMonsterQueryOptions', () => {
     const opts = getMonsterQueryOptions('test-monster', '2014');
     if (!opts.queryFn) throw new Error('queryFn must be defined');
     const monster = await opts.queryFn({
+      client: undefined as never,
+      meta: undefined,
       queryKey: opts.queryKey,
       signal: new AbortController().signal,
-      meta: undefined,
-      client: undefined as never,
     });
     expect(monster.slug).toBe('test-monster');
     expect(monster.content.name).toBe('Test Monster');
@@ -85,10 +85,10 @@ describe('getMonsterQueryOptions', () => {
     const opts = getMonsterQueryOptions('test-monster', '2024');
     if (!opts.queryFn) throw new Error('queryFn must be defined');
     await opts.queryFn({
+      client: undefined as never,
+      meta: undefined,
       queryKey: opts.queryKey,
       signal: new AbortController().signal,
-      meta: undefined,
-      client: undefined as never,
     });
     expect(mock.history.get[0]?.params).toMatchObject({ edition: '2024' });
   });

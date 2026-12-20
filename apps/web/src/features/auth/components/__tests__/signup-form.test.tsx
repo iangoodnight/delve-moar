@@ -12,19 +12,19 @@ import { SignupForm } from '../signup-form';
 
 const mock = new MockAdapter(apiClient);
 
+async function fillValidSignup(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText('Username'), 'mara');
+  await user.type(screen.getByLabelText('Email'), 'mara@example.com');
+  await user.type(screen.getByLabelText('Password'), 'correct horse');
+  await user.type(screen.getByLabelText('Confirm password'), 'correct horse');
+}
+
 function renderSignupForm() {
   return renderWithProvider(
     <MemoryRouter>
       <SignupForm />
     </MemoryRouter>,
   );
-}
-
-async function fillValidSignup(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByLabelText('Username'), 'mara');
-  await user.type(screen.getByLabelText('Email'), 'mara@example.com');
-  await user.type(screen.getByLabelText('Password'), 'correct horse');
-  await user.type(screen.getByLabelText('Confirm password'), 'correct horse');
 }
 
 describe('SignupForm', () => {
@@ -52,12 +52,12 @@ describe('SignupForm', () => {
   it('posts username, email, and password (not confirmPassword)', async () => {
     const user = userEvent.setup();
     mock.onPost('/v1/auth/signup').reply(201, {
-      id: '1',
-      username: 'mara',
+      createdAt: '2026-01-01T00:00:00Z',
       email: 'mara@example.com',
       emailVerified: false,
+      id: '1',
       preferences: { preferredEdition: null },
-      createdAt: '2026-01-01T00:00:00Z',
+      username: 'mara',
     });
     renderSignupForm();
 
@@ -68,20 +68,20 @@ describe('SignupForm', () => {
       expect(mock.history.post).toHaveLength(1);
     });
     expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
-      username: 'mara',
       email: 'mara@example.com',
       password: 'correct horse',
+      username: 'mara',
     });
   });
 
   it('attaches a taken-username error to the username field', async () => {
     const user = userEvent.setup();
     mock.onPost('/v1/auth/signup').reply(409, {
-      status: 409,
-      errorCode: 'USERNAME_TAKEN',
       developerMessage: "Username 'mara' is already taken.",
-      userMessage: 'That username is taken.',
+      errorCode: 'USERNAME_TAKEN',
       moreInfo: '',
+      status: 409,
+      userMessage: 'That username is taken.',
     });
     renderSignupForm();
 

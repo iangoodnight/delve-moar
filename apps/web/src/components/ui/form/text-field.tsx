@@ -9,19 +9,19 @@ interface TextFieldProps extends Omit<
   ComponentPropsWithoutRef<typeof RadixTextField.Root>,
   'id'
 > {
-  readonly label: ReactNode;
   readonly error?: string | undefined;
   readonly helpText?: ReactNode;
   readonly id?: string | undefined;
+  readonly label: ReactNode;
   // React 19 passes ref as a plain prop; spread RHF register()/field onto this.
   readonly ref?: Ref<HTMLInputElement>;
 }
 
 export function TextField({
-  label,
   error,
   helpText,
   id,
+  label,
   ref,
   type,
   ...props
@@ -33,7 +33,7 @@ export function TextField({
 
   return (
     <FieldWrapper error={error} helpText={helpText} id={id} label={label}>
-      {({ id: fieldId, describedBy, invalid }) => (
+      {({ describedBy, id: fieldId, invalid }) => (
         <RadixTextField.Root
           aria-describedby={describedBy}
           aria-invalid={invalid ? true : undefined}

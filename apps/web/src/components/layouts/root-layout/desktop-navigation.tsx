@@ -12,7 +12,7 @@ export function DesktopNavigation() {
       orientation="horizontal"
     >
       <NavigationMenu.List>
-        {LINKS.map(({ to, label }) => (
+        {LINKS.map(({ label, to }) => (
           <NavigationMenu.Item key={to}>
             <DesktopLink to={to}>{label}</DesktopLink>
           </NavigationMenu.Item>

@@ -14,11 +14,11 @@ type Props = ComponentProps<typeof BookContentSection>;
 
 const ROWS = [
   {
-    key: 'goblin',
-    id: '11111111-1111-1111-1111-111111111111',
-    name: 'Goblin',
-    href: '/monsters/goblin',
     badges: [{ label: 'Humanoid' }, { label: 'CR 1/4' }],
+    href: '/monsters/goblin',
+    id: '11111111-1111-1111-1111-111111111111',
+    key: 'goblin',
+    name: 'Goblin',
   },
 ];
 
@@ -29,39 +29,39 @@ function makeProps({ canRemove = true }: { canRemove?: boolean } = {}) {
   const onLoadMore = vi.fn();
   const onRemoveRow = vi.fn();
   const props: Props = {
-    title: 'Monsters',
     emptyLabel: 'No monsters in this book yet.',
+    title: 'Monsters',
     ...(canRemove && { onRemoveRow }),
+    fallbackRef: createRef(),
+    list: {
+      errorMessage: undefined,
+      hasNextPage: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isLoading: false,
+      onLoadMore,
+      rows: ROWS,
+    },
     search: {
-      value: '',
-      placeholder: 'Search monsters...',
       hasActiveQuery: false,
       onChange: onSearchChange,
+      placeholder: 'Search monsters...',
+      value: '',
     },
     sort: {
       column: 'name',
       direction: 'asc',
-      options: MONSTER_SORT_OPTIONS,
       onColumnChange,
       onDirectionToggle,
+      options: MONSTER_SORT_OPTIONS,
     },
-    list: {
-      rows: ROWS,
-      isLoading: false,
-      isError: false,
-      errorMessage: undefined,
-      hasNextPage: false,
-      isFetchingNextPage: false,
-      onLoadMore,
-    },
-    fallbackRef: createRef(),
   };
   return {
-    props,
-    onSearchChange,
     onColumnChange,
     onDirectionToggle,
     onRemoveRow,
+    onSearchChange,
+    props,
   };
 }
 
@@ -93,7 +93,7 @@ describe('BookContentSection', () => {
 
   it('confirms before removing a row from the book', async () => {
     const user = userEvent.setup();
-    const { props, onRemoveRow } = makeProps();
+    const { onRemoveRow, props } = makeProps();
     renderSection(props);
 
     await user.click(
@@ -109,7 +109,7 @@ describe('BookContentSection', () => {
 
   it('does not remove when the confirmation is cancelled', async () => {
     const user = userEvent.setup();
-    const { props, onRemoveRow } = makeProps();
+    const { onRemoveRow, props } = makeProps();
     renderSection(props);
 
     await user.click(
@@ -123,7 +123,7 @@ describe('BookContentSection', () => {
 
   it('reports search input changes', async () => {
     const user = userEvent.setup();
-    const { props, onSearchChange } = makeProps();
+    const { onSearchChange, props } = makeProps();
     renderSection(props);
 
     await user.type(screen.getByPlaceholderText('Search monsters...'), 'g');
@@ -132,7 +132,7 @@ describe('BookContentSection', () => {
 
   it('clears the search on Escape', async () => {
     const user = userEvent.setup();
-    const { props, onSearchChange } = makeProps();
+    const { onSearchChange, props } = makeProps();
     renderSection({ ...props, search: { ...props.search, value: 'goblin' } });
 
     await user.click(screen.getByPlaceholderText('Search monsters...'));
@@ -142,7 +142,7 @@ describe('BookContentSection', () => {
 
   it('toggles the sort direction', async () => {
     const user = userEvent.setup();
-    const { props, onDirectionToggle } = makeProps();
+    const { onDirectionToggle, props } = makeProps();
     renderSection(props);
 
     await user.click(screen.getByRole('button', { name: /sort direction/i }));
@@ -169,8 +169,8 @@ describe('BookContentSection', () => {
     const { props } = makeProps();
     renderSection({
       ...props,
-      search: { ...props.search, hasActiveQuery: true },
       list: { ...props.list, rows: [] },
+      search: { ...props.search, hasActiveQuery: true },
     });
     expect(
       screen.getByText(/no monsters match your search/i),
@@ -183,9 +183,9 @@ describe('BookContentSection', () => {
       ...props,
       list: {
         ...props.list,
-        rows: [],
-        isError: true,
         errorMessage: 'Boom.',
+        isError: true,
+        rows: [],
       },
     });
     expect(screen.getByRole('alert')).toHaveTextContent(

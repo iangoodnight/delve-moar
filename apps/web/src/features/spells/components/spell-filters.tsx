@@ -26,10 +26,10 @@ export function SpellFilters() {
   const {
     filters,
     setEdition,
-    setSearch,
-    setSchool,
-    setLevelMin,
     setLevelMax,
+    setLevelMin,
+    setSchool,
+    setSearch,
   } = useSpellFilters();
   const rememberEdition = useRememberEdition();
   const urlSearch = filters.search ?? '';

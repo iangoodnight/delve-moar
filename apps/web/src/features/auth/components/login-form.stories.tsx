@@ -10,10 +10,10 @@ import {
 import { LoginForm } from './login-form';
 
 const meta: Meta<typeof LoginForm> = {
-  title: 'Features/Auth/LoginForm',
+  beforeEach: resetAuthStory,
   component: LoginForm,
   decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
+  title: 'Features/Auth/LoginForm',
 };
 
 export default meta;
@@ -37,11 +37,11 @@ export const Submitting: Story = {
 export const WithFormError: Story = {
   beforeEach: () => {
     authMock.onPost('/v1/auth/login').reply(401, {
-      status: 401,
-      errorCode: 'INVALID_CREDENTIALS',
       developerMessage: 'Identifier or password is incorrect.',
-      userMessage: 'Invalid username/email or password.',
+      errorCode: 'INVALID_CREDENTIALS',
       moreInfo: '',
+      status: 401,
+      userMessage: 'Invalid username/email or password.',
     });
   },
   play: async ({ canvasElement }) => {

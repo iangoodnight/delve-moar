@@ -9,25 +9,23 @@ import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
 import type { QueryConfig } from '@/lib/react-query';
 
-export type MonsterDetailResponse = components['schemas']['MonsterDetail'];
-
 // Monster is the codegenned MonsterDetail shape verbatim. The API
 // validates the payload at the boundary via Pydantic; the FE no longer
 // parses with Zod.
 export type Monster = MonsterDetailResponse;
 
-function getMonster(slug: string, edition: Edition): Promise<Monster> {
-  // book_memberships powers the add-to-book control; the API omits it for
-  // anonymous requests.
-  return apiClient.get<Monster>(`/v1/monsters/${slug}`, {
-    params: { edition, include: 'book_memberships' },
-  });
+export type MonsterDetailResponse = components['schemas']['MonsterDetail'];
+
+interface UseMonsterOptions {
+  edition: Edition;
+  queryConfig?: QueryConfig<typeof getMonsterQueryOptions>;
+  slug: string;
 }
 
 export function getMonsterQueryOptions(slug: string, edition: Edition) {
   return queryOptions({
-    queryKey: ['monsters', 'detail', slug, edition] as const,
     queryFn: () => getMonster(slug, edition),
+    queryKey: ['monsters', 'detail', slug, edition] as const,
   });
 }
 
@@ -41,15 +39,17 @@ export function prefetchMonster(
   void queryClient.prefetchQuery(getMonsterQueryOptions(slug, edition));
 }
 
-interface UseMonsterOptions {
-  slug: string;
-  edition: Edition;
-  queryConfig?: QueryConfig<typeof getMonsterQueryOptions>;
-}
-
-export function useMonster({ slug, edition, queryConfig }: UseMonsterOptions) {
+export function useMonster({ edition, queryConfig, slug }: UseMonsterOptions) {
   return useQuery({
     ...getMonsterQueryOptions(slug, edition),
     ...queryConfig,
+  });
+}
+
+function getMonster(slug: string, edition: Edition): Promise<Monster> {
+  // book_memberships powers the add-to-book control; the API omits it for
+  // anonymous requests.
+  return apiClient.get<Monster>(`/v1/monsters/${slug}`, {
+    params: { edition, include: 'book_memberships' },
   });
 }

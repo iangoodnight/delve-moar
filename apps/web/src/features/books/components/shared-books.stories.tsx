@@ -13,9 +13,9 @@ import { SharedBooks } from './shared-books';
 // a second campaign, a second DM
 const RUMORS: BookSummary = {
   ...DEMO_SHARED_BOOK,
+  description: null,
   id: '88888888-8888-8888-8888-888888888888',
   name: 'Port Nyanzaru rumors',
-  description: null,
   owner: { username: 'rhea' },
 };
 
@@ -23,15 +23,16 @@ function booksList(books: BookSummary[]) {
   return {
     data: books,
     metadata: {
-      resultset: { count: books.length, offset: 0, limit: 100 },
-      links: { prev: null, next: null },
+      links: { next: null, prev: null },
+      resultset: { count: books.length, limit: 100, offset: 0 },
     },
   };
 }
 
 const meta: Meta<typeof SharedBooks> = {
-  title: 'Features/Books/SharedBooks',
+  beforeEach: [mockBooksApi],
   component: SharedBooks,
+  decorators: [withQueryClient],
   parameters: {
     docs: {
       description: {
@@ -43,8 +44,7 @@ const meta: Meta<typeof SharedBooks> = {
       },
     },
   },
-  decorators: [withQueryClient],
-  beforeEach: [mockBooksApi],
+  title: 'Features/Books/SharedBooks',
 };
 
 export default meta;
@@ -62,11 +62,11 @@ export const Default: Story = {
 export const LoadError: Story = {
   beforeEach: () => {
     booksApiMock.onGet('/v1/books').reply(500, {
-      status: 500,
-      errorCode: 'INTERNAL',
       developerMessage: 'boom',
-      userMessage: 'Something went wrong. Try again in a moment.',
+      errorCode: 'INTERNAL',
       moreInfo: '',
+      status: 500,
+      userMessage: 'Something went wrong. Try again in a moment.',
     });
   },
 };

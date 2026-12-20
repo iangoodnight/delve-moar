@@ -6,22 +6,16 @@ import { parseEdition } from '@/constants/editions';
 import type { SpellFilters } from '@/features/spells/api';
 import { usePreferredEdition } from '@/hooks/use-preferred-edition';
 
-function readNumber(value: string | null): number | undefined {
-  if (value === null || value === '') return undefined;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : undefined;
-}
-
 export function useSpellFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
   const preferredEdition = usePreferredEdition();
 
   const filters: SpellFilters = {
     edition: parseEdition(searchParams.get('edition')) ?? preferredEdition,
-    search: searchParams.get('search') ?? undefined,
-    school: searchParams.get('school') ?? undefined,
-    levelMin: readNumber(searchParams.get('level_min')),
     levelMax: readNumber(searchParams.get('level_max')),
+    levelMin: readNumber(searchParams.get('level_min')),
+    school: searchParams.get('school') ?? undefined,
+    search: searchParams.get('search') ?? undefined,
   };
 
   const setSearch = useCallback(
@@ -123,9 +117,15 @@ export function useSpellFilters() {
   return {
     filters,
     setEdition,
-    setSearch,
-    setSchool,
-    setLevelMin,
     setLevelMax,
+    setLevelMin,
+    setSchool,
+    setSearch,
   };
+}
+
+function readNumber(value: string | null): number | undefined {
+  if (value === null || value === '') return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }

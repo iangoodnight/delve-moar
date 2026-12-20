@@ -15,8 +15,15 @@ import {
 } from './book-story-helpers';
 
 const meta: Meta<typeof BookCard> = {
-  title: 'Features/Books/BookCard',
   component: BookCard,
+  decorators: [
+    withQueryClient,
+    (Story) => (
+      <Column gap="4" style={{ maxWidth: 360 }}>
+        <Story />
+      </Column>
+    ),
+  ],
   parameters: {
     docs: {
       description: {
@@ -29,14 +36,7 @@ const meta: Meta<typeof BookCard> = {
       },
     },
   },
-  decorators: [
-    withQueryClient,
-    (Story) => (
-      <Column gap="4" style={{ maxWidth: 360 }}>
-        <Story />
-      </Column>
-    ),
-  ],
+  title: 'Features/Books/BookCard',
 };
 
 export default meta;
@@ -45,19 +45,19 @@ type Story = StoryObj<typeof BookCard>;
 
 const NO_DESCRIPTION: BookSummary = {
   ...DEMO_BOOK,
+  description: null,
   id: '22222222-2222-2222-2222-222222222222',
   name: 'Untitled draft',
-  description: null,
 };
 
 const LONG: BookSummary = {
   ...DEMO_BOOK,
-  id: '33333333-3333-3333-3333-333333333333',
-  name: 'Homebrew monsters, traps, and treasure for the whole campaign arc',
   description:
     'A long description that runs past two lines so we can see the clamp ' +
     'hold the card height steady. Encounters, magic items, NPC stat blocks, ' +
     'and a few cursed surprises for the back half of the campaign.',
+  id: '33333333-3333-3333-3333-333333333333',
+  name: 'Homebrew monsters, traps, and treasure for the whole campaign arc',
 };
 
 export const Default: Story = {

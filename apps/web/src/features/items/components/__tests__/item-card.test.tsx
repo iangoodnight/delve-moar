@@ -11,30 +11,30 @@ import { createTestQueryClient } from '@/testing/setup';
 import { ItemCard } from '../item-card';
 
 const LONGSWORD: ItemSummary = {
-  id: 'ea0afe28-bc4e-4cb5-970f-7cf7802590e9',
-  slug: 'longsword',
-  name: 'Longsword',
   edition: '2014',
+  id: 'ea0afe28-bc4e-4cb5-970f-7cf7802590e9',
   itemCategory: 'weapon',
+  name: 'Longsword',
   rarity: null,
+  slug: 'longsword',
 };
 
 const AMULET: ItemSummary = {
-  id: '7c92eae3-6301-4775-b689-945bbbd65f41',
-  slug: 'amulet-of-health',
-  name: 'Amulet of Health',
   edition: '2014',
+  id: '7c92eae3-6301-4775-b689-945bbbd65f41',
   itemCategory: 'wondrous-items',
+  name: 'Amulet of Health',
   rarity: 'rare',
+  slug: 'amulet-of-health',
 };
 
 const UNCATEGORIZED: ItemSummary = {
-  id: '3263ac39-797f-4d11-9346-553e750ed022',
-  slug: 'mystery',
-  name: 'Mystery',
   edition: '2014',
+  id: '3263ac39-797f-4d11-9346-553e750ed022',
   itemCategory: null,
+  name: 'Mystery',
   rarity: null,
+  slug: 'mystery',
 };
 
 function renderCard(item: ItemSummary) {

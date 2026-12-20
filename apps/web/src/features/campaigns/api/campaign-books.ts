@@ -11,44 +11,35 @@ import { getCampaignBooksQueryOptions } from './get-campaign-books';
 import { CAMPAIGNS_QUERY_KEY } from './get-campaigns';
 
 export interface CampaignBookArgs {
-  readonly campaignId: string;
   readonly book: CampaignBook;
+  readonly campaignId: string;
 }
 
 // shared by enable and disable, so one settles only after both are idle
 const CAMPAIGN_BOOK_MUTATION_KEY = [...CAMPAIGNS_QUERY_KEY, 'books'] as const;
 
-function bookUrl({ campaignId, book }: CampaignBookArgs): string {
+export function useDisableCampaignBook() {
+  return useCampaignBookMutation(disableBook, withoutBook);
+}
+
+export function useEnableCampaignBook() {
+  return useCampaignBookMutation(enableBook, withBook);
+}
+
+function bookUrl({ book, campaignId }: CampaignBookArgs): string {
   return `/v1/campaigns/${campaignId}/books/${book.id}`;
-}
-
-async function enableBook(args: CampaignBookArgs): Promise<void> {
-  await apiClient.put(bookUrl(args));
-}
-
-async function disableBook(args: CampaignBookArgs): Promise<void> {
-  await apiClient.delete(bookUrl(args));
 }
 
 function byName(a: CampaignBook, b: CampaignBook): number {
   return a.name.localeCompare(b.name);
 }
 
-function withBook(
-  list: CampaignBookListResponse,
-  book: CampaignBook,
-): CampaignBookListResponse {
-  if (list.data.some(({ id }) => id === book.id)) {
-    return list;
-  }
-  return { ...list, data: [...list.data, book].toSorted(byName) };
+async function disableBook(args: CampaignBookArgs): Promise<void> {
+  await apiClient.delete(bookUrl(args));
 }
 
-function withoutBook(
-  list: CampaignBookListResponse,
-  book: CampaignBook,
-): CampaignBookListResponse {
-  return { ...list, data: list.data.filter(({ id }) => id !== book.id) };
+async function enableBook(args: CampaignBookArgs): Promise<void> {
+  await apiClient.put(bookUrl(args));
 }
 
 // optimistic: the toggle and the list flip at once, roll back on failure,
@@ -62,9 +53,9 @@ function useCampaignBookMutation(
 ) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationKey: CAMPAIGN_BOOK_MUTATION_KEY,
     mutationFn,
-    onMutate: async ({ campaignId, book }) => {
+    mutationKey: CAMPAIGN_BOOK_MUTATION_KEY,
+    onMutate: async ({ book, campaignId }) => {
       const { queryKey } = getCampaignBooksQueryOptions(campaignId);
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData(queryKey);
@@ -91,8 +82,8 @@ function useCampaignBookMutation(
       // the books moved, and with them the detail's book count and etag; the
       // roster, also under the detail's key, didn't
       void queryClient.invalidateQueries({
-        queryKey: getCampaignQueryOptions(campaignId).queryKey,
         exact: true,
+        queryKey: getCampaignQueryOptions(campaignId).queryKey,
       });
       void queryClient.invalidateQueries({
         queryKey: getCampaignBooksQueryOptions(campaignId).queryKey,
@@ -101,10 +92,19 @@ function useCampaignBookMutation(
   });
 }
 
-export function useEnableCampaignBook() {
-  return useCampaignBookMutation(enableBook, withBook);
+function withBook(
+  list: CampaignBookListResponse,
+  book: CampaignBook,
+): CampaignBookListResponse {
+  if (list.data.some(({ id }) => id === book.id)) {
+    return list;
+  }
+  return { ...list, data: [...list.data, book].toSorted(byName) };
 }
 
-export function useDisableCampaignBook() {
-  return useCampaignBookMutation(disableBook, withoutBook);
+function withoutBook(
+  list: CampaignBookListResponse,
+  book: CampaignBook,
+): CampaignBookListResponse {
+  return { ...list, data: list.data.filter(({ id }) => id !== book.id) };
 }

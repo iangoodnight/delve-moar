@@ -31,6 +31,10 @@ const STRAHD_URL = `/v1/campaigns/${CAMPAIGN_ID}/books/${STRAHD_BOOK.id}`;
 
 const mock = new MockAdapter(apiClient);
 
+function bookNames(queryClient: ReturnType<typeof createTestQueryClient>) {
+  return queryClient.getQueryData(BOOKS_KEY)?.data.map(({ name }) => name);
+}
+
 // a reply the test resolves by hand, to look at the optimistic state first
 function deferredReply() {
   const reply: { resolve: () => void } = { resolve: () => undefined };
@@ -40,7 +44,7 @@ function deferredReply() {
         resolve([204]);
       };
     });
-  return { reply, handler };
+  return { handler, reply };
 }
 
 function renderBooksHooks() {
@@ -54,16 +58,12 @@ function renderBooksHooks() {
   }
   const { result } = renderHook(
     () => ({
-      enable: useEnableCampaignBook(),
       disable: useDisableCampaignBook(),
+      enable: useEnableCampaignBook(),
     }),
     { wrapper: Wrapper },
   );
   return { queryClient, result };
-}
-
-function bookNames(queryClient: ReturnType<typeof createTestQueryClient>) {
-  return queryClient.getQueryData(BOOKS_KEY)?.data.map(({ name }) => name);
 }
 
 afterEach(() => {
@@ -72,13 +72,13 @@ afterEach(() => {
 
 describe('useEnableCampaignBook', () => {
   it('adds the book to the list, in name order, before the server answers', async () => {
-    const { reply, handler } = deferredReply();
+    const { handler, reply } = deferredReply();
     mock.onPut(VAMPIRE_URL).reply(handler);
     const { queryClient, result } = renderBooksHooks();
 
     result.current.enable.mutate({
-      campaignId: CAMPAIGN_ID,
       book: VAMPIRE_BOOK,
+      campaignId: CAMPAIGN_ID,
     });
 
     await waitFor(() => {
@@ -96,7 +96,7 @@ describe('useEnableCampaignBook', () => {
     const { queryClient, result } = renderBooksHooks();
 
     await result.current.enable
-      .mutateAsync({ campaignId: CAMPAIGN_ID, book: VAMPIRE_BOOK })
+      .mutateAsync({ book: VAMPIRE_BOOK, campaignId: CAMPAIGN_ID })
       .catch(() => undefined);
 
     expect(bookNames(queryClient)).toEqual(['Curse of Strahd prep']);
@@ -108,8 +108,8 @@ describe('useEnableCampaignBook', () => {
     queryClient.setQueryData(MEMBERS_KEY, []);
 
     await result.current.enable.mutateAsync({
-      campaignId: CAMPAIGN_ID,
       book: VAMPIRE_BOOK,
+      campaignId: CAMPAIGN_ID,
     });
 
     expect(queryClient.getQueryState(BOOKS_KEY)?.isInvalidated).toBe(true);
@@ -126,12 +126,12 @@ describe('useEnableCampaignBook', () => {
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
 
     const enabling = result.current.enable.mutateAsync({
-      campaignId: CAMPAIGN_ID,
       book: VAMPIRE_BOOK,
+      campaignId: CAMPAIGN_ID,
     });
     const disabling = result.current.disable.mutateAsync({
-      campaignId: CAMPAIGN_ID,
       book: STRAHD_BOOK,
+      campaignId: CAMPAIGN_ID,
     });
     await waitFor(() => {
       expect(mock.history.delete).toHaveLength(1);
@@ -151,13 +151,13 @@ describe('useEnableCampaignBook', () => {
 
 describe('useDisableCampaignBook', () => {
   it('drops the book from the list before the server answers', async () => {
-    const { reply, handler } = deferredReply();
+    const { handler, reply } = deferredReply();
     mock.onDelete(STRAHD_URL).reply(handler);
     const { queryClient, result } = renderBooksHooks();
 
     result.current.disable.mutate({
-      campaignId: CAMPAIGN_ID,
       book: STRAHD_BOOK,
+      campaignId: CAMPAIGN_ID,
     });
 
     await waitFor(() => {

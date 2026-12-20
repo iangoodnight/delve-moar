@@ -2,12 +2,12 @@ import { createContext, use } from 'react';
 
 import type { User } from './api';
 
-export type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
-
 export interface AuthContextValue {
-  readonly user: User | null;
   readonly status: AuthStatus;
+  readonly user: User | null;
 }
+
+export type AuthStatus = 'anonymous' | 'authenticated' | 'loading';
 
 // Kept in its own (component-free) module so the provider file can export
 // only its component, satisfying react-refresh/only-export-components.

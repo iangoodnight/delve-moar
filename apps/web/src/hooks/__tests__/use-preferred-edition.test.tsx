@@ -18,17 +18,13 @@ import {
 const mock = new MockAdapter(apiClient);
 
 const USER = {
-  id: '11111111-1111-1111-1111-111111111111',
-  username: 'mara',
+  createdAt: '2026-01-01T00:00:00Z',
   email: 'mara@example.com',
   emailVerified: true,
+  id: '11111111-1111-1111-1111-111111111111',
   preferences: { preferredEdition: null },
-  createdAt: '2026-01-01T00:00:00Z',
+  username: 'mara',
 };
-
-function wrapper({ children }: { readonly children: ReactNode }) {
-  return <TestAuthProviders>{children}</TestAuthProviders>;
-}
 
 function signIn(preferredEdition: '2014' | '2024' | null) {
   document.cookie = 'dm_csrf=token';
@@ -39,6 +35,10 @@ function signIn(preferredEdition: '2014' | '2024' | null) {
 
 function useBoth() {
   return { edition: usePreferredEdition(), remember: useRememberEdition() };
+}
+
+function wrapper({ children }: { readonly children: ReactNode }) {
+  return <TestAuthProviders>{children}</TestAuthProviders>;
 }
 
 afterEach(() => {

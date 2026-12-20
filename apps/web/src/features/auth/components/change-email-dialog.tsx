@@ -26,16 +26,10 @@ export function ChangeEmailDialog({
       onSubmit={(values, methods, close) => {
         changeEmail.mutate(
           {
-            newEmail: values.newEmail,
             currentPassword: values.currentPassword,
+            newEmail: values.newEmail,
           },
           {
-            onSuccess: () => {
-              close();
-              notify.success(
-                `Confirmation link sent to ${values.newEmail}. Check that inbox to finish the change.`,
-              );
-            },
             onError: (error) => {
               // Taken/unchanged -> newEmail, wrong password ->
               // currentPassword; anything else toasts.
@@ -45,6 +39,12 @@ export function ChangeEmailDialog({
                   message: getApiErrorMessage(error),
                 });
               }
+            },
+            onSuccess: () => {
+              close();
+              notify.success(
+                `Confirmation link sent to ${values.newEmail}. Check that inbox to finish the change.`,
+              );
             },
           },
         );

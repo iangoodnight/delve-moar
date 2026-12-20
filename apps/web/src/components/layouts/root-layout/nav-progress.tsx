@@ -5,9 +5,9 @@ import styles from './nav-progress.module.css';
 
 const DATA_PHASE = 'phase';
 const PHASES = {
+  COMPLETING: 'completing',
   IDLE: 'idle',
   LOADING: 'loading',
-  COMPLETING: 'completing',
 } as const;
 const TIMER_DURATION_MS = 350; // duration of the "completing" phase in ms
 

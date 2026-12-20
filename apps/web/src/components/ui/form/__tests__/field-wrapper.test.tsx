@@ -14,7 +14,7 @@ interface RenderOptions {
 function renderField({ error, helpText }: RenderOptions = {}) {
   return renderWithProvider(
     <FieldWrapper error={error} helpText={helpText} label="Email">
-      {({ id, describedBy, invalid }) => (
+      {({ describedBy, id, invalid }) => (
         <input
           aria-describedby={describedBy}
           aria-invalid={invalid ? true : undefined}
@@ -43,7 +43,7 @@ describe('FieldWrapper', () => {
   });
 
   it('shows the error instead of help text and marks the field invalid', () => {
-    renderField({ helpText: 'We never share your email.', error: 'Required' });
+    renderField({ error: 'Required', helpText: 'We never share your email.' });
 
     expect(screen.getByRole('alert')).toHaveTextContent('Required');
     expect(

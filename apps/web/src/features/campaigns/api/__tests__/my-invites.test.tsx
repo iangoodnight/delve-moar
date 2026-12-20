@@ -26,6 +26,13 @@ const JOIN_URL = `/v1/campaigns/${TOMB_INVITE.campaignId}/members`;
 
 const mock = new MockAdapter(apiClient);
 
+function isInvalidated(
+  queryClient: ReturnType<typeof createTestQueryClient>,
+  queryKey: readonly unknown[],
+) {
+  return queryClient.getQueryState(queryKey)?.isInvalidated;
+}
+
 function renderMyInviteHooks() {
   const queryClient = createTestQueryClient();
   queryClient.setQueryData(MY_INVITES_KEY, [...MY_INVITES]);
@@ -44,13 +51,6 @@ function renderMyInviteHooks() {
   return { queryClient, result };
 }
 
-function isInvalidated(
-  queryClient: ReturnType<typeof createTestQueryClient>,
-  queryKey: readonly unknown[],
-) {
-  return queryClient.getQueryState(queryKey)?.isInvalidated;
-}
-
 afterEach(() => {
   mock.reset();
 });
@@ -58,8 +58,8 @@ afterEach(() => {
 describe('useAcceptInvite', () => {
   it('joins with the invite, then refreshes the invites, the campaigns, and the campaign', async () => {
     mock.onPost(JOIN_URL).reply(201, {
-      user: { username: 'mara' },
       joinedAt: '2026-07-04T12:00:00Z',
+      user: { username: 'mara' },
     });
     const { queryClient, result } = renderMyInviteHooks();
 

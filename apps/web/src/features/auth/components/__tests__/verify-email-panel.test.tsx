@@ -67,11 +67,11 @@ describe('VerifyEmailPanel', () => {
 
   it('shows an error when the token is invalid', async () => {
     mock.onPost('/v1/auth/verify-email').reply(400, {
-      status: 400,
-      errorCode: 'INVALID_TOKEN',
       developerMessage: 'Token is invalid.',
-      userMessage: 'This link is invalid or has expired.',
+      errorCode: 'INVALID_TOKEN',
       moreInfo: '',
+      status: 400,
+      userMessage: 'This link is invalid or has expired.',
     });
     renderVerifyEmailPanel();
 

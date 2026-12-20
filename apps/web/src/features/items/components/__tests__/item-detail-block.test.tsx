@@ -105,18 +105,18 @@ describe('ItemDetailBlock — armor edge cases', () => {
   it('renders armor type, armor class, str minimum, and stealth disadvantage when present', () => {
     const chainMail = {
       ...longswordItem,
-      slug: 'chain-mail',
-      name: 'Chain Mail',
-      itemCategory: 'armor',
       content: {
-        name: 'Chain Mail',
-        cost: { quantity: 75, unit: 'gp' },
-        weight: 55,
         armorCategory: 'Heavy',
         armorClass: { base: 16, dexBonus: false, maxBonus: null },
-        strMinimum: 13,
+        cost: { quantity: 75, unit: 'gp' },
+        name: 'Chain Mail',
         stealthDisadvantage: true,
+        strMinimum: 13,
+        weight: 55,
       },
+      itemCategory: 'armor',
+      name: 'Chain Mail',
+      slug: 'chain-mail',
     };
     render(
       <Theme>
@@ -132,14 +132,14 @@ describe('ItemDetailBlock — armor edge cases', () => {
   it('formats AC with Dex bonus and max bonus', () => {
     const halfPlate = {
       ...longswordItem,
-      slug: 'half-plate',
-      name: 'Half Plate',
-      itemCategory: 'armor',
       content: {
-        name: 'Half Plate',
         armorCategory: 'Medium',
         armorClass: { base: 15, dexBonus: true, maxBonus: 2 },
+        name: 'Half Plate',
       },
+      itemCategory: 'armor',
+      name: 'Half Plate',
+      slug: 'half-plate',
     };
     render(
       <Theme>
@@ -152,14 +152,14 @@ describe('ItemDetailBlock — armor edge cases', () => {
   it('formats AC with a Dex bonus but no max', () => {
     const studdedLeather = {
       ...longswordItem,
-      slug: 'studded-leather',
-      name: 'Studded Leather',
-      itemCategory: 'armor',
       content: {
-        name: 'Studded Leather',
         armorCategory: 'Light',
         armorClass: { base: 12, dexBonus: true, maxBonus: null },
+        name: 'Studded Leather',
       },
+      itemCategory: 'armor',
+      name: 'Studded Leather',
+      slug: 'studded-leather',
     };
     render(
       <Theme>

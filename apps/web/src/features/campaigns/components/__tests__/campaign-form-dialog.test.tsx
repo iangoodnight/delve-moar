@@ -20,6 +20,15 @@ const VERSION: CampaignVersion = { body: OWNED_CAMPAIGN, etag: '"v1"' };
 
 const mock = new MockAdapter(apiClient);
 
+async function open(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Open' }));
+  return within(await screen.findByRole('dialog'));
+}
+
+function patchBody(index: number): unknown {
+  return JSON.parse(mock.history.patch[index]?.data as string);
+}
+
 function renderDialog(campaign?: CampaignVersion) {
   return renderRouted(
     <CampaignFormDialog {...(campaign !== undefined && { campaign })}>
@@ -31,15 +40,6 @@ function renderDialog(campaign?: CampaignVersion) {
       },
     },
   );
-}
-
-async function open(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: 'Open' }));
-  return within(await screen.findByRole('dialog'));
-}
-
-function patchBody(index: number): unknown {
-  return JSON.parse(mock.history.patch[index]?.data as string);
 }
 
 afterEach(() => {
@@ -59,8 +59,8 @@ describe('CampaignFormDialog (create)', () => {
 
     expect(await screen.findByText('Campaign page')).toBeInTheDocument();
     expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
-      name: 'Curse of Strahd',
       description: 'Barovia.',
+      name: 'Curse of Strahd',
     });
   });
 
@@ -77,8 +77,8 @@ describe('CampaignFormDialog (create)', () => {
       expect(mock.history.post).toHaveLength(1);
     });
     expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
-      name: 'Curse of Strahd',
       description: null,
+      name: 'Curse of Strahd',
     });
   });
 
@@ -211,8 +211,8 @@ describe('CampaignFormDialog (edit)', () => {
     const user = userEvent.setup();
     const theirs = {
       ...OWNED_CAMPAIGN,
-      name: 'Renamed in another tab',
       description: 'Their description.',
+      name: 'Renamed in another tab',
     };
     mock
       .onPatch(URL)

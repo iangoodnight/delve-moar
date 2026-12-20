@@ -23,8 +23,8 @@ function booksList(books: BookSummary[]) {
   return {
     data: books,
     metadata: {
-      resultset: { count: books.length, offset: 0, limit: 100 },
-      links: { prev: null, next: null },
+      links: { next: null, prev: null },
+      resultset: { count: books.length, limit: 100, offset: 0 },
     },
   };
 }
@@ -39,8 +39,17 @@ function signOut() {
 }
 
 const meta: Meta<typeof AddToBookControl> = {
-  title: 'Features/Books/AddToBookControl',
+  args: { contentId: CONTENT_ID, contentType: 'monster', memberships: [] },
+  beforeEach: [
+    mockBooksApi,
+    // start signed out, and leave no session cookie behind for other stories
+    () => {
+      signOut();
+      return signOut;
+    },
+  ],
   component: AddToBookControl,
+  decorators: [withAuthProviders],
   parameters: {
     docs: {
       description: {
@@ -52,16 +61,7 @@ const meta: Meta<typeof AddToBookControl> = {
       },
     },
   },
-  args: { contentType: 'monster', contentId: CONTENT_ID, memberships: [] },
-  decorators: [withAuthProviders],
-  beforeEach: [
-    mockBooksApi,
-    // start signed out, and leave no session cookie behind for other stories
-    () => {
-      signOut();
-      return signOut;
-    },
-  ],
+  title: 'Features/Books/AddToBookControl',
 };
 
 export default meta;

@@ -32,12 +32,12 @@ export function resetAuthStory(): () => void {
 
 // User fixture for the authenticated stories.
 export const DEMO_USER = {
-  id: '11111111-1111-1111-1111-111111111111',
-  username: 'mara',
+  createdAt: '2026-01-01T00:00:00Z',
   email: 'mara@example.com',
   emailVerified: true,
+  id: '11111111-1111-1111-1111-111111111111',
   preferences: { preferredEdition: null },
-  createdAt: '2026-01-01T00:00:00Z',
+  username: 'mara',
 };
 
 // A reply that never settles, used to park a mutation in its pending state so
@@ -54,8 +54,8 @@ export const withAuthProviders: Decorator = function WithAuthProviders(Story) {
     () =>
       new QueryClient({
         defaultOptions: {
-          queries: { retry: false },
           mutations: { retry: false },
+          queries: { retry: false },
         },
         mutationCache: new MutationCache(mutationCacheConfig),
       }),

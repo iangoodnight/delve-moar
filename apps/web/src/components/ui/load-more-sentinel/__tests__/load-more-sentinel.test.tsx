@@ -31,30 +31,30 @@ function stubIntersectionObserver() {
         this.callback = callback;
       }
 
+      disconnect() {
+        callbacks.delete(this.callback);
+      }
+
       observe() {
         callbacks.add(this.callback);
         report(this.callback);
       }
 
-      unobserve() {
-        callbacks.delete(this.callback);
-      }
-
-      disconnect() {
-        callbacks.delete(this.callback);
-      }
-
       takeRecords() {
         return [];
+      }
+
+      unobserve() {
+        callbacks.delete(this.callback);
       }
     },
   );
   return {
-    scrollIn: () => {
-      scrollTo(true);
-    },
     pushOut: () => {
       isIntersecting = false;
+    },
+    scrollIn: () => {
+      scrollTo(true);
     },
   };
 }

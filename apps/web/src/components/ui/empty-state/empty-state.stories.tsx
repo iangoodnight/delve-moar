@@ -7,7 +7,6 @@ import { Box } from '@/components/ui/layout';
 import { EmptyState } from './empty-state';
 
 const meta = {
-  component: EmptyState,
   args: {
     description:
       'Books are your own collections of monsters, spells, and items. ' +
@@ -15,6 +14,7 @@ const meta = {
     icon: BookOpenIcon,
     title: 'No books yet',
   },
+  component: EmptyState,
   decorators: [
     (Story) => (
       <Box style={{ maxWidth: 640, width: '100%' }}>

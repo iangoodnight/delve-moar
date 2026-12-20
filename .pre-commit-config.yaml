@@ -102,7 +102,7 @@ repos:
         files: ^apps/mcp/.*\.(ts|json)$
         stages: [pre-commit]
 
-  # ── Markdown — format (prettier, proseWrap at 80) ─────────────────────────
+  # ── Markdown — format (prettier, proseWrap at 70) ─────────────────────────
   - repo: local
     hooks:
       - id: prettier-docs

@@ -8,10 +8,6 @@ import { BOOKS_QUERY_KEY } from './get-books';
 
 export type BookCreate = components['schemas']['BookCreate'];
 
-function createBook(data: BookCreate): Promise<Book> {
-  return apiClient.post<Book>('/v1/books', data);
-}
-
 export function useCreateBook() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -20,4 +16,8 @@ export function useCreateBook() {
       void queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
     },
   });
+}
+
+function createBook(data: BookCreate): Promise<Book> {
+  return apiClient.post<Book>('/v1/books', data);
 }

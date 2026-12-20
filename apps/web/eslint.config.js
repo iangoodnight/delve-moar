@@ -12,7 +12,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
-import simpleImportSort from 'eslint-plugin-simple-import-sort';
+import perfectionist from 'eslint-plugin-perfectionist';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
@@ -96,6 +96,10 @@ const RADIX_RESTRICTED = {
 };
 const SONNER_RESTRICTED = { group: ['sonner'], message: SONNER_IMPORT_MESSAGE };
 
+// radix themes' breakpoints, smallest screen first; their widths are in
+// src/constants/breakpoints.ts
+const BREAKPOINTS = ['initial', 'xs', 'sm', 'md', 'lg', 'xl'];
+
 export default tseslint.config(
   // IGNORED PATHS
   { ignores: ['dist/**', 'coverage/**', 'storybook-static/**'] }, // LINTER OPTIONS
@@ -162,31 +166,96 @@ export default tseslint.config(
           warnOnDuplicates: true,
         },
       ],
-      // Sort JSX props alphabetically (case-sensitive, so capitalized props
-      // sort first); `key` is pinned ahead of the sort.
-      'react/jsx-sort-props': ['error', { reservedFirst: ['key'] }],
     },
-  }, // IMPORT SORTING
+  }, // SORTING
   {
     files: ['**/*.{ts,tsx}'],
-    plugins: { 'simple-import-sort': simpleImportSort },
+    extends: [perfectionist.configs['recommended-natural']],
+    // natural order (item2 before item10), the preset's, for the rules set
+    // below too
+    settings: { perfectionist: { type: 'natural' } },
     rules: {
-      'simple-import-sort/imports': [
+      // imports group by where they come from, types beside values: packages,
+      // then @/, then parents, then siblings. side effects (the stylesheets)
+      // lead and keep their order
+      'perfectionist/sort-imports': [
         'error',
         {
           groups: [
-            // 1. external — side-effects, node: built-ins, npm packages
-            ['^\\u0000', '^node:', '^@?\\w'],
-            // 2. internal alias imports  @/…
-            ['^@/'],
-            // 3. parent-relative imports  ../…
-            ['^\\.\\./'],
-            // 4. sibling-relative imports  ./…
-            ['^\\.'],
+            ['side-effect', 'side-effect-style'],
+            [
+              'type-builtin',
+              'value-builtin',
+              'type-external',
+              'value-external',
+            ],
+            ['type-internal', 'value-internal'],
+            ['type-parent', 'value-parent'],
+            ['type-sibling', 'value-sibling', 'type-index', 'value-index'],
+            'ts-equals-import',
+            'unknown',
           ],
         },
       ],
-      'simple-import-sort/exports': 'error',
+      // key says which item of a list the element is rather than configuring
+      // it, so it leads
+      'perfectionist/sort-jsx-props': [
+        'error',
+        {
+          customGroups: [{ groupName: 'key', elementNamePattern: '^key$' }],
+          groups: ['key', 'unknown'],
+        },
+      ],
+      'perfectionist/sort-objects': [
+        'error',
+        // typescript reads an infinite query's options in order and types the
+        // page param getters from queryFn, so they come after it
+        {
+          useConfigurationIf: {
+            callingFunctionNamePattern: '[Ii]nfiniteQuery(?:Options|Data)?$',
+          },
+          customGroups: [
+            {
+              groupName: 'page-param-getters',
+              elementNamePattern: '^get(?:Next|Previous)PageParam$',
+            },
+          ],
+          groups: ['unknown', 'page-param-getters'],
+        },
+        // a mutation's context is typed from onMutate, so it comes before the
+        // callbacks that receive the context
+        {
+          useConfigurationIf: {
+            callingFunctionNamePattern: '(?:^useMutation|mutationOptions)$',
+          },
+          customGroups: [
+            { groupName: 'on-mutate', elementNamePattern: '^onMutate$' },
+            {
+              groupName: 'callbacks',
+              elementNamePattern: '^on(?:Error|Settled|Success)$',
+            },
+          ],
+          groups: ['unknown', 'on-mutate', 'callbacks'],
+        },
+        // a radix responsive value reads from the smallest screen up, the
+        // order its breakpoints apply in
+        {
+          useConfigurationIf: {
+            allNamesMatchPattern: `^(?:${BREAKPOINTS.join('|')})$`,
+          },
+          customGroups: BREAKPOINTS.map((name) => ({
+            groupName: name,
+            elementNamePattern: `^${name}$`,
+          })),
+          groups: BREAKPOINTS,
+        },
+        {},
+      ],
+      // a union with null or undefined reads "a T, or nothing"
+      'perfectionist/sort-union-types': [
+        'error',
+        { groups: ['unknown', 'nullish'] },
+      ],
     },
   }, // CODE STYLE
   {

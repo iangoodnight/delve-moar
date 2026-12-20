@@ -22,71 +22,54 @@ const mock = new MockAdapter(apiClient);
 const BOOK_ID = '11111111-1111-1111-1111-111111111111';
 
 const BOOK: Book = {
-  id: BOOK_ID,
-  name: 'Curse of Strahd prep',
-  slug: null,
+  createdAt: '2026-01-01T00:00:00Z',
   description: null,
+  id: BOOK_ID,
   isPublic: false,
   isSystem: false,
+  itemCount: 0,
+  monsterCount: 1,
+  name: 'Curse of Strahd prep',
   owner: { username: 'mara' },
   role: 'owner',
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-06-27T00:00:00Z',
-  monsterCount: 1,
+  slug: null,
   spellCount: 1,
-  itemCount: 0,
+  updatedAt: '2026-06-27T00:00:00Z',
 };
 
 const GOBLIN: BookMonster = {
-  id: '22222222-2222-2222-2222-222222222222',
-  slug: 'goblin',
-  name: 'Goblin',
-  edition: null,
-  monsterType: 'humanoid',
   challengeRating: '1/4',
+  edition: null,
+  id: '22222222-2222-2222-2222-222222222222',
+  monsterType: 'humanoid',
+  name: 'Goblin',
+  slug: 'goblin',
 };
 
 const ORC: BookMonster = {
   ...GOBLIN,
-  id: '44444444-4444-4444-4444-444444444444',
-  slug: 'orc',
-  name: 'Orc',
   challengeRating: '1/2',
+  id: '44444444-4444-4444-4444-444444444444',
+  name: 'Orc',
+  slug: 'orc',
 };
 
-type ContentSummary = BookMonster | BookSpell | BookItem;
-
-// typed so a fixture that drifts from the api's response shape fails tsc
-function page(data: readonly ContentSummary[]) {
-  return {
-    data,
-    metadata: {
-      resultset: { count: data.length, offset: 0, limit: 20 },
-      links: { prev: null, next: null },
-    },
-  };
-}
+type ContentSummary = BookItem | BookMonster | BookSpell;
 
 function HashProbe() {
   const location = useLocation();
   return <div data-testid="hash">{location.hash}</div>;
 }
 
-// the book's monsters as the server holds them: removing one takes it out.
-// each response is a copy, as over the wire
-function serveMonsters(monsters: BookMonster[]) {
-  mock
-    .onGet(`/v1/books/${BOOK_ID}/monsters`)
-    .reply(() => [200, page([...monsters])]);
-  mock
-    .onDelete(new RegExp(`/v1/books/${BOOK_ID}/monsters/.+`))
-    .reply(({ url }) => {
-      const index = monsters.findIndex(({ id }) => url?.endsWith(id) === true);
-      if (index !== -1) {
-        monsters.splice(index, 1);
-      }
-      return [204];
-    });
+// typed so a fixture that drifts from the api's response shape fails tsc
+function page(data: readonly ContentSummary[]) {
+  return {
+    data,
+    metadata: {
+      links: { next: null, prev: null },
+      resultset: { count: data.length, limit: 20, offset: 0 },
+    },
+  };
 }
 
 function renderContents(book: Book = BOOK) {
@@ -107,18 +90,35 @@ function renderContents(book: Book = BOOK) {
   );
 }
 
+// the book's monsters as the server holds them: removing one takes it out.
+// each response is a copy, as over the wire
+function serveMonsters(monsters: BookMonster[]) {
+  mock
+    .onGet(`/v1/books/${BOOK_ID}/monsters`)
+    .reply(() => [200, page([...monsters])]);
+  mock
+    .onDelete(new RegExp(`/v1/books/${BOOK_ID}/monsters/.+`))
+    .reply(({ url }) => {
+      const index = monsters.findIndex(({ id }) => url?.endsWith(id) === true);
+      if (index !== -1) {
+        monsters.splice(index, 1);
+      }
+      return [204];
+    });
+}
+
 beforeEach(() => {
   mock.onGet(`/v1/books/${BOOK_ID}/monsters`).reply(200, page([GOBLIN]));
   mock.onGet(`/v1/books/${BOOK_ID}/spells`).reply(
     200,
     page([
       {
-        id: '33333333-3333-3333-3333-333333333333',
-        slug: 'fireball',
-        name: 'Fireball',
         edition: null,
+        id: '33333333-3333-3333-3333-333333333333',
         level: '3',
+        name: 'Fireball',
         school: 'evocation',
+        slug: 'fireball',
       },
     ]),
   );
@@ -252,20 +252,20 @@ describe('BookContents — editions', () => {
       200,
       page([
         {
-          id: 'a1a1a1a1-0000-4000-8000-000000002014',
-          slug: 'aboleth',
-          name: 'Aboleth',
-          edition: '2014',
-          monsterType: 'aberration',
           challengeRating: '10',
+          edition: '2014',
+          id: 'a1a1a1a1-0000-4000-8000-000000002014',
+          monsterType: 'aberration',
+          name: 'Aboleth',
+          slug: 'aboleth',
         },
         {
-          id: 'a1a1a1a1-0000-4000-8000-000000002024',
-          slug: 'aboleth',
-          name: 'Aboleth',
-          edition: '2024',
-          monsterType: 'aberration',
           challengeRating: '10',
+          edition: '2024',
+          id: 'a1a1a1a1-0000-4000-8000-000000002024',
+          monsterType: 'aberration',
+          name: 'Aboleth',
+          slug: 'aboleth',
         },
       ]),
     );

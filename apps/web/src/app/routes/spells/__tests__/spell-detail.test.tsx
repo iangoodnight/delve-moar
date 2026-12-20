@@ -15,13 +15,13 @@ import { AuthProvider } from '@/lib/auth';
 import SpellDetail from '../spell-detail';
 
 const API_RESPONSE = {
-  id: fireballSpell.id,
-  slug: fireballSpell.slug,
-  name: fireballSpell.name,
-  level: fireballSpell.level,
-  school: fireballSpell.school,
   content: fireballSpell.content,
   contentSource: fireballSpell.contentSource,
+  id: fireballSpell.id,
+  level: fireballSpell.level,
+  name: fireballSpell.name,
+  school: fireballSpell.school,
+  slug: fireballSpell.slug,
 };
 
 const mock = new MockAdapter(apiClient);
@@ -139,11 +139,11 @@ describe('SpellDetail route', () => {
 
   it('renders "Spell not found." on 404', async () => {
     mock.onGet(`/v1/spells/${fireballSpell.slug}`).reply(404, {
-      status: 404,
       developerMessage: `Spell not found: ${fireballSpell.slug}`,
-      userMessage: 'That spell could not be found.',
       errorCode: 'spell_not_found',
       moreInfo: '',
+      status: 404,
+      userMessage: 'That spell could not be found.',
     });
 
     renderDetail();
@@ -156,11 +156,11 @@ describe('SpellDetail route', () => {
 
   it('renders a generic error callout on non-404 failures', async () => {
     mock.onGet(`/v1/spells/${fireballSpell.slug}`).reply(500, {
-      status: 500,
       developerMessage: 'Database is down',
-      userMessage: 'Something went wrong on our end.',
       errorCode: 'internal_error',
       moreInfo: '',
+      status: 500,
+      userMessage: 'Something went wrong on our end.',
     });
 
     renderDetail();

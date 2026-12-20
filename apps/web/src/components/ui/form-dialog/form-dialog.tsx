@@ -14,11 +14,13 @@ interface FormDialogProps<
   TOutput extends FieldValues,
   TInput extends FieldValues,
 > {
-  readonly trigger: ReactNode;
-  readonly triggerTooltip?: string | undefined;
-  readonly title: ReactNode;
+  // just the fields; the primitive owns the field column and the footer.
+  readonly children: (methods: FormMethods<TOutput, TInput>) => ReactNode;
+  // the form remounts on every open, so these seed each fresh form
+  readonly defaultValues?: DefaultValues<TInput> | undefined;
   readonly description: ReactNode;
-  readonly schema: z.ZodType<TOutput, TInput>;
+  // fires on every open and close, including close() after a submit
+  readonly onOpenChange?: ((open: boolean) => void) | undefined;
   // wire the mutation here and call close() in its onSuccess; field-bound
   // errors stay inline via methods.setError, so the dialog holds open on them.
   readonly onSubmit: (
@@ -26,15 +28,13 @@ interface FormDialogProps<
     methods: FormMethods<TOutput, TInput>,
     close: () => void,
   ) => void;
-  // just the fields; the primitive owns the field column and the footer.
-  readonly children: (methods: FormMethods<TOutput, TInput>) => ReactNode;
-  readonly submitLabel: ReactNode;
+  readonly schema: z.ZodType<TOutput, TInput>;
   readonly submitIcon?: ReactNode;
+  readonly submitLabel: ReactNode;
   readonly submitting?: boolean;
-  // the form remounts on every open, so these seed each fresh form
-  readonly defaultValues?: DefaultValues<TInput> | undefined;
-  // fires on every open and close, including close() after a submit
-  readonly onOpenChange?: ((open: boolean) => void) | undefined;
+  readonly title: ReactNode;
+  readonly trigger: ReactNode;
+  readonly triggerTooltip?: string | undefined;
 }
 
 // see the Design System > Dialogs doc for usage guidance
@@ -42,18 +42,18 @@ export function FormDialog<
   TOutput extends FieldValues,
   TInput extends FieldValues,
 >({
+  children,
+  defaultValues,
+  description,
+  onOpenChange,
+  onSubmit,
+  schema,
+  submitIcon,
+  submitLabel,
+  submitting = false,
+  title,
   trigger,
   triggerTooltip,
-  title,
-  description,
-  schema,
-  onSubmit,
-  children,
-  submitLabel,
-  submitIcon,
-  submitting = false,
-  defaultValues,
-  onOpenChange,
 }: Readonly<FormDialogProps<TOutput, TInput>>) {
   const [open, setOpen] = useState(false);
   const handleOpenChange = (next: boolean) => {

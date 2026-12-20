@@ -20,7 +20,7 @@ const GRID_COLUMNS = { initial: '1', xs: '2', md: '3' } as const;
 const SKELETON_COUNT = 3;
 
 export function MyCampaigns() {
-  const { data, error, isLoading, isError } = useQuery(
+  const { data, error, isError, isLoading } = useQuery(
     getCampaignsQueryOptions(),
   );
   const campaigns = data?.data ?? [];
