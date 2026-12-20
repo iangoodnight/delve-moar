@@ -12,6 +12,12 @@
 # `storybook` and `kubb` groups): their majors arrive together in one PR.
 # `commit-message.prefix: chore` + `include: scope` yields `chore(deps): ...`
 # titles that pass the commitlint first-parent check.
+#
+# Cooldown: every entry waits three days before proposing a new version, the
+# same hold that pnpm (`minimumReleaseAge` in pnpm-workspace.yaml) and uv
+# (`exclude-newer` in apps/api/pyproject.toml) put on new releases.
+# Dependabot's default is also three days; each entry sets it anyway so the
+# rule holds if that default changes. Security updates ignore the cooldown.
 version: 2
 updates:
   # ── JavaScript / pnpm workspace (apps/web, apps/mcp, packages/*) ───────────
@@ -20,10 +26,6 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    # Wait three days before proposing a new version, matching
-    # `minimumReleaseAge` in pnpm-workspace.yaml. Security updates ignore the
-    # cooldown. The uv / github-actions / docker entries get
-    # Dependabot's default three-day cooldown without a setting.
     cooldown:
       default-days: 3
     open-pull-requests-limit: 5
@@ -68,6 +70,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore
@@ -84,6 +88,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore
@@ -102,6 +108,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore
