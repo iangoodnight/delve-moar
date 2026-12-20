@@ -173,18 +173,20 @@ What a preview does not cover:
 ### One-time setup
 
 1. **Vercel:** add the domain `*.staging.delvemoar.com` to the
-   project. Do not connect it to Production: the workflow assigns each
-   host itself.
-2. **DNS**, at the DNS host for `delvemoar.com`, as Vercel shows them
-   for the wildcard. The NS records let Vercel issue the wildcard
-   certificate without the domain moving to Vercel's nameservers.
+   project, connected to Preview on staging's branch (`dev` today).
+   Vercel asks for a branch for a Preview domain, and a name that no
+   pull request holds then shows staging's own build, behind Vercel's
+   login. Never connect it to Production.
+2. **DNS**, at the DNS host for `delvemoar.com`. Vercel offers to move
+   the whole domain to its nameservers; these records keep it where it
+   is. The NS records let Vercel issue the wildcard certificate, and
    `api.staging` keeps its own record, which takes precedence over the
    wildcard.
 
-   | Record                                  | Type  | Value                                      |
-   | --------------------------------------- | ----- | ------------------------------------------ |
-   | `*.staging.delvemoar.com`               | CNAME | the target Vercel shows                    |
-   | `_acme-challenge.staging.delvemoar.com` | NS    | `ns1.vercel-dns.com`, `ns2.vercel-dns.com` |
+   | Record                                  | Type  | Value                                         |
+   | --------------------------------------- | ----- | --------------------------------------------- |
+   | `*.staging.delvemoar.com`               | CNAME | the project's Vercel target, as for `staging` |
+   | `_acme-challenge.staging.delvemoar.com` | NS    | `ns1.vercel-dns.com`, `ns2.vercel-dns.com`    |
 
 3. **Fly:** trust the preview hosts on the staging API.
 
@@ -193,12 +195,18 @@ What a preview does not cover:
      'CORS_ALLOWED_ORIGIN_REGEX=^https://pr-[0-9]+\.staging\.delvemoar\.com$'
    ```
 
-4. **GitHub:** add a `preview` environment with a `VERCEL_TOKEN`
-   secret and the variables `VERCEL_TEAM_ID` and `VERCEL_PROJECT_ID`.
-   Give it a token of its own, so that revoking it leaves releases
-   alone.
-5. **Vercel:** set `VITE_APP_API_URL` for Preview on all branches, not
-   only `dev`.
+4. **GitHub:** the secret and variables go in `Preview`, the
+   environment that Vercel's GitHub integration creates for its
+   preview deployments; GitHub ignores case in environment names, so
+   it is the workflow's `preview`. Add the variables `VERCEL_TEAM_ID`
+   and `VERCEL_PROJECT_ID`, and a `VERCEL_TOKEN` secret: a token of
+   its own, scoped to the web project, which is enough to assign and
+   remove the hosts and can be revoked without touching releases.
+5. **Vercel:** set `VITE_APP_API_URL` to
+   `https://api.staging.delvemoar.com` for Preview on all branches.
+   Vercel keeps one Preview value per variable, so a row that covers
+   both Production and Preview has to be limited to Production first;
+   otherwise every preview calls the production API.
 
 To check, open a pull request's deployment link, sign in, and save
 something: the browser console shows no CORS errors.
@@ -216,8 +224,8 @@ something: the browser console shows no CORS errors.
 | Fly                            | `SENTRY_ENVIRONMENT`                  | `staging`                                      | optional; falls back to `ENV`         |
 | Fly                            | SMTP vars                             | unset                                          | unset = console mailer, no real email |
 | GitHub env `staging`           | `FLY_API_TOKEN`                       | staging deploy token                           | used by the workflow                  |
-| GitHub env `preview`           | `VERCEL_TOKEN`                        | a Vercel token of its own                      | used by the Preview workflow          |
-| GitHub env `preview`           | `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID` | the team and the web project                   | variables, not secrets                |
+| GitHub env `Preview`           | `VERCEL_TOKEN`                        | a token of its own, scoped to the web project  | used by the Preview workflow          |
+| GitHub env `Preview`           | `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID` | the team and the web project                   | variables, not secrets                |
 | Vercel (Preview, all branches) | `VITE_APP_API_URL`                    | `https://api.staging.delvemoar.com`            | the staging API                       |
 
 ## Verification checklist
