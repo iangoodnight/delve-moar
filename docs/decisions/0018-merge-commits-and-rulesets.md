@@ -1,6 +1,6 @@
 # 0018. Branch model: merge commits for every pull request, and a ruleset on each branch
 
-- Status: accepted
+- Status: superseded by 0021
 - Date: 2026-12-07
 
 ## Context

@@ -100,6 +100,7 @@ status updates as part of the lifecycle above).
 | [0015](0015-staging-environment.md)           | Staging environment: a parallel Fly + Vercel stack deployed from `dev`                        | accepted           |
 | [0016](0016-srd-editions.md)                  | SRD editions: `edition` is the public axis, namespaces stay internal                          | accepted           |
 | [0017](0017-http-semantics.md)                | HTTP semantics: RFC 9110 as written, White House standards where it is silent                 | accepted           |
-| [0018](0018-merge-commits-and-rulesets.md)    | Branch model: merge commits for every pull request, and a ruleset on each branch              | accepted           |
+| [0018](0018-merge-commits-and-rulesets.md)    | Branch model: merge commits for every pull request, and a ruleset on each branch              | superseded by 0021 |
 | [0019](0019-homebrew-content-model.md)        | Homebrew content: owned catalog rows, private until shared through books                      | accepted           |
 | [0020](0020-openapi-31-native.md)             | Serve the OpenAPI document as 3.1, as FastAPI builds it                                       | accepted           |
+| [0021](0021-one-branch-signed-tags.md)        | Branch model: one branch, `main`, and releases from signed tags                               | accepted           |
