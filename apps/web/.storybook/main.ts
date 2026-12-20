@@ -1,6 +1,8 @@
 import { defineMain } from '@storybook/react-vite/node';
+import { readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
 import remarkGfm from 'remark-gfm';
 
 export default defineMain({
@@ -20,6 +22,9 @@ export default defineMain({
   core: {
     disableTelemetry: true,
   },
+  // stories run on .env.example's values. they win over a local .env or a
+  // shell variable of the same name, so every checkout and CI see the same
+  env: readExampleEnv(),
   framework: {
     name: getAbsolutePath('@storybook/react-vite'),
     options: {},
@@ -37,4 +42,13 @@ export default defineMain({
 
 function getAbsolutePath(value: string): string {
   return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
+}
+
+function readExampleEnv(): Record<string, string> {
+  const example = parseEnv(
+    readFileSync(new URL('../.env.example', import.meta.url), 'utf8'),
+  );
+  return Object.fromEntries(
+    Object.entries(example).map(([key, value]) => [key, value ?? '']),
+  );
 }
