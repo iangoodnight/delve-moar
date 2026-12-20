@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
 import type { BookSummary } from '../api/get-books';
 
@@ -29,7 +29,7 @@ function booksList(books: BookSummary[]) {
   };
 }
 
-const meta: Meta<typeof SharedBooks> = {
+const meta = preview.meta({
   beforeEach: [mockBooksApi],
   component: SharedBooks,
   decorators: [withQueryClient],
@@ -45,21 +45,17 @@ const meta: Meta<typeof SharedBooks> = {
     },
   },
   title: 'Features/Books/SharedBooks',
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof SharedBooks>;
-
-export const Default: Story = {
+export const Default = meta.story({
   beforeEach: () => {
     booksApiMock
       .onGet('/v1/books')
       .reply(200, booksList([DEMO_SHARED_BOOK, RUMORS]));
   },
-};
+});
 
-export const LoadError: Story = {
+export const LoadError = meta.story({
   beforeEach: () => {
     booksApiMock.onGet('/v1/books').reply(500, {
       developerMessage: 'boom',
@@ -69,4 +65,4 @@ export const LoadError: Story = {
       userMessage: 'Something went wrong. Try again in a moment.',
     });
   },
-};
+});

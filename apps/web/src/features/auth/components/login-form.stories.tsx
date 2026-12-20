@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
+
+import preview from '#.storybook/preview';
 
 import {
   authMock,
@@ -9,20 +10,16 @@ import {
 } from './auth-story-helpers';
 import { LoginForm } from './login-form';
 
-const meta: Meta<typeof LoginForm> = {
+const meta = preview.meta({
   beforeEach: resetAuthStory,
   component: LoginForm,
   decorators: [withAuthProviders],
   title: 'Features/Auth/LoginForm',
-};
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof LoginForm>;
-
-export const Default: Story = {};
-
-export const Submitting: Story = {
+export const Submitting = meta.story({
   beforeEach: () => {
     authMock.onPost('/v1/auth/login').reply(pendingForever);
   },
@@ -32,9 +29,9 @@ export const Submitting: Story = {
     await userEvent.type(canvas.getByLabelText('Password'), 'correct horse');
     await userEvent.click(canvas.getByRole('button', { name: 'Log in' }));
   },
-};
+});
 
-export const WithFormError: Story = {
+export const WithFormError = meta.story({
   beforeEach: () => {
     authMock.onPost('/v1/auth/login').reply(401, {
       developerMessage: 'Identifier or password is incorrect.',
@@ -53,4 +50,4 @@ export const WithFormError: Story = {
       await canvas.findByText('Invalid username/email or password.'),
     ).toBeInTheDocument();
   },
-};
+});

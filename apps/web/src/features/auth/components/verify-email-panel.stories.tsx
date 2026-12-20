@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
+
+import preview from '#.storybook/preview';
 
 import {
   authMock,
@@ -9,7 +10,7 @@ import {
 } from './auth-story-helpers';
 import { VerifyEmailPanel } from './verify-email-panel';
 
-const meta: Meta<typeof VerifyEmailPanel> = {
+const meta = preview.meta({
   beforeEach: resetAuthStory,
   component: VerifyEmailPanel,
   decorators: [withAuthProviders],
@@ -17,20 +18,16 @@ const meta: Meta<typeof VerifyEmailPanel> = {
     router: { initialEntries: ['/verify-email?token=demo-token'] },
   },
   title: 'Features/Auth/VerifyEmailPanel',
-};
-
-export default meta;
-
-type Story = StoryObj<typeof VerifyEmailPanel>;
+});
 
 // Auto-submits on mount; the request never settles, so it stays "verifying".
-export const Verifying: Story = {
+export const Verifying = meta.story({
   beforeEach: () => {
     authMock.onPost('/v1/auth/verify-email').reply(pendingForever);
   },
-};
+});
 
-export const Verified: Story = {
+export const Verified = meta.story({
   beforeEach: () => {
     authMock.onPost('/v1/auth/verify-email').reply(204);
   },
@@ -40,9 +37,9 @@ export const Verified: Story = {
       await canvas.findByText('Your email is verified.'),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   beforeEach: () => {
     authMock.onPost('/v1/auth/verify-email').reply(400, {
       developerMessage: 'Token is invalid.',
@@ -60,9 +57,9 @@ export const Invalid: Story = {
       ),
     ).toBeInTheDocument();
   },
-};
+});
 
 // No token in the URL: renders the invalid-link state without a request.
-export const NoToken: Story = {
+export const NoToken = meta.story({
   parameters: { router: { initialEntries: ['/verify-email'] } },
-};
+});

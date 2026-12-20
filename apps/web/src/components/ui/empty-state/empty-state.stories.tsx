@@ -1,12 +1,12 @@
 import { BookOpenIcon, PlusIcon } from '@phosphor-icons/react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '#.storybook/preview';
 import { Button } from '@/components/ui/button';
 import { Box } from '@/components/ui/layout';
 
 import { EmptyState } from './empty-state';
 
-const meta = {
+const meta = preview.meta({
   args: {
     description:
       'Books are your own collections of monsters, spells, and items. ' +
@@ -32,13 +32,9 @@ const meta = {
     },
   },
   title: 'Design System/EmptyState',
-} satisfies Meta<typeof EmptyState>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     action: (
       <Button size="3">
@@ -47,6 +43,6 @@ export const Default: Story = {
       </Button>
     ),
   },
-};
+});
 
-export const WithoutAction: Story = {};
+export const WithoutAction = meta.story();

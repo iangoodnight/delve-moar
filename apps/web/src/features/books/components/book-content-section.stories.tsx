@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createRef } from 'react';
 
+import preview from '#.storybook/preview';
 import { Box } from '@/components/ui/layout';
 
 import { MONSTER_SORT_OPTIONS } from '../constants';
@@ -64,7 +64,7 @@ const baseArgs = {
   title: 'Monsters',
 };
 
-const meta: Meta<typeof BookContentSection> = {
+const meta = preview.meta({
   args: baseArgs,
   component: BookContentSection,
   decorators: [
@@ -87,16 +87,12 @@ const meta: Meta<typeof BookContentSection> = {
     },
   },
   title: 'Features/Books/BookContentSection',
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof BookContentSection>;
-
-export const Default: Story = {};
+export const Default = meta.story();
 
 // a book shared with you: the same list, without the remove buttons
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   render: ({ emptyLabel, fallbackRef, list, search, sort, title }) => (
     <BookContentSection
       emptyLabel={emptyLabel}
@@ -107,25 +103,25 @@ export const ReadOnly: Story = {
       title={title}
     />
   ),
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { list: { ...baseArgs.list, rows: [] } },
-};
+});
 
-export const NoResults: Story = {
+export const NoResults = meta.story({
   args: {
     list: { ...baseArgs.list, rows: [] },
     search: { ...baseArgs.search, hasActiveQuery: true, value: 'zzz' },
   },
-};
+});
 
-export const ErrorState: Story = {
+export const ErrorState = meta.story({
   args: {
     list: { ...baseArgs.list, errorMessage: 'Boom.', isError: true, rows: [] },
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   args: { list: { ...baseArgs.list, isLoading: true, rows: [] } },
-};
+});

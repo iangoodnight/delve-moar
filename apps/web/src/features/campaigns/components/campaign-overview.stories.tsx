@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
 import { CampaignOverview } from './campaign-overview';
 import {
@@ -7,7 +7,7 @@ import {
   withSeededQueries,
 } from './campaign-story-helpers';
 
-const meta = {
+const meta = preview.meta({
   args: { campaign: { body: DEMO_OWNED_CAMPAIGN, etag: '"demo"' } },
   component: CampaignOverview,
   decorators: [withSeededQueries()],
@@ -22,17 +22,13 @@ const meta = {
     },
   },
   title: 'Features/Campaigns/CampaignOverview',
-} satisfies Meta<typeof CampaignOverview>;
+});
 
-export default meta;
+export const AsTheDm = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const AsTheDm: Story = {};
-
-export const AsAPlayer: Story = {
+export const AsAPlayer = meta.story({
   args: {
     campaign: { body: DEMO_PLAYER_CAMPAIGN, etag: '"demo"' },
     viewerHandle: 'sable',
   },
-};
+});

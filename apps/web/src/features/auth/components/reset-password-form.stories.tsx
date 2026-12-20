@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
+
+import preview from '#.storybook/preview';
 
 import {
   authMock,
@@ -19,7 +20,7 @@ async function fillReset(canvasElement: HTMLElement) {
   return canvas;
 }
 
-const meta: Meta<typeof ResetPasswordForm> = {
+const meta = preview.meta({
   beforeEach: resetAuthStory,
   component: ResetPasswordForm,
   decorators: [withAuthProviders],
@@ -27,20 +28,16 @@ const meta: Meta<typeof ResetPasswordForm> = {
     router: { initialEntries: ['/reset-password?token=demo-token'] },
   },
   title: 'Features/Auth/ResetPasswordForm',
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof ResetPasswordForm>;
-
-export const Default: Story = {};
+export const Default = meta.story();
 
 // No token in the URL: the form renders its invalid-link state instead.
-export const InvalidLink: Story = {
+export const InvalidLink = meta.story({
   parameters: { router: { initialEntries: ['/reset-password'] } },
-};
+});
 
-export const Submitted: Story = {
+export const Submitted = meta.story({
   beforeEach: () => {
     authMock.onPost('/v1/auth/password-reset/confirm').reply(204);
   },
@@ -53,9 +50,9 @@ export const Submitted: Story = {
       await canvas.findByText(/your password has been reset/i),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const Submitting: Story = {
+export const Submitting = meta.story({
   beforeEach: () => {
     authMock.onPost('/v1/auth/password-reset/confirm').reply(pendingForever);
   },
@@ -65,4 +62,4 @@ export const Submitting: Story = {
       canvas.getByRole('button', { name: 'Reset password' }),
     );
   },
-};
+});

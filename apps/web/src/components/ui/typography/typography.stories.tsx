@@ -1,6 +1,6 @@
 import type { HeadingProps, TextProps } from '@radix-ui/themes';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '#.storybook/preview';
 import { Column, Row } from '@/components/ui/layout';
 
 import {
@@ -68,7 +68,7 @@ interface ShowcaseArgs {
   readonly textWeight: NonNullable<TextProps['weight']>;
 }
 
-const meta: Meta<ShowcaseArgs> = {
+const meta = preview.type<{ args: ShowcaseArgs }>().meta({
   args: {
     headingSize: '6',
     headingWeight: 'medium',
@@ -151,11 +151,7 @@ const meta: Meta<ShowcaseArgs> = {
     layout: 'padded',
   },
   title: 'Components/Typography/Showcase',
-};
-
-export default meta;
-
-type Story = StoryObj<ShowcaseArgs>;
+});
 
 function SectionHeading({ children }: { readonly children: string }) {
   return (
@@ -171,7 +167,7 @@ function SectionHeading({ children }: { readonly children: string }) {
   );
 }
 
-export const Showcase: Story = {
+export const Showcase = meta.story({
   render: ({
     headingColor,
     headingSize,
@@ -334,4 +330,4 @@ export const Showcase: Story = {
       </Column>
     </Column>
   ),
-};
+});
