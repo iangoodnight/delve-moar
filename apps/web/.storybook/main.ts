@@ -17,6 +17,9 @@ export default defineMain({
     },
     getAbsolutePath('@storybook/addon-a11y'),
   ],
+  core: {
+    disableTelemetry: true,
+  },
   framework: {
     name: getAbsolutePath('@storybook/react-vite'),
     options: {},
