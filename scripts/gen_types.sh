@@ -38,7 +38,7 @@ trap cleanup EXIT
 
 # ── 1. Start the API server in the background ─────────────────────────────
 echo "→ Starting API server on port ${SERVER_PORT}..."
-(cd "${REPO_ROOT}/apps/api" && exec uv run uvicorn app.main:app \
+(cd "${REPO_ROOT}/apps/api" && exec uv run --locked uvicorn app.main:app \
   --host 127.0.0.1 \
   --port "${SERVER_PORT}" \
   --log-level warning) &
