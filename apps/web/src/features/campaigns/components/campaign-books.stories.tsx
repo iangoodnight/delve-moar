@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
 import { getCampaignBooksQueryOptions } from '../api';
 
@@ -13,7 +13,7 @@ import {
 const ENABLED = DEMO_BOOKS.slice(0, 2);
 const BOOKS_KEY = getCampaignBooksQueryOptions(DEMO_CAMPAIGN_ID).queryKey;
 
-const meta = {
+const meta = preview.meta({
   args: { campaignId: DEMO_CAMPAIGN_ID },
   component: CampaignBooks,
   decorators: [
@@ -36,51 +36,47 @@ const meta = {
     },
   },
   title: 'Features/Campaigns/CampaignBooks',
-} satisfies Meta<typeof CampaignBooks>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const AsTheDm: Story = {
+export const AsTheDm = meta.story({
   args: { manage: { ownedBooks: DEMO_BOOKS } },
   decorators: [
     withSeededQueries((client) => {
       client.setQueryData(BOOKS_KEY, demoPage(ENABLED));
     }),
   ],
-};
+});
 
-export const AsTheDmWithNothingOn: Story = {
+export const AsTheDmWithNothingOn = meta.story({
   args: { manage: { ownedBooks: DEMO_BOOKS } },
   decorators: [
     withSeededQueries((client) => {
       client.setQueryData(BOOKS_KEY, demoPage([]));
     }),
   ],
-};
+});
 
-export const AsTheDmWithNoBooks: Story = {
+export const AsTheDmWithNoBooks = meta.story({
   args: { manage: { ownedBooks: [] } },
   decorators: [
     withSeededQueries((client) => {
       client.setQueryData(BOOKS_KEY, demoPage([]));
     }),
   ],
-};
+});
 
-export const AsAPlayer: Story = {
+export const AsAPlayer = meta.story({
   decorators: [
     withSeededQueries((client) => {
       client.setQueryData(BOOKS_KEY, demoPage(ENABLED));
     }),
   ],
-};
+});
 
-export const AsAPlayerWithNothingShared: Story = {
+export const AsAPlayerWithNothingShared = meta.story({
   decorators: [
     withSeededQueries((client) => {
       client.setQueryData(BOOKS_KEY, demoPage([]));
     }),
   ],
-};
+});

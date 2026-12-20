@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
+
+import preview from '#.storybook/preview';
 
 import {
   authMock,
@@ -24,20 +25,16 @@ async function fillSignup(
   return canvas;
 }
 
-const meta: Meta<typeof SignupForm> = {
+const meta = preview.meta({
   beforeEach: resetAuthStory,
   component: SignupForm,
   decorators: [withAuthProviders],
   title: 'Features/Auth/SignupForm',
-};
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof SignupForm>;
-
-export const Default: Story = {};
-
-export const PasswordMismatch: Story = {
+export const PasswordMismatch = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = await fillSignup(canvasElement, 'different');
     await userEvent.click(
@@ -47,9 +44,9 @@ export const PasswordMismatch: Story = {
       await canvas.findByText('Passwords do not match.'),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const UsernameTaken: Story = {
+export const UsernameTaken = meta.story({
   beforeEach: () => {
     authMock.onPost('/v1/auth/signup').reply(409, {
       developerMessage: "Username 'mara' is already taken.",
@@ -68,9 +65,9 @@ export const UsernameTaken: Story = {
       await canvas.findByText('That username is taken.'),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const Submitting: Story = {
+export const Submitting = meta.story({
   beforeEach: () => {
     authMock.onPost('/v1/auth/signup').reply(pendingForever);
   },
@@ -80,4 +77,4 @@ export const Submitting: Story = {
       canvas.getByRole('button', { name: 'Create account' }),
     );
   },
-};
+});

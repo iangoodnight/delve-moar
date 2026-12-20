@@ -1,10 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
+
+import preview from '#.storybook/preview';
 
 import { AccountDangerZone } from './account-danger-zone';
 import { resetAuthStory, withAuthProviders } from './auth-story-helpers';
 
-const meta: Meta<typeof AccountDangerZone> = {
+const meta = preview.meta({
   beforeEach: [
     resetAuthStory,
     () => {
@@ -17,15 +18,11 @@ const meta: Meta<typeof AccountDangerZone> = {
   component: AccountDangerZone,
   decorators: [withAuthProviders],
   title: 'Features/Auth/AccountDangerZone',
-};
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof AccountDangerZone>;
-
-export const Default: Story = {};
-
-export const ConfirmingDeletion: Story = {
+export const ConfirmingDeletion = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -37,4 +34,4 @@ export const ConfirmingDeletion: Story = {
     );
     await expect(dialog.getByLabelText('Current password')).toBeInTheDocument();
   },
-};
+});

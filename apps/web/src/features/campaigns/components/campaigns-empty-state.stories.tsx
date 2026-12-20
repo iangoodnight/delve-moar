@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
 import { withSeededQueries } from './campaign-story-helpers';
 import { CampaignsEmptyState } from './campaigns-empty-state';
 
-const meta = {
+const meta = preview.meta({
   component: CampaignsEmptyState,
   decorators: [
     withSeededQueries(),
@@ -24,10 +24,6 @@ const meta = {
     },
   },
   title: 'Features/Campaigns/CampaignsEmptyState',
-} satisfies Meta<typeof CampaignsEmptyState>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

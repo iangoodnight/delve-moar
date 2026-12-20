@@ -1,11 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '#.storybook/preview';
 import { Box } from '@/components/ui/layout';
 
 import { withQueryClient } from './book-story-helpers';
 import { BooksEmptyState } from './books-empty-state';
 
-const meta: Meta<typeof BooksEmptyState> = {
+const meta = preview.meta({
   component: BooksEmptyState,
   decorators: [
     withQueryClient,
@@ -25,10 +24,6 @@ const meta: Meta<typeof BooksEmptyState> = {
     },
   },
   title: 'Features/Books/BooksEmptyState',
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof BooksEmptyState>;
-
-export const Default: Story = {};
+export const Default = meta.story();

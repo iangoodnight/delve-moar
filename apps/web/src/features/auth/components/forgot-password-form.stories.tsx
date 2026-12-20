@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
+
+import preview from '#.storybook/preview';
 
 import {
   authMock,
@@ -9,20 +10,16 @@ import {
 } from './auth-story-helpers';
 import { ForgotPasswordForm } from './forgot-password-form';
 
-const meta: Meta<typeof ForgotPasswordForm> = {
+const meta = preview.meta({
   beforeEach: resetAuthStory,
   component: ForgotPasswordForm,
   decorators: [withAuthProviders],
   title: 'Features/Auth/ForgotPasswordForm',
-};
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof ForgotPasswordForm>;
-
-export const Default: Story = {};
-
-export const Submitted: Story = {
+export const Submitted = meta.story({
   beforeEach: () => {
     authMock.onPost('/v1/auth/password-reset').reply(202, {
       message: 'If that account exists, a reset link is on its way.',
@@ -41,9 +38,9 @@ export const Submitted: Story = {
       await canvas.findByText(/reset link is on its way/i),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const Submitting: Story = {
+export const Submitting = meta.story({
   beforeEach: () => {
     authMock.onPost('/v1/auth/password-reset').reply(pendingForever);
   },
@@ -57,4 +54,4 @@ export const Submitting: Story = {
       canvas.getByRole('button', { name: 'Send reset link' }),
     );
   },
-};
+});

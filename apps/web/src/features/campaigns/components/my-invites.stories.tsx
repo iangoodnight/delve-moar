@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createRef } from 'react';
+
+import preview from '#.storybook/preview';
 
 import { getMyInvitesQueryOptions } from '../api';
 
@@ -8,8 +9,8 @@ import { MyInvites } from './my-invites';
 
 const MY_INVITES_KEY = getMyInvitesQueryOptions().queryKey;
 
-const meta = {
-  args: { fallbackRef: createRef() },
+const meta = preview.meta({
+  args: { fallbackRef: createRef<HTMLElement>() },
   component: MyInvites,
   decorators: [
     (Story) => (
@@ -29,16 +30,12 @@ const meta = {
     },
   },
   title: 'Features/Campaigns/MyInvites',
-} satisfies Meta<typeof MyInvites>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const WithInvites: Story = {
+export const WithInvites = meta.story({
   decorators: [
     withSeededQueries((client) => {
       client.setQueryData(MY_INVITES_KEY, [...DEMO_MY_INVITES]);
     }),
   ],
-};
+});

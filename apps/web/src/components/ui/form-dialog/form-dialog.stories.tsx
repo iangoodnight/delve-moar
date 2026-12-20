@@ -1,8 +1,8 @@
 import { PencilIcon } from '@phosphor-icons/react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { z } from 'zod';
 
+import preview from '#.storybook/preview';
 import { Button } from '@/components/ui/button';
 import { FormTextField } from '@/components/ui/form';
 
@@ -31,19 +31,15 @@ function RenameDialog() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   component: RenameDialog,
   parameters: { layout: 'fullscreen' },
   title: 'Design System/Dialogs/FormDialog',
-} satisfies Meta<typeof RenameDialog>;
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const Open: Story = {
+export const Open = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Rename' }));
@@ -51,4 +47,4 @@ export const Open: Story = {
     const dialog = within(await within(document.body).findByRole('dialog'));
     await expect(dialog.getByLabelText('Name')).toBeInTheDocument();
   },
-};
+});

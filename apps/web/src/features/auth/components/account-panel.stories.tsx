@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
+
+import preview from '#.storybook/preview';
 
 import { AccountPanel } from './account-panel';
 import {
@@ -9,7 +10,7 @@ import {
   withAuthProviders,
 } from './auth-story-helpers';
 
-const meta: Meta<typeof AccountPanel> = {
+const meta = preview.meta({
   beforeEach: [
     resetAuthStory,
     () => {
@@ -23,13 +24,9 @@ const meta: Meta<typeof AccountPanel> = {
   component: AccountPanel,
   decorators: [withAuthProviders],
   title: 'Features/Auth/AccountPanel',
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof AccountPanel>;
-
-export const Verified: Story = {
+export const Verified = meta.story({
   beforeEach: () => {
     authMock
       .onGet('/v1/auth/me')
@@ -39,9 +36,9 @@ export const Verified: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText('mara')).toBeInTheDocument();
   },
-};
+});
 
-export const Unverified: Story = {
+export const Unverified = meta.story({
   beforeEach: () => {
     authMock
       .onGet('/v1/auth/me')
@@ -52,4 +49,4 @@ export const Unverified: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText('Unverified')).toBeInTheDocument();
   },
-};
+});

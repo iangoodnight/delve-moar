@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
 import {
   getCampaignInvitesQueryOptions,
@@ -16,7 +16,7 @@ import {
 const MEMBERS_KEY = getCampaignMembersQueryOptions(DEMO_CAMPAIGN_ID).queryKey;
 const INVITES_KEY = getCampaignInvitesQueryOptions(DEMO_CAMPAIGN_ID).queryKey;
 
-const meta = {
+const meta = preview.meta({
   args: { campaignId: DEMO_CAMPAIGN_ID },
   component: CampaignPlayers,
   decorators: [
@@ -39,29 +39,25 @@ const meta = {
     },
   },
   title: 'Features/Campaigns/CampaignPlayers',
-} satisfies Meta<typeof CampaignPlayers>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const WithPlayers: Story = {
+export const WithPlayers = meta.story({
   decorators: [
     withSeededQueries((client) => {
       client.setQueryData(MEMBERS_KEY, [...DEMO_MEMBERS]);
     }),
   ],
-};
+});
 
-export const NoPlayersYet: Story = {
+export const NoPlayersYet = meta.story({
   decorators: [
     withSeededQueries((client) => {
       client.setQueryData(MEMBERS_KEY, []);
     }),
   ],
-};
+});
 
-export const AsTheDm: Story = {
+export const AsTheDm = meta.story({
   args: { canManage: true },
   decorators: [
     withSeededQueries((client) => {
@@ -69,9 +65,9 @@ export const AsTheDm: Story = {
       client.setQueryData(INVITES_KEY, [...DEMO_INVITES]);
     }),
   ],
-};
+});
 
-export const AsTheDmWithNoOneYet: Story = {
+export const AsTheDmWithNoOneYet = meta.story({
   args: { canManage: true },
   decorators: [
     withSeededQueries((client) => {
@@ -79,4 +75,4 @@ export const AsTheDmWithNoOneYet: Story = {
       client.setQueryData(INVITES_KEY, []);
     }),
   ],
-};
+});
