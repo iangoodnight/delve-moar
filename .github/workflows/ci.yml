@@ -20,6 +20,13 @@ concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
+# The uv that every job installs (setup-uv's `version`). It changes only
+# through a commit, as Node (.nvmrc) and pnpm (packageManager) do. Not a
+# required-version in pyproject.toml: the uv in Dependabot's updater exits
+# on one it does not match.
+env:
+  UV_VERSION: "0.14.0"
+
 # Each timeout-minutes is several times that job's longest recent run
 # (2026-12), so a hung step fails in minutes, not after six hours.
 jobs:
@@ -57,23 +64,26 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: ${{ env.UV_VERSION }}
           enable-cache: true
           cache-dependency-glob: apps/api/uv.lock
 
+      # --locked fails on a stale uv.lock instead of locking again in the
+      # runner; --frozen below runs exactly what this step installed.
       - name: Install dependencies
-        run: uv sync --group dev
+        run: uv sync --locked --group dev
 
       - name: ruff check
-        run: uv run ruff check .
+        run: uv run --frozen ruff check .
 
       - name: ruff format check
-        run: uv run ruff format --check .
+        run: uv run --frozen ruff format --check .
 
       - name: mypy
-        run: uv run mypy .
+        run: uv run --frozen mypy .
 
       - name: pytest
-        run: uv run pytest
+        run: uv run --frozen pytest
         env:
           # Auth tests use a real Postgres; conftest derives a dedicated
           # "<db>_test" database from this URL (never the dev database).
@@ -203,6 +213,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: ${{ env.UV_VERSION }}
           enable-cache: true
           cache-dependency-glob: apps/api/uv.lock
 
@@ -218,7 +229,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install API dependencies
-        run: uv sync
+        run: uv sync --locked
         working-directory: apps/api
 
       - name: Run gen_types.sh
@@ -257,6 +268,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: ${{ env.UV_VERSION }}
           enable-cache: true
           cache-dependency-glob: apps/api/uv.lock
 
