@@ -1,5 +1,6 @@
 """Application settings loaded from environment variables and .env file."""
 
+import re
 import tomllib
 from pathlib import Path
 from typing import Annotated
@@ -161,6 +162,57 @@ def _reject_wildcard_origin(origins: list[str]) -> list[str]:
     return origins
 
 
+# Origins no deployment's pattern should match. A pattern that matches one of
+# them would trust far more hosts than the ones it was written for.
+_UNRELATED_ORIGINS = (
+    "https://example.com",
+    "https://evil.example",
+    "https://localhost",
+    "http://localhost:5173",
+    "null",
+)
+
+
+def _check_origin_pattern(pattern: str | None) -> str | None:
+    """Validate the CORS origin pattern, which trusts every origin it matches.
+
+    The API sends credentials, so a loose pattern is as unsafe as ``"*"``.
+    The pattern must be anchored at both ends and name an ``https`` origin
+    (``^https://...$``), compile, and match none of a few unrelated origins,
+    so a typo such as an unescaped ``.*`` fails at startup.
+
+    Args:
+        pattern: The configured pattern, or ``None`` when unset.
+
+    Returns:
+        The pattern unchanged, or ``None``.
+
+    Raises:
+        ValueError: If the pattern is unanchored, not ``https``, does not
+            compile, or matches an unrelated origin.
+    """
+    if pattern is None:
+        return None
+    if not (pattern.startswith("^https://") and pattern.endswith("$")):
+        raise ValueError(
+            "CORS_ALLOWED_ORIGIN_REGEX must match a whole https origin: "
+            "start it with ^https:// and end it with $"
+        )
+    try:
+        compiled = re.compile(pattern)
+    except re.error as error:
+        raise ValueError(
+            f"CORS_ALLOWED_ORIGIN_REGEX does not compile: {error}"
+        ) from error
+    matched = [o for o in _UNRELATED_ORIGINS if compiled.fullmatch(o)]
+    if matched:
+        raise ValueError(
+            "CORS_ALLOWED_ORIGIN_REGEX also matches unrelated origins "
+            f"({', '.join(matched)}); narrow it to the hosts it is for"
+        )
+    return pattern
+
+
 class Settings(BaseSettings):
     """API configuration -- values are read from environment or .env file."""
 
@@ -178,6 +230,14 @@ class Settings(BaseSettings):
         BeforeValidator(_parse_csv_list),
         AfterValidator(_reject_wildcard_origin),
     ] = ["http://localhost:5173"]
+    # Origins made per deployment, which no list can name ahead of time, such
+    # as staging's pull request previews (pr-<number>.staging.delvemoar.com).
+    # Unset everywhere else.
+    cors_allowed_origin_regex: Annotated[
+        str | None,
+        BeforeValidator(_blank_to_none),
+        AfterValidator(_check_origin_pattern),
+    ] = None
     database_url: Annotated[str, AfterValidator(_coerce_database_url)] = (
         "postgresql+asyncpg://UNSET:UNSET@localhost:5432/UNSET"
     )
