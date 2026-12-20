@@ -19,24 +19,17 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const PRODUCT = "delvemoar";
+import {
+  PRODUCT,
+  SECTIONS,
+  ScriptError,
+  fail,
+  parseEntries,
+} from "./lib/changesets.mjs";
+
 const PRODUCT_MANIFEST = "packages/product/package.json";
-const SECTIONS = [
-  "Added",
-  "Changed",
-  "Deprecated",
-  "Removed",
-  "Fixed",
-  "Security",
-];
 const RELEASE_HEADING = /^## \[\d+\.\d+\.\d+\] - \d{4}-\d{2}-\d{2}$/m;
 const USAGE = "pnpm release:version [--date YYYY-MM-DD]";
-
-class ReleaseError extends Error {}
-
-function fail(message) {
-  throw new ReleaseError(message);
-}
 
 function parseArgs(argv) {
   let date;
@@ -108,51 +101,17 @@ function productRelease({ releases }) {
   return release;
 }
 
-// a changeset's summary is its body: `### Heading` blocks of `- ` entries
 function collectEntries(changesets) {
   const entries = new Map(SECTIONS.map((section) => [section, []]));
   for (const { id, summary, releases } of changesets) {
     const where = `.changeset/${id}.md`;
-    let section = null;
-    let item = null;
-    let afterBlank = false;
-    let count = 0;
-    const flush = () => {
-      if (!item) return;
-      entries.get(section).push(item.join("\n").trimEnd());
-      count++;
-      item = null;
-    };
-    for (const line of summary.split("\n")) {
-      if (line.startsWith("#")) {
-        flush();
-        section = /^### (.+?)\s*$/.exec(line)?.[1];
-        if (!SECTIONS.includes(section)) {
-          fail(
-            `${where}: "${line}" is not one of ${SECTIONS.map((s) => `### ${s}`).join(", ")}`,
-          );
-        }
-      } else if (line.startsWith("- ")) {
-        if (!section) fail(`${where}: an entry comes before any heading`);
-        flush();
-        item = [line];
-      } else if (!line.trim()) {
-        item?.push(line);
-      } else if (item && (line.startsWith(" ") || !afterBlank)) {
-        item.push(line);
-      } else {
-        fail(
-          `${where}: text outside an entry (entries are "- " items under a heading): ${line.trim()}`,
-        );
-      }
-      afterBlank = !line.trim();
-    }
-    flush();
-    if (count && !releases.length) {
+    const found = parseEntries(summary, where);
+    if (found.length && !releases.length) {
       fail(
         `${where}: holds entries but bumps nothing; its frontmatter needs "${PRODUCT}": patch`,
       );
     }
+    for (const { section, text } of found) entries.get(section).push(text);
   }
   return entries;
 }
@@ -239,7 +198,7 @@ function main() {
 try {
   main();
 } catch (error) {
-  if (!(error instanceof ReleaseError)) throw error;
+  if (!(error instanceof ScriptError)) throw error;
   console.error(`release_version: error: ${error.message}`);
   process.exitCode = 1;
 }
