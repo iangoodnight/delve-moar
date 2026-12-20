@@ -153,8 +153,7 @@ Experience") group cross-cutting work.
 
 The top of the repo (`/`). Holds Taskfile, root-level configs
 (commitlint, pre-commit, prettier, tsconfig.base.json), and per-area
-subdirectories (`apps/`, `packages/`, `infra/`, `scripts/`, `docs/`,
-`planning/`).
+subdirectories (`apps/`, `packages/`, `infra/`, `scripts/`, `docs/`).
 
 ### phase
 
@@ -165,10 +164,11 @@ milestones own issues.
 
 ### planning workspace
 
-The local-only `planning/` directory. Holds working memory: roadmap
-notes, open questions, session logs. Gitignored. See
-[README.md](README.md) in this directory for the docs/planning/README
-split.
+The local-only `.planning/` directory: working notes such as roadmap
+ideas, open questions, and drafts. Gitignored, so never committed. See
+[README.md](README.md#planning-vs-docs-vs-readme) in this directory
+and ADR [0003](decisions/0003-documentation-layout.md) for the split
+between `README.md`, `docs/`, and `.planning/`.
 
 ### SRD seed
 

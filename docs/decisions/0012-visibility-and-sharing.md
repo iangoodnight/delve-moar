@@ -105,4 +105,4 @@ owner-only per ADR 0011.
 - ADR [0010](0010-authentication.md) — identity for owner and member
   resolution
 - Resolves the "Visibility model" question in the Phase 1b incubator
-  section of `planning/roadmap-notes.md`
+  section of `.planning/roadmap-notes.md`

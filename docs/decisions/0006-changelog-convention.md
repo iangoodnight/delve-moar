@@ -14,7 +14,7 @@ explicitly deferred the **mechanism** to a later PR:
 - How does a contributor record what changed in their PR?
 - How do we cut an actual release?
 
-Two open questions in `planning/open-questions.md` (Monorepo version
+Two open questions in `.planning/open-questions.md` (Monorepo version
 location, Per-PR changelog enforcement) tracked the gaps. This ADR
 closes them.
 

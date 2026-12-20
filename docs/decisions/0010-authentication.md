@@ -112,4 +112,4 @@ primitives.**
 - ADR [0012](0012-visibility-and-sharing.md) — the sharing model that
   builds on authenticated identity
 - Resolves the "Auth provider for Phase 1b" entry in
-  `planning/open-questions.md`
+  `.planning/open-questions.md`

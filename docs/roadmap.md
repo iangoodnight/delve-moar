@@ -145,6 +145,6 @@ out the roadmap for this phase and partially define the next one".
 - GitHub milestones: per-PR tracking inside a phase.
 - GitHub issues: individual units of work, one issue per PR.
 
-For the difference between this file, the local `planning/` workspace,
-and `README.md`, see
+For the difference between this file, the local `.planning/`
+workspace, and `README.md`, see
 [`docs/README.md`](README.md#planning-vs-docs-vs-readme).

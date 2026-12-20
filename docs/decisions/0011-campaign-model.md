@@ -129,4 +129,4 @@ homebrew read query.
   (content-to-book plus campaign-to-book); ownership and the single
   policy module are unchanged.
 - Resolves the "Campaign model" question in the Phase 1b incubator
-  section of `planning/roadmap-notes.md`
+  section of `.planning/roadmap-notes.md`
