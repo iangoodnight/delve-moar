@@ -162,3 +162,5 @@ stack, deployed from `dev`.**
   the lighter local migration-drill alternative
 - The production [`deploy.yml`](../../.github/workflows/deploy.yml)
   this staging workflow parallels
+- ADR [0021](0021-one-branch-signed-tags.md), which deploys staging
+  from `main` on every merge
