@@ -1,9 +1,11 @@
 import { defineMain } from '@storybook/react-vite/node';
+import { msw } from 'msw/vite';
 import { readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import remarkGfm from 'remark-gfm';
+import { mergeConfig } from 'vite';
 
 export default defineMain({
   addons: [
@@ -38,6 +40,10 @@ export default defineMain({
       ],
     },
   ],
+  // serves mockServiceWorker.js in dev and adds it to the static build; the
+  // app's own build never gets it
+  viteFinal: (config) =>
+    mergeConfig(config, { plugins: [msw({ mode: 'worker-only' })] }),
 });
 
 function getAbsolutePath(value: string): string {

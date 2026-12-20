@@ -8,8 +8,10 @@ import addonDocs from '@storybook/addon-docs';
 import { definePreview } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router-dom';
 
+import { mswAddon } from './msw';
+
 export default definePreview({
-  addons: [addonDocs(), addonA11y()],
+  addons: [addonDocs(), addonA11y(), mswAddon],
   decorators: [
     (Story, context) => {
       // Stories that depend on the URL (e.g. a ?token= param) set
