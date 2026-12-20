@@ -22,12 +22,15 @@ setup() {
   export CURL_PROJECT="${BATS_TEST_TMPDIR}/project.json"
   export CURL_CREATED="${BATS_TEST_TMPDIR}/created.json"
   export CURL_LISTS="${BATS_TEST_TMPDIR}/lists"
+  export CURL_ALIAS="${BATS_TEST_TMPDIR}/alias.json"
   : >"${CURL_LOG}"
   : >"${CURL_HEADERS}"
   : >"${CURL_BODIES}"
   : >"${CURL_STATES}"
   : >"${CURL_LISTS}"
   echo '{"id":"prj_test","name":"delvemoar-web"}' >"${CURL_PROJECT}"
+  echo '{"alias":"pr-7.staging.delvemoar.com","uid":"als_test","projectId":"prj_test","deploymentId":"dpl_pr"}' \
+    >"${CURL_ALIAS}"
   echo '{"id":"dpl_1","url":"web-abc.vercel.app","inspectorUrl":"https://vercel.com/inspect/dpl_1","readyState":"QUEUED"}' \
     >"${CURL_CREATED}"
 
@@ -74,8 +77,20 @@ case "${method} ${path}" in
   "GET /v13/deployments/"*) next_answer "${CURL_STATES}" ;;
   "GET /v7/deployments") next_answer "${CURL_LISTS}" ;;
   "POST /v2/deployments/"*"/aliases") echo '{"uid":"als_1","alias":"set"}' ;;
-  # unalias reads only the status, through --write-out
-  "DELETE /v2/aliases/"*) printf '%s' "${CURL_DELETE_CODE:-200}" ;;
+  # unalias reads the status after the body, through --write-out
+  "GET /v4/aliases/"*)
+    code="${CURL_ALIAS_CODE:-200}"
+    if [[ "${code}" == 200 ]]; then
+      cat "${CURL_ALIAS}"
+    else
+      echo '{"error":{"code":"not_found","message":"The alias was not found"}}'
+    fi
+    printf '\n%s' "${code}"
+    ;;
+  "DELETE /v2/aliases/"*)
+    echo '{"status":"SUCCESS"}'
+    printf '\n%s' "${CURL_DELETE_CODE:-200}"
+    ;;
   *)
     echo "unexpected request: ${method} ${path}" >&2
     exit 2
@@ -355,22 +370,45 @@ preview_of_commit() {
   [ ! -s "${CURL_LOG}" ]
 }
 
-@test "unalias takes the host off its deployment" {
+@test "unalias looks the host up and removes it by its alias id" {
   run bash "${SCRIPT}" unalias "${HOST}"
   [ "${status}" -eq 0 ]
   [[ "${output}" == *"removed ${HOST}"* ]]
-  grep -q "^DELETE https://api.vercel.com/v2/aliases/${HOST}?teamId=team_test " "${CURL_LOG}"
+  grep -q "^GET https://api.vercel.com/v4/aliases/${HOST}?teamId=team_test " "${CURL_LOG}"
+  grep -q "^DELETE https://api.vercel.com/v2/aliases/als_test?teamId=team_test " "${CURL_LOG}"
   grep -qx "Authorization: Bearer test-token-value" "${CURL_HEADERS}"
   [ "$(grep -c test-token-value "${CURL_LOG}")" -eq 0 ]
 }
 
 @test "unalias counts a host that is not assigned as done" {
-  run env CURL_DELETE_CODE=404 bash "${SCRIPT}" unalias "${HOST}"
+  run env CURL_ALIAS_CODE=404 bash "${SCRIPT}" unalias "${HOST}"
   [ "${status}" -eq 0 ]
   [[ "${output}" == *"${HOST} was not assigned"* ]]
+  [ "$(grep -c "^DELETE" "${CURL_LOG}")" -eq 0 ]
+}
+
+@test "unalias leaves a host that another project holds" {
+  jq -c '.projectId = "prj_other"' "${CURL_ALIAS}" >"${CURL_ALIAS}.next"
+  mv "${CURL_ALIAS}.next" "${CURL_ALIAS}"
+
+  run bash "${SCRIPT}" unalias "${HOST}"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"${HOST} belongs to prj_other, not prj_test; left as it is"* ]]
+  [ "$(grep -c "^DELETE" "${CURL_LOG}")" -eq 0 ]
+}
+
+@test "unalias counts a host removed in the meantime as done" {
+  run env CURL_DELETE_CODE=404 bash "${SCRIPT}" unalias "${HOST}"
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *"${HOST} was already removed"* ]]
 }
 
 @test "unalias fails on any other answer" {
+  run env CURL_ALIAS_CODE=403 bash "${SCRIPT}" unalias "${HOST}"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"Vercel answered 403 when asked about ${HOST}"* ]]
+  [ "$(grep -c "^DELETE" "${CURL_LOG}")" -eq 0 ]
+
   run env CURL_DELETE_CODE=403 bash "${SCRIPT}" unalias "${HOST}"
   [ "${status}" -ne 0 ]
   [[ "${output}" == *"Vercel answered 403 when asked to remove ${HOST}"* ]]

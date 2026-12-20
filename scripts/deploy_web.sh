@@ -20,8 +20,8 @@
 #       Each pull request's preview gets pr-<number>.staging.delvemoar.com
 #       this way, a host the staging API trusts (#664).
 #   deploy_web.sh unalias <host>
-#       Takes <host> off whichever deployment has it. A host that is not
-#       assigned counts as done.
+#       Takes <host> off whichever deployment of this project has it. A host
+#       that is not assigned counts as done.
 #
 # Environment:
 #   VERCEL_TOKEN          a Vercel access token for the web project
@@ -287,22 +287,51 @@ assign_host() {
   fi
 }
 
-# Vercel answers 404 for a host that is not assigned, which is the goal
-# already reached. api() fails on every error status, so this reads the status
-# itself.
+# reply METHOD PATH: prints the HTTP status on the first line and the body
+# after it, for the calls whose 404 is an answer rather than a failure (api()
+# fails on every error status). Nothing is retried.
+reply() {
+  local method="$1" path="$2" output status=0
+  output="$(curl --silent --show-error --write-out '\n%{http_code}' \
+    --connect-timeout 10 --max-time 30 --request "${method}" \
+    --header @<(printf 'Authorization: Bearer %s\n' "${VERCEL_TOKEN}") \
+    "${VERCEL_API}${path}")" || status=$?
+  ((status == 0)) || die "cannot reach Vercel for ${method} ${path%%\?*} (curl exit ${status})"
+  printf '%s\n%s\n' "${output##*$'\n'}" "${output%$'\n'*}"
+}
+
+# Vercel deletes an alias by its id, not by its host, so the host is looked up
+# first. A host that is not assigned (404) is the goal already reached, and a
+# host another project holds is left alone.
 remove_host() {
   [[ $# -eq 1 ]] || usage
-  local host="$1" code status=0
+  local host="$1"
   require_host "${host}"
   require_env VERCEL_TOKEN VERCEL_TEAM_ID VERCEL_PROJECT_ID
-  code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
-    --connect-timeout 10 --max-time 30 --request DELETE \
-    --header @<(printf 'Authorization: Bearer %s\n' "${VERCEL_TOKEN}") \
-    "${VERCEL_API}/v2/aliases/${host}?teamId=${VERCEL_TEAM_ID}")" || status=$?
-  ((status == 0)) || die "cannot reach Vercel to remove ${host} (curl exit ${status})"
+
+  local answer code body project uid
+  answer="$(reply GET "/v4/aliases/${host}?teamId=${VERCEL_TEAM_ID}")"
+  code="$(head -n 1 <<<"${answer}")"
+  body="$(tail -n +2 <<<"${answer}")"
+  case "${code}" in
+    200) ;;
+    404)
+      echo "deploy_web: ${host} was not assigned"
+      return 0
+      ;;
+    *) die "Vercel answered ${code} when asked about ${host}" ;;
+  esac
+  project="$(jq -r '.projectId // empty' <<<"${body}")"
+  [[ "${project}" == "${VERCEL_PROJECT_ID}" ]] \
+    || die "${host} belongs to ${project:-no project}, not ${VERCEL_PROJECT_ID}; left as it is"
+  uid="$(jq -r '.uid // empty' <<<"${body}")"
+  [[ "${uid}" =~ ^[A-Za-z0-9_-]+$ ]] || die "Vercel named no usable alias id for ${host}"
+
+  answer="$(reply DELETE "/v2/aliases/${uid}?teamId=${VERCEL_TEAM_ID}")"
+  code="$(head -n 1 <<<"${answer}")"
   case "${code}" in
     200) echo "deploy_web: removed ${host}" ;;
-    404) echo "deploy_web: ${host} was not assigned" ;;
+    404) echo "deploy_web: ${host} was already removed" ;;
     *) die "Vercel answered ${code} when asked to remove ${host}" ;;
   esac
 }
