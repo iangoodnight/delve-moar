@@ -9,7 +9,7 @@ import { MyInvites } from './my-invites';
 const MY_INVITES_KEY = getMyInvitesQueryOptions().queryKey;
 
 const meta = {
-  args: { fallbackRef: createRef() },
+  args: { fallbackRef: createRef<HTMLElement>() },
   component: MyInvites,
   decorators: [
     (Story) => (
