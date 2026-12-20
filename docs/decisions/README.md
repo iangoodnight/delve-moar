@@ -79,13 +79,19 @@ decision. Write a new ADR that supersedes it.
 You may edit a merged ADR for cosmetic fixes (typos, broken links,
 status updates as part of the lifecycle above).
 
+You may also amend an accepted ADR to narrow it or to correct its
+facts. Add the amendment's date to its Date line
+(`- Date: 2026-04-25, amended 2026-12-20`), and link the issue behind
+it under Links, as ADR 0019 does. Anything that reverses or replaces a
+decision still takes a new ADR that supersedes it.
+
 ## Index
 
 | #                                             | Title                                                                                         | Status             |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------ |
 | [0001](0001-openapi-as-source-of-truth.md)    | OpenAPI is the single source of truth for the API contract                                    | accepted           |
 | [0002](0002-web-features-layout.md)           | Web architecture: bulletproof-react features layout with enforced boundaries                  | accepted           |
-| [0003](0003-per-pr-session-model.md)          | Per-PR session model with a local planning workspace                                          | accepted           |
+| [0003](0003-documentation-layout.md)          | Documentation layout: the README, reviewed docs, and local notes                              | accepted           |
 | [0004](0004-versioning-model.md)              | Versioning: per-app semver plus monorepo `0.x.y` at phase milestones                          | accepted           |
 | [0005](0005-openapi-30-downgrade.md)          | Serve OpenAPI 3.0.3 from a 3.1 source until oapi-codegen catches up                           | superseded by 0020 |
 | [0006](0006-changelog-convention.md)          | Changelog convention: Keep a Changelog, inline edits, manual release cuts                     | superseded by 0022 |

@@ -91,14 +91,14 @@ Three places hold project knowledge. Each has a job:
 - **`docs/`** (this directory), depth. Architecture, recipes,
   glossary, decisions. Reviewed and versioned. The audience is
   contributors who have decided to dig in.
-- **`.planning/`** (gitignored, local-only), working memory. Roadmap
-  notes, open questions, session logs. Not reviewed, not shared. The
-  audience is whoever is actively driving the project, including LLM
-  sessions.
+- **`.planning/`** (gitignored, local-only), working notes. Roadmap
+  ideas, open questions, drafts. Not reviewed, not shared. The
+  audience is whoever is actively driving the project.
 
 Anything in `.planning/` that becomes settled should graduate to
 either `docs/` or `README.md`. The goal is for `.planning/` to stay
-small.
+small. ADR [0003](decisions/0003-documentation-layout.md) records this
+layout.
 
 Diagrams in this directory use [Mermaid](https://mermaid.js.org/),
 which renders natively on GitHub.

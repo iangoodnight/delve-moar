@@ -20,8 +20,8 @@ captured `searchParams` snapshot writes from a stale base. The
 independent copies then clobber each other's params through the URL:
 for example, typing in the search box wipes the challenge-rating
 range. The failure is silent and intermittent, because it depends on
-navigation and identity timing rather than on a fixed code path. The
-full diagnosis is in the #46 session-log entry.
+navigation and identity timing rather than on a fixed code path. It
+surfaced while building the monster list page (#46).
 
 Three features (monsters, spells, items) need the same filter shape,
 so "just call it once" is not a safe guarantee.
