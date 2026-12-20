@@ -164,7 +164,8 @@ introduce:
   `pnpm lint:fix` applies it; don't reorder by hand.
 - `import type`, inlined, for type-only imports.
 - Named exports by default. Defaults only where a framework demands
-  one: route modules (`lazy()`) and Storybook `meta`.
+  one: route modules (`lazy()`) and config files, Storybook's
+  `main.ts` and `preview.tsx` among them.
 - A barrel (`index.ts`) exists to serve a real boundary (a feature's
   public surface, a `ui/*` layer), not as a generic shorthand.
   Deep-import past a barrel only to break a cycle.
@@ -236,11 +237,14 @@ introduce:
 
 ## Storybook
 
-- `<component>.stories.tsx` next to the component.
-  `export default meta` (Storybook expects it); named exports for the
-  stories.
-- `satisfies Meta<typeof Component>` on the meta so stories get narrow
-  arg types.
+- `<component>.stories.tsx` next to the component, in CSF 4: import
+  `preview` from `#.storybook/preview`, build the meta with
+  `preview.meta()`, and export each story by name as `meta.story()`.
+  No default export, and no `Meta` or `StoryObj` types.
+- The meta's `component` types the args, and every required prop needs
+  a value from the meta or the story. Args that are not one
+  component's props (a showcase that renders several) get a type of
+  their own: `preview.type<{ args: ShowcaseArgs }>().meta()`.
 - Building a shared primitive in Storybook first is encouraged; keep
   fixtures and wrappers colocated with the story.
 
