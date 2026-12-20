@@ -1,12 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '#.storybook/preview';
 import { Card } from '@/components/ui/card';
 import { Grid } from '@/components/ui/layout';
 import { Text } from '@/components/ui/typography';
 
 import { AddCard } from './add-card';
 
-const meta = {
+const meta = preview.meta({
   args: { label: 'New book' },
   component: AddCard,
   parameters: {
@@ -20,15 +19,11 @@ const meta = {
     },
   },
   title: 'Design System/Cards/AddCard',
-} satisfies Meta<typeof AddCard>;
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const InAGrid: Story = {
+export const InAGrid = meta.story({
   render: (args) => (
     <Grid columns="2" gap="4" style={{ maxWidth: 640 }}>
       <Card size="3">
@@ -37,4 +32,4 @@ export const InAGrid: Story = {
       <AddCard {...args} />
     </Grid>
   ),
-};
+});

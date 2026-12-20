@@ -1,6 +1,6 @@
 # 0006. Changelog convention: Keep a Changelog, inline edits, manual release cuts
 
-- Status: accepted
+- Status: superseded by 0022
 - Date: 2026-04-26
 
 ## Context

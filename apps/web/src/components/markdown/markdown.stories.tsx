@@ -1,15 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
 import { Markdown } from './markdown';
 
-const meta = {
+const meta = preview.meta({
   component: Markdown,
   title: 'Components/Markdown',
-} satisfies Meta<typeof Markdown>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const SAMPLE = [
   'This paragraph has **bold** text, _italic_ text, inline `code`, and a',
@@ -67,18 +63,18 @@ const DEGRADES = [
   '- [ ] a task',
 ].join('\n');
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: { children: SAMPLE },
-};
+});
 
-export const Table: Story = {
+export const Table = meta.story({
   args: { children: TABLE },
-};
+});
 
-export const Headings: Story = {
+export const Headings = meta.story({
   args: { children: HEADINGS },
-};
+});
 
-export const UnsupportedDegradesToText: Story = {
+export const UnsupportedDegradesToText = meta.story({
   args: { children: DEGRADES },
-};
+});

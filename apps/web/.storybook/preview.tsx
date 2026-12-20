@@ -3,10 +3,13 @@ import '../src/styles/index.css';
 import '../src/styles/fonts.local.css';
 
 import { Flex, Theme, ThemePanel } from '@radix-ui/themes';
-import type { Preview } from '@storybook/react-vite';
+import addonA11y from '@storybook/addon-a11y';
+import addonDocs from '@storybook/addon-docs';
+import { definePreview } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router-dom';
 
-const preview: Preview = {
+export default definePreview({
+  addons: [addonDocs(), addonA11y()],
   decorators: [
     (Story, context) => {
       // Stories that depend on the URL (e.g. a ?token= param) set
@@ -51,6 +54,4 @@ const preview: Preview = {
     // whole surface; the decorator handles centering and padding.
     layout: 'fullscreen',
   },
-};
-
-export default preview;
+});

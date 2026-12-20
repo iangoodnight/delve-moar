@@ -1,23 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '#.storybook/preview';
 import { Button } from '@/components/ui/button';
 import { Row } from '@/components/ui/layout';
 import { notify } from '@/lib/notifications';
 
 import { AppToaster } from './app-toaster';
 
-const meta = {
+const meta = preview.meta({
   component: AppToaster,
   parameters: { layout: 'fullscreen' },
   title: 'Design System/Toaster',
-} satisfies Meta<typeof AppToaster>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // toggle the ThemePanel's appearance to preview light and dark
-export const Overview: Story = {
+export const Overview = meta.story({
   render: () => (
     <>
       <Row gap="3" p="5" wrap="wrap">
@@ -49,4 +44,4 @@ export const Overview: Story = {
       <AppToaster />
     </>
   ),
-};
+});

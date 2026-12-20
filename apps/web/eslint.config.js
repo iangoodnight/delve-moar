@@ -176,8 +176,8 @@ export default tseslint.config(
     settings: { perfectionist: { type: 'natural' } },
     rules: {
       // imports group by where they come from, types beside values: packages,
-      // then @/, then parents, then siblings. side effects (the stylesheets)
-      // lead and keep their order
+      // then @/ and # (subpath) imports, then parents, then siblings. side
+      // effects (the stylesheets) lead and keep their order
       'perfectionist/sort-imports': [
         'error',
         {

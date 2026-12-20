@@ -1,5 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '#.storybook/preview';
 import { Column } from '@/components/ui/layout';
 
 import { BookContentRow } from './book-content-row';
@@ -8,7 +7,7 @@ function noop() {
   /* no-op */
 }
 
-const meta: Meta<typeof BookContentRow> = {
+const meta = preview.meta({
   args: { onRemove: noop },
   component: BookContentRow,
   decorators: [
@@ -29,29 +28,25 @@ const meta: Meta<typeof BookContentRow> = {
     },
   },
   title: 'Features/Books/BookContentRow',
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof BookContentRow>;
-
-export const Monster: Story = {
+export const Monster = meta.story({
   args: {
     badges: [{ label: 'Dragon' }, { label: 'CR 17' }],
     href: '/monsters/adult-red-dragon',
     name: 'Adult Red Dragon',
   },
-};
+});
 
-export const Spell: Story = {
+export const Spell = meta.story({
   args: {
     badges: [{ label: 'Evocation' }, { label: '3rd Level' }],
     href: '/spells/fireball',
     name: 'Fireball',
   },
-};
+});
 
-export const Item: Story = {
+export const Item = meta.story({
   args: {
     badges: [
       { label: 'Wondrous Items' },
@@ -60,4 +55,4 @@ export const Item: Story = {
     href: '/items/bag-of-holding',
     name: 'Bag of Holding',
   },
-};
+});

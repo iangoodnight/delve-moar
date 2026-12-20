@@ -1,5 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '#.storybook/preview';
 import { AddCard } from '@/components/ui/add-card';
 import { Column } from '@/components/ui/layout';
 
@@ -14,7 +13,7 @@ import {
   withQueryClient,
 } from './book-story-helpers';
 
-const meta: Meta<typeof BookCard> = {
+const meta = preview.meta({
   component: BookCard,
   decorators: [
     withQueryClient,
@@ -37,11 +36,7 @@ const meta: Meta<typeof BookCard> = {
     },
   },
   title: 'Features/Books/BookCard',
-};
-
-export default meta;
-
-type Story = StoryObj<typeof BookCard>;
+});
 
 const NO_DESCRIPTION: BookSummary = {
   ...DEMO_BOOK,
@@ -60,25 +55,25 @@ const LONG: BookSummary = {
   name: 'Homebrew monsters, traps, and treasure for the whole campaign arc',
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   args: { book: DEMO_BOOK },
-};
+});
 
 // read-only: shared with you through a campaign, so no rename or delete
-export const Shared: Story = {
+export const Shared = meta.story({
   args: { book: DEMO_SHARED_BOOK },
-};
+});
 
-export const NoDescription: Story = {
+export const NoDescription = meta.story({
   args: { book: NO_DESCRIPTION },
-};
+});
 
-export const LongContent: Story = {
+export const LongContent = meta.story({
   args: { book: LONG },
-};
+});
 
 // Owned cards followed by the add-a-book affordance, as they stack in the grid.
-export const WithAddCard: Story = {
+export const WithAddCard = meta.story({
   render: () => (
     <>
       <BookCard book={DEMO_BOOK} />
@@ -87,9 +82,9 @@ export const WithAddCard: Story = {
       </BookFormDialog>
     </>
   ),
-};
+});
 
 // The loading placeholder rendered while My Books fetches.
-export const Loading: Story = {
+export const Loading = meta.story({
   render: () => <BookCardSkeleton />,
-};
+});

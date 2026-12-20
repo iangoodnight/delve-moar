@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
+import preview from '#.storybook/preview';
 import { Box } from '@/components/ui/layout';
 
 import { SearchField } from './search-field';
 
-const meta = {
+const meta = preview.meta({
   component: SearchField,
   decorators: [
     (Story) => (
@@ -16,19 +16,15 @@ const meta = {
   ],
   parameters: { layout: 'fullscreen' },
   title: 'Design System/SearchField',
-} satisfies Meta<typeof SearchField>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // uncontrolled: type to see the clear button appear on hover/focus
-export const Default: Story = {
+export const Default = meta.story({
   args: { 'aria-label': 'Search spells', placeholder: 'Search spells...' },
-};
+});
 
 // controlled, pre-filled so the clear affordance shows on hover/focus
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => {
     const [value, setValue] = useState('fireball');
     return (
@@ -40,13 +36,13 @@ export const Controlled: Story = {
       />
     );
   },
-};
+});
 
 // press "/" (while not focused in another input) to jump into the field
-export const SlashToFocus: Story = {
+export const SlashToFocus = meta.story({
   args: {
     'aria-label': 'Search',
     focusOnSlash: true,
     placeholder: 'Press / to focus',
   },
-};
+});

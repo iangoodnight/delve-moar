@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import preview from '#.storybook/preview';
 import { Column } from '@/components/ui/layout';
 
 import type { MonsterSummary } from '../api/get-monsters';
@@ -9,7 +9,7 @@ import type { MonsterSummary } from '../api/get-monsters';
 import { MonsterCard } from './monster-card';
 import { MonsterCardSkeleton } from './monster-card-skeleton';
 
-const meta: Meta<typeof MonsterCard> = {
+const meta = preview.meta({
   component: MonsterCard,
   decorators: [
     (Story) => (
@@ -39,11 +39,7 @@ const meta: Meta<typeof MonsterCard> = {
     },
   },
   title: 'Features/Monsters/MonsterCard',
-};
-
-export default meta;
-
-type Story = StoryObj<typeof MonsterCard>;
+});
 
 const ADULT_RED_DRAGON: MonsterSummary = {
   challengeRating: '17',
@@ -99,31 +95,31 @@ const GOBLIN_WARRIOR: MonsterSummary = {
   slug: 'goblin-warrior',
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   args: { monster: ADULT_RED_DRAGON },
-};
+});
 
-export const Edition2024: Story = {
+export const Edition2024 = meta.story({
   args: { monster: GOBLIN_WARRIOR },
-};
+});
 
-export const HighCR: Story = {
+export const HighCR = meta.story({
   args: { monster: TARRASQUE },
-};
+});
 
-export const FractionalCR: Story = {
+export const FractionalCR = meta.story({
   args: { monster: KOBOLD },
-};
+});
 
-export const MultiWordType: Story = {
+export const MultiWordType = meta.story({
   args: { monster: SWARM },
-};
+});
 
-export const UnknownType: Story = {
+export const UnknownType = meta.story({
   args: { monster: UNTYPED },
-};
+});
 
-export const Grid: Story = {
+export const Grid = meta.story({
   render: () => (
     <>
       <MonsterCard monster={ADULT_RED_DRAGON} />
@@ -134,13 +130,13 @@ export const Grid: Story = {
       <MonsterCard monster={GOBLIN_WARRIOR} />
     </>
   ),
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   render: () => <MonsterCardSkeleton />,
-};
+});
 
-export const LoadingGrid: Story = {
+export const LoadingGrid = meta.story({
   render: () => (
     <>
       <MonsterCardSkeleton />
@@ -148,4 +144,4 @@ export const LoadingGrid: Story = {
       <MonsterCardSkeleton />
     </>
   ),
-};
+});
