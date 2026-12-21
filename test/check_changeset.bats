@@ -67,7 +67,18 @@ change_app() {
   [[ "${output}" == *"1 changeset(s) in .changeset/, delvemoar at 0.1.6"* ]]
 }
 
+# `{}` is the frontmatter `pnpm changeset --empty` writes
 @test "an empty changeset counts" {
+  change_app
+  add_changeset nothing-to-note '{}' ''
+  commit "refactor"
+
+  run node "${SCRIPT}" --base dev
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *"adds .changeset/nothing-to-note.md"* ]]
+}
+
+@test "an empty changeset written by hand, with no frontmatter lines, counts" {
   change_app
   add_changeset nothing-to-note '' ''
   commit "refactor"
@@ -144,6 +155,18 @@ change_app() {
   run node "${SCRIPT}" --base dev
   [ "${status}" -eq 1 ]
   [[ "${output}" == *'.changeset/huge.md: frontmatter line "delvemoar": huge must read "<package>": patch, minor, or major'* ]]
+}
+
+@test "fails {} beside a bump, which Changesets cannot read" {
+  change_app
+  add_changeset mixed $'{}\n"delvemoar": patch' '### Fixed
+
+- Web: a fix. (#1)'
+  commit "fix"
+
+  run node "${SCRIPT}" --base dev
+  [ "${status}" -eq 1 ]
+  [[ "${output}" == *'.changeset/mixed.md: frontmatter line {} must read'* ]]
 }
 
 @test "fails a heading that Keep a Changelog does not have" {

@@ -61,7 +61,8 @@ function changesetFiles() {
     .sort();
 }
 
-// a changeset: `---`, one `"package": bump` line per package, `---`, a body
+// a changeset: `---`, one `"package": bump` line per package, `---`, a body;
+// an empty one has no lines there, or the `{}` that `changeset --empty` writes
 function checkChangeset(file) {
   const where = `.changeset/${file}`;
   const text = readFileSync(where, "utf8");
@@ -69,18 +70,17 @@ function checkChangeset(file) {
   if (!match || match.index !== 0) {
     fail(`${where}: starts with no frontmatter between "---" lines`);
   }
-  const bumps = match[1]
-    .split("\n")
-    .filter((line) => line.trim())
-    .map((line) => {
-      const bump = /^(["']?)([^"'\s:]+)\1:\s*(\S+)\s*$/.exec(line);
-      if (!bump || !BUMPS.has(bump[3])) {
-        fail(
-          `${where}: frontmatter line ${line} must read "<package>": patch, minor, or major`,
-        );
-      }
-      return { name: bump[2], type: bump[3] };
-    });
+  const lines = match[1].split("\n").filter((line) => line.trim());
+  const empty = lines.length === 1 && lines[0].trim() === "{}";
+  const bumps = (empty ? [] : lines).map((line) => {
+    const bump = /^(["']?)([^"'\s:]+)\1:\s*(\S+)\s*$/.exec(line);
+    if (!bump || !BUMPS.has(bump[3])) {
+      fail(
+        `${where}: frontmatter line ${line} must read "<package>": patch, minor, or major`,
+      );
+    }
+    return { name: bump[2], type: bump[3] };
+  });
   const others = bumps.filter((b) => b.name !== PRODUCT).map((b) => b.name);
   if (others.length) {
     fail(`${where}: may bump only ${PRODUCT}, not ${others.join(", ")}`);
