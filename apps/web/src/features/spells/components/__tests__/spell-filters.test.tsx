@@ -34,17 +34,17 @@ function SearchParamsProbe() {
 describe('SpellFilters', () => {
   it('renders search, school, level min, and level max controls', () => {
     renderFilters();
-    expect(screen.getByPlaceholderText(/search spells/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/school/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/level min/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/level max/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/search spells/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/school/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/level min/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/level max/iu)).toBeInTheDocument();
   });
 
   it('debounces search input updates to the URL', async () => {
     const user = userEvent.setup();
     renderFilters();
 
-    await user.type(screen.getByPlaceholderText(/search spells/i), 'fire');
+    await user.type(screen.getByPlaceholderText(/search spells/iu), 'fire');
 
     await waitFor(() => {
       expect(searchParamsNode()).toHaveTextContent('search=fire');
@@ -53,14 +53,14 @@ describe('SpellFilters', () => {
 
   it('initializes the search input from the URL on mount', () => {
     renderFilters('/spells?search=heal');
-    expect(screen.getByPlaceholderText(/search spells/i)).toHaveValue('heal');
+    expect(screen.getByPlaceholderText(/search spells/iu)).toHaveValue('heal');
   });
 
   it('clears the input and search param on Escape', async () => {
     const user = userEvent.setup();
     renderFilters('/spells?search=heal');
 
-    const input = screen.getByPlaceholderText(/search spells/i);
+    const input = screen.getByPlaceholderText(/search spells/iu);
     expect(input).toHaveValue('heal');
 
     await user.click(input);
@@ -74,12 +74,12 @@ describe('SpellFilters', () => {
 
   it('reflects an existing level_min URL param on the level-min trigger', () => {
     renderFilters('/spells?level_min=3');
-    expect(screen.getByLabelText(/level min/i)).toHaveTextContent('3rd');
+    expect(screen.getByLabelText(/level min/iu)).toHaveTextContent('3rd');
   });
 
   it('reflects an existing school URL param on the school trigger', () => {
     renderFilters('/spells?school=evocation');
-    expect(screen.getByLabelText(/school/i)).toHaveTextContent('evocation');
+    expect(screen.getByLabelText(/school/iu)).toHaveTextContent('evocation');
   });
 
   it('has no accessibility violations', async () => {

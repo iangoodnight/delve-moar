@@ -116,8 +116,8 @@ describe('AccountDangerZone', () => {
 
     // the description is what screen readers announce with the dialog
     const dialog = screen.getByRole('alertdialog');
-    expect(dialog).toHaveAccessibleDescription(/the campaigns you run/);
-    expect(dialog).toHaveAccessibleDescription(/campaigns you play in/);
+    expect(dialog).toHaveAccessibleDescription(/the campaigns you run/u);
+    expect(dialog).toHaveAccessibleDescription(/campaigns you play in/u);
   });
 
   it('has no accessibility violations with the dialog open', async () => {

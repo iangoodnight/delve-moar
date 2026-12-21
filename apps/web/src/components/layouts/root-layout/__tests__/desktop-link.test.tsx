@@ -75,8 +75,8 @@ describe('DesktopLink', () => {
     );
 
     const link = screen.getByRole('link', { name: 'Items' });
-    expect(link.className).toMatch(/custom/);
-    expect(link.className).toMatch(/desktop-link/);
+    expect(link.className).toMatch(/custom/u);
+    expect(link.className).toMatch(/desktop-link/u);
   });
 
   it('warms a registered path on pointer enter', async () => {

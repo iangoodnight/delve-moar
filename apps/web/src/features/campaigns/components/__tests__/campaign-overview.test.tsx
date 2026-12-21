@@ -51,10 +51,10 @@ describe('CampaignOverview', () => {
       screen.getByText('Run by theo. 4 players, 2 books.'),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /edit/i }),
+      screen.queryByRole('button', { name: /edit/iu }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /delete/i }),
+      screen.queryByRole('button', { name: /delete/iu }),
     ).not.toBeInTheDocument();
   });
 

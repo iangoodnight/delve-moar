@@ -16,7 +16,7 @@ describe('CampaignsEmptyState', () => {
       screen.getByRole('heading', { name: 'No campaigns yet' }),
     ).toBeInTheDocument();
     await user.click(
-      screen.getByRole('button', { name: /create your first campaign/i }),
+      screen.getByRole('button', { name: /create your first campaign/iu }),
     );
     expect(
       await screen.findByRole('dialog', { name: 'New campaign' }),

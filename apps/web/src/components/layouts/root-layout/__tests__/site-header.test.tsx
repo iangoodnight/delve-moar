@@ -27,7 +27,7 @@ describe('SiteHeader', () => {
     expect(banner).toBeInTheDocument();
 
     expect(
-      within(banner).getByRole('link', { name: /delvemoar.*home/i }),
+      within(banner).getByRole('link', { name: /delvemoar.*home/iu }),
     ).toBeInTheDocument();
 
     expect(

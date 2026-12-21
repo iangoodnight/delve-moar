@@ -108,7 +108,7 @@ function serveOwnedBooks(books: BookSummary[]) {
       200,
       listResponse(scopeOf(config.params) === 'shared' ? [] : [...books]),
     ]);
-  mock.onDelete(/\/v1\/books\/.+/).reply(({ url }) => {
+  mock.onDelete(/\/v1\/books\/.+/u).reply(({ url }) => {
     const index = books.findIndex(({ id }) => url?.endsWith(id) === true);
     if (index !== -1) {
       books.splice(index, 1);
@@ -155,7 +155,7 @@ describe('MyBooks', () => {
     renderMyBooks();
 
     expect(
-      await screen.findByText(/could not load your books/i),
+      await screen.findByText(/could not load your books/iu),
     ).toBeInTheDocument();
   });
 
@@ -171,7 +171,7 @@ describe('MyBooks', () => {
     ).toHaveAttribute('href', `/account/books/${SHARED_BOOK.id}`);
     expect(within(section).getByText('Shared by theo')).toBeInTheDocument();
     expect(
-      within(section).queryByRole('button', { name: /^(edit|delete) /i }),
+      within(section).queryByRole('button', { name: /^(?:delete|edit) /iu }),
     ).not.toBeInTheDocument();
     expect(
       within(section).queryByRole('link', { name: 'Curse of Strahd prep' }),
@@ -209,7 +209,7 @@ describe('MyBooks', () => {
       name: 'Shared with you',
     });
     expect(within(section).getByRole('alert')).toHaveTextContent(
-      /could not load the books shared with you/i,
+      /could not load the books shared with you/iu,
     );
   });
 

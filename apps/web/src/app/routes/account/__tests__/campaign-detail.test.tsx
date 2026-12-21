@@ -88,7 +88,7 @@ describe('AccountCampaignDetail', () => {
       await screen.findByRole('heading', { level: 1, name: 'Curse of Strahd' }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByRole('button', { name: /manage books/i }),
+      await screen.findByRole('button', { name: /manage books/iu }),
     ).toBeInTheDocument();
     await waitFor(() => {
       expect(
@@ -167,7 +167,7 @@ describe('AccountCampaignDetail', () => {
     mockOwnedCampaign();
     const { container } = renderDetail();
 
-    await screen.findByRole('button', { name: /manage books/i });
+    await screen.findByRole('button', { name: /manage books/iu });
     expect(await axe(container)).toHaveNoViolations();
   });
 });

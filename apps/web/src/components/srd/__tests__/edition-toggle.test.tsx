@@ -57,7 +57,7 @@ describe('EditionBadge', () => {
       </Theme>,
     );
     expect(screen.getByText('2024')).toBeInTheDocument();
-    expect(screen.getByText(/rules/)).toBeInTheDocument();
+    expect(screen.getByText(/rules/u)).toBeInTheDocument();
   });
 
   it('renders nothing for homebrew', () => {

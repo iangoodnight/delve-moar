@@ -5,6 +5,7 @@ import js from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import perfectionist from 'eslint-plugin-perfectionist';
+import regexp from 'eslint-plugin-regexp';
 import unicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -12,6 +13,14 @@ import tseslint from 'typescript-eslint';
 // Trimmed, node-flavored cousin of apps/web/eslint.config.js: same type-checked
 // strictness and house rules, without the React/browser/boundaries layers the
 // web app needs.
+// what eslint-plugin-regexp's full set only warns about, as errors, so a rule
+// an update adds fails the run like the rest
+const REGEXP_WARNINGS_AS_ERRORS = Object.fromEntries(
+  Object.entries(regexp.configs['flat/all'].rules)
+    .filter(([, level]) => level === 'warn')
+    .map(([rule]) => [rule, 'error']),
+);
+
 // unicorn rules our code still breaks. once a rule's findings are fixed, take
 // it off this list to turn it on
 const UNICORN_STILL_TO_FIX = [
@@ -134,10 +143,13 @@ export default tseslint.config(
     rules: {
       // only names in mixed case, like `Github`: `url` and `api` stay lowercase
       'unicorn/comment-content': ['error', { checkUniformCase: false }],
+      // separators from four digits (1_000), and hexadecimal in fours, the
+      // groups a code point is written in (0xd800 for U+D800)
       'unicorn/numeric-separators-style': [
         'error',
         { hexadecimal: { groupLength: 4 }, number: { minimumDigits: 4 } },
       ],
+      // a short doc comment stays on one line, as tsdoc writes it
       'unicorn/single-line-block-comment-style': ['error', 'single-line'],
       // the default of 1 reports a lone `??` inside a try
       'unicorn/try-complexity': ['error', { max: 3 }],
@@ -174,6 +186,33 @@ export default tseslint.config(
     rules: Object.fromEntries(
       UNICORN_STILL_TO_FIX.map((rule) => [`unicorn/${rule}`, 'off']),
     ),
+  },
+  {
+    // every rule eslint-plugin-regexp has, so a new one arrives with each
+    // upgrade
+    extends: [regexp.configs['flat/all']],
+    files: ['**/*.{js,ts}'],
+    rules: {
+      ...REGEXP_WARNINGS_AS_ERRORS,
+      // a regex literal wrapped in `new RegExp` for nothing too
+      'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
+      // `\xa9` and `\u{a9}` are one character, and
+      // unicorn/prefer-unicode-code-point-escapes asks for the second, which
+      // this rule's default would turn back into the first
+      'regexp/hexadecimal-escape': ['error', 'never'],
+      // escapes in upper case, as unicorn/escape-case has them, in patterns
+      // built from strings with `new RegExp` too, which unicorn reads as text
+      'regexp/letter-case': [
+        'error',
+        { hexadecimalEscape: 'uppercase', unicodeEscape: 'uppercase' },
+      ],
+      // require-unicode-regexp below asks for the flag; these would ask again
+      'regexp/require-unicode-regexp': 'off',
+      'regexp/require-unicode-sets-regexp': 'off',
+      // under the v flag a class can subtract or intersect, and a stray
+      // character in one is a syntax error rather than a silent literal
+      'require-unicode-regexp': ['error', { requireFlag: 'v' }],
+    },
   },
   comments.recommended,
   {

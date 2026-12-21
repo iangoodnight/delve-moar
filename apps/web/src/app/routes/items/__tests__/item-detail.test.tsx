@@ -70,7 +70,7 @@ describe('ItemDetail route', () => {
     renderDetail();
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: /longsword/i }),
+      await screen.findByRole('heading', { level: 1, name: /longsword/iu }),
     ).toBeInTheDocument();
   });
 
@@ -102,7 +102,7 @@ describe('ItemDetail route', () => {
     await screen.findByRole('heading', { level: 1 });
 
     expect(
-      screen.getByRole('link', { name: /back to items/i }),
+      screen.getByRole('link', { name: /back to items/iu }),
     ).toHaveAttribute('href', '/items?edition=2014');
   });
 
@@ -127,9 +127,9 @@ describe('ItemDetail route', () => {
 
     renderDetail();
 
-    expect(await screen.findByText(/item not found/i)).toBeInTheDocument();
+    expect(await screen.findByText(/item not found/iu)).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { level: 1, name: /longsword/i }),
+      screen.queryByRole('heading', { level: 1, name: /longsword/iu }),
     ).not.toBeInTheDocument();
   });
 
@@ -144,7 +144,9 @@ describe('ItemDetail route', () => {
 
     renderDetail();
 
-    expect(await screen.findByText(/could not load item/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/could not load item/iu),
+    ).toBeInTheDocument();
   });
 
   it('has no accessibility violations once the detail block renders', async () => {

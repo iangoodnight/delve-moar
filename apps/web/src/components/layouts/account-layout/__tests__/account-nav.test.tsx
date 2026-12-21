@@ -41,15 +41,15 @@ describe('AccountNav', () => {
   it('links to the account, books, and campaigns sections', () => {
     renderNav();
 
-    expect(screen.getByRole('link', { name: /account/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /account/iu })).toHaveAttribute(
       'href',
       '/account',
     );
-    expect(screen.getByRole('link', { name: /my books/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /my books/iu })).toHaveAttribute(
       'href',
       '/account/books',
     );
-    expect(screen.getByRole('link', { name: /campaigns/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /campaigns/iu })).toHaveAttribute(
       'href',
       '/account/campaigns',
     );
@@ -58,7 +58,7 @@ describe('AccountNav', () => {
   it('keeps Campaigns active on a campaign page', () => {
     renderNav('/account/campaigns/22222222-2222-2222-2222-222222222222');
 
-    expect(screen.getByRole('link', { name: /campaigns/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /campaigns/iu })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -67,11 +67,11 @@ describe('AccountNav', () => {
   it('marks the active section with aria-current', () => {
     renderNav('/account/books');
 
-    expect(screen.getByRole('link', { name: /my books/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /my books/iu })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    expect(screen.getByRole('link', { name: /account/i })).not.toHaveAttribute(
+    expect(screen.getByRole('link', { name: /account/iu })).not.toHaveAttribute(
       'aria-current',
     );
   });

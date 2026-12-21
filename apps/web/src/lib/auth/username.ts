@@ -5,7 +5,7 @@ import { z } from 'zod';
 // username denylist we deliberately do not replicate here.
 const USERNAME_MIN_LENGTH = 3;
 const USERNAME_MAX_LENGTH = 30;
-const USERNAME_PATTERN = /^[a-z0-9_-]+$/;
+const USERNAME_PATTERN = /^[-0-9_a-z]+$/u;
 
 // shared by signup and anything that names a user by their handle
 export const usernameSchema = z

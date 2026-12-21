@@ -31,7 +31,7 @@ export const invitePlayerSchema = z.object({
   handle: z
     .string()
     .trim()
-    .overwrite((value) => value.replace(/^@/, ''))
+    .overwrite((value) => value.replace(/^@/u, ''))
     .toLowerCase()
     .min(1, "Enter your player's username.")
     .pipe(usernameSchema),

@@ -43,7 +43,7 @@ describe('InvitePlayerForm', () => {
     await user.type(screen.getByLabelText(FIELD), 'quill');
     await user.click(screen.getByRole('button', { name: 'Invite' }));
 
-    expect(await screen.findByText(/^Invited quill\./)).toBeInTheDocument();
+    expect(await screen.findByText(/^Invited quill\./u)).toBeInTheDocument();
     expect(postedHandle()).toBe('quill');
     expect(screen.getByLabelText(FIELD)).toHaveValue('');
   });

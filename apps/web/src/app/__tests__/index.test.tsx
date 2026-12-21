@@ -11,7 +11,7 @@ describe('App', () => {
     render(<App />);
     // Brand mark is a link to "/", not an h1 (h1 is reserved for page topic).
     expect(
-      await screen.findByRole('link', { name: /delvemoar.*home/i }),
+      await screen.findByRole('link', { name: /delvemoar.*home/iu }),
     ).toBeInTheDocument();
   });
 });

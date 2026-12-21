@@ -44,7 +44,7 @@ describe('CampaignBooks (player)', () => {
       await screen.findByRole('link', { name: 'Curse of Strahd prep' }),
     ).toHaveAttribute('href', `/account/books/${STRAHD_BOOK.id}`);
     expect(
-      screen.queryByRole('button', { name: /manage books/i }),
+      screen.queryByRole('button', { name: /manage books/iu }),
     ).not.toBeInTheDocument();
   });
 
@@ -62,7 +62,7 @@ describe('CampaignBooks (player)', () => {
     renderAsPlayer();
 
     expect(
-      await screen.findByText(/could not load this campaign's books/i),
+      await screen.findByText(/could not load this campaign's books/iu),
     ).toBeInTheDocument();
   });
 });
@@ -89,7 +89,7 @@ describe('CampaignBooks (owner)', () => {
     renderAsOwner([STRAHD_BOOK, VAMPIRE_BOOK]);
 
     await user.click(
-      await screen.findByRole('button', { name: /manage books/i }),
+      await screen.findByRole('button', { name: /manage books/iu }),
     );
     expect(
       await screen.findByRole('menuitemcheckbox', {
@@ -117,7 +117,7 @@ describe('CampaignBooks (owner)', () => {
     renderAsOwner([STRAHD_BOOK]);
 
     await user.click(
-      await screen.findByRole('button', { name: /manage books/i }),
+      await screen.findByRole('button', { name: /manage books/iu }),
     );
     await user.click(
       await screen.findByRole('menuitemcheckbox', {
@@ -144,7 +144,7 @@ describe('CampaignBooks (owner)', () => {
     renderAsOwner([STRAHD_BOOK]);
 
     expect(
-      await screen.findByText(/no books are turned on yet/i),
+      await screen.findByText(/no books are turned on yet/iu),
     ).toBeInTheDocument();
   });
 
@@ -154,7 +154,7 @@ describe('CampaignBooks (owner)', () => {
     renderAsOwner(undefined);
 
     await user.click(
-      await screen.findByRole('button', { name: /manage books/i }),
+      await screen.findByRole('button', { name: /manage books/iu }),
     );
     expect(
       await screen.findByRole('menuitem', { name: 'Loading...' }),

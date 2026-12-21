@@ -47,7 +47,7 @@ describe('SrdAttribution', () => {
   it('uses the attribution string verbatim from contentSource', () => {
     renderAttribution();
     expect(
-      screen.getByText(/Content from Wizards of the Coast LLC/),
+      screen.getByText(/Content from Wizards of the Coast LLC/u),
     ).toBeInTheDocument();
   });
 

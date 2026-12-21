@@ -29,7 +29,7 @@ describe('CampaignCard', () => {
     renderCard();
 
     expect(screen.getByText('DM')).toBeInTheDocument();
-    expect(screen.queryByText(/run by/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/run by/iu)).not.toBeInTheDocument();
   });
 
   it('badges a campaign you play in and names its DM', () => {
@@ -54,10 +54,10 @@ describe('CampaignCard', () => {
     renderCard();
 
     expect(
-      screen.queryByRole('button', { name: /edit/i }),
+      screen.queryByRole('button', { name: /edit/iu }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /delete/i }),
+      screen.queryByRole('button', { name: /delete/iu }),
     ).not.toBeInTheDocument();
   });
 

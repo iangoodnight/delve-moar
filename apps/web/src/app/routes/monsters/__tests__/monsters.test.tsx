@@ -55,23 +55,25 @@ describe('Monsters route', () => {
   it('renders the page heading', () => {
     renderRoute();
     expect(
-      screen.getByRole('heading', { level: 1, name: /monsters/i }),
+      screen.getByRole('heading', { level: 1, name: /monsters/iu }),
     ).toBeInTheDocument();
   });
 
   it('renders the search and filter controls', () => {
     renderRoute();
-    expect(screen.getByPlaceholderText(/search monsters/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/type/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/CR min/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/CR max/i)).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText(/search monsters/iu),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/type/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/cr min/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/cr max/iu)).toBeInTheDocument();
   });
 
   it('has no accessibility violations once the empty state has rendered', async () => {
     const { container } = renderRoute();
     // Wait for the grid to settle — axe should evaluate the post-loading DOM,
     // not the skeleton flash.
-    await screen.findByText(/no monsters found/i);
+    await screen.findByText(/no monsters found/iu);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

@@ -76,10 +76,10 @@ describe('MonsterDetail route', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: /adult red dragon/i,
+        name: /adult red dragon/iu,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Huge dragon, chaotic evil/)).toBeInTheDocument();
+    expect(screen.getByText(/Huge dragon, chaotic evil/u)).toBeInTheDocument();
   });
 
   it('renders the attribution footer when data resolves', async () => {
@@ -103,7 +103,7 @@ describe('MonsterDetail route', () => {
     await screen.findByRole('heading', { level: 1 });
 
     expect(
-      screen.getByRole('link', { name: /back to monsters/i }),
+      screen.getByRole('link', { name: /back to monsters/iu }),
     ).toHaveAttribute('href', '/monsters?edition=2014');
   });
 
@@ -141,9 +141,9 @@ describe('MonsterDetail route', () => {
 
     renderDetail();
 
-    expect(await screen.findByText(/monster not found/i)).toBeInTheDocument();
+    expect(await screen.findByText(/monster not found/iu)).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { level: 1, name: /adult red dragon/i }),
+      screen.queryByRole('heading', { level: 1, name: /adult red dragon/iu }),
     ).not.toBeInTheDocument();
   });
 
@@ -159,7 +159,7 @@ describe('MonsterDetail route', () => {
     renderDetail();
 
     expect(
-      await screen.findByText(/could not load monster/i),
+      await screen.findByText(/could not load monster/iu),
     ).toBeInTheDocument();
   });
 });
@@ -175,7 +175,7 @@ describe('MonsterDetail route — edition', () => {
 
     expect(mock.history.get[0]?.params).toMatchObject({ edition: '2024' });
     expect(
-      screen.getByRole('link', { name: /back to monsters/i }),
+      screen.getByRole('link', { name: /back to monsters/iu }),
     ).toHaveAttribute('href', '/monsters?edition=2024');
   });
 

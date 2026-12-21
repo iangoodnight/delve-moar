@@ -70,7 +70,7 @@ describe('SpellDetail route', () => {
     renderDetail();
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: /fireball/i }),
+      await screen.findByRole('heading', { level: 1, name: /fireball/iu }),
     ).toBeInTheDocument();
   });
 
@@ -82,7 +82,7 @@ describe('SpellDetail route', () => {
 
     expect(screen.getByText('1 action')).toBeInTheDocument();
     expect(screen.getByText('150 feet')).toBeInTheDocument();
-    expect(screen.getByText(/V, S, M/)).toBeInTheDocument();
+    expect(screen.getByText(/V, S, M/u)).toBeInTheDocument();
     expect(screen.getByText('Instantaneous')).toBeInTheDocument();
   });
 
@@ -92,7 +92,7 @@ describe('SpellDetail route', () => {
     renderDetail();
     await screen.findByRole('heading', { level: 1 });
 
-    expect(screen.getByText(/A bright streak flashes/)).toBeInTheDocument();
+    expect(screen.getByText(/A bright streak flashes/u)).toBeInTheDocument();
   });
 
   it('renders the At Higher Levels section', async () => {
@@ -102,7 +102,7 @@ describe('SpellDetail route', () => {
     await screen.findByRole('heading', { level: 1 });
 
     expect(
-      screen.getByRole('heading', { name: /at higher levels/i }),
+      screen.getByRole('heading', { name: /at higher levels/iu }),
     ).toBeInTheDocument();
   });
 
@@ -123,7 +123,7 @@ describe('SpellDetail route', () => {
     await screen.findByRole('heading', { level: 1 });
 
     expect(
-      screen.getByRole('link', { name: /back to spells/i }),
+      screen.getByRole('link', { name: /back to spells/iu }),
     ).toHaveAttribute('href', '/spells?edition=2014');
   });
 
@@ -148,9 +148,9 @@ describe('SpellDetail route', () => {
 
     renderDetail();
 
-    expect(await screen.findByText(/spell not found/i)).toBeInTheDocument();
+    expect(await screen.findByText(/spell not found/iu)).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { level: 1, name: /fireball/i }),
+      screen.queryByRole('heading', { level: 1, name: /fireball/iu }),
     ).not.toBeInTheDocument();
   });
 
@@ -166,7 +166,7 @@ describe('SpellDetail route', () => {
     renderDetail();
 
     expect(
-      await screen.findByText(/could not load spell/i),
+      await screen.findByText(/could not load spell/iu),
     ).toBeInTheDocument();
   });
 

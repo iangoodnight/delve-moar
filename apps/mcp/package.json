@@ -35,6 +35,7 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-regexp": "^3.3.3",
     "eslint-plugin-unicorn": "^81.0.2",
     "globals": "^17.15.0",
     "prettier": "^3.10.3",

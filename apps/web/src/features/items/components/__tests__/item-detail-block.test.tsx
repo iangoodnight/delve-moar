@@ -20,7 +20,7 @@ describe('ItemDetailBlock — equipment (longsword)', () => {
   it('renders the item name as an H1', () => {
     renderBlock();
     expect(
-      screen.getByRole('heading', { level: 1, name: /longsword/i }),
+      screen.getByRole('heading', { level: 1, name: /longsword/iu }),
     ).toBeInTheDocument();
   });
 
@@ -31,7 +31,7 @@ describe('ItemDetailBlock — equipment (longsword)', () => {
 
   it('omits a rarity badge for mundane items', () => {
     renderBlock();
-    expect(screen.queryByText(/^Rare$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Rare$/u)).not.toBeInTheDocument();
   });
 
   it('renders cost', () => {
@@ -67,7 +67,7 @@ describe('ItemDetailBlock — equipment (longsword)', () => {
   it('does not render an empty description section when desc is empty', () => {
     renderBlock();
     expect(
-      screen.queryByRole('heading', { name: /description/i }),
+      screen.queryByRole('heading', { name: /description/iu }),
     ).not.toBeInTheDocument();
   });
 });
@@ -90,13 +90,13 @@ describe('ItemDetailBlock — magic item (amulet of health)', () => {
 
   it('renders the description paragraphs', () => {
     renderBlock(amuletOfHealthItem);
-    expect(screen.getByText(/Constitution score is 19/i)).toBeInTheDocument();
+    expect(screen.getByText(/constitution score is 19/iu)).toBeInTheDocument();
   });
 
   it('renders the Description heading when desc is non-empty', () => {
     renderBlock(amuletOfHealthItem);
     expect(
-      screen.getByRole('heading', { name: /description/i }),
+      screen.getByRole('heading', { name: /description/iu }),
     ).toBeInTheDocument();
   });
 });
@@ -125,7 +125,7 @@ describe('ItemDetailBlock — armor edge cases', () => {
     );
     expect(screen.getByText('Heavy')).toBeInTheDocument();
     expect(screen.getByText('16')).toBeInTheDocument();
-    expect(screen.getByText(/Str 13/)).toBeInTheDocument();
+    expect(screen.getByText(/Str 13/u)).toBeInTheDocument();
     expect(screen.getByText('Disadvantage')).toBeInTheDocument();
   });
 

@@ -93,7 +93,7 @@ describe('MonsterGrid', () => {
 
     renderGrid();
 
-    expect(await screen.findByText(/no monsters found/i)).toBeInTheDocument();
+    expect(await screen.findByText(/no monsters found/iu)).toBeInTheDocument();
   });
 
   it('renders an error state when the API call fails', async () => {
@@ -108,7 +108,7 @@ describe('MonsterGrid', () => {
     renderGrid();
 
     expect(
-      await screen.findByText(/could not load monsters/i),
+      await screen.findByText(/could not load monsters/iu),
     ).toBeInTheDocument();
   });
 });

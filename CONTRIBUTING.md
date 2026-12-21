@@ -526,6 +526,14 @@ breaks, in `UNICORN_STILL_TO_FIX`. To turn one of those on, fix what
 it reports and take it off the list
 ([#678](https://github.com/iangoodnight/delve-moar/issues/678)).
 
+They also run every rule of
+[eslint-plugin-regexp](https://github.com/ota-meshi/eslint-plugin-regexp),
+and every pattern takes a flag: `v` in code that only Node runs (the
+MCP server and the web app's config files), and `u` in code the
+browser runs. The browsers we build for, Vite's default target, cannot
+run `v` yet, so the web app's `tsconfig.app.json` stays at ES2023,
+where TypeScript rejects it.
+
 ## Issues and labels
 
 - New work: open an issue using one of the templates in

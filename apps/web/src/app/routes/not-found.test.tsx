@@ -7,8 +7,8 @@ describe('NotFound', () => {
   it('renders the 404 heading and message', () => {
     render(<NotFound />);
     expect(
-      screen.getByRole('heading', { level: 1, name: /not found/i }),
+      screen.getByRole('heading', { level: 1, name: /not found/iu }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/404/)).toBeInTheDocument();
+    expect(screen.getByText(/404/u)).toBeInTheDocument();
   });
 });

@@ -61,7 +61,7 @@ export const Invalid = meta.story({
     const canvas = within(canvasElement);
     await expect(
       await canvas.findByText(
-        /this verification link is invalid or has expired/i,
+        /this verification link is invalid or has expired/iu,
       ),
     ).toBeInTheDocument();
   },

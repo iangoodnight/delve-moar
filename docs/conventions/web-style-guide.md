@@ -225,6 +225,12 @@ introduce:
   and loop bounds, one-liner conversions.
 - Numeric separators on literals of four or more digits
   (`unicorn/numeric-separators-style`): `1_000`, not `1000`.
+  Hexadecimal digits group by four, as a code point is written:
+  `0xd800`.
+- Every regular expression takes the `u` flag
+  (`require-unicode-regexp`), not `v`: the browsers we build for
+  cannot run `v` yet. `eslint-plugin-regexp` checks the patterns
+  themselves.
 
 ## Tests
 
@@ -288,6 +294,8 @@ reports.
 | Radix/sonner via barrels           | `no-restricted-imports`                        |
 | numeric separators                 | `unicorn/numeric-separators-style`             |
 | the rest of unicorn                | `unicorn` (`all`, minus named exceptions)      |
+| the `u` flag on every pattern      | `require-unicode-regexp`                       |
+| regular expressions                | `regexp` (`all`, minus named exceptions)       |
 | cyclomatic complexity <= 15        | `complexity`                                   |
 | a disable comment says why         | `eslint-comments/require-description`          |
 | no disable that suppresses nothing | `reportUnusedDisableDirectives`                |
