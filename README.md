@@ -81,12 +81,14 @@ A full list: `task --list`.
 
 ```
 delve-moar/
+├── .changeset/       # Changelog entries for the next release
 ├── apps/
 │   ├── api/          # FastAPI (Python, uv)
 │   ├── mcp/          # read-only MCP server (TypeScript)
 │   └── web/          # React SPA (TypeScript, Vite)
 ├── packages/
-│   └── api-types/    # Generated OpenAPI TypeScript types (do not edit)
+│   ├── api-types/    # Generated OpenAPI TypeScript types (do not edit)
+│   └── product/      # The product version, bumped by Changesets
 ├── infra/
 │   └── docker-compose.yml
 ├── scripts/

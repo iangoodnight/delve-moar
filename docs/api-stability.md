@@ -83,7 +83,7 @@ announced, and only then removed:
    integrator runs against the schema.
 2. **Announce it.** The deprecation is recorded under the `Deprecated`
    heading of the changelog (ADR
-   [0006](decisions/0006-changelog-convention.md)), in user-facing
+   [0022](decisions/0022-changesets-changelog.md)), in user-facing
    language, naming the replacement.
 3. **Signal it.** A response to a request that uses the deprecated
    part carries `Deprecation` and `Sunset` headers with the two dates,
@@ -130,7 +130,7 @@ change as long as the documented input and output hold.
   the source of truth.
 - ADR [0004](decisions/0004-versioning-model.md), the versioning model
   (`/v1`, per-app semver, product `0.x.y`).
-- ADR [0006](decisions/0006-changelog-convention.md), the changelog
+- ADR [0022](decisions/0022-changesets-changelog.md), the changelog
   convention that carries deprecation and removal notices.
 - The [OpenAPI pipeline](architecture/openapi-pipeline.md), how the
   contract becomes generated clients.

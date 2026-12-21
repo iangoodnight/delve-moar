@@ -67,7 +67,8 @@ is set in `apps/mcp/fly.toml`. Setting the secret is part of the
 See [CONTRIBUTING.md](../CONTRIBUTING.md#cutting-a-release-manual) for
 the full step-by-step. In brief:
 
-1. Bump `VERSION` + date the changelog on `dev` in a PR.
+1. Run `pnpm release:version` on `dev` in a PR; it bumps `VERSION` and
+   writes the changelog section from the changesets.
 2. Open a `dev` -> `main` Release PR titled `chore(release): vX.Y.Z`.
    It can merge only once the previous release's back-merge (step 6)
    is in `dev`; never use **Update branch** on it.
