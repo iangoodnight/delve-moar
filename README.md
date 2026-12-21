@@ -70,7 +70,7 @@ Run from the repo root via `task <name>`:
 | `task logs`       | Follow the stack's logs                |
 | `task bootstrap`  | Migrate and load the SRD, in Docker    |
 | `task lint`       | Lint all services in parallel          |
-| `task test`       | Run all tests in parallel              |
+| `task test`       | Run all tests but Storybook's          |
 | `task build`      | Build all service artifacts            |
 | `task gen:types`  | Regenerate OpenAPI types for web + MCP |
 | `task db:migrate` | Apply pending Alembic migrations       |

@@ -28,10 +28,12 @@ changes.
 
 Coding conventions reviewers hold changes to.
 
-- [Conventions overview](conventions/README.md), the index for the web
-  and markdown guides
+- [Conventions overview](conventions/README.md), the index of every
+  guide
 - [Web style guide](conventions/web-style-guide.md), TypeScript,
   React, and CSS conventions
+- [Storybook](conventions/storybook.md), how stories are written and
+  tested
 - [Markdown style guide](conventions/markdown-style-guide.md), where
   prose wraps and where it doesn't
 

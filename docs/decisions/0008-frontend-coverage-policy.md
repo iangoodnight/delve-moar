@@ -1,7 +1,7 @@
 # 0008. Front-end coverage policy under React Compiler
 
 - Status: proposed
-- Date: 2026-05-04
+- Date: 2026-05-04, amended 2026-12-21
 
 ## Context
 
@@ -121,7 +121,8 @@ wrappers happens through:
 
 - Storybook stories under `Components/Typography/Showcase` (visual
   regression candidate when we add Chromatic or similar).
-- Storybook addon-a11y axe runs on every story.
+- Storybook's a11y addon, which runs axe on every story. CI runs the
+  stories in a browser, where a violation fails the story.
 - Indirect coverage from any feature test that renders a page using
   them.
 
@@ -221,3 +222,4 @@ the string / array / object / falsy paths.
 - [React Compiler documentation](https://react.dev/learn/react-compiler)
 - [Vitest coverage documentation](https://vitest.dev/guide/coverage)
 - Issue #45 (the branch where this came to a head)
+- Issue #625 (the stories, and their axe checks, run in CI)

@@ -2,8 +2,8 @@
 
 Accessibility is enforced at four layers: static analysis during
 authoring, runtime checks during development, assertions in unit
-tests, and visual inspection in Storybook. Each layer catches
-different classes of issues.
+tests, and a check of every Storybook story in a real browser. Each
+layer catches different classes of issues.
 
 ## The four layers
 
@@ -49,28 +49,39 @@ Runs via `pnpm test` and blocks CI on failure.
 
 ### 4. Storybook -- @storybook/addon-a11y
 
-The Storybook a11y addon runs axe-core inside the Storybook preview
-for every story and surfaces violations in the Accessibility panel.
-Use this for visual and interactive review of design-system
-components.
+The Storybook a11y addon runs axe-core on every story, as its play
+function leaves it. The story tests do this in headless Chromium,
+which paints the page, so they cover what jsdom cannot compute, color
+contrast above all. A violation fails its story, except in a story
+marked for a known issue, where it only warns.
+[storybook.md](../conventions/storybook.md#accessibility) has the
+rules for those marks.
 
-Run `pnpm storybook` and click the Accessibility tab on any story.
+The tests check the light theme only. Checking the dark theme too is
+part of [#596](https://github.com/iangoodnight/delve-moar/issues/596).
+
+To review one story by hand, run `pnpm storybook` and open its
+Accessibility tab.
+
+Runs via `pnpm test:storybook` and blocks CI on failure.
 
 ## Running the checks
 
-| Command          | What runs                                         |
-| ---------------- | ------------------------------------------------- |
-| `pnpm lint`      | eslint-plugin-jsx-a11y static rules               |
-| `pnpm test`      | vitest-axe assertions                             |
-| `pnpm dev`       | @axe-core/react runtime logging (browser console) |
-| `pnpm storybook` | @storybook/addon-a11y panel                       |
+| Command               | What runs                                         |
+| --------------------- | ------------------------------------------------- |
+| `pnpm lint`           | eslint-plugin-jsx-a11y static rules               |
+| `pnpm test`           | vitest-axe assertions                             |
+| `pnpm test:storybook` | axe-core on every story, in headless Chromium     |
+| `pnpm dev`            | @axe-core/react runtime logging (browser console) |
+| `pnpm storybook`      | @storybook/addon-a11y panel                       |
 
 ## Where the config lives
 
-| File                                     | Role                                     |
-| ---------------------------------------- | ---------------------------------------- |
-| `apps/web/eslint.config.js`              | jsx-a11y strict mode                     |
-| `apps/web/src/main.tsx`                  | @axe-core/react dev-only initialization  |
-| `apps/web/src/testing/setup.ts`          | vitest-axe matcher registration          |
-| `apps/web/src/testing/axe-matchers.d.ts` | TypeScript types for toHaveNoViolations  |
-| `apps/web/.storybook/main.ts`            | @storybook/addon-a11y addon registration |
+| File                                     | Role                                      |
+| ---------------------------------------- | ----------------------------------------- |
+| `apps/web/eslint.config.js`              | jsx-a11y strict mode                      |
+| `apps/web/src/main.tsx`                  | @axe-core/react dev-only initialization   |
+| `apps/web/src/testing/setup.ts`          | vitest-axe matcher registration           |
+| `apps/web/src/testing/axe-matchers.d.ts` | TypeScript types for toHaveNoViolations   |
+| `apps/web/.storybook/main.ts`            | @storybook/addon-a11y addon registration  |
+| `apps/web/.storybook/preview.tsx`        | A violation fails its story (`a11y.test`) |
