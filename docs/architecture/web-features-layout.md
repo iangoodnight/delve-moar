@@ -106,7 +106,7 @@ Each layer maps to a path under `apps/web/src/`:
 | `assets`     | `src/assets/**`          | Static files (images, fonts, etc.)                                               |
 | `styles`     | `src/styles/**`          | Global CSS: Radix overrides and typography                                       |
 | `constants`  | `src/constants/**`       | Shared cross-feature constants                                                   |
-| `testing`    | `src/testing/**`         | Test utilities; unrestricted (never imported by app code)                        |
+| `testing`    | `src/testing/**`         | Test utilities and story fixtures; unrestricted (never imported by app code)     |
 
 `pages` and `types` are declared in the ESLint config so the boundary
 rules already cover them, but neither has a directory yet: route
@@ -137,7 +137,8 @@ The rules, paraphrased from the ESLint config:
   referenced by `app` (and by features for their own styling).
 - `testing` is unrestricted but is never imported by app code. Test
   files themselves (`**/*.test.{ts,tsx}`) get a blanket exemption from
-  boundary rules.
+  boundary rules. Story files (`**/*.stories.tsx`) keep their layer's
+  rules and may also import `testing`, for the shared fixtures.
 
 ## The cross-feature block
 

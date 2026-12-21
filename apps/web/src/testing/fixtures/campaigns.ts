@@ -1,7 +1,3 @@
-import type { Decorator } from '@storybook/react-vite';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
-
 import type {
   Campaign,
   CampaignBook,
@@ -9,32 +5,9 @@ import type {
   CampaignMember,
   CampaignSummary,
   MyCampaignInvite,
-} from '../api';
+} from '@/features/campaigns/api';
 
-// Campaign components read queries and mount mutation hooks. Seeding a fresh
-// client's cache (and never treating it as stale) keeps stories off the
-// network. The preview already supplies Theme and a MemoryRouter.
-export function withSeededQueries(
-  seed?: (queryClient: QueryClient) => void,
-): Decorator {
-  return function WithSeededQueries(Story) {
-    const [queryClient] = useState(() => {
-      const client = new QueryClient({
-        defaultOptions: {
-          mutations: { retry: false },
-          queries: { retry: false, staleTime: Infinity },
-        },
-      });
-      seed?.(client);
-      return client;
-    });
-    return (
-      <QueryClientProvider client={queryClient}>
-        <Story />
-      </QueryClientProvider>
-    );
-  };
-}
+import { DEMO_BOOK } from './books';
 
 export const DEMO_CAMPAIGN_ID = '22222222-2222-2222-2222-222222222222';
 
@@ -66,19 +39,9 @@ export function toDemoSummary(campaign: Campaign): CampaignSummary {
   return { createdAt, description, id, name, owner, role, updatedAt };
 }
 
+// the owned campaign's books, all mara's
 export const DEMO_BOOKS: readonly CampaignBook[] = [
-  {
-    createdAt: '2026-01-01T00:00:00Z',
-    description: 'Stat blocks and items for the Barovia arc.',
-    id: '11111111-1111-1111-1111-111111111111',
-    isPublic: false,
-    isSystem: false,
-    name: 'Curse of Strahd prep',
-    owner: { username: 'mara' },
-    role: 'owner',
-    slug: null,
-    updatedAt: '2026-06-27T00:00:00Z',
-  },
+  DEMO_BOOK,
   {
     createdAt: '2026-02-01T00:00:00Z',
     description: null,
@@ -149,13 +112,3 @@ export const DEMO_MY_INVITES: readonly MyCampaignInvite[] = [
     owner: DEMO_PLAYER_CAMPAIGN.owner,
   },
 ];
-
-export function demoPage<T>(data: readonly T[]) {
-  return {
-    data: [...data],
-    metadata: {
-      links: { next: null, prev: null },
-      resultset: { count: data.length, limit: 100, offset: 0 },
-    },
-  };
-}

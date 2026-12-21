@@ -1,22 +1,20 @@
 import preview from '#.storybook/preview';
 import { AddCard } from '@/components/ui/add-card';
 import { Column } from '@/components/ui/layout';
-
-import { CampaignCard } from './campaign-card';
-import { CampaignCardSkeleton } from './campaign-card-skeleton';
-import { CampaignFormDialog } from './campaign-form-dialog';
 import {
   DEMO_OWNED_CAMPAIGN,
   DEMO_PLAYER_CAMPAIGN,
   toDemoSummary,
-  withSeededQueries,
-} from './campaign-story-helpers';
+} from '@/testing/fixtures/campaigns';
+
+import { CampaignCard } from './campaign-card';
+import { CampaignCardSkeleton } from './campaign-card-skeleton';
+import { CampaignFormDialog } from './campaign-form-dialog';
 
 const meta = preview.meta({
   args: { campaign: toDemoSummary(DEMO_OWNED_CAMPAIGN) },
   component: CampaignCard,
   decorators: [
-    withSeededQueries(),
     (Story) => (
       <Column gap="4" style={{ maxWidth: 360 }}>
         <Story />

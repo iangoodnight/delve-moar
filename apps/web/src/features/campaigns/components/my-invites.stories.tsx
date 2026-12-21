@@ -1,13 +1,11 @@
 import { createRef } from 'react';
+import { expect, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
+import { DEMO_MY_INVITES } from '@/testing/fixtures/campaigns';
+import { myInvites } from '@/testing/msw/campaigns';
 
-import { getMyInvitesQueryOptions } from '../api';
-
-import { DEMO_MY_INVITES, withSeededQueries } from './campaign-story-helpers';
 import { MyInvites } from './my-invites';
-
-const MY_INVITES_KEY = getMyInvitesQueryOptions().queryKey;
 
 const meta = preview.meta({
   args: { fallbackRef: createRef<HTMLElement>() },
@@ -33,9 +31,11 @@ const meta = preview.meta({
 });
 
 export const WithInvites = meta.story({
-  decorators: [
-    withSeededQueries((client) => {
-      client.setQueryData(MY_INVITES_KEY, [...DEMO_MY_INVITES]);
-    }),
-  ],
+  parameters: { msw: { handlers: [myInvites(DEMO_MY_INVITES)] } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('Heroes of the Sunken Road'),
+    ).toBeInTheDocument();
+  },
 });
