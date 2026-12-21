@@ -14,10 +14,12 @@ on:
 # No token permissions by default; the job asks for what it uses.
 permissions: {}
 
-# One staging deploy at a time; a newer run cancels an in-progress one.
+# One staging deploy at a time. A newer run waits for the running one, as in
+# production: cancelling it can stop flyctl while Fly's release command is still
+# migrating the database (#631). If several are waiting, only the newest runs.
 concurrency:
   group: deploy-staging
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   # ── API: build, migrate, deploy to the staging Fly app ────────────────────

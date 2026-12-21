@@ -7,10 +7,12 @@ on:
 # No token permissions by default; each job asks for what it uses.
 permissions: {}
 
-# Prevent concurrent deploys; a new release cancels an in-progress one.
+# One production deploy at a time. A newer release waits for the running one:
+# cancelling it can stop flyctl while Fly's release command is still migrating
+# the database (#631). If several are waiting, only the newest runs.
 concurrency:
   group: deploy-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 # A release deploys the API, then the web, so the new web never runs against
 # the old API (#514). Each job holds one credential: the Fly token or the
