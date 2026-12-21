@@ -11,9 +11,9 @@
     "gen:zod": "kubb generate --no-lockfile"
   },
   "devDependencies": {
-    "@kubb/parser-ts": "^5.41.7",
+    "@kubb/parser-ts": "^5.42.0",
     "@kubb/plugin-zod": "^5.14.2",
-    "kubb": "^5.41.7",
+    "kubb": "^5.42.0",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
