@@ -11,17 +11,25 @@ DelveMoar runs on two platforms:
 
 ## How production deploys work
 
-### Web (Vercel)
+Publishing a GitHub Release deploys production, through the Deploy
+workflow (`.github/workflows/deploy.yml`): the API, then the web, so
+the new web never runs against the old API. A merge into `main`
+deploys only [staging](runbooks/staging.md).
 
-Vercel's GitHub integration watches `main`. Every push to `main`
-triggers a production deploy automatically. Preview deploys run on
-every PR branch and on `dev`. No GitHub Actions step is needed for the
-web side.
+Before anything deploys, the workflow checks that GitHub verifies the
+signature on the release's tag, that the tag names the version in
+`VERSION` and points at the commit being deployed
+(`scripts/check_release_tag.sh`), and that the Vercel token works. A
+release that fails there has changed nothing. A release published
+while another one deploys waits for it.
+
+The workflow's tokens live in the `production` GitHub environment (see
+[GitHub Actions secrets](#github-actions-secrets)).
 
 ### API (Fly.io)
 
-The CD workflow (`.github/workflows/deploy.yml`) fires when a GitHub
-Release is published on `main`. Steps in order:
+The `deploy-api` action (`.github/actions/deploy-api`), which staging
+deploys through too, takes these steps in order:
 
 1. Build the Docker image from `apps/api/Dockerfile`, tagged with the
    git SHA (`registry.fly.io/delvemoar-api:<sha>`). Never `latest`.
@@ -37,12 +45,23 @@ Release is published on `main`. Steps in order:
    counts, ending in `release: done`) is in
    `fly logs -a delvemoar-api`. On a failure flyctl also prints the
    last lines of that output into the job log.
+4. Wait until `/health` on the API's public domain names the commit.
+   The web deploys only after that.
 
 `task fly:deploy` (a manual deploy of the current HEAD) goes through
 the same release command.
 
-The CD workflow requires one secret in the `production` GitHub
-environment: `FLY_API_TOKEN`.
+### Web (Vercel)
+
+Once the API serves the release, the workflow has Vercel build the
+tagged commit for production and waits until the site serves that
+build (`scripts/deploy_web.sh deploy --production`). The script
+cancels the build, and fails, if Vercel builds any other commit.
+
+Vercel's GitHub integration builds a preview of every branch but
+`main`, which `git.deploymentEnabled` in `apps/web/vercel.json` turns
+off, so a merge never reaches production. For the previews, see the
+[staging runbook](runbooks/staging.md#pull-request-previews).
 
 ### MCP server (Fly.io)
 
@@ -67,19 +86,17 @@ is set in `apps/mcp/fly.toml`. Setting the secret is part of the
 See [CONTRIBUTING.md](../CONTRIBUTING.md#cutting-a-release-manual) for
 the full step-by-step. In brief:
 
-1. Run `pnpm release:version` on `dev` in a PR; it bumps `VERSION` and
-   writes the changelog section from the changesets.
-2. Open a `dev` -> `main` Release PR titled `chore(release): vX.Y.Z`.
-   It can merge only once the previous release's back-merge (step 6)
-   is in `dev`; never use **Update branch** on it.
-3. Merge it with a merge commit, the only method the `main` ruleset
-   allows.
-4. Tag the merge commit: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-5. Create a GitHub Release pointing at the tag. This triggers the CD
+1. Merge a release PR titled `chore(release): vX.Y.Z` into `main`.
+   `pnpm release:version` prepares it: it bumps `VERSION` and writes
+   the changelog section from the changesets.
+2. Tag its merge commit with `git tag -s`, push the tag, and check it
+   with `scripts/check_release_tag.sh`.
+3. If the release runs a migration, back up production first.
+4. Publish a GitHub Release for the tag. This starts the Deploy
    workflow.
-6. Back-merge `main` into `dev` from a dedicated branch (never `main`
-   itself as the PR head), so the next release stays conflict-free and
-   its Release PR starts up to date.
+
+A fix that can't wait for the rest of `main` ships from a release
+branch: [Shipping a hotfix](../CONTRIBUTING.md#shipping-a-hotfix).
 
 ## Rollback
 
@@ -231,8 +248,8 @@ Use the output `api_ipv4` and `api_ipv6` values when configuring DNS.
    also set `VITE_APP_ANALYTICS_DOMAIN` (and, for a self-hosted
    Plausible instance, `VITE_APP_ANALYTICS_SRC`); leave them unset to
    keep analytics off. See [analytics](analytics.md).
-5. Deploy. Note the `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` for CI if
-   you ever want to trigger Vercel deploys from Actions.
+5. Deploy. Note the team's ID and the project's ID: the Deploy
+   workflow reads them as `VERCEL_TEAM_ID` and `VERCEL_PROJECT_ID`.
 
 ### DNS
 
@@ -249,11 +266,17 @@ domains are added to the project.
 
 ### GitHub Actions secrets
 
-Add these in **Settings > Environments > production**:
+Add these in **Settings > Environments > production**. The environment
+accepts only `v*` tags, and administrators can't bypass that. Staging
+has an environment of its own (see the
+[staging runbook](runbooks/staging.md#5-add-the-github-staging-environment)).
 
-| Secret          | Value                                                 |
-| --------------- | ----------------------------------------------------- |
-| `FLY_API_TOKEN` | Output of `fly tokens create deploy -a delvemoar-api` |
+| Name                | Kind     | Value                                                      |
+| ------------------- | -------- | ---------------------------------------------------------- |
+| `FLY_API_TOKEN`     | secret   | Output of `fly tokens create deploy -a delvemoar-api`      |
+| `VERCEL_TOKEN`      | secret   | A Vercel access token for the web project                  |
+| `VERCEL_TEAM_ID`    | variable | The Vercel team's ID (`team_...`), in its general settings |
+| `VERCEL_PROJECT_ID` | variable | The web project's ID (`prj_...`), in its general settings  |
 
 And in **Settings > Secrets and variables > Actions** (repo-level):
 

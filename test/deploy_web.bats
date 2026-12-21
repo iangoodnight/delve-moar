@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 #
-# Unit tests for scripts/deploy_web.sh, the release's web deploy (#514), and
-# the staging hosts it gives pull request previews (#664).
+# Unit tests for scripts/deploy_web.sh, the web deploy of a release (#514) and
+# of staging (#604), and the staging hosts it gives previews (#664).
 #
 # Hermetic: `curl` is stubbed onto PATH, so nothing reaches Vercel. The stub
 # logs each call's arguments, keeps the headers and bodies handed to it, and
@@ -161,7 +161,7 @@ answer() {
 }
 
 @test "deploy --production asks for a production build of the tag's commit" {
-  answer '{"readyState":"READY","readySubstate":"PROMOTED"}'
+  answer '{"readyState":"READY","readySubstate":"PROMOTED","target":"production"}'
   run bash "${SCRIPT}" deploy --production v0.1.7 "${SHA}"
   [ "${status}" -eq 0 ]
 
@@ -190,6 +190,15 @@ answer() {
   [ "${status}" -eq 0 ]
   [ "$(head -n 1 "${CURL_BODIES}" | jq -r 'has("target")')" = false ]
   [[ "${output}" == *"is ready at https://web-abc.vercel.app"* ]]
+}
+
+@test "a preview that Vercel builds for production is cancelled" {
+  answer '{"readyState":"QUEUED","target":"production"}'
+  run bash "${SCRIPT}" deploy main "${SHA}"
+  [ "${status}" -ne 0 ]
+  grep -q "^PATCH https://api.vercel.com/v12/deployments/dpl_1/cancel?teamId=team_test " "${CURL_LOG}"
+  grep -q "cancelled deployment dpl_1" <<<"${output}"
+  grep -q "Vercel builds deployment dpl_1 for production, not as a preview" <<<"${output}"
 }
 
 @test "creation errors carry Vercel's message" {
@@ -294,7 +303,7 @@ preview_of_commit() {
 
   run bash "${SCRIPT}" alias "${SHA}" "${HOST}"
   [ "${status}" -eq 0 ]
-  [[ "${output}" == *"Vercel's preview of 0123456789ab is deployment dpl_pr"* ]]
+  [[ "${output}" == *"the newest preview of 0123456789ab is deployment dpl_pr"* ]]
   [[ "${output}" == *"deployment dpl_pr is at https://${HOST}"* ]]
   grep -q "^GET https://api.vercel.com/v7/deployments?projectId=prj_test&teamId=team_test&sha=${SHA}&limit=20 " "${CURL_LOG}"
   grep -q "^POST https://api.vercel.com/v2/deployments/dpl_pr/aliases?teamId=team_test " "${CURL_LOG}"
@@ -302,6 +311,15 @@ preview_of_commit() {
   grep -qx "Authorization: Bearer test-token-value" "${CURL_HEADERS}"
   [ "$(grep -c test-token-value "${CURL_LOG}")" -eq 0 ]
   grep -q "https://${HOST}" "${GITHUB_STEP_SUMMARY}"
+}
+
+@test "alias takes a wildcard host" {
+  listing "$(preview_of_commit)"
+  answer '{"readyState": "READY"}'
+
+  run bash "${SCRIPT}" alias "${SHA}" "*.staging.delvemoar.com"
+  [ "${status}" -eq 0 ]
+  grep -qx '{"alias":"\*.staging.delvemoar.com"}' "${CURL_BODIES}"
 }
 
 @test "alias waits for Vercel to start and finish the build" {
@@ -364,9 +382,16 @@ preview_of_commit() {
   run bash "${SCRIPT}" alias "${SHA}" "${HOST}/../v9/projects"
   [ "${status}" -ne 0 ]
   [[ "${output}" == *"not a host name"* ]]
+  run bash "${SCRIPT}" alias "${SHA}" "pr.*.delvemoar.com"
+  [ "${status}" -ne 0 ]
+  grep -q "not a host name" <<<"${output}"
   run bash "${SCRIPT}" unalias "PR-7.staging.delvemoar.com?teamId=x"
   [ "${status}" -ne 0 ]
   [[ "${output}" == *"not a host name"* ]]
+  # unalias puts the host in a URL, so it takes no wildcard
+  run bash "${SCRIPT}" unalias "*.staging.delvemoar.com"
+  [ "${status}" -ne 0 ]
+  grep -q "not a host name" <<<"${output}"
   [ ! -s "${CURL_LOG}" ]
 }
 
