@@ -127,27 +127,25 @@ still use a mocked SQLAlchemy session and need no Postgres.
 
 ## Branch model
 
-DelveMoar uses two long-lived branches:
+DelveMoar has one long-lived branch, `main`, which is also the repo
+default. Every PR targets it. CI runs on every PR; merges happen once
+review is approved and CI is green, always with a merge commit.
 
-- **`dev`** is the integration branch and the repo default. All PRs
-  target `dev`. CI runs on every PR; merges happen once review is
-  approved and CI is green, always with a merge commit.
-- **`main`** is the release branch. It receives merges from `dev` only
-  at release moments, via a `dev` → `main` Release PR. Tags (`v0.1.0`,
-  etc.) live on `main`, and the production CD workflow watches for
-  those tags (see [Cutting a release](#cutting-a-release-manual)).
+`main` holds unreleased work, and a merge into it deploys only
+[staging](docs/runbooks/staging.md). Production runs the latest
+release: a signed tag, `vX.Y.Z`, on a merge commit of `main` (see
+[Cutting a release](#cutting-a-release-manual)). A fix that can't wait
+for the rest of `main` ships from a `release/*` branch (see
+[Shipping a hotfix](#shipping-a-hotfix)).
 
-A ruleset on each branch enforces the model, with no bypass: changes
-arrive through PRs merged with a merge commit, every commit is signed,
-every required check passes on a branch that is up to date with its
-base, and every review thread is resolved.
+One ruleset covers `main` and the `release/*` branches, with no
+bypass: changes arrive through PRs merged with a merge commit, every
+commit is signed, every required check passes on a branch that is up
+to date with its base, and every review thread is resolved.
 
-This split keeps `main` deployable at every commit while `dev` carries
-day-to-day integration. The decision is recorded in
-[ADR 0018](docs/decisions/0018-merge-commits-and-rulesets.md), which
-carries forward the model from
-[ADR 0009](docs/decisions/0009-branch-model.md). Future automation of
-the release ritual is tracked in
+The decision is recorded in
+[ADR 0021](docs/decisions/0021-one-branch-signed-tags.md). Automating
+the release steps is tracked in
 [#102](https://github.com/iangoodnight/delve-moar/issues/102).
 
 ## Branching
@@ -159,8 +157,7 @@ Each piece of work starts as a GitHub issue. Branches are named:
 ```
 
 Where `<type>` matches the conventional commit type (`feat`, `fix`,
-`chore`, `docs`, `refactor`). Branch off `dev` (the default branch).
-Examples:
+`chore`, `docs`, `refactor`). Branch off `main`. Examples:
 
 - `feat/46-monster-list-page`
 - `fix/103-spell-search-pagination`
@@ -194,14 +191,14 @@ work belongs to. It links the commit to its issue without closing it,
 so each commit on a multi-commit branch still points back. Reserve the
 closing keyword for the PR: put `Closes #<issue>` in the PR
 description (not the commit body) so GitHub auto-closes the issue when
-the PR merges to `dev` (the default branch). Commitlint enforces this
-with a `references-empty` rule (Dependabot and release commits are
-exempt), and `task setup:dev` sets a `.gitmessage` template so the
-trailer is prefilled.
+the PR merges into `main`. Commitlint enforces this with a
+`references-empty` rule (Dependabot and release commits are exempt),
+and `task setup:dev` sets a `.gitmessage` template so the trailer is
+prefilled.
 
 ## Pull requests
 
-1. Push your branch and open a PR against `dev` (the default base).
+1. Push your branch and open a PR against `main` (the default base).
 2. The PR template fills in automatically. Walk every checkbox
    honestly.
 3. CODEOWNERS auto-requests reviewers for the paths you touched.
@@ -209,17 +206,16 @@ trailer is prefilled.
    push.
 5. Merge once checks are green and review is approved, with **Create a
    merge commit**, the only method the repository allows. Every commit
-   on the branch lands on `dev` as it is, so keep each one clean, with
-   its `refs:` trailer.
+   on the branch lands on `main` as it is, so keep each one clean,
+   with its `refs:` trailer.
 
-The `dev` ruleset requires every commit to be signed and all eight
-checks to pass on a branch that is up to date with `dev`
-([ADR 0018](docs/decisions/0018-merge-commits-and-rulesets.md)). Set
-up
+The ruleset requires every commit to be signed and every required
+check to pass on a branch that is up to date with `main`
+([ADR 0021](docs/decisions/0021-one-branch-signed-tags.md)). Set up
 [commit signing](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits)
-before your first PR: an unsigned commit blocks the merge. If `dev`
+before your first PR: an unsigned commit blocks the merge. If `main`
 moves while your PR is open, bring the branch up to date (**Update
-branch**, or merge `dev` in locally) before merging.
+branch**, or merge `main` in locally) before merging.
 
 If your PR changes the API:
 
@@ -248,8 +244,8 @@ satisfied.
   Merge only once checks are green and the review is approved.
 - **Conventional-commit title and clean commits.** The PR title is a
   conventional header, since it becomes the body of the merge commit.
-  Every PR, a Release PR included, merges with a merge commit, so each
-  commit on the branch lands as it is: fold fixups in before merging.
+  Every PR merges with a merge commit, so each commit on the branch
+  lands as it is: fold fixups in before merging.
 - **API changes:** `task gen:types` was run and the regenerated files
   in `packages/api-types/` are committed in the same PR, and the drift
   check passes.
@@ -331,12 +327,11 @@ either case.
 
 ### Cutting a release (manual)
 
-When a phase milestone closes, one contributor cuts the release. The
-release lives at the `dev` → `main` boundary: `main` is the deployable
-branch, so the version-bump + changelog dating happens on `dev`, and
-the tag goes on `main` after the release PR merges.
+When a phase milestone closes, or a change should ship, one
+contributor cuts the release. It takes one PR, a signed tag, and a
+GitHub Release. Publishing the GitHub Release deploys production.
 
-1. **On `dev`, in a single PR:**
+1. **Open the release PR** from a branch named `chore/release-vX.Y.Z`:
    1. If the release closes a phase, add a changeset with a `minor`
       bump that says so
       ([ADR 0004](docs/decisions/0004-versioning-model.md)). Otherwise
@@ -350,114 +345,65 @@ the tag goes on `main` after the release PR merges.
    3. In [`SECURITY.md`](SECURITY.md), bump the supported-versions
       table so the new version is the latest supported and the prior
       release drops to unsupported.
-   4. Commit all of it as `chore(release): vX.Y.Z`, and merge the PR
-      into `dev`.
-2. **Open a `dev` → `main` Release PR** titled
-   `chore(release): vX.Y.Z`. The body is the new `[X.Y.Z]` section of
-   the changelog. Use the conventional-commit form (not a bare
-   `Release vX.Y.Z`): if the merge ever adopts the PR title as its
-   subject, or the commitlint back-merge guard is later removed, a
-   conventional title still passes when the release commit is
-   re-linted during a back-merge.
-3. **Merge the Release PR with "Create a merge commit"**, the only
-   method the `main` ruleset allows. A merge commit matters here for
-   two reasons:
-   - **Ancestry.** A squash would collapse every commit on `dev` into
-     a single new commit on `main` with no shared ancestry, so the
-     next release would see every touched file as a conflict against
-     the squashed history. A real merge keeps `main`'s lineage (and
-     keeps `main` an ancestor of `dev`, per the back-merge in step 7).
-   - **Commitlint.** A merge commit's `Merge ...` subject is ignored
-     by commitlint, but a squash produces a normal subject that gets
-     re-linted when `main` is later back-merged into `dev`. The v0.1.0
-     / v0.1.2 `Release vX.Y.Z` squashes are exactly the commits that
-     broke that check.
+   4. Commit all of it as `chore(release): vX.Y.Z`. The PR takes the
+      same title, and the new `[X.Y.Z]` section as its body.
+2. **Merge it, and check it on staging.** The merge deploys staging.
+   When the **Deploy (staging)** workflow finishes, try the release at
+   `https://staging.delvemoar.com`.
+3. **Tag the PR's merge commit, signed, and check the tag:**
 
-   The `main` ruleset also requires the Release PR to be up to date
-   with `main`, so the previous release's back-merge (step 7) must be
-   in `dev` first. Do not use **Update branch** on a Release PR: it
-   would push a merge commit straight to `dev`, which the `dev`
-   ruleset lets change only through PRs.
-
-   If `dev` and `main` ever diverge again, as the squashed v0.1.0 and
-   v0.1.2 releases left them (you will see conflicts on `VERSION`,
-   `CHANGELOG.md`, etc.), branch from `main` to `release/vX.Y.Z`,
-   merge `dev` into it (resolving conflicts in `dev`'s favor), and
-   open the Release PR from that branch instead. The
-   `Main branch guard` workflow accepts `dev` or `release/*` heads.
-
-4. **Tag the merge commit on `main`:**
    ```bash
-   git checkout main && git pull
-   git tag vX.Y.Z && git push origin vX.Y.Z
+   git switch main && git pull
+   sha=$(gh pr view <PR number> --json mergeCommit --jq .mergeCommit.oid)
+   git tag -s vX.Y.Z -m "vX.Y.Z" "$sha"
+   git push origin vX.Y.Z
+   scripts/check_release_tag.sh vX.Y.Z "$sha"
    ```
-5. **If the release runs an Alembic migration, back up production
+
+   The Deploy workflow runs the same check, and a release that fails
+   it doesn't deploy. Run it before publishing, while a bad tag can
+   still be deleted (`git push --delete origin vX.Y.Z`, then
+   `git tag -d vX.Y.Z`) and made again: a published release's tag is
+   locked, and its version is never tagged again.
+
+4. **If the release runs an Alembic migration, back up production
    first.** The deploy's release command runs `alembic upgrade head`
    before any machine is updated, so take a logical backup so a bad
    migration is recoverable:
+
    ```bash
    export PROD_DATABASE_URL=$(fly ssh console -a delvemoar-api -C 'printenv DATABASE_URL')
    task db:dump
    ```
+
    The dump holds every account's email address and password hash, so
-   step 6 deletes it once the deploy is verified, and in any case
+   step 5 deletes it once the deploy is verified, and in any case
    within 7 days of the release
    ([data-retention.md](docs/data-retention.md#backups)). See the
    [Postgres backup and restore runbook](docs/runbooks/postgres-backup-restore.md).
-6. **Create a GitHub Release** pointing at the tag, using the new
-   `[X.Y.Z]` section as the body. The production CD workflow fires on
-   the tag and deploys the API to Fly.io; Vercel deploys the web
-   automatically on the `main` push. See
+
+5. **Publish a GitHub Release** for the tag, using the new `[X.Y.Z]`
+   section as the body. The Deploy workflow then checks the tag,
+   deploys the API to Fly.io, waits until it answers with this
+   release, and deploys the web to Vercel. See
    [`docs/deploy.md`](docs/deploy.md) for the full deploy and rollback
    runbook.
 
    The deploy loads the vendored SRD snapshot right after migrations,
    so a release that changes the snapshot (`apps/api/data/srd/`) or
    the seed's content derivation (`scripts/seed_srd.py`) applies on
-   its own; there is no manual reseed. The CD log's `Deploy to Fly.io`
-   step only reports that the release command completed; read the
-   expected inserted / updated counts in `fly logs -a delvemoar-api`,
-   where the release machine's lines end with `release: done`.
+   its own; there is no manual reseed. The Deploy workflow's log only
+   reports that the release command completed; read the expected
+   inserted / updated counts in `fly logs -a delvemoar-api`, where the
+   release machine's lines end with `release: done`.
 
    Confirm the swap with `curl https://api.delvemoar.com/health`:
    `version` should read `X.Y.Z` and `commit` the tagged SHA. If step
-   5 took a dump, delete it now:
+   4 took a dump, delete it now:
 
    ```bash
    rm backups/delvemoar-db-<timestamp>.dump
    ```
-
-7. **Back-merge `main` into `dev`.** Once the deploy is verified
-   healthy, merge `main` back into `dev` so `main` stays an ancestor
-   of `dev` and the next release is a plain `dev` → `main` PR with no
-   conflicts (retiring the `release/*` workaround in step 3). Cut a
-   dedicated throwaway branch from `main` for the PR head; **never
-   open the back-merge PR with `main` itself as the head branch.**
-   ```bash
-   git checkout main && git pull
-   git checkout -b chore/backmerge-vX.Y.Z
-   git push -u origin chore/backmerge-vX.Y.Z
-   gh pr create --base dev --head chore/backmerge-vX.Y.Z \
-     --title "chore: back-merge vX.Y.Z into dev"
-   ```
-   Merge it with a **merge commit** (the only method, and the right
-   one for the reasons in step 3). The PR goes through the `dev`
-   ruleset like any other: all eight checks, on a branch that is up to
-   date with `dev`. If `dev` moved after the release, use **Update
-   branch** on the back-merge PR first; the update lands on the
-   throwaway branch, not on `dev`. The dedicated branch avoids two
-   hazards:
-   - **`main` deletion.** The repo's "automatically delete head
-     branches" setting deletes the PR head on merge. With `main` as
-     the head it deletes `main` (it did during v0.1.3; `main` had to
-     be restored by hand). The throwaway branch is what gets deleted
-     instead. `main`'s ruleset also refuses deletion, as a backstop.
-   - **Commitlint.** The dedicated-branch back-merge is not covered by
-     the `head == main` skip in
-     [`commitlint.yml`](.github/workflows/commitlint.yml), but it
-     stays green anyway: after the first reconciliation `main` and
-     `dev` share history, so the only new first-parent commit is the
-     release merge (a `Merge ...` subject commitlint ignores).
 
 `pnpm release:version` writes the version and the changelog; opening
 the release PR and tagging are still by hand, and automating them is
@@ -468,6 +414,41 @@ Per-app versions (`apps/api/pyproject.toml`, `apps/web/package.json`)
 are not bumped by this ritual; they move with the app's own release
 cadence. Today no app has a release cadence independent of the
 monorepo, so per-app bumps are typically deferred.
+
+### Shipping a hotfix
+
+When production needs a fix and `main` holds work that can't ship yet,
+release the fix from the last release's tag. These steps ship `v0.1.8`
+as a fix to `v0.1.7`:
+
+1. **Create the release branch** at the tag:
+
+   ```bash
+   git fetch origin --tags
+   git push origin "v0.1.7^{commit}:refs/heads/release/v0.1.8"
+   ```
+
+2. **Merge the fix into it** through a PR, with its changeset, from a
+   branch off `release/v0.1.8`. Merges into a release branch deploy
+   nothing. To try the fix on staging, run the **Deploy (staging)**
+   workflow on the release branch; the next merge into `main` puts
+   staging back. If `main` has added a migration since the tag, that
+   deploy stops, since staging's database is ahead of the branch:
+   reverse the migration there first, as for an
+   [API rollback](docs/deploy.md#api-rollback).
+3. **Cut the release** [as above](#cutting-a-release-manual), with
+   `release/v0.1.8` in place of `main`.
+4. **Bring it back to `main`** through a PR, from a branch off `main`:
+
+   ```bash
+   git fetch origin
+   git switch -c chore/merge-v0.1.8 origin/main
+   git merge --no-ff origin/release/v0.1.8
+   ```
+
+   The merge brings `main` the fix, the changelog section, and the new
+   version. The release branch can't be the PR's head itself: it is
+   behind `main`, and its ruleset lets it change only through PRs.
 
 ## OpenAPI is the source of truth
 

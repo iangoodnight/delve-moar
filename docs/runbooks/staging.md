@@ -1,7 +1,7 @@
 # Staging environment runbook
 
 How to stand up and operate the staging environment, a parallel copy
-of production that deploys from `dev`. Staging exists to rehearse
+of production that deploys from `main`. Staging exists to rehearse
 schema migrations and exercise the auth flows against a
 production-like target before anything reaches prod (ADR
 [0015](../decisions/0015-staging-environment.md),
@@ -18,11 +18,11 @@ Staging is the prod stack a second time, on its own subdomain:
 
 | Piece          | Production                                | Staging                                                   |
 | -------------- | ----------------------------------------- | --------------------------------------------------------- |
-| Web            | `delvemoar.com` (Vercel, `main`)          | `staging.delvemoar.com` (Vercel, `dev`)                   |
+| Web            | `delvemoar.com` (Vercel, production)      | `staging.delvemoar.com` (Vercel, a preview of `main`)     |
 | API            | `api.delvemoar.com` (Fly `delvemoar-api`) | `api.staging.delvemoar.com` (Fly `delvemoar-api-staging`) |
 | Postgres       | Fly `delvemoar-db`                        | Fly `delvemoar-db-staging` (separate cluster)             |
 | Cookie domain  | `.delvemoar.com`                          | `.staging.delvemoar.com`                                  |
-| Deploy trigger | GitHub Release                            | manual `workflow_dispatch` (then `push: dev`)             |
+| Deploy trigger | GitHub Release                            | every merge into `main`, or by hand                       |
 
 The API lives under `api.staging.delvemoar.com`, not the bare
 `*.fly.dev` host, so that the session cookie domain
@@ -79,9 +79,12 @@ points at `delvemoar-db-staging` and nothing else does.
   `delvemoar-api-staging.fly.dev`) that `fly certs show` prints, and
   wait for the cert to validate.
 
-- **Web:** in the Vercel project, add `staging.delvemoar.com` and
-  assign it to the `dev` branch, then add the CNAME Vercel shows. This
-  turns the existing `dev` branch deployment into the staging site.
+- **Web:** in the Vercel project, add `staging.delvemoar.com`,
+  connected to Preview, then add the CNAME Vercel shows. Vercel asks
+  for a branch there and refuses `main`, its production branch. Name
+  one that nobody pushes to, since Vercel points the domain at that
+  branch's builds; the Deploy (staging) workflow points it at each
+  staging build instead.
 
 ### 4. Set the staging Fly secrets
 
@@ -108,13 +111,19 @@ separately.
 ### 5. Add the GitHub `staging` environment
 
 The workflow (`.github/workflows/deploy-staging.yml`) runs in the
-`staging` GitHub environment. Create it under Settings > Environments
-and add a `FLY_API_TOKEN` secret scoped to it (a token that can deploy
-the staging app; `fly tokens create deploy -a delvemoar-api-staging`).
+`staging` GitHub environment. Create it under Settings > Environments,
+limit it to the branches `main` and `release/*` with no bypass for
+administrators, and add:
+
+- `FLY_API_TOKEN`, a secret: a token that can deploy the staging app
+  (`fly tokens create deploy -a delvemoar-api-staging`).
+- `VERCEL_TOKEN`, a secret: a Vercel token of its own, scoped to the
+  web project.
+- `VERCEL_TEAM_ID` and `VERCEL_PROJECT_ID`, as variables.
 
 ### 6. Configure Vercel for staging
 
-In the Vercel project, scoped to the `dev` / Preview environment:
+In the Vercel project, for Preview on all branches:
 
 - Set `VITE_APP_API_URL=https://api.staging.delvemoar.com`.
 - Leave `VITE_APP_ANALYTICS_DOMAIN` unset (analytics stay off on
@@ -124,18 +133,23 @@ In the Vercel project, scoped to the `dev` / Preview environment:
 
 ## Deploying
 
-Staging deploys manually for now. In the GitHub Actions tab, run the
-**Deploy (staging)** workflow against `dev` ("Run workflow"). It
-builds the image and runs `flyctl deploy`; first, `fly.staging.toml`'s
-release command applies `alembic upgrade head` and the SRD load to the
-staging database, and a failure stops the deploy with the running
-version still serving, exactly like prod. The web side redeploys
-itself from `dev` through Vercel, so the workflow covers the API only.
+Every merge into `main` deploys staging, through the **Deploy
+(staging)** workflow, in the order a release deploys production:
 
-Once staging has proven itself, switch the workflow's trigger from
-`workflow_dispatch` to `push: [dev]` (the comment at the top of
-`deploy-staging.yml` shows the change) so every merge to `dev` deploys
-staging automatically.
+1. **The API**, through the action that production uses. First,
+   `fly.staging.toml`'s release command applies `alembic upgrade head`
+   and the SRD load to the staging database; a failure stops the
+   deploy with the running version still serving, exactly like prod.
+   Then the workflow waits until `/health` names the commit.
+2. **The web**, as a Vercel preview of the same commit. Once it is
+   built, the workflow points `staging.delvemoar.com` at it.
+
+A merge while staging is deploying waits for that deploy to finish; if
+several are waiting, only the newest deploys.
+
+To put another branch on staging, such as a hotfix's `release/*`
+branch, run the workflow on it by hand ("Run workflow" in the GitHub
+Actions tab). The next merge into `main` puts staging back.
 
 ## Pull request previews
 
@@ -177,10 +191,11 @@ What a preview does not cover:
 ### One-time setup
 
 1. **Vercel:** add the domain `*.staging.delvemoar.com` to the
-   project, connected to Preview on staging's branch (`dev` today).
-   Vercel asks for a branch for a Preview domain, and a name that no
-   pull request holds then shows staging's own build, behind Vercel's
-   login. Never connect it to Production.
+   project, connected to Preview on the branch that
+   `staging.delvemoar.com` names. The Deploy (staging) workflow points
+   it at each staging build too, so a name that no pull request holds
+   shows staging, behind Vercel's login. Never connect it to
+   Production.
 2. **DNS**, at the DNS host for `delvemoar.com`. Vercel offers to move
    the whole domain to its nameservers; these records keep it where it
    is. The NS records let Vercel issue the wildcard certificate, and
@@ -233,6 +248,8 @@ and save something: the browser console shows no CORS errors.
 | Fly                            | `SENTRY_ENVIRONMENT`                  | `staging`                                      | optional; falls back to `ENV`         |
 | Fly                            | SMTP vars                             | unset                                          | unset = console mailer, no real email |
 | GitHub env `staging`           | `FLY_API_TOKEN`                       | staging deploy token                           | used by the workflow                  |
+| GitHub env `staging`           | `VERCEL_TOKEN`                        | a token of its own, scoped to the web project  | used by the workflow                  |
+| GitHub env `staging`           | `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID` | the team and the web project                   | variables, not secrets                |
 | GitHub env `Preview`           | `VERCEL_TOKEN`                        | a token of its own, scoped to the web project  | used by the Preview workflow          |
 | GitHub env `Preview`           | `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID` | the team and the web project                   | variables, not secrets                |
 | Vercel (Preview, all branches) | `VITE_APP_API_URL`                    | `https://api.staging.delvemoar.com`            | the staging API                       |
@@ -242,9 +259,9 @@ and save something: the browser console shows no CORS errors.
 Run after the first staging deploy.
 
 - [ ] **API up.** `curl https://api.staging.delvemoar.com/health`
-      returns 200, and its `commit` is the `dev` SHA the workflow
+      returns 200, and its `commit` is the `main` SHA the workflow
       deployed.
-- [ ] **Migrations applied.** The "Deploy to Fly.io (staging)" step
+- [ ] **Migrations applied.** The workflow's "Deploy the API" step
       reports the release command completed,
       `fly logs -a delvemoar-api-staging` shows `release: done` from
       the release machine, and the staging DB is at head
