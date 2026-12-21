@@ -1,12 +1,10 @@
 import preview from '#.storybook/preview';
 
-import { withSeededQueries } from './campaign-story-helpers';
 import { CampaignsEmptyState } from './campaigns-empty-state';
 
 const meta = preview.meta({
   component: CampaignsEmptyState,
   decorators: [
-    withSeededQueries(),
     (Story) => (
       <div style={{ maxWidth: 640, width: '100%' }}>
         <Story />

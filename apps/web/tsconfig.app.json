@@ -34,5 +34,11 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", ".storybook/preview.tsx"]
+  "include": [
+    "src",
+    ".storybook/msw.ts",
+    ".storybook/preview.tsx",
+    ".storybook/session.ts",
+    ".storybook/story-providers.tsx"
+  ]
 }

@@ -1,22 +1,13 @@
 import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
+import { DEMO_USER } from '@/testing/fixtures/auth';
 
 import { AccountDangerZone } from './account-danger-zone';
-import { resetAuthStory, withAuthProviders } from './auth-story-helpers';
 
 const meta = preview.meta({
-  beforeEach: [
-    resetAuthStory,
-    () => {
-      document.cookie = 'dm_csrf=demo';
-      return () => {
-        document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-      };
-    },
-  ],
   component: AccountDangerZone,
-  decorators: [withAuthProviders],
+  parameters: { auth: { user: DEMO_USER } },
   title: 'Features/Auth/AccountDangerZone',
 });
 

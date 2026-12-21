@@ -1,22 +1,17 @@
 import preview from '#.storybook/preview';
 import { AddCard } from '@/components/ui/add-card';
 import { Column } from '@/components/ui/layout';
+import { DEMO_BOOK, DEMO_SHARED_BOOK } from '@/testing/fixtures/books';
 
 import type { BookSummary } from '../api/get-books';
 
 import { BookCard } from './book-card';
 import { BookCardSkeleton } from './book-card-skeleton';
 import { BookFormDialog } from './book-form-dialog';
-import {
-  DEMO_BOOK,
-  DEMO_SHARED_BOOK,
-  withQueryClient,
-} from './book-story-helpers';
 
 const meta = preview.meta({
   component: BookCard,
   decorators: [
-    withQueryClient,
     (Story) => (
       <Column gap="4" style={{ maxWidth: 360 }}>
         <Story />

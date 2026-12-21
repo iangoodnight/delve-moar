@@ -1,18 +1,13 @@
+import { http } from 'msw';
 import { expect, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
+import { apiError, apiUrl, noContent } from '@/testing/msw/api';
 
-import {
-  authMock,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
 import { EmailChangeConfirmPanel } from './email-change-confirm-panel';
 
 const meta = preview.meta({
-  beforeEach: resetAuthStory,
   component: EmailChangeConfirmPanel,
-  decorators: [withAuthProviders],
   parameters: {
     router: { initialEntries: ['/confirm-email-change?token=demo-token'] },
   },
@@ -20,8 +15,10 @@ const meta = preview.meta({
 });
 
 export const Confirmed = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/email-change/confirm').reply(204);
+  parameters: {
+    msw: {
+      handlers: [http.post(apiUrl('/v1/auth/email-change/confirm'), noContent)],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -32,14 +29,21 @@ export const Confirmed = meta.story({
 });
 
 export const InvalidToken = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/email-change/confirm').reply(400, {
-      developerMessage: 'Email token is invalid, expired, or already used.',
-      errorCode: 'INVALID_TOKEN',
-      moreInfo: '',
-      status: 400,
-      userMessage: 'This link is invalid or has expired.',
-    });
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/email-change/confirm'), () =>
+          apiError({
+            developerMessage:
+              'Email token is invalid, expired, or already used.',
+            errorCode: 'INVALID_TOKEN',
+            moreInfo: '',
+            status: 400,
+            userMessage: 'This link is invalid or has expired.',
+          }),
+        ),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

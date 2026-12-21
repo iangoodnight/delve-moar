@@ -1,13 +1,9 @@
+import { delay, http } from 'msw';
 import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#.storybook/preview';
+import { apiUrl, noContent } from '@/testing/msw/api';
 
-import {
-  authMock,
-  pendingForever,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
 import { ResetPasswordForm } from './reset-password-form';
 
 async function fillReset(canvasElement: HTMLElement) {
@@ -21,9 +17,7 @@ async function fillReset(canvasElement: HTMLElement) {
 }
 
 const meta = preview.meta({
-  beforeEach: resetAuthStory,
   component: ResetPasswordForm,
-  decorators: [withAuthProviders],
   parameters: {
     router: { initialEntries: ['/reset-password?token=demo-token'] },
   },
@@ -38,8 +32,12 @@ export const InvalidLink = meta.story({
 });
 
 export const Submitted = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/password-reset/confirm').reply(204);
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/password-reset/confirm'), noContent),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = await fillReset(canvasElement);
@@ -53,8 +51,14 @@ export const Submitted = meta.story({
 });
 
 export const Submitting = meta.story({
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/password-reset/confirm').reply(pendingForever);
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/password-reset/confirm'), () =>
+          delay('infinite'),
+        ),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = await fillReset(canvasElement);

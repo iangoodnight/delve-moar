@@ -137,19 +137,96 @@ Once staging has proven itself, switch the workflow's trigger from
 `deploy-staging.yml` shows the change) so every merge to `dev` deploys
 staging automatically.
 
+## Pull request previews
+
+Vercel builds a preview of every pull request. The Preview workflow
+(`.github/workflows/preview.yml`) gives each one from a branch of this
+repository a host under staging, `pr-<number>.staging.delvemoar.com`,
+and the pull request links it as its deployment. The host is the same
+site as `api.staging.delvemoar.com`, falls under the staging cookie
+domain, and is trusted by the staging API through
+`CORS_ALLOWED_ORIGIN_REGEX`, so a preview works the way staging does,
+signing in included, and one sign-in works across staging and every
+preview. Like staging, it sits behind Vercel's login. When the pull
+request closes, the host comes off.
+
+The workflow waits for Vercel's build of the pull request's head
+commit and assigns it the host with `scripts/deploy_web.sh alias`. A
+newer push replaces a run still waiting. The workflow is not a
+required check: when Vercel's build fails, the job fails with Vercel's
+reason, and the next push, or a rerun, assigns the host again.
+
+What a preview does not cover:
+
+- **Forks and Dependabot.** Their runs get no secrets, so their
+  previews get no host, and the staging API does not trust a
+  `vercel.app` origin. Vercel builds a fork's preview only once a
+  maintainer authorizes it.
+- **API changes.** A preview calls the staging API, which runs the
+  code last deployed to staging. A pull request that changes the API
+  and the web together works fully in its preview only once its API
+  change is on staging.
+- **Email links.** Email from staging links to
+  `https://staging.delvemoar.com` (`FRONTEND_BASE_URL`), not to the
+  preview.
+
+### One-time setup
+
+1. **Vercel:** add the domain `*.staging.delvemoar.com` to the
+   project, connected to Preview on staging's branch (`dev` today).
+   Vercel asks for a branch for a Preview domain, and a name that no
+   pull request holds then shows staging's own build, behind Vercel's
+   login. Never connect it to Production.
+2. **DNS**, at the DNS host for `delvemoar.com`. Vercel offers to move
+   the whole domain to its nameservers; these records keep it where it
+   is. The NS records let Vercel issue the wildcard certificate, and
+   `api.staging` keeps its own record, which takes precedence over the
+   wildcard.
+
+   | Record                                  | Type  | Value                                         |
+   | --------------------------------------- | ----- | --------------------------------------------- |
+   | `*.staging.delvemoar.com`               | CNAME | the project's Vercel target, as for `staging` |
+   | `_acme-challenge.staging.delvemoar.com` | NS    | `ns1.vercel-dns.com`, `ns2.vercel-dns.com`    |
+
+3. **Fly:** trust the preview hosts on the staging API.
+
+   ```bash
+   fly secrets set -a delvemoar-api-staging \
+     'CORS_ALLOWED_ORIGIN_REGEX=^https://pr-[0-9]+\.staging\.delvemoar\.com$'
+   ```
+
+4. **GitHub:** the secret and variables go in `Preview`, the
+   environment that Vercel's GitHub integration creates for its
+   preview deployments; GitHub ignores case in environment names, so
+   it is the workflow's `preview`. Add the variables `VERCEL_TEAM_ID`
+   and `VERCEL_PROJECT_ID`, and a `VERCEL_TOKEN` secret: a token of
+   its own, scoped to the web project, which is enough to assign and
+   remove the hosts and can be revoked without touching releases.
+5. **Vercel:** set `VITE_APP_API_URL` to
+   `https://api.staging.delvemoar.com` for Preview on all branches.
+   Vercel keeps one Preview value per variable, so a row that covers
+   both Production and Preview has to be limited to Production first;
+   otherwise every preview calls the production API.
+
+To check, open a pull request's deployment link, sign in, and save
+something: the browser console shows no CORS errors.
+
 ## Configuration reference
 
-| Where                         | Variable                | Value                               | Notes                                 |
-| ----------------------------- | ----------------------- | ----------------------------------- | ------------------------------------- |
-| Fly (`delvemoar-api-staging`) | `ENV`                   | `staging`                           | drives cookie-secure + Sentry env     |
-| Fly                           | `DATABASE_URL`          | staging cluster                     | set by `fly postgres attach`          |
-| Fly                           | `SESSION_COOKIE_DOMAIN` | `.staging.delvemoar.com`            | shares the cookie across web + API    |
-| Fly                           | `CORS_ALLOWED_ORIGINS`  | `https://staging.delvemoar.com`     | the staging web origin                |
-| Fly                           | `FRONTEND_BASE_URL`     | `https://staging.delvemoar.com`     | used in email links                   |
-| Fly                           | `SENTRY_ENVIRONMENT`    | `staging`                           | optional; falls back to `ENV`         |
-| Fly                           | SMTP vars               | unset                               | unset = console mailer, no real email |
-| GitHub env `staging`          | `FLY_API_TOKEN`         | staging deploy token                | used by the workflow                  |
-| Vercel (dev/Preview)          | `VITE_APP_API_URL`      | `https://api.staging.delvemoar.com` | the staging API                       |
+| Where                          | Variable                              | Value                                          | Notes                                 |
+| ------------------------------ | ------------------------------------- | ---------------------------------------------- | ------------------------------------- |
+| Fly (`delvemoar-api-staging`)  | `ENV`                                 | `staging`                                      | drives cookie-secure + Sentry env     |
+| Fly                            | `DATABASE_URL`                        | staging cluster                                | set by `fly postgres attach`          |
+| Fly                            | `SESSION_COOKIE_DOMAIN`               | `.staging.delvemoar.com`                       | shares the cookie across web + API    |
+| Fly                            | `CORS_ALLOWED_ORIGINS`                | `https://staging.delvemoar.com`                | the staging web origin                |
+| Fly                            | `CORS_ALLOWED_ORIGIN_REGEX`           | `^https://pr-[0-9]+\.staging\.delvemoar\.com$` | the pull request previews             |
+| Fly                            | `FRONTEND_BASE_URL`                   | `https://staging.delvemoar.com`                | used in email links                   |
+| Fly                            | `SENTRY_ENVIRONMENT`                  | `staging`                                      | optional; falls back to `ENV`         |
+| Fly                            | SMTP vars                             | unset                                          | unset = console mailer, no real email |
+| GitHub env `staging`           | `FLY_API_TOKEN`                       | staging deploy token                           | used by the workflow                  |
+| GitHub env `Preview`           | `VERCEL_TOKEN`                        | a token of its own, scoped to the web project  | used by the Preview workflow          |
+| GitHub env `Preview`           | `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID` | the team and the web project                   | variables, not secrets                |
+| Vercel (Preview, all branches) | `VITE_APP_API_URL`                    | `https://api.staging.delvemoar.com`            | the staging API                       |
 
 ## Verification checklist
 

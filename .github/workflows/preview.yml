@@ -1,0 +1,82 @@
+name: Preview
+
+# Gives each pull request's Vercel preview a host under staging,
+# pr-<number>.staging.delvemoar.com, so it is the same site as the staging API,
+# which trusts exactly those hosts (#664). The host comes off when the pull
+# request closes. See docs/runbooks/staging.md.
+#
+# Vercel's GitHub integration builds the preview itself; this workflow only
+# finds that build and assigns it the host. It is not a required check: a
+# preview that Vercel has not built never blocks a merge.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+# No token permissions by default; each job asks for what it uses.
+permissions: {}
+
+# A newer push replaces the preview an older run was waiting for, and closing
+# the pull request stops any run still waiting.
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  staging-host:
+    name: Preview — staging host
+    # A fork's pull request gets no secrets, and its preview no host: Vercel
+    # builds it only once a maintainer authorizes it, and the staging API does
+    # not trust its origin. Dependabot's runs get no Actions secrets either.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: preview
+      url: https://pr-${{ github.event.pull_request.number }}.staging.delvemoar.com
+    permissions:
+      contents: read # to check out the repository
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Assign the staging host to the preview
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: >-
+          bash scripts/deploy_web.sh alias "${HEAD_SHA}"
+          "pr-${PR_NUMBER}.staging.delvemoar.com"
+
+  release-staging-host:
+    name: Preview — release staging host
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: preview
+    permissions:
+      contents: read # to check out the repository
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Take the staging host off the preview
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: bash scripts/deploy_web.sh unalias "pr-${PR_NUMBER}.staging.delvemoar.com"

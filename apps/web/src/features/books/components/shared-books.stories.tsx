@@ -1,13 +1,13 @@
+import { http } from 'msw';
+import { expect, within } from 'storybook/test';
+
 import preview from '#.storybook/preview';
+import { DEMO_SHARED_BOOK } from '@/testing/fixtures/books';
+import { apiError, apiUrl } from '@/testing/msw/api';
+import { bookList } from '@/testing/msw/books';
 
 import type { BookSummary } from '../api/get-books';
 
-import {
-  booksApiMock,
-  DEMO_SHARED_BOOK,
-  mockBooksApi,
-  withQueryClient,
-} from './book-story-helpers';
 import { SharedBooks } from './shared-books';
 
 // a second campaign, a second DM
@@ -19,20 +19,8 @@ const RUMORS: BookSummary = {
   owner: { username: 'rhea' },
 };
 
-function booksList(books: BookSummary[]) {
-  return {
-    data: books,
-    metadata: {
-      links: { next: null, prev: null },
-      resultset: { count: books.length, limit: 100, offset: 0 },
-    },
-  };
-}
-
 const meta = preview.meta({
-  beforeEach: [mockBooksApi],
   component: SharedBooks,
-  decorators: [withQueryClient],
   parameters: {
     docs: {
       description: {
@@ -48,21 +36,31 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
-  beforeEach: () => {
-    booksApiMock
-      .onGet('/v1/books')
-      .reply(200, booksList([DEMO_SHARED_BOOK, RUMORS]));
+  parameters: { msw: { handlers: [bookList([DEMO_SHARED_BOOK, RUMORS])] } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText(RUMORS.name)).toBeInTheDocument();
   },
 });
 
 export const LoadError = meta.story({
-  beforeEach: () => {
-    booksApiMock.onGet('/v1/books').reply(500, {
-      developerMessage: 'boom',
-      errorCode: 'INTERNAL',
-      moreInfo: '',
-      status: 500,
-      userMessage: 'Something went wrong. Try again in a moment.',
-    });
+  parameters: {
+    msw: {
+      handlers: [
+        http.get(apiUrl('/v1/books'), () =>
+          apiError({
+            developerMessage: 'boom',
+            errorCode: 'INTERNAL',
+            moreInfo: '',
+            status: 500,
+            userMessage: 'Something went wrong. Try again in a moment.',
+          }),
+        ),
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole('alert')).toBeInTheDocument();
   },
 });
