@@ -3,8 +3,7 @@ name: Commitlint
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
-    branches:
-      - dev
+    branches: [main, dev, "release/*"]
 
 # No token permissions by default; the job asks for what it uses.
 permissions: {}

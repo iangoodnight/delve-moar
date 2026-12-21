@@ -5,7 +5,8 @@
 //
 // - a pull request that changes apps/ adds a changeset to .changeset/; an
 //   empty one (`pnpm changeset --empty`) counts. Dependabot's pull requests
-//   need none.
+//   need none, nor does one that brings a release into main, as a hotfix's
+//   does: the release used its changesets up, and CHANGELOG.md has the entries.
 // - every changeset bumps only delvemoar and holds entries under the six
 //   Keep a Changelog headings and nothing else; one that bumps nothing holds
 //   no entries, and one that bumps delvemoar holds at least one.
@@ -13,7 +14,7 @@
 // - every other workspace package is in .changeset/config.json's ignore list,
 //   so that `pnpm changeset` offers only delvemoar.
 //
-// <ref> is the pull request's base, such as origin/dev; the diff runs from
+// <ref> is the pull request's base, such as origin/main; the diff runs from
 // where the branch left it. Run it from the repository root.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -156,6 +157,16 @@ function checkIgnoreList() {
   }
 }
 
+// the version of the release a pull request brings: it changes VERSION, and
+// CHANGELOG.md has that version's section
+function releaseBrought(changed) {
+  if (!changed.some(({ path }) => path === "VERSION")) return undefined;
+  const version = readFileSync("VERSION", "utf8").trim();
+  const lines = readFileSync("CHANGELOG.md", "utf8").split("\n");
+  const released = lines.some((line) => line.startsWith(`## [${version}] - `));
+  return released ? version : undefined;
+}
+
 function checkPullRequest(base, author) {
   const changed = changedPaths(base);
   if (!changed.some(({ path }) => path.startsWith("apps/"))) {
@@ -169,6 +180,10 @@ function checkPullRequest(base, author) {
   );
   if (added.length) {
     return `changes apps/ and adds ${added.map(({ path }) => path).join(", ")}`;
+  }
+  const release = releaseBrought(changed);
+  if (release) {
+    return `changes apps/ and brings ${release}, whose entries are in CHANGELOG.md`;
   }
   if (author === DEPENDABOT) {
     return "changes apps/ and is Dependabot's, so it needs no changeset";

@@ -3,8 +3,8 @@
 # updates (advisory-driven), which are enabled at the repo level.
 # https://docs.github.com/code-security/dependabot/dependabot-version-updates
 #
-# The default branch is `dev`, so Dependabot reads this file from `dev` and
-# opens version-update PRs against `dev` (no target-branch override needed).
+# Dependabot reads this file from the default branch and opens its
+# version-update PRs against it (no target-branch override needed).
 #
 # Noise control: minor + patch bumps are grouped into one PR per ecosystem;
 # majors stay individual so breaking changes get reviewed one at a time. The
