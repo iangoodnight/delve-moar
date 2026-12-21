@@ -11,7 +11,8 @@ the bar consistent.
 Code style, naming, and structure conventions live in
 [`docs/conventions/`](docs/conventions/README.md): a
 [web style guide](docs/conventions/web-style-guide.md) (TypeScript,
-React, CSS) and a
+React, CSS), a [Storybook guide](docs/conventions/storybook.md)
+(stories and their tests), and a
 [markdown style guide](docs/conventions/markdown-style-guide.md). Read
 them before writing code; most rules are lint- or type-enforced, the
 rest are review-enforced.
@@ -81,9 +82,10 @@ A full task list: `task --list`.
 
 ## Testing
 
-`task test` runs every suite in parallel: `task test:api`,
+`task test` runs the suites in parallel: `task test:api`,
 `task test:web`, `task test:mcp`, and `task test:shell` are the
-individual tasks.
+individual tasks. The web app's stories run on their own, with
+`task test:storybook`, because they need a browser.
 
 ### Shell scripts
 
@@ -124,6 +126,15 @@ step, so no extra setup is needed there.
 
 Only the auth tests hit the database — the read-only SRD route tests
 still use a mocked SQLAlchemy session and need no Postgres.
+
+### The stories run in a browser
+
+`task test:storybook` tests every Storybook story in headless
+Chromium: it has to render, its play function to pass, and axe to find
+no accessibility violation. The task downloads the browser when it is
+missing. CI runs the same tests in its `Web — stories` job; the git
+hooks do not. The [Storybook guide](docs/conventions/storybook.md)
+covers how to write a story.
 
 ## Branch model
 
@@ -212,8 +223,8 @@ trailer is prefilled.
    on the branch lands on `dev` as it is, so keep each one clean, with
    its `refs:` trailer.
 
-The `dev` ruleset requires every commit to be signed and all eight
-checks to pass on a branch that is up to date with `dev`
+The `dev` ruleset requires every commit to be signed and every check
+it lists to pass on a branch that is up to date with `dev`
 ([ADR 0018](docs/decisions/0018-merge-commits-and-rulesets.md)). Set
 up
 [commit signing](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits)
@@ -442,10 +453,10 @@ the tag goes on `main` after the release PR merges.
    ```
    Merge it with a **merge commit** (the only method, and the right
    one for the reasons in step 3). The PR goes through the `dev`
-   ruleset like any other: all eight checks, on a branch that is up to
-   date with `dev`. If `dev` moved after the release, use **Update
-   branch** on the back-merge PR first; the update lands on the
-   throwaway branch, not on `dev`. The dedicated branch avoids two
+   ruleset like any other: every required check, on a branch that is
+   up to date with `dev`. If `dev` moved after the release, use
+   **Update branch** on the back-merge PR first; the update lands on
+   the throwaway branch, not on `dev`. The dedicated branch avoids two
    hazards:
    - **`main` deletion.** The repo's "automatically delete head
      branches" setting deletes the PR head on merge. With `main` as

@@ -1,7 +1,7 @@
 # 0008. Front-end coverage policy under React Compiler
 
 - Status: proposed
-- Date: 2026-05-04
+- Date: 2026-05-04, amended 2026-12-21
 
 ## Context
 
@@ -74,7 +74,7 @@ coverage measurement entirely.**
 
 ### Coverage thresholds
 
-In `apps/web/vite.config.ts` (`test.coverage.thresholds`):
+In `apps/web/vitest.config.ts` (`test.coverage.thresholds`):
 
 ```ts
 thresholds: {
@@ -121,7 +121,8 @@ wrappers happens through:
 
 - Storybook stories under `Components/Typography/Showcase` (visual
   regression candidate when we add Chromatic or similar).
-- Storybook addon-a11y axe runs on every story.
+- Storybook's a11y addon, which runs axe on every story. CI runs the
+  stories in a browser, where a violation fails the story.
 - Indirect coverage from any feature test that renders a page using
   them.
 
@@ -131,7 +132,7 @@ the string / array / object / falsy paths.
 
 ## Considered alternatives
 
-- **Per-file threshold overrides.** `vite.config.ts` supports
+- **Per-file threshold overrides.** `vitest.config.ts` supports
   `thresholds[<glob>]: { statements: 72, branches: 50, ... }` per
   file. Rejected: doesn't scale. Every new wrapper would need an
   override, and the numbers drift as the compiler version changes.
@@ -209,7 +210,7 @@ the string / array / object / falsy paths.
 
 ## Links
 
-- `apps/web/vite.config.ts` (the coverage config and exclude list)
+- `apps/web/vitest.config.ts` (the coverage config and exclude list)
 - `apps/web/src/components/ui/typography/` (the original case study)
 - `apps/web/src/utils/style/class-names.ts` and its
   [tests](../../apps/web/src/utils/style/__tests__/class-names.test.ts)
@@ -221,3 +222,4 @@ the string / array / object / falsy paths.
 - [React Compiler documentation](https://react.dev/learn/react-compiler)
 - [Vitest coverage documentation](https://vitest.dev/guide/coverage)
 - Issue #45 (the branch where this came to a head)
+- Issue #625 (the stories, and their axe checks, run in CI)

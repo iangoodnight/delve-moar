@@ -132,6 +132,58 @@ jobs:
       - name: Build Storybook
         run: pnpm build-storybook
 
+  # ── Storybook stories ──────────────────────────────────────────────────────
+  # Each story is a test in a real browser: it has to render, its play function
+  # to pass, and axe to find no violation.
+  test-stories:
+    name: Web — stories
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # to check out the repository
+    defaults:
+      run:
+        working-directory: apps/web
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: .
+
+      - name: Read the Playwright version
+        id: playwright
+        run: |
+          version="$(node -p 'require("playwright/package.json").version')"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      # Each Playwright version drives one Chromium build, so the browser is
+      # downloaded once per version, not on every run.
+      - name: Cache Chromium
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      # Downloads nothing when the cache had it. The system libraries Chromium
+      # needs are on the runner image already, with its own Chrome.
+      - name: Install Chromium
+        run: pnpm exec playwright install --only-shell chromium
+
+      - name: Story tests
+        run: pnpm test:storybook
+
   # ── TypeScript MCP server ──────────────────────────────────────────────────
   lint-and-test-mcp:
     name: MCP — lint + test

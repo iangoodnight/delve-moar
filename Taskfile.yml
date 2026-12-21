@@ -122,6 +122,14 @@ tasks:
     dir: "{{.WEB_DIR}}"
     cmd: pnpm test
 
+  test:storybook:
+    desc: Test every Storybook story in headless Chromium
+    dir: "{{.WEB_DIR}}"
+    cmds:
+      # does nothing when the browser this Playwright needs is there already
+      - pnpm exec playwright install --only-shell chromium
+      - pnpm test:storybook
+
   test:mcp:
     desc: Run MCP server tests
     dir: "{{.MCP_DIR}}"
@@ -132,7 +140,7 @@ tasks:
     cmd: bats test/
 
   test:
-    desc: Run all tests in parallel
+    desc: Run all tests but Storybook's in parallel
     deps: [test:api, test:web, test:mcp, test:shell]
 
   # ── Building ───────────────────────────────────────────────────────────────

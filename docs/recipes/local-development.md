@@ -57,8 +57,9 @@ task bootstrap
 | Lint one app                               | `task lint:api`, `task lint:web`, `task lint:mcp`, `task lint:shell`         |
 | Format everything                          | `task format`                                                                |
 | Format one app                             | `task format:api`, `task format:web`, `task format:mcp`, `task format:shell` |
-| Test everything                            | `task test`                                                                  |
+| Test everything but the stories            | `task test`                                                                  |
 | Test one suite                             | `task test:api`, `task test:web`, `task test:mcp`, `task test:shell`         |
+| Test the Storybook stories                 | `task test:storybook` (downloads Chromium if it is missing)                  |
 | Build everything                           | `task build`                                                                 |
 | Regenerate OpenAPI types                   | `task gen:types`                                                             |
 | Apply pending DB migrations                | `task db:migrate` (host, uv) or `task bootstrap` (Docker)                    |

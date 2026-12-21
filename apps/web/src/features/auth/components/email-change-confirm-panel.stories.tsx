@@ -16,6 +16,8 @@ const meta = preview.meta({
 
 export const Confirmed = meta.story({
   parameters: {
+    // the green callout's contrast (#668)
+    a11y: { test: 'todo' },
     msw: {
       handlers: [http.post(apiUrl('/v1/auth/email-change/confirm'), noContent)],
     },

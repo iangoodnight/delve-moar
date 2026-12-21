@@ -39,7 +39,11 @@ export default definePreview({
                 isStory ? { minHeight: '100vh', width: '100%' } : undefined
               }
             >
-              <ThemePanel defaultOpen={false} />
+              {/* not in the story tests, where it would be most of the markup a
+                  failed query prints */}
+              {import.meta.env.MODE !== 'test' && (
+                <ThemePanel defaultOpen={false} />
+              )}
               {isStory ? (
                 <Flex align="center" direction="column" p="5">
                   <Story />
@@ -56,6 +60,9 @@ export default definePreview({
     },
   ],
   parameters: {
+    // a violation fails the story's test. a story with a known one sets 'todo',
+    // which only warns, and names its issue
+    a11y: { test: 'error' },
     controls: {
       matchers: {
         color: /(background|color)$/i,

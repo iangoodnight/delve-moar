@@ -11,9 +11,14 @@ const meta = preview.meta({
   title: 'Features/Auth/AccountDangerZone',
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  // the red button's contrast (#667)
+  parameters: { a11y: { test: 'todo' } },
+});
 
 export const ConfirmingDeletion = meta.story({
+  // the red buttons' contrast (#667)
+  parameters: { a11y: { test: 'todo' } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
