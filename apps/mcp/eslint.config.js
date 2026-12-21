@@ -1,12 +1,13 @@
 // @ts-check
-import js from '@eslint/js';
-import globals from 'globals';
+
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
+import js from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
+import prettier from 'eslint-config-prettier';
 import perfectionist from 'eslint-plugin-perfectionist';
 import unicorn from 'eslint-plugin-unicorn';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
-import prettier from 'eslint-config-prettier';
 
 // Trimmed, node-flavored cousin of apps/web/eslint.config.js: same type-checked
 // strictness and house rules, without the React/browser/boundaries layers the
@@ -22,12 +23,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.ts'],
     extends: [
       js.configs.recommended,
       ...tseslint.configs.strictTypeChecked,
       ...tseslint.configs.stylisticTypeChecked,
     ],
+    files: ['**/*.ts'],
     languageOptions: {
       ecmaVersion: 'latest',
       globals: globals.node,
@@ -40,17 +41,14 @@ export default tseslint.config(
       // align with verbatimModuleSyntax - always use "import type"
       '@typescript-eslint/consistent-type-imports': [
         'error',
-        { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
+        { fixStyle: 'inline-type-imports', prefer: 'type-imports' },
       ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
     },
   },
   {
-    files: ['**/*.ts'],
     extends: [perfectionist.configs['recommended-natural']],
-    // natural order (item2 before item10), the preset's, for the rules set
-    // below too
-    settings: { perfectionist: { type: 'natural' } },
+    files: ['**/*.{js,ts}'],
     rules: {
       // imports group by where they come from, types beside values: packages,
       // then parents, then siblings. side effects lead and keep their order
@@ -78,23 +76,26 @@ export default tseslint.config(
         { groups: ['unknown', 'nullish'] },
       ],
     },
+    // natural order (item2 before item10), the preset's, for the rules set
+    // below too
+    settings: { perfectionist: { type: 'natural' } },
   },
   {
     files: ['**/*.ts'],
     plugins: { unicorn },
     rules: {
       complexity: ['error', 15],
-      'unicorn/numeric-separators-style': [
-        'error',
-        { number: { minimumDigits: 4 } },
-      ],
       'no-restricted-syntax': [
         'error',
         {
-          selector: 'TSEnumDeclaration',
           message:
             'Avoid `enum`; use an `as const` object or string-literal union instead (no runtime emit, real literal types).',
+          selector: 'TSEnumDeclaration',
         },
+      ],
+      'unicorn/numeric-separators-style': [
+        'error',
+        { number: { minimumDigits: 4 } },
       ],
     },
   },
@@ -106,8 +107,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.test.ts'],
     extends: [vitest.configs.recommended],
+    files: ['**/*.test.ts'],
     rules: {
       'vitest/consistent-test-it': [
         'error',

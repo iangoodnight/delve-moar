@@ -1,21 +1,19 @@
-// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
-import storybook from 'eslint-plugin-storybook';
-
-// @ts-check
-import js from '@eslint/js';
-import globals from 'globals';
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
+import js from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
-import checkFile from 'eslint-plugin-check-file';
+import prettier from 'eslint-config-prettier';
 import boundaries from 'eslint-plugin-boundaries';
+import checkFile from 'eslint-plugin-check-file';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import perfectionist from 'eslint-plugin-perfectionist';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
-import perfectionist from 'eslint-plugin-perfectionist';
+// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
+import storybook from 'eslint-plugin-storybook';
 import unicorn from 'eslint-plugin-unicorn';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
-import prettier from 'eslint-config-prettier';
 
 // ---------------------------------------------------------------------------
 // Architectural boundary definitions
@@ -38,21 +36,21 @@ import prettier from 'eslint-config-prettier';
 //                        (imported by tests and stories, never by app code)
 // ---------------------------------------------------------------------------
 const BOUNDARY_ELEMENTS = [
-  { type: 'app', pattern: 'src/app/**' },
-  { type: 'pages', pattern: 'src/pages/**' },
+  { pattern: 'src/app/**', type: 'app' },
+  { pattern: 'src/pages/**', type: 'pages' },
   // capture: ['featureName'] lets the cross-feature rule reference
   // {{ from.element.captured.featureName }}
-  { type: 'features', pattern: 'src/features/*/**', capture: ['featureName'] },
-  { type: 'components', pattern: 'src/components/**' },
-  { type: 'hooks', pattern: 'src/hooks/**' },
-  { type: 'lib', pattern: 'src/lib/**' },
-  { type: 'utils', pattern: 'src/utils/**' },
-  { type: 'config', pattern: 'src/config/**' },
-  { type: 'types', pattern: 'src/types/**' },
-  { type: 'assets', pattern: 'src/assets/**' },
-  { type: 'styles', pattern: 'src/styles/**' },
-  { type: 'constants', pattern: 'src/constants/**' },
-  { type: 'testing', pattern: 'src/testing/**' },
+  { capture: ['featureName'], pattern: 'src/features/*/**', type: 'features' },
+  { pattern: 'src/components/**', type: 'components' },
+  { pattern: 'src/hooks/**', type: 'hooks' },
+  { pattern: 'src/lib/**', type: 'lib' },
+  { pattern: 'src/utils/**', type: 'utils' },
+  { pattern: 'src/config/**', type: 'config' },
+  { pattern: 'src/types/**', type: 'types' },
+  { pattern: 'src/assets/**', type: 'assets' },
+  { pattern: 'src/styles/**', type: 'styles' },
+  { pattern: 'src/constants/**', type: 'constants' },
+  { pattern: 'src/testing/**', type: 'testing' },
 ];
 
 const SHARED_LAYERS = [
@@ -113,12 +111,12 @@ export default tseslint.config(
     },
   }, // TYPESCRIPT
   {
-    files: ['**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
       ...tseslint.configs.strictTypeChecked,
       ...tseslint.configs.stylisticTypeChecked,
     ],
+    files: ['**/*.{ts,tsx}'],
     languageOptions: {
       ecmaVersion: 'latest',
       globals: globals.browser,
@@ -131,7 +129,7 @@ export default tseslint.config(
       // align with verbatimModuleSyntax - always use "import type"
       '@typescript-eslint/consistent-type-imports': [
         'error',
-        { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
+        { fixStyle: 'inline-type-imports', prefer: 'type-imports' },
       ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
       // allow void-returning async functions in JSX event handler attributes
@@ -142,14 +140,13 @@ export default tseslint.config(
     },
   }, // REACT
   {
-    files: ['**/*.{ts,tsx}'],
     extends: [
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
       jsxA11y.flatConfigs.strict,
     ],
+    files: ['**/*.{ts,tsx}'],
     plugins: { react },
-    settings: { react: { version: 'detect' } },
     rules: {
       // recommended only warns on these three. with the compiler on, a stale
       // dependency list or a component the compiler has to skip is a bug, so
@@ -168,13 +165,11 @@ export default tseslint.config(
         },
       ],
     },
+    settings: { react: { version: 'detect' } },
   }, // SORTING
   {
-    files: ['**/*.{ts,tsx}'],
     extends: [perfectionist.configs['recommended-natural']],
-    // natural order (item2 before item10), the preset's, for the rules set
-    // below too
-    settings: { perfectionist: { type: 'natural' } },
+    files: ['**/*.{js,ts,tsx}'],
     rules: {
       // imports group by where they come from, types beside values: packages,
       // then @/ and # (subpath) imports, then parents, then siblings. side
@@ -203,7 +198,7 @@ export default tseslint.config(
       'perfectionist/sort-jsx-props': [
         'error',
         {
-          customGroups: [{ groupName: 'key', elementNamePattern: '^key$' }],
+          customGroups: [{ elementNamePattern: '^key$', groupName: 'key' }],
           groups: ['key', 'unknown'],
         },
       ],
@@ -212,43 +207,43 @@ export default tseslint.config(
         // typescript reads an infinite query's options in order and types the
         // page param getters from queryFn, so they come after it
         {
-          useConfigurationIf: {
-            callingFunctionNamePattern: '[Ii]nfiniteQuery(?:Options|Data)?$',
-          },
           customGroups: [
             {
-              groupName: 'page-param-getters',
               elementNamePattern: '^get(?:Next|Previous)PageParam$',
+              groupName: 'page-param-getters',
             },
           ],
           groups: ['unknown', 'page-param-getters'],
+          useConfigurationIf: {
+            callingFunctionNamePattern: '[Ii]nfiniteQuery(?:Options|Data)?$',
+          },
         },
         // a mutation's context is typed from onMutate, so it comes before the
         // callbacks that receive the context
         {
-          useConfigurationIf: {
-            callingFunctionNamePattern: '(?:^useMutation|mutationOptions)$',
-          },
           customGroups: [
-            { groupName: 'on-mutate', elementNamePattern: '^onMutate$' },
+            { elementNamePattern: '^onMutate$', groupName: 'on-mutate' },
             {
-              groupName: 'callbacks',
               elementNamePattern: '^on(?:Error|Settled|Success)$',
+              groupName: 'callbacks',
             },
           ],
           groups: ['unknown', 'on-mutate', 'callbacks'],
+          useConfigurationIf: {
+            callingFunctionNamePattern: '(?:^useMutation|mutationOptions)$',
+          },
         },
         // a radix responsive value reads from the smallest screen up, the
         // order its breakpoints apply in
         {
+          customGroups: BREAKPOINTS.map((name) => ({
+            elementNamePattern: `^${name}$`,
+            groupName: name,
+          })),
+          groups: BREAKPOINTS,
           useConfigurationIf: {
             allNamesMatchPattern: `^(?:${BREAKPOINTS.join('|')})$`,
           },
-          customGroups: BREAKPOINTS.map((name) => ({
-            groupName: name,
-            elementNamePattern: `^${name}$`,
-          })),
-          groups: BREAKPOINTS,
         },
         {},
       ],
@@ -258,6 +253,9 @@ export default tseslint.config(
         { groups: ['unknown', 'nullish'] },
       ],
     },
+    // natural order (item2 before item10), the preset's, for the rules set
+    // below too
+    settings: { perfectionist: { type: 'natural' } },
   }, // CODE STYLE
   {
     files: ['**/*.{ts,tsx}'],
@@ -265,44 +263,30 @@ export default tseslint.config(
     rules: {
       // cyclomatic cap; bump if a legitimately branchy function outgrows it.
       complexity: ['error', 15],
-      'unicorn/numeric-separators-style': [
-        'error',
-        { number: { minimumDigits: 4 } },
-      ],
       'no-restricted-syntax': [
         'error',
         {
-          selector:
-            'Program > VariableDeclaration > VariableDeclarator[init.type="ArrowFunctionExpression"]',
           message:
             'Prefer a function declaration at the module level. Use `function foo() {}` instead of `const foo = () => {}`.',
+          selector:
+            'Program > VariableDeclaration > VariableDeclarator[init.type="ArrowFunctionExpression"]',
         },
         {
-          selector: 'TSEnumDeclaration',
           message:
             'Avoid `enum`; use an `as const` object or string-literal union instead (no runtime emit, real literal types).',
+          selector: 'TSEnumDeclaration',
         },
+      ],
+      'unicorn/numeric-separators-style': [
+        'error',
+        { number: { minimumDigits: 4 } },
       ],
     },
   }, // ARCHITECTURAL BOUNDARIES
   {
     files: ['**/*.{ts,tsx}'],
     plugins: { boundaries },
-    settings: {
-      'boundaries/elements': BOUNDARY_ELEMENTS,
-      'boundaries/files': [{ category: 'story', pattern: '**/*.stories.tsx' }],
-      // only classify files under src/** - anything else (workspace packages
-      // in packages/**, node_modules) is treated as external and exempt.
-      'boundaries/include': ['src/**'],
-      'import/resolver': {
-        typescript: {
-          project: './tsconfig.json',
-          alwaysTryTypes: true,
-        },
-      },
-    },
     rules: {
-      'boundaries/no-unknown-dependencies': 'error',
       'boundaries/dependencies': [
         'error',
         {
@@ -310,34 +294,33 @@ export default tseslint.config(
           policies: [
             // app + pages: may import from any layer (they orchestrate)
             {
+              allow: ['features', ...SHARED_LAYERS].map((type) => ({
+                to: { element: { type } },
+              })),
               from: [
                 { element: { type: 'app' } },
                 { element: { type: 'pages' } },
               ],
-              allow: ['features', ...SHARED_LAYERS].map((type) => ({
-                to: { element: { type } },
-              })),
             },
             // features: shared layers + same-feature files only
             {
-              from: { element: { type: 'features' } },
               allow: [
                 ...SHARED_LAYERS.map((type) => ({ to: { element: { type } } })),
                 {
                   to: {
                     element: {
-                      type: 'features',
                       captured: {
                         featureName: '{{ from.element.captured.featureName }}',
                       },
+                      type: 'features',
                     },
                   },
                 },
               ],
+              from: { element: { type: 'features' } },
             },
             // components: hooks and below
             {
-              from: { element: { type: 'components' } },
               allow: [
                 'hooks',
                 'lib',
@@ -347,56 +330,71 @@ export default tseslint.config(
                 'assets',
                 'constants',
               ].map((type) => ({ to: { element: { type } } })),
+              from: { element: { type: 'components' } },
             },
             // hooks: lib and below
             {
-              from: { element: { type: 'hooks' } },
               allow: ['lib', 'utils', 'config', 'types', 'constants'].map(
                 (type) => ({ to: { element: { type } } }),
               ),
+              from: { element: { type: 'hooks' } },
             },
             // lib + utils: config, types, constants
             {
+              allow: ['config', 'types', 'constants'].map((type) => ({
+                to: { element: { type } },
+              })),
               from: [
                 { element: { type: 'lib' } },
                 { element: { type: 'utils' } },
               ],
-              allow: ['config', 'types', 'constants'].map((type) => ({
-                to: { element: { type } },
-              })),
             },
             // config: types only
             {
-              from: { element: { type: 'config' } },
               allow: [{ to: { element: { type: 'types' } } }],
+              from: { element: { type: 'config' } },
             },
             // constants: types only (leaf node, no internal imports otherwise)
             {
-              from: { element: { type: 'constants' } },
               allow: [{ to: { element: { type: 'types' } } }],
+              from: { element: { type: 'constants' } },
             },
             // testing: unrestricted access (never imported by app code)
             {
-              from: { element: { type: 'testing' } },
               allow: ['app', 'pages', 'features', ...SHARED_LAYERS].map(
                 (type) => ({ to: { element: { type } } }),
               ),
+              from: { element: { type: 'testing' } },
             },
             // stories also take their data from the shared fixtures in testing
             {
-              from: { file: { categories: 'story' } },
               allow: { to: { element: { type: 'testing' } } },
+              from: { file: { categories: 'story' } },
             },
           ],
         },
       ],
+      'boundaries/no-unknown-dependencies': 'error',
+    },
+    settings: {
+      'boundaries/elements': BOUNDARY_ELEMENTS,
+      'boundaries/files': [{ category: 'story', pattern: '**/*.stories.tsx' }],
+      // only classify files under src/** - anything else (workspace packages
+      // in packages/**, node_modules) is treated as external and exempt.
+      'boundaries/include': ['src/**'],
+      'import/resolver': {
+        typescript: {
+          alwaysTryTypes: true,
+          project: './tsconfig.json',
+        },
+      },
     },
   },
   {
     files: ['**/*.test.{ts,tsx}'],
     rules: {
-      'boundaries/no-unknown-dependencies': 'off',
       'boundaries/dependencies': 'off',
+      'boundaries/no-unknown-dependencies': 'off',
     },
   }, // UI-PRIMITIVE IMPORT GUARD (#208)
   {
@@ -455,8 +453,8 @@ export default tseslint.config(
     },
   }, // TESTS
   {
-    files: ['**/*.test.{ts,tsx}'],
     extends: [vitest.configs.recommended],
+    files: ['**/*.test.{ts,tsx}'],
     rules: {
       'vitest/consistent-test-it': [
         'error',
