@@ -219,11 +219,11 @@ importers:
         specifier: workspace:*
         version: link:../../packages/api-types
       '@modelcontextprotocol/sdk':
-        specifier: ^1.32.2
-        version: 1.32.2(supports-color@7.2.0)(zod@4.6.7)
+        specifier: ^1.32.3
+        version: 1.32.3(supports-color@7.2.0)(zod@4.6.7)
       '@sentry/node':
-        specifier: ^11.27.0
-        version: 11.27.0
+        specifier: ^11.28.0
+        version: 11.28.0
       express:
         specifier: ^5.1.0
         version: 5.3.0(supports-color@7.2.0)
@@ -304,17 +304,17 @@ importers:
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-navigation-menu':
-        specifier: ^1.4.5
-        version: 1.4.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^1.4.6
+        version: 1.4.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/themes':
         specifier: ^3.3.0
         version: 3.3.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@sentry/react':
-        specifier: ^11.27.0
-        version: 11.27.0(react-router@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: ^11.28.0
+        version: 11.28.0(react-router@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
-        specifier: ^5.108.7
-        version: 5.108.7(@types/react@19.3.4)(react@19.3.1)
+        specifier: ^5.108.9
+        version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
       axios:
         specifier: ^1.22.0
         version: 1.22.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
@@ -359,8 +359,8 @@ importers:
         specifier: ^4.14.1
         version: 4.14.1
       '@babel/core':
-        specifier: ^8.1.8
-        version: 8.1.8
+        specifier: ^8.1.9
+        version: 8.1.9
       '@eslint-community/eslint-plugin-eslint-comments':
         specifier: ^4.8.1
         version: 4.8.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
@@ -369,10 +369,10 @@ importers:
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
       '@rolldown/plugin-babel':
         specifier: ^0.3.2
-        version: 0.3.2(@babel/core@8.1.8)(@babel/runtime@7.29.10)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.10)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@sentry/vite-plugin':
-        specifier: ^11.27.0
-        version: 11.27.0
+        specifier: ^11.28.0
+        version: 11.28.0
       '@storybook/addon-a11y':
         specifier: ^11.0.7
         version: 11.0.7(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
@@ -386,8 +386,8 @@ importers:
         specifier: ^11.0.7
         version: 11.0.7(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@tanstack/react-query-devtools':
-        specifier: ^5.108.7
-        version: 5.108.7(@tanstack/react-query@5.108.7(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)
+        specifier: ^5.108.9
+        version: 5.108.9(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)
       '@testing-library/jest-dom':
         specifier: ^8.0.0
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2)
@@ -414,7 +414,7 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.8)(@babel/runtime@7.29.10)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.10)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@vitest/browser-playwright':
         specifier: ^5.1.2
         version: 5.1.2(msw@3.0.11(@types/node@26.6.12)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(playwright@1.66.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
@@ -567,16 +567,16 @@ packages:
     resolution: {integrity: sha512-j1nvOQCZYSgp7HLmisnCXFTpVvFODiijQ9QHkORfGKWH6YDtskTEeCJS7eV545GZ9UBzrq0e2xsOd5QQ5PjIqw==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/core@8.1.8':
-    resolution: {integrity: sha512-OjxntTfWAy184nySj9rZPkN3XqW2VAN9E9r1dvla61+HMUiPMlOrl8mN59i22MoFAVooE20rnZrezM8JGpI2mA==}
+  '@babel/core@8.1.9':
+    resolution: {integrity: sha512-O6KiOenOU86KVgv+93zq8QKLvg1pljxWHMApSi2wdWC7ZV4Mgt/v7htasbYWsBh4OMLCNVQqgJX5ALYl93l68g==}
     engines: {node: ^22.18.0 || >=24.11.0}
 
   '@babel/generator@7.29.15':
     resolution: {integrity: sha512-gNWJUX0FlevflramOkaInywOMhU1lkln38gAC7TFZv2tsWbLYbN/2WZFGcq8zbX0Z55e4vGa27IB/NaeZoauWQ==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/generator@8.1.8':
-    resolution: {integrity: sha512-cc0SiuGKgdSOW4Mi8RUg2Z7LOwP+ZF+eBKb4C1gfHH+GPxYNLdyV6rjnDycX/t7pcaf08WUxFaUgPxOUc8TEKg==}
+  '@babel/generator@8.1.9':
+    resolution: {integrity: sha512-Xifz+mfkJT1FhZ2H5UhimkjQ1vn97uJPaKWL5UQcm7EIHFzIOiO39xuhjAS58oe/nT0xvNs96+B2rbuQ/Ydiqg==}
     engines: {node: ^22.18.0 || >=24.11.0}
 
   '@babel/helper-compilation-targets@7.29.13':
@@ -660,8 +660,8 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  '@babel/parser@8.1.8':
-    resolution: {integrity: sha512-vkFZwndN5f1M+pAPAYVqZo8G00Sc4UA3YnHfPbv5yKAgyPq6PwmDnX/W16/7cW3/p52EF1S6aoh+Ex8oSEGo3w==}
+  '@babel/parser@8.1.9':
+    resolution: {integrity: sha512-TzWdWYNtpmAFzJ/CVivK0FpOSUuh0DpYrPYFPp7jFv3TzNEmPJwLDtPXLx/4owCcQPQTdvIFJDRIl6Xpf5fmXw==}
     engines: {node: ^22.18.0 || >=24.11.0}
     hasBin: true
 
@@ -1446,8 +1446,8 @@ packages:
       '@types/react': '>=16'
       react: '>=16'
 
-  '@modelcontextprotocol/sdk@1.32.2':
-    resolution: {integrity: sha512-SWsVtH/0vULSQStoZ6xxH2K09Li8fXYTMC64ZeogCdpZ3XSi1eCPOByV1OpuJxuI3OcmHhosDWYyii07tpPsLw==}
+  '@modelcontextprotocol/sdk@1.32.3':
+    resolution: {integrity: sha512-S6tReHTa9RR8WYYnofFPnLG4nqKWAQV6Oso4565HRMaPf0UwwMnfjM1SM+7wwVWhnleXTxuf0C1C6CAqUjE90w==}
     engines: {node: '>=18'}
     peerDependencies:
       '@cfworker/json-schema': ^4.1.1
@@ -2054,8 +2054,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@radix-ui/react-collection@1.2.3':
-    resolution: {integrity: sha512-ByuDXrnXmEkaOj+eKZ5BnABpbedXP8Vr5fqjaOxqqWJjyDL/3/aI+tXldG56M3xYgW2rwDYryFlVLOG5c31NQA==}
+  '@radix-ui/react-collection@1.2.4':
+    resolution: {integrity: sha512-bBU82C4p/W2L7+Cvd7oNfphJkEH10+4VrvEUfCdeBUz30uKkSd/H76wfv5+o0433Pgd0LEgU9EBsDGcaLk6ijA==}
     peerDependencies:
       '@types/react': '*'
       '@types/react-dom': '*'
@@ -2160,8 +2160,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@radix-ui/react-dismissable-layer@1.2.4':
-    resolution: {integrity: sha512-DphCV/FMD1DPI9+iG/dH3o7XPgTXB6hEl1UETcDrGP2Jt5DXEPArKMC9hsST2TQp2QD4U+cNdQBWU0uZ5vx5RA==}
+  '@radix-ui/react-dismissable-layer@1.2.5':
+    resolution: {integrity: sha512-Q4LG673Wt4BcilAPGr4HHNEwCqNkcnDkXc+IVgjdpTsM/bCrG83fsuk4yzglK9PaPcVPxsrFr163tyDfMGu+LQ==}
     peerDependencies:
       '@types/react': '*'
       '@types/react-dom': '*'
@@ -2304,8 +2304,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@radix-ui/react-navigation-menu@1.4.5':
-    resolution: {integrity: sha512-/zNiEM/WIf9Lpi0ktjx39DRIKTEvv05uTcS4eh6tqRCUp2UYecvmTTfWL7UfcxcxWC+GmJiiFgJzymjRCgupsA==}
+  '@radix-ui/react-navigation-menu@1.4.6':
+    resolution: {integrity: sha512-s92Naq05AV/hy9IGpef9Qng5M9mheHMt5rwPwAEM9cQIW4hxUF5oyVsizLyd2t1WSd/G/uugEiKWuW+uoqu/wg==}
     peerDependencies:
       '@types/react': '*'
       '@types/react-dom': '*'
@@ -2382,8 +2382,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@radix-ui/react-presence@1.1.14':
-    resolution: {integrity: sha512-RSfGIBZn67cpflBkXA+C9c2v33oXKtCx7++/IVlg5Z9TfaPF0bXQmll48cozWer9609ZtGSi/sRyoLR+fOfISQ==}
+  '@radix-ui/react-presence@1.1.15':
+    resolution: {integrity: sha512-Dafy9Bwk5FunY//hhwzesMDEcxHJhih0I3JNNutxEmSUj60sm+J6nsxLB071LY34n0n9J+F5khxuLUU2VJ40MQ==}
     peerDependencies:
       '@types/react': '*'
       '@types/react-dom': '*'
@@ -2421,8 +2421,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@radix-ui/react-primitive@2.2.3':
-    resolution: {integrity: sha512-ZjzQ6DzzYzcdRDYq9IuA5sjee7PN+a0/WvFzfTuhrWk8KVSZzheX+9FKi5gytinF0WDf72LLP5xlyDg6dlduIg==}
+  '@radix-ui/react-primitive@2.2.4':
+    resolution: {integrity: sha512-Q5UwgP/iJhukWCtm4w2X7TdpecryJe8cEybAFf3bceXZX06sLECO21ekOeZJlFsVEE5lKC3p8av8t/06nH+a8Q==}
     peerDependencies:
       '@types/react': '*'
       '@types/react-dom': '*'
@@ -2534,8 +2534,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@radix-ui/react-slot@1.5.3':
-    resolution: {integrity: sha512-PUCzX7PM79VFt+jMLiZGZc6zUYrslrWvUt6aqDZJmH8/5Jlt4rio6ctY7IReD3Uyjn8wW11xorBuwX8bvbxL1Q==}
+  '@radix-ui/react-slot@1.5.4':
+    resolution: {integrity: sha512-S6syyy1ZBPCbkySPhdIPZ+3KrtQbghub6CE8tqioQr91yp7plc14vmv3tz28JPQrVk1mMxu24ypfFQCT5u1tIg==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
@@ -2661,8 +2661,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@radix-ui/react-use-controllable-state@1.3.3':
-    resolution: {integrity: sha512-7fhMFU/cH0C/37Uxa5uXQ7OBy/Je7qDEcDI/gjldG9fasI/hDZp/tpXdY9LVLrUh41WFpT6UvbcjnAdoClDTAA==}
+  '@radix-ui/react-use-controllable-state@1.3.4':
+    resolution: {integrity: sha512-XdX6TtG8LuSpRZ75rYPGA4TYsbzLumT6pmyc7TF3Bv8CroWeYpeYRoVWCx+MzzGn1RHp4h0kV6xkfCVle1zHmw==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
@@ -2760,8 +2760,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@radix-ui/react-visually-hidden@1.2.16':
-    resolution: {integrity: sha512-PHKm/BT45rQgY9w0uCYXO9uny09+ofowxhBUU1h4Kj6IcGfqXH/0Ppb4dVdOvzmJe5Gl7NzrofAsEzaHJVIDhg==}
+  '@radix-ui/react-visually-hidden@1.2.17':
+    resolution: {integrity: sha512-U5sFobiuQUcndjgn4yUG6uanqRBPcl4e/ElXXVC+bnwIl+Fdml8eUiXjuD/IJNIkj5xTT0Ex8IG65N30mGuXzg==}
     peerDependencies:
       '@types/react': '*'
       '@types/react-dom': '*'
@@ -2802,8 +2802,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@radix-ui/utils@0.0.5':
-    resolution: {integrity: sha512-oWD8ir4kwvjnW3Qk6NJLRSYxnzZeQWuLX1uGu5X3RR3IXMoGIGRipKLoVAXpYE0AGjZIs3rIQI/LTjN+7/ZmeA==}
+  '@radix-ui/utils@0.0.6':
+    resolution: {integrity: sha512-gfiIWTTtCgsc9NdT89uJy7FVFpWQrmDUkhM1sPrT4t3EXuNTUzUH7g2HoLm3VH8IMOFoBCQ6E5bM8UMtIl+vzQ==}
     peerDependencies:
       '@types/react': '*'
       '@types/react-dom': '*'
@@ -2971,16 +2971,16 @@ packages:
     resolution: {integrity: sha512-n1EfsQDyKCAHH76zG/i4fNk5Wxu7Sr6WKK/r6U4ksjNv1Y1+qFDqbk4mmeV3H+dYJkgzZMyaqFy+3rYvv61b8A==}
     engines: {node: '>=22'}
 
-  '@sentry/browser-utils@11.27.0':
-    resolution: {integrity: sha512-xC5IEUAEQ24Zmy8WvS+uNcYmrslPKV0Euq6ow1tc1uTfu7XGBSi8SDk9AOzQ5ZuhHxJMEwMAgwK8j37JrBIXeQ==}
+  '@sentry/browser-utils@11.28.0':
+    resolution: {integrity: sha512-Ssl76m9cCySva3sttNfcWuQPkmHfxmoBG00TIjpcaCpak5+tGnTGy4/DPv+oEYTpf/zY+qL7gQM4GMtnu/gjxQ==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/browser@11.27.0':
-    resolution: {integrity: sha512-IcijOfXOpmZ9IMiGL53mwDFwqI1fvj1J1F9tgNpN57uo8jBryvN0tuLutiS0uNJ9ZOoeE9dHX6fLwVThggpyRw==}
+  '@sentry/browser@11.28.0':
+    resolution: {integrity: sha512-La2/5PsuLGPXgcAqzUGnp5W1eqItLIUVLGBMQQIpiJPHa6sapbFgqjD6nnuqBcsYfD4pAEuYEy9pjs6H38ZNXw==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/bundler-plugins@11.27.0':
-    resolution: {integrity: sha512-ykJeB2X5tc4o22QRuCInKmRto2GwMgBRQv50sBHiNBO/JnEwFV5fzA1Wp4FPnncAru8ZoUzylNxY/amnH1dZcQ==}
+  '@sentry/bundler-plugins@11.28.0':
+    resolution: {integrity: sha512-wY5j8HxVQAx1q/h5oe7vboaC18RU9UdG7ZN2pTMb1eTKr1u5RbWOIDPvX5E2CiFqWm4+/JfDoe1bbaL23F4z9g==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
     peerDependencies:
       rollup: '>=3.2.0'
@@ -2995,26 +2995,26 @@ packages:
     resolution: {integrity: sha512-JMjECG8vRRZUffebxoqx9BVorVd0J0u4t9xJGY3E2VAGce47v/C6JutV+5muoEXHgDrx68OnMFaQA8qNeD/0tw==}
     engines: {node: '>=14'}
 
-  '@sentry/core@11.27.0':
-    resolution: {integrity: sha512-XOWLFj4ffYQTlLTSggrXW4dUgRv8FGvnGgQ2M9NoVw0frdpiXvuugmp3zWzVh3vq2qzE06kPlvFTr9lU2i/K2Q==}
+  '@sentry/core@11.28.0':
+    resolution: {integrity: sha512-IebFgw19/TPNorKvUY9GFjwTnKt5nSbgoc9qJLmsKIBMwMpQrCCN4JTjA/lG0hGCZarNPDrtRiqxBH/uxVsUUg==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/feedback@11.27.0':
-    resolution: {integrity: sha512-rVtaisEXzIt4q5xfHgCJuKBMghcyy90OpO3BfL0XqTFzd2pecAnbiOWhlwzNy1Zb2rNutn5WxAdh5waySaVhCg==}
+  '@sentry/feedback@11.28.0':
+    resolution: {integrity: sha512-QSsFcF6zoc23aApHa+TrjW6ttMqY319IKXzbXOhx0qvFIdXAICZ6BR+EzbNQvFLcxAj7lNmhGxpU6eX7pKxLEg==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/node@11.27.0':
-    resolution: {integrity: sha512-fFXRJ1vsioUq6X6RPfuDCtbSHp6LKwGm8fLidaC3Sario+bk3vBRF1UFm2oxOpId4aOmNafpKBlzUcLCXk/ERA==}
+  '@sentry/node@11.28.0':
+    resolution: {integrity: sha512-mvlrXL09P2spTpK/n0S+8Qr85qxBsKPiWPhhbYvGnJZnNCt65hKHqvFq7fg074Joy905E6CjE4+USZ1WRApEIA==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/opentelemetry@11.27.0':
-    resolution: {integrity: sha512-8rbiAiLnRob8EtujwfCHTJeB8TuiMPDb3J3R1UmIT31xVfVhxCjHDlWA/cJTdvYPvY7eH4PSywsdlYmR3Xbx5Q==}
+  '@sentry/opentelemetry@11.28.0':
+    resolution: {integrity: sha512-TC2foPO/pTljX4uv+G6jledndvPH0rnauraHd8z704Cb0CxjPMl0Uzg0knGNZbKaq87Z+LY9zr/VCHMPhMxmxw==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
     peerDependencies:
       '@opentelemetry/api': ^1.9.0
 
-  '@sentry/react@11.27.0':
-    resolution: {integrity: sha512-QPL/VzRdCST/GrjPKyl5Imcaav/8veki3DYXUkwJRMmQpJIZxNWPJpC9ciVZR/eou9/6P6bDtSwLfTW7Xd1XZQ==}
+  '@sentry/react@11.28.0':
+    resolution: {integrity: sha512-r5YOYwbZZuBqkCs8/6gbB9Lm4hQXWuIiH3lDGXYfgAKlKE5w91u2SuFFBs8FjRkqet225lWsISSQyMivP8sGWw==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
     peerDependencies:
       react: 17.x || 18.x || 19.x
@@ -3023,24 +3023,24 @@ packages:
       react-router:
         optional: true
 
-  '@sentry/replay-canvas@11.27.0':
-    resolution: {integrity: sha512-zzyljHMRKUtKM3Fy4Nt8I3A1nnl0I0EVM3oDNfRdtPIrc38nEi8g+88//KxKiYeRaXLpq/QEQLQERkzv8qxVSQ==}
+  '@sentry/replay-canvas@11.28.0':
+    resolution: {integrity: sha512-4TCzI3kzMJLFTt4iZ/dCLShcppqX5w4O4v7SKMzAafkIA/fDpfRYto9oraiFgdr6nFaDPgiseU0C0PmplZ/Kyg==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/replay@11.27.0':
-    resolution: {integrity: sha512-g1Q08jeclI/ARLDFi4uNHoWqBimMVG1oqh1urOLSNqRafZV7/h9dXBPwLS5wedENhE+g2scWtODcAqOqf4y7Zg==}
+  '@sentry/replay@11.28.0':
+    resolution: {integrity: sha512-BSbLtjCdj5H1lqi95TjqeUKqnV5uus4zhiPOZPTpBV9ZPIEOn2uuuRbCQgV4DBoJnJNYxQkvZicYgfyW4S178g==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/server-runtime-injection@11.27.0':
-    resolution: {integrity: sha512-iPLJTsidZ6J95VSHtCWgPRZIf7Yt8czZ/SZlLH3SZBfMfAB+MkT/zCzq3NAPVYa1+1G3ROEslovoVmS45xrVwg==}
+  '@sentry/server-runtime-injection@11.28.0':
+    resolution: {integrity: sha512-H5ylLHRdNolYvzbjb4uKnaYiLTpHsZWY5xyHNcM2LOb6IZhV1/PDPUvJtHU10yHJZ1xYmsNL71/xEMHUqcBXbg==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/server-utils@11.27.0':
-    resolution: {integrity: sha512-FEEO30qQ9LmlJyVEuiLBsVAW59/KNBprnS8WZ12BuAr6LFpm1CrNPCl0PYR2cqnu4RL2esQ9tbKoCDQIPDfhIQ==}
+  '@sentry/server-utils@11.28.0':
+    resolution: {integrity: sha512-fDUQMyHobKWtER79S5uDOh5AzvQs7655tilFDTjgTv5Ta3hPhWayf2EDF1VIbsHM8C/LSfJrhvF4Fk4qLptD1A==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/vite-plugin@11.27.0':
-    resolution: {integrity: sha512-Emi0U3WV3XeVrhigsBmD/0ncQRZNoUOFeLX+UiQ5OwPNbMYVCgcz0xGkGVKts3ASEVuLCr0ScKUDLm/79iGICw==}
+  '@sentry/vite-plugin@11.28.0':
+    resolution: {integrity: sha512-ix9M4Ss/CyOWpGJrjWmec4CMpP2Smbyy5oOiHmsEHs74GsZ7FsSasFrpohlwrmvjHIsPuNQZBeN50k3y1SLf+A==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
   '@simple-libs/child-process-utils@2.0.0':
@@ -3209,24 +3209,24 @@ packages:
     resolution: {integrity: sha512-DIpUSOhPfQ7u/qfUi/Wgm0wBO56MyBYXGvnlI0NcauDRPqdBUlAZZjW2Dxm92m+k1UWVhKw8YJ4f47+75Aujyw==}
     engines: {node: '>=20'}
 
-  '@tanstack/query-core@5.108.7':
-    resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
+  '@tanstack/query-core@5.108.9':
+    resolution: {integrity: sha512-ymbA7PTXmWQPAxCnw6FyOzsQuUQih6RbA0SE3hUIVitjIbgR0uni2RBg/hmCs5TiPJlQTidtDfwK6DRUrb7zRw==}
 
-  '@tanstack/query-devtools@5.108.7':
-    resolution: {integrity: sha512-DgiE1iKQII3hkONq63F44HsZr+QJ0O/TZSyECP55onl/t5KiiOqjJP7r0sJwBH9UKAOVbZf7ezp4DjIf/VgkKA==}
+  '@tanstack/query-devtools@5.108.9':
+    resolution: {integrity: sha512-cEFjN67tCiIZnEZF+DxtBJPzcgmbkoC4MTe841uyyTsEAbeY2XvPNc808oUETRsLXLrOCSOsVe5P5MyU/TXakA==}
 
-  '@tanstack/react-query-devtools@5.108.7':
-    resolution: {integrity: sha512-o4yU7DBNK0ep/lsuuNi6qIPZH/eGhCl6IDI1p5Cg7YUsGKQR/JQyUx78+l7L01pG53PuBdaR6HZczrOwkFfC6w==}
+  '@tanstack/react-query-devtools@5.108.9':
+    resolution: {integrity: sha512-beqxNtVyCv5BkairWsNS8moazD0KfgiVjehbviAeYjJq2xmDjP/8p2JEFfPI7kUXFk4c5JgmDYvyPzyDGF+8yg==}
     peerDependencies:
-      '@tanstack/react-query': ^5.108.7
+      '@tanstack/react-query': ^5.108.9
       '@types/react': ^18 || ^19
       react: ^18 || ^19
     peerDependenciesMeta:
       '@types/react':
         optional: true
 
-  '@tanstack/react-query@5.108.7':
-    resolution: {integrity: sha512-vM3UWn7Q+0GYWrYl3ijwJMr6M77tbZfxNZjnsgT2yYAbr3D5jL7JqfLS/yWCICeAc3TWLCIvshTxH0i3+vqL5A==}
+  '@tanstack/react-query@5.108.9':
+    resolution: {integrity: sha512-YXyY8FDAJhBCoHvvHjbNCHsjIOgUMNMMmzrV+SMGzkMrLtxFOgPP7C0bvtEOQhYFmNqWVQa07xf93IbaX8aiww==}
     peerDependencies:
       '@types/react': ^18 || ^19
       react: ^18 || ^19
@@ -6672,13 +6672,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/core@8.1.8':
+  '@babel/core@8.1.9':
     dependencies:
       '@babel/code-frame': 8.1.8
-      '@babel/generator': 8.1.8
+      '@babel/generator': 8.1.9
       '@babel/helper-compilation-targets': 8.1.5
       '@babel/helpers': 8.1.8
-      '@babel/parser': 8.1.8
+      '@babel/parser': 8.1.9
       '@babel/template': 8.1.5
       '@babel/traverse': 8.1.8
       '@babel/types': 8.1.8
@@ -6700,9 +6700,9 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       jsesc: 3.1.0
 
-  '@babel/generator@8.1.8':
+  '@babel/generator@8.1.9':
     dependencies:
-      '@babel/parser': 8.1.8
+      '@babel/parser': 8.1.9
       '@babel/types': 8.1.8
       '@jridgewell/gen-mapping': 0.4.0-beta.0
       '@jridgewell/trace-mapping': 0.3.31
@@ -6783,7 +6783,7 @@ snapshots:
     dependencies:
       '@babel/types': 7.29.15
 
-  '@babel/parser@8.1.8':
+  '@babel/parser@8.1.9':
     dependencies:
       '@babel/types': 8.1.8
 
@@ -6800,7 +6800,7 @@ snapshots:
   '@babel/template@8.1.5':
     dependencies:
       '@babel/code-frame': 8.1.8
-      '@babel/parser': 8.1.8
+      '@babel/parser': 8.1.9
       '@babel/types': 8.1.8
 
   '@babel/traverse@7.29.15(supports-color@7.2.0)':
@@ -6818,9 +6818,9 @@ snapshots:
   '@babel/traverse@8.1.8':
     dependencies:
       '@babel/code-frame': 8.1.8
-      '@babel/generator': 8.1.8
+      '@babel/generator': 8.1.9
       '@babel/helper-globals': 8.1.7
-      '@babel/parser': 8.1.8
+      '@babel/parser': 8.1.9
       '@babel/template': 8.1.5
       '@babel/types': 8.1.8
       obug: 3.0.0
@@ -7546,7 +7546,7 @@ snapshots:
       '@types/react': 19.3.4
       react: 19.3.1
 
-  '@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7)':
+  '@modelcontextprotocol/sdk@1.32.3(supports-color@7.2.0)(zod@4.6.7)':
     dependencies:
       '@hono/node-server': 2.1.11(hono@4.13.23)
       ajv: 8.20.0
@@ -7954,12 +7954,12 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
 
-  '@radix-ui/react-collection@1.2.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@radix-ui/react-collection@1.2.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@radix-ui/react-compose-refs': 1.1.7(@types/react@19.3.4)(react@19.3.1)
       '@radix-ui/react-context': 1.3.2(@types/react@19.3.4)(react@19.3.1)
-      '@radix-ui/react-primitive': 2.2.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@radix-ui/react-slot': 1.5.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-primitive': 2.2.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-slot': 1.5.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-use-layout-effect': 1.1.6(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -8052,13 +8052,13 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
 
-  '@radix-ui/react-dismissable-layer@1.2.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@radix-ui/react-dismissable-layer@1.2.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@radix-ui/react-compose-refs': 1.1.7(@types/react@19.3.4)(react@19.3.1)
-      '@radix-ui/react-primitive': 2.2.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-primitive': 2.2.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-use-callback-ref': 1.1.7(@types/react@19.3.4)(react@19.3.1)
       '@radix-ui/react-use-effect-event': 0.0.7(@types/react@19.3.4)(react@19.3.1)
-      '@radix-ui/utils': 0.0.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/utils': 0.0.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
@@ -8217,23 +8217,23 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
 
-  '@radix-ui/react-navigation-menu@1.4.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@radix-ui/react-navigation-menu@1.4.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@radix-ui/react-collection': 1.2.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-collection': 1.2.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-compose-refs': 1.1.7(@types/react@19.3.4)(react@19.3.1)
       '@radix-ui/react-context': 1.3.2(@types/react@19.3.4)(react@19.3.1)
       '@radix-ui/react-direction': 1.2.2(@types/react@19.3.4)(react@19.3.1)
-      '@radix-ui/react-dismissable-layer': 1.2.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-dismissable-layer': 1.2.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-id': 1.1.7(@types/react@19.3.4)(react@19.3.1)
-      '@radix-ui/react-presence': 1.1.14(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@radix-ui/react-primitive': 2.2.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@radix-ui/react-slot': 1.5.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-presence': 1.1.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-primitive': 2.2.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-slot': 1.5.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-use-callback-ref': 1.1.7(@types/react@19.3.4)(react@19.3.1)
-      '@radix-ui/react-use-controllable-state': 1.3.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-use-controllable-state': 1.3.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-use-layout-effect': 1.1.6(@types/react@19.3.4)(react@19.3.1)
       '@radix-ui/react-use-previous': 1.1.6(@types/react@19.3.4)(react@19.3.1)
-      '@radix-ui/react-visually-hidden': 1.2.16(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@radix-ui/utils': 0.0.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-visually-hidden': 1.2.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/utils': 0.0.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
@@ -8327,7 +8327,7 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
 
-  '@radix-ui/react-presence@1.1.14(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@radix-ui/react-presence@1.1.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@radix-ui/react-use-layout-effect': 1.1.6(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
@@ -8355,9 +8355,9 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
 
-  '@radix-ui/react-primitive@2.2.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@radix-ui/react-primitive@2.2.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@radix-ui/react-slot': 1.5.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-slot': 1.5.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
@@ -8490,10 +8490,10 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@radix-ui/react-slot@1.5.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@radix-ui/react-slot@1.5.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@radix-ui/react-compose-refs': 1.1.7(@types/react@19.3.4)(react@19.3.1)
-      '@radix-ui/utils': 0.0.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/utils': 0.0.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
@@ -8634,11 +8634,11 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@radix-ui/react-use-controllable-state@1.3.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@radix-ui/react-use-controllable-state@1.3.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@radix-ui/react-use-effect-event': 0.0.7(@types/react@19.3.4)(react@19.3.1)
       '@radix-ui/react-use-layout-effect': 1.1.6(@types/react@19.3.4)(react@19.3.1)
-      '@radix-ui/utils': 0.0.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/utils': 0.0.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
@@ -8712,9 +8712,9 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@radix-ui/react-visually-hidden@1.2.16(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@radix-ui/react-visually-hidden@1.2.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@radix-ui/react-primitive': 2.2.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@radix-ui/react-primitive': 2.2.4(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
@@ -8744,7 +8744,7 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
 
-  '@radix-ui/utils@0.0.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@radix-ui/utils@0.0.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
@@ -8825,9 +8825,9 @@ snapshots:
   '@rolldown/binding-win32-x64-msvc@1.5.1':
     optional: true
 
-  '@rolldown/plugin-babel@0.3.2(@babel/core@8.1.8)(@babel/runtime@7.29.10)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.10)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
-      '@babel/core': 8.1.8
+      '@babel/core': 8.1.9
       artichokie: 0.4.5
       picomatch: 4.0.7
       rolldown: 1.5.1
@@ -8848,24 +8848,24 @@ snapshots:
       '@scalar/helpers': 0.21.5
       '@scalar/openapi-types': 0.9.10
 
-  '@sentry/browser-utils@11.27.0':
+  '@sentry/browser-utils@11.28.0':
     dependencies:
       '@sentry/conventions': 0.38.0
-      '@sentry/core': 11.27.0
+      '@sentry/core': 11.28.0
       web-vitals: 6.2.3
 
-  '@sentry/browser@11.27.0':
+  '@sentry/browser@11.28.0':
     dependencies:
-      '@sentry/browser-utils': 11.27.0
+      '@sentry/browser-utils': 11.28.0
       '@sentry/conventions': 0.38.0
-      '@sentry/core': 11.27.0
-      '@sentry/feedback': 11.27.0
-      '@sentry/replay': 11.27.0
-      '@sentry/replay-canvas': 11.27.0
+      '@sentry/core': 11.28.0
+      '@sentry/feedback': 11.28.0
+      '@sentry/replay': 11.28.0
+      '@sentry/replay-canvas': 11.28.0
 
-  '@sentry/bundler-plugins@11.27.0':
+  '@sentry/bundler-plugins@11.28.0':
     dependencies:
-      '@sentry/core': 11.27.0
+      '@sentry/core': 11.28.0
       glob: 14.0.6
       magic-string: 1.4.5
       oxc-parser: 0.152.0
@@ -8873,67 +8873,67 @@ snapshots:
 
   '@sentry/conventions@0.38.0': {}
 
-  '@sentry/core@11.27.0':
+  '@sentry/core@11.28.0':
     dependencies:
       '@sentry/conventions': 0.38.0
 
-  '@sentry/feedback@11.27.0':
+  '@sentry/feedback@11.28.0':
     dependencies:
-      '@sentry/core': 11.27.0
+      '@sentry/core': 11.28.0
 
-  '@sentry/node@11.27.0':
+  '@sentry/node@11.28.0':
     dependencies:
       '@opentelemetry/api': 1.10.0
-      '@sentry/bundler-plugins': 11.27.0
+      '@sentry/bundler-plugins': 11.28.0
       '@sentry/conventions': 0.38.0
-      '@sentry/core': 11.27.0
-      '@sentry/opentelemetry': 11.27.0(@opentelemetry/api@1.10.0)
-      '@sentry/server-runtime-injection': 11.27.0
-      '@sentry/server-utils': 11.27.0
+      '@sentry/core': 11.28.0
+      '@sentry/opentelemetry': 11.28.0(@opentelemetry/api@1.10.0)
+      '@sentry/server-runtime-injection': 11.28.0
+      '@sentry/server-utils': 11.28.0
     transitivePeerDependencies:
       - rollup
       - webpack
 
-  '@sentry/opentelemetry@11.27.0(@opentelemetry/api@1.10.0)':
+  '@sentry/opentelemetry@11.28.0(@opentelemetry/api@1.10.0)':
     dependencies:
       '@opentelemetry/api': 1.10.0
       '@sentry/conventions': 0.38.0
-      '@sentry/core': 11.27.0
+      '@sentry/core': 11.28.0
 
-  '@sentry/react@11.27.0(react-router@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@sentry/react@11.28.0(react-router@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@sentry/browser': 11.27.0
+      '@sentry/browser': 11.28.0
       '@sentry/conventions': 0.38.0
-      '@sentry/core': 11.27.0
+      '@sentry/core': 11.28.0
       react: 19.3.1
     optionalDependencies:
       react-router: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@sentry/replay-canvas@11.27.0':
+  '@sentry/replay-canvas@11.28.0':
     dependencies:
-      '@sentry/browser-utils': 11.27.0
-      '@sentry/core': 11.27.0
-      '@sentry/replay': 11.27.0
+      '@sentry/browser-utils': 11.28.0
+      '@sentry/core': 11.28.0
+      '@sentry/replay': 11.28.0
 
-  '@sentry/replay@11.27.0':
+  '@sentry/replay@11.28.0':
     dependencies:
-      '@sentry/browser-utils': 11.27.0
-      '@sentry/core': 11.27.0
+      '@sentry/browser-utils': 11.28.0
+      '@sentry/core': 11.28.0
 
-  '@sentry/server-runtime-injection@11.27.0':
+  '@sentry/server-runtime-injection@11.28.0':
     dependencies:
-      '@sentry/core': 11.27.0
-      '@sentry/server-utils': 11.27.0
+      '@sentry/core': 11.28.0
+      '@sentry/server-utils': 11.28.0
 
-  '@sentry/server-utils@11.27.0':
+  '@sentry/server-utils@11.28.0':
     dependencies:
       '@opentelemetry/api': 1.10.0
       '@sentry/conventions': 0.38.0
-      '@sentry/core': 11.27.0
+      '@sentry/core': 11.28.0
 
-  '@sentry/vite-plugin@11.27.0':
+  '@sentry/vite-plugin@11.28.0':
     dependencies:
-      '@sentry/bundler-plugins': 11.27.0
+      '@sentry/bundler-plugins': 11.28.0
     transitivePeerDependencies:
       - rollup
       - webpack
@@ -9081,32 +9081,32 @@ snapshots:
     dependencies:
       remove-accents: 0.5.0
 
-  '@tanstack/query-core@5.108.7': {}
+  '@tanstack/query-core@5.108.9': {}
 
-  '@tanstack/query-devtools@5.108.7':
+  '@tanstack/query-devtools@5.108.9':
     dependencies:
       '@kobalte/core': 0.13.14(solid-js@1.9.20)
       '@solid-primitives/keyed': 1.5.3(solid-js@1.9.20)
       '@solid-primitives/resize-observer': 2.2.0(solid-js@1.9.20)
       '@solid-primitives/storage': 1.3.11(solid-js@1.9.20)
       '@tanstack/match-sorter-utils': 9.2.6
-      '@tanstack/query-core': 5.108.7
+      '@tanstack/query-core': 5.108.9
       '@tanstack/solid-virtual': 3.13.55(solid-js@1.9.20)
       solid-js: 1.9.20
       solid-transition-group: 0.2.3(solid-js@1.9.20)
       superjson: 2.2.7
 
-  '@tanstack/react-query-devtools@5.108.7(@tanstack/react-query@5.108.7(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)':
+  '@tanstack/react-query-devtools@5.108.9(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-devtools': 5.108.7
-      '@tanstack/react-query': 5.108.7(@types/react@19.3.4)(react@19.3.1)
+      '@tanstack/query-devtools': 5.108.9
+      '@tanstack/react-query': 5.108.9(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@tanstack/react-query@5.108.7(@types/react@19.3.4)(react@19.3.1)':
+  '@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.7
+      '@tanstack/query-core': 5.108.9
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
@@ -9563,12 +9563,12 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.13.0':
     optional: true
 
-  '@vitejs/plugin-react@6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.8)(@babel/runtime@7.29.10)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@vitejs/plugin-react@6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.10)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
     optionalDependencies:
-      '@rolldown/plugin-babel': 0.3.2(@babel/core@8.1.8)(@babel/runtime@7.29.10)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@rolldown/plugin-babel': 0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.10)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       babel-plugin-react-compiler: 1.0.0
 
   '@vitest/browser-playwright@5.1.2(msw@3.0.11(@types/node@26.6.12)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(playwright@1.66.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
