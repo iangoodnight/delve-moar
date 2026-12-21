@@ -275,6 +275,7 @@ reports.
 | feature boundaries                 | `boundaries/dependencies`                      |
 | Radix/sonner via barrels           | `no-restricted-imports`                        |
 | numeric separators                 | `unicorn/numeric-separators-style`             |
+| the rest of unicorn                | `unicorn` (`all`, minus named exceptions)      |
 | cyclomatic complexity <= 15        | `complexity`                                   |
 | a disable comment says why         | `eslint-comments/require-description`          |
 | no disable that suppresses nothing | `reportUnusedDisableDirectives`                |

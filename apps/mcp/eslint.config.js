@@ -1,16 +1,33 @@
 // @ts-check
-import js from '@eslint/js';
-import globals from 'globals';
+
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
+import js from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
+import prettier from 'eslint-config-prettier';
 import perfectionist from 'eslint-plugin-perfectionist';
 import unicorn from 'eslint-plugin-unicorn';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
-import prettier from 'eslint-config-prettier';
 
 // Trimmed, node-flavored cousin of apps/web/eslint.config.js: same type-checked
 // strictness and house rules, without the React/browser/boundaries layers the
 // web app needs.
+// unicorn rules our code still breaks. once a rule's findings are fixed, take
+// it off this list to turn it on
+const UNICORN_STILL_TO_FIX = [
+  'consistent-boolean-name',
+  'consistent-conditional-object-spread',
+  'custom-error-definition',
+  'name-replacements',
+  'no-null',
+  'no-top-level-assignment-in-function',
+  'prefer-await',
+  'prefer-smaller-scope',
+  'prefer-top-level-await',
+  'prefer-url-href',
+  'try-complexity',
+];
+
 export default tseslint.config(
   { ignores: ['dist/**', 'coverage/**'] },
   {
@@ -22,12 +39,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.ts'],
     extends: [
       js.configs.recommended,
       ...tseslint.configs.strictTypeChecked,
       ...tseslint.configs.stylisticTypeChecked,
     ],
+    files: ['**/*.ts'],
     languageOptions: {
       ecmaVersion: 'latest',
       globals: globals.node,
@@ -40,17 +57,14 @@ export default tseslint.config(
       // align with verbatimModuleSyntax - always use "import type"
       '@typescript-eslint/consistent-type-imports': [
         'error',
-        { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
+        { fixStyle: 'inline-type-imports', prefer: 'type-imports' },
       ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
     },
   },
   {
-    files: ['**/*.ts'],
     extends: [perfectionist.configs['recommended-natural']],
-    // natural order (item2 before item10), the preset's, for the rules set
-    // below too
-    settings: { perfectionist: { type: 'natural' } },
+    files: ['**/*.{js,ts}'],
     rules: {
       // imports group by where they come from, types beside values: packages,
       // then parents, then siblings. side effects lead and keep their order
@@ -78,25 +92,72 @@ export default tseslint.config(
         { groups: ['unknown', 'nullish'] },
       ],
     },
+    // natural order (item2 before item10), the preset's, for the rules set
+    // below too
+    settings: { perfectionist: { type: 'natural' } },
   },
   {
     files: ['**/*.ts'],
-    plugins: { unicorn },
     rules: {
       complexity: ['error', 15],
-      'unicorn/numeric-separators-style': [
-        'error',
-        { number: { minimumDigits: 4 } },
-      ],
       'no-restricted-syntax': [
         'error',
         {
-          selector: 'TSEnumDeclaration',
           message:
             'Avoid `enum`; use an `as const` object or string-literal union instead (no runtime emit, real literal types).',
+          selector: 'TSEnumDeclaration',
         },
       ],
     },
+  },
+  {
+    // every rule unicorn has for javascript and typescript, so a new one
+    // arrives with each upgrade. the next two blocks name the ones that are off
+    extends: [unicorn.configs.all],
+    files: ['**/*.{js,ts}'],
+    rules: {
+      // only names in mixed case, like `Github`: `url` and `api` stay lowercase
+      'unicorn/comment-content': ['error', { checkUniformCase: false }],
+      'unicorn/numeric-separators-style': [
+        'error',
+        { hexadecimal: { groupLength: 4 }, number: { minimumDigits: 4 } },
+      ],
+      'unicorn/single-line-block-comment-style': ['error', 'single-line'],
+      // the default of 1 reports a lone `??` inside a try
+      'unicorn/try-complexity': ['error', { max: 3 }],
+    },
+  },
+  {
+    files: ['**/*.{js,ts}'],
+    name: 'unicorn rules we leave off',
+    rules: {
+      // a multiline object body reads well without a `return`
+      'unicorn/consistent-arrow-return-style': 'off',
+      // checks nothing without a naming pattern, and we have none
+      'unicorn/id-match': 'off',
+      // the usual form of a doc comment, which editors continue on enter
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
+      // `newUrl` beside `url` says what it holds
+      'unicorn/no-keyword-prefix': 'off',
+      // comments wrap by hand, at 80 columns
+      'unicorn/no-manually-wrapped-comments': 'off',
+      // `new URL(url).pathname` reads well without a variable in between
+      'unicorn/no-unreadable-new-expression': 'off',
+      // typescript does not know the apis these ask for under our `lib`, es2023
+      'unicorn/prefer-error-is-error': 'off',
+      'unicorn/prefer-iterator-concat': 'off',
+      'unicorn/prefer-regexp-escape': 'off',
+      'unicorn/prefer-temporal': 'off',
+      'unicorn/prefer-uint8array-base64': 'off',
+      'unicorn/prefer-uint8array-hex': 'off',
+    },
+  },
+  {
+    files: ['**/*.{js,ts}'],
+    name: 'unicorn rules still to fix',
+    rules: Object.fromEntries(
+      UNICORN_STILL_TO_FIX.map((rule) => [`unicorn/${rule}`, 'off']),
+    ),
   },
   comments.recommended,
   {
@@ -106,8 +167,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.test.ts'],
     extends: [vitest.configs.recommended],
+    files: ['**/*.test.ts'],
     rules: {
       'vitest/consistent-test-it': [
         'error',

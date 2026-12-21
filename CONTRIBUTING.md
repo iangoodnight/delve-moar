@@ -518,6 +518,14 @@ reason too, and the directive then names the measurement. ESLint fails
 on a directive without a reason and on one that no longer suppresses
 anything.
 
+Both apps run every rule of
+[unicorn](https://github.com/sindresorhus/eslint-plugin-unicorn) that
+their `eslint.config.js` does not name. It names two kinds: the rules
+we leave off, each with its reason, and the rules our code still
+breaks, in `UNICORN_STILL_TO_FIX`. To turn one of those on, fix what
+it reports and take it off the list
+([#678](https://github.com/iangoodnight/delve-moar/issues/678)).
+
 ## Issues and labels
 
 - New work: open an issue using one of the templates in
