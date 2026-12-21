@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
   "changelog": false,
   "commit": false,
-  "baseBranch": "dev",
+  "baseBranch": "main",
   "privatePackages": { "version": true, "tag": false },
   "ignore": ["@delve-moar/api-types", "@delve-moar/mcp", "@delve-moar/web"]
 }

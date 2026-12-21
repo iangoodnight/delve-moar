@@ -14,11 +14,13 @@
 #   deploy_web.sh deploy [--production] <ref> <sha>
 #       Builds <sha> (from the branch or tag <ref>) and waits until it is
 #       ready: a preview by default, or the production site with --production.
+#       A preview that Vercel builds for production is cancelled.
 #   deploy_web.sh alias <sha> <host>
-#       Finds Vercel's own preview of <sha> (its GitHub integration builds
-#       every pull request), waits until it is ready, and assigns it <host>.
-#       Each pull request's preview gets pr-<number>.staging.delvemoar.com
-#       this way, a host the staging API trusts (#664).
+#       Finds the newest preview of <sha>, waits until it is ready, and assigns
+#       it <host>, which may be a wildcard (*.example.com). Staging's build gets
+#       staging.delvemoar.com this way (#604), and each pull request's preview,
+#       which Vercel's GitHub integration builds, gets
+#       pr-<number>.staging.delvemoar.com, a host the staging API trusts (#664).
 #   deploy_web.sh unalias <host>
 #       Takes <host> off whichever deployment of this project has it. A host
 #       that is not assigned counts as done.
@@ -31,9 +33,9 @@
 #                         on Actions runners; locally:
 #                         gh api repos/iangoodnight/delve-moar --jq .id)
 #
-# The release workflow (.github/workflows/deploy.yml) runs both commands. Run
-# by hand, a preview deploy is safe: previews sit behind Vercel's deployment
-# protection. See docs/deploy.md.
+# The release, staging, and preview workflows run it. Run by hand, a preview
+# deploy is safe: previews sit behind Vercel's deployment protection. See
+# docs/deploy.md.
 set -euo pipefail
 
 readonly VERCEL_API="https://api.vercel.com"
@@ -127,13 +129,19 @@ cancel() {
   fi
 }
 
-# Fails closed: a production build must not go live before its commit is known.
-confirm_commit() {
-  local id="$1" sha="$2" deployment built
+# Fails closed: a production build must not go live before its commit is known,
+# and a preview must not go live at all. Staging asks for a preview of main,
+# which is the branch Vercel builds production from.
+confirm_build() {
+  local id="$1" sha="$2" target="$3" deployment built
   deployment="$(api GET "/v13/deployments/${id}?teamId=${VERCEL_TEAM_ID}&withGitRepoInfo=true")" || {
     cancel "${id}"
     die "cannot read deployment ${id} to confirm its commit"
   }
+  if [[ "${target}" == preview && "$(jq -r '.target // empty' <<<"${deployment}")" == production ]]; then
+    cancel "${id}"
+    die "Vercel builds deployment ${id} for production, not as a preview"
+  fi
   built="$(jq -r '.gitSource.sha // .meta.githubCommitSha // empty' <<<"${deployment}")"
   if [[ -z "${built}" ]]; then
     cancel "${id}"
@@ -225,7 +233,7 @@ deploy() {
   echo "deploy_web: ${target} deployment ${id} of ${ref} at ${sha:0:12}"
   echo "deploy_web: inspect at $(jq -r '.inspectorUrl // "the Vercel dashboard"' <<<"${created}")"
 
-  confirm_commit "${id}" "${sha}"
+  confirm_build "${id}" "${sha}" "${target}"
   wait_until_live "${id}" "${target}"
 
   local host
@@ -246,10 +254,10 @@ require_host() {
     || die "not a host name: $1"
 }
 
-# Vercel's GitHub integration starts its build on the same push that starts
-# this job, so the deployment may not exist yet: wait until it does. Prints the
-# newest preview of <sha>; another commit's build or a production one never
-# counts.
+# For a pull request, Vercel's GitHub integration starts its build on the same
+# push that starts this job, so the deployment may not exist yet: wait until it
+# does. Prints the newest preview of <sha>; another commit's build or a
+# production one never counts.
 find_preview() {
   local sha="$1" deadline=$((SECONDS + DEPLOY_WEB_TIMEOUT)) list id
   while :; do
@@ -271,12 +279,13 @@ assign_host() {
   [[ $# -eq 2 ]] || usage
   local sha="$1" host="$2"
   [[ "${sha}" =~ ^[0-9a-f]{40}$ ]] || die "not a full commit SHA: ${sha}"
-  require_host "${host}"
+  # a wildcard is fine here, where the host goes into a request's body
+  require_host "${host#\*.}"
   require_env VERCEL_TOKEN VERCEL_TEAM_ID VERCEL_PROJECT_ID
 
   local id body
   id="$(find_preview "${sha}")"
-  echo "deploy_web: Vercel's preview of ${sha:0:12} is deployment ${id}"
+  echo "deploy_web: the newest preview of ${sha:0:12} is deployment ${id}"
   wait_until_live "${id}" preview
   body="$(jq -n -c --arg alias "${host}" '{alias: $alias}')"
   api POST "/v2/deployments/${id}/aliases?teamId=${VERCEL_TEAM_ID}" "${body}" >/dev/null \
