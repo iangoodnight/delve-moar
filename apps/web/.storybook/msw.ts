@@ -1,5 +1,6 @@
 import type { Preview } from '@storybook/react-vite';
-import { type AnyHandler, HttpResponse } from 'msw';
+import type { AnyHandler } from 'msw';
+import { HttpResponse } from 'msw';
 import { setupWorker } from 'msw/browser';
 import { HttpNetworkFrame } from 'msw/experimental';
 

@@ -1,11 +1,11 @@
 import type { components } from '@delve-moar/api-types';
-import axios, {
-  type AxiosError,
-  AxiosHeaders,
-  type AxiosRequestConfig,
-  type AxiosResponse,
-  type InternalAxiosRequestConfig,
+import type {
+  AxiosError,
+  AxiosRequestConfig,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
 } from 'axios';
+import axios, { AxiosHeaders } from 'axios';
 
 import { env } from '@/config/env';
 

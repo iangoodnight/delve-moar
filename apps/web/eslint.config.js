@@ -174,10 +174,11 @@ export default tseslint.config(
       },
     },
     rules: {
-      // align with verbatimModuleSyntax - always use "import type"
+      // types come in through `import type`, a statement of its own that
+      // verbatimModuleSyntax erases whole, and the fix writes that form too
       '@typescript-eslint/consistent-type-imports': [
         'error',
-        { fixStyle: 'inline-type-imports', prefer: 'type-imports' },
+        { fixStyle: 'separate-type-imports', prefer: 'type-imports' },
       ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
       // allow void-returning async functions in JSX event handler attributes
@@ -219,26 +220,33 @@ export default tseslint.config(
     extends: [perfectionist.configs['recommended-natural']],
     files: ['**/*.{js,ts,tsx}'],
     rules: {
-      // imports group by where they come from, types beside values: packages,
-      // then @/ and # (subpath) imports, then parents, then siblings. side
-      // effects (the stylesheets) lead and keep their order
+      // what a file takes from a module is in one place: a module comes in
+      // once, or once for its types and once for its values, and a barrel
+      // re-exports from it once
+      'no-duplicate-imports': [
+        'error',
+        { allowSeparateTypeImports: true, includeExports: true },
+      ],
+      // imports group by where they come from: packages (node's built-ins
+      // among them), then @/ and # (subpath) imports, then parents, then
+      // siblings. side effects (the stylesheets) lead and keep their order,
+      // which the cascade depends on. a module's type import sits right
+      // before its values, so the pair has one order
       'perfectionist/sort-imports': [
         'error',
         {
+          fallbackSort: { type: 'type-import-first' },
           groups: [
             ['side-effect', 'side-effect-style'],
-            [
-              'type-builtin',
-              'value-builtin',
-              'type-external',
-              'value-external',
-            ],
-            ['type-internal', 'value-internal'],
-            ['type-parent', 'value-parent'],
-            ['type-sibling', 'value-sibling', 'type-index', 'value-index'],
+            ['builtin', 'external'],
+            'internal',
+            'parent',
+            ['sibling', 'index'],
             'ts-equals-import',
             'unknown',
           ],
+          order: 'asc',
+          type: 'natural',
         },
       ],
       // key says which item of a list the element is rather than configuring
@@ -322,6 +330,13 @@ export default tseslint.config(
           message:
             'Avoid `enum`; use an `as const` object or string-literal union instead (no runtime emit, real literal types).',
           selector: 'TSEnumDeclaration',
+        },
+        // no rule we run reports a `type` among a value import's names
+        {
+          message:
+            'Import types in an `import type` statement of their own, not with `type` inside a value import.',
+          selector:
+            'ImportDeclaration[importKind!="type"] > ImportSpecifier[importKind="type"]',
         },
       ],
     },

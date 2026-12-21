@@ -8,7 +8,8 @@ import { Column, Row } from '@/components/ui/layout';
 import { Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
 import { DEFAULT_EDITION, withDetailEdition } from '@/constants/editions';
-import { type MonsterSummary, prefetchMonster } from '@/features/monsters/api';
+import type { MonsterSummary } from '@/features/monsters/api';
+import { prefetchMonster } from '@/features/monsters/api';
 
 import styles from './monster-card.module.css';
 

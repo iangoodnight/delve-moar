@@ -38,6 +38,3 @@ export function H4({ className, ...rest }: Readonly<HeadingLevelProps>) {
     />
   );
 }
-
-export type { HeadingProps } from '@radix-ui/themes';
-export { Heading } from '@radix-ui/themes';

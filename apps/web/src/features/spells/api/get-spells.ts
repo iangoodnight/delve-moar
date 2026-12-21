@@ -1,5 +1,6 @@
 import type { components } from '@delve-moar/api-types';
-import { infiniteQueryOptions, type QueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
+import { infiniteQueryOptions } from '@tanstack/react-query';
 
 import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';

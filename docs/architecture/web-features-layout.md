@@ -290,9 +290,10 @@ So:
 
 ## Other code-style rules worth knowing
 
-- **`@typescript-eslint/consistent-type-imports`**: imports of types
-  must use `import type` (or inline `type` keyword). Aligns with
-  `verbatimModuleSyntax` in the tsconfig.
+- **`@typescript-eslint/consistent-type-imports`**: types come in
+  through an `import type` statement of their own, never as `type`
+  inside a value import's braces (`no-restricted-syntax` reports
+  that). Aligns with `verbatimModuleSyntax` in the tsconfig.
 - **React Compiler rules**: `react-hooks/recommended` (from
   `eslint-plugin-react-hooks` 7) carries the compiler-powered rules
   (`react-hooks/purity`, `react-hooks/refs`,
@@ -300,9 +301,10 @@ So:
   others), mostly as `error`. Code must be compatible with the React
   Compiler's rules (no mid-render mutations of props, state, or
   external values).
-- **`perfectionist`** (`recommended-natural`): imports sort into four
-  groups (external, `@/` alias, parent-relative, sibling-relative),
-  and object keys, members, unions, and JSX props sort too. The
+- **`perfectionist`** (`recommended-natural`): imports sort into
+  groups (side effects, packages, `@/` and `#`, parent-relative,
+  sibling-relative), and object keys, members, unions, and JSX props
+  sort too. The
   [web style guide](../conventions/web-style-guide.md#sorting) lists
   the orders it keeps.
 - **No top-level arrow functions**: at module scope, use

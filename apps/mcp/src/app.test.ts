@@ -1,5 +1,6 @@
 import { once } from 'node:events';
-import { request, type Server } from 'node:http';
+import type { Server } from 'node:http';
+import { request } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 

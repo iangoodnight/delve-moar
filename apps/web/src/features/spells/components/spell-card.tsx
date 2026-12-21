@@ -8,7 +8,8 @@ import { Column, Row } from '@/components/ui/layout';
 import { Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
 import { DEFAULT_EDITION, withDetailEdition } from '@/constants/editions';
-import { prefetchSpell, type SpellSummary } from '@/features/spells/api';
+import type { SpellSummary } from '@/features/spells/api';
+import { prefetchSpell } from '@/features/spells/api';
 
 import styles from './spell-card.module.css';
 

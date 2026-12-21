@@ -2,11 +2,8 @@ import { useLocalStorage } from '@goodnight-dev/react-hooks';
 import type { QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import {
-  DEFAULT_EDITION,
-  type Edition,
-  parseEdition,
-} from '@/constants/editions';
+import type { Edition } from '@/constants/editions';
+import { DEFAULT_EDITION, parseEdition } from '@/constants/editions';
 import type { User } from '@/lib/auth';
 import { USER_QUERY_KEY, useUpdatePreferences, useUser } from '@/lib/auth';
 

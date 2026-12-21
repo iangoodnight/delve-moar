@@ -4,11 +4,8 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import type { RefObject } from 'react';
 
 import { paths } from '@/config/paths';
-import {
-  type Edition,
-  getEditionOption,
-  withDetailEdition,
-} from '@/constants/editions';
+import type { Edition } from '@/constants/editions';
+import { getEditionOption, withDetailEdition } from '@/constants/editions';
 import { getItemCategoryLabel } from '@/constants/item-categories';
 import { getRarityOption } from '@/constants/item-rarities';
 import { notify } from '@/lib/notifications';
