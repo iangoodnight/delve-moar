@@ -15,22 +15,31 @@ concurrency:
   cancel-in-progress: false
 
 # A release deploys the API, then the web, so the new web never runs against
-# the old API (#514). Each job holds one credential: the Fly token or the
-# Vercel token.
+# the old API (#514). Each job holds one deploy credential: the Fly token or
+# the Vercel token.
 jobs:
-  # ── Vercel access, checked before anything deploys ───────────────────────
-  check-web:
-    name: Check Vercel access
+  # ── The tag and Vercel access, checked before anything deploys ───────────
+  check:
+    name: Check the release
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: read # to check out the repository
+      contents: read # to check out the repository and read the tag
     environment: production
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Check that GitHub verifies the release's tag
+        # a tag that is unsigned, or that doesn't name VERSION, stops the
+        # release here (ADR 0021)
+        run: bash scripts/check_release_tag.sh "$TAG" "$SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
 
       - name: Check that the Vercel token can read the web project
         # a bad or expired token stops the release here, while nothing has
@@ -44,7 +53,7 @@ jobs:
   # ── API: build, migrate, deploy ──────────────────────────────────────────
   deploy-api:
     name: Deploy API to Fly.io
-    needs: check-web
+    needs: check
     runs-on: ubuntu-latest
     # several times the longest deploy so far (about 3 minutes), with room
     # for flyctl's own waits on the release command and the machine
