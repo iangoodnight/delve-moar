@@ -82,9 +82,11 @@ points at `delvemoar-db-staging` and nothing else does.
 - **Web:** in the Vercel project, add `staging.delvemoar.com`,
   connected to Preview, then add the CNAME Vercel shows. Vercel asks
   for a branch there and refuses `main`, its production branch. Name
-  one that nobody pushes to, since Vercel points the domain at that
+  one that Vercel never builds, since it points the domain at that
   branch's builds; the Deploy (staging) workflow points it at each
-  staging build instead.
+  staging build instead. Ours is `dev`, a branch that no longer
+  exists: `git.deploymentEnabled` in `apps/web/vercel.json` keeps
+  Vercel from building it if someone pushes one again.
 
 ### 4. Set the staging Fly secrets
 

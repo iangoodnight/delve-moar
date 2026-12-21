@@ -4,7 +4,7 @@
 # (#604, ADR 0022).
 #
 # Each test builds a scratch git repository shaped like this one: a workspace
-# with an app, a package, and the product package, a base branch `dev`, and a
+# with an app, a package, and the product package, a base branch `main`, and a
 # pull request's branch off it. The check compares the two, as CI does.
 
 setup() {
@@ -14,7 +14,7 @@ setup() {
   REPO="${BATS_TEST_TMPDIR}/repo"
   mkdir -p "${REPO}"
   cd "${REPO}" || return 1
-  git init -q -b dev
+  git init -q -b main
   mkdir -p .changeset apps/web packages/api-types packages/product docs
   cat >pnpm-workspace.yaml <<'YAML'
 packages:
@@ -73,7 +73,7 @@ change_app() {
 - Web: a fix. (#1)'
   commit "fix"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 0 ]
   [[ "${output}" == *"the pull request changes apps/ and adds .changeset/fix.md"* ]]
   [[ "${output}" == *"1 changeset(s) in .changeset/, delvemoar at 0.1.6"* ]]
@@ -85,7 +85,7 @@ change_app() {
   add_changeset nothing-to-note '{}' ''
   commit "refactor"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 0 ]
   [[ "${output}" == *"adds .changeset/nothing-to-note.md"* ]]
 }
@@ -95,7 +95,7 @@ change_app() {
   add_changeset nothing-to-note '' ''
   commit "refactor"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 0 ]
   [[ "${output}" == *"adds .changeset/nothing-to-note.md"* ]]
 }
@@ -104,7 +104,7 @@ change_app() {
   change_app
   commit "fix"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   [[ "${output}" == *"changes apps/ but adds no changeset; run \`pnpm changeset\`, or \`pnpm changeset --empty\`"* ]]
 }
@@ -113,7 +113,7 @@ change_app() {
   echo "More." >>docs/guide.md
   commit "docs"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 0 ]
   [[ "${output}" == *"changes nothing in apps/, so it needs no changeset"* ]]
 }
@@ -122,7 +122,7 @@ change_app() {
   change_app
   commit "chore(deps): bump"
 
-  run node "${SCRIPT}" --base dev --author 'dependabot[bot]'
+  run node "${SCRIPT}" --base main --author 'dependabot[bot]'
   [ "${status}" -eq 0 ]
   [[ "${output}" == *"is Dependabot's, so it needs no changeset"* ]]
 }
@@ -133,7 +133,7 @@ change_app() {
   changelog "## [0.1.7] - 2026-12-21" "## [0.1.6] - 2026-12-14"
   commit "chore(release): v0.1.7"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 0 ]
   grep -q "changes apps/ and brings 0.1.7, whose entries are in CHANGELOG.md" <<<"${output}"
 }
@@ -143,13 +143,13 @@ change_app() {
   release 0.1.7
   commit "fix"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   grep -q "changes apps/ but adds no changeset" <<<"${output}"
 }
 
 @test "editing a changeset that is already there is not adding one" {
-  git switch -q dev
+  git switch -q main
   add_changeset earlier '"delvemoar": patch' '### Fixed
 
 - Web: an earlier fix. (#2)'
@@ -161,7 +161,7 @@ change_app() {
 - Web: an earlier fix, reworded. (#2)'
   commit "reword"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   [[ "${output}" == *"changes apps/ but adds no changeset"* ]]
 }
@@ -173,7 +173,7 @@ change_app() {
 - Web: a fix. (#3)'
   commit "fix"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   [[ "${output}" == *".changeset/web.md: may bump only delvemoar, not @delve-moar/web"* ]]
 }
@@ -185,7 +185,7 @@ change_app() {
 - Web: a fix. (#4)'
   commit "fix"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   [[ "${output}" == *'.changeset/huge.md: frontmatter line "delvemoar": huge must read "<package>": patch, minor, or major'* ]]
 }
@@ -197,7 +197,7 @@ change_app() {
 - Web: a fix. (#1)'
   commit "fix"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   [[ "${output}" == *'.changeset/mixed.md: frontmatter line {} must read'* ]]
 }
@@ -209,7 +209,7 @@ change_app() {
 - Web: something. (#5)'
   commit "fix"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   [[ "${output}" == *'.changeset/odd.md: "### Improved" is not one of ### Added'* ]]
 }
@@ -223,7 +223,7 @@ change_app() {
 - Web: a fix. (#6)'
   commit "fix"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   [[ "${output}" == *".changeset/stray.md: text outside an entry"*"A summary first."* ]]
 }
@@ -233,7 +233,7 @@ change_app() {
   add_changeset bare '"delvemoar": patch' ''
   commit "fix"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   [[ "${output}" == *".changeset/bare.md: bumps delvemoar but holds no entries"* ]]
 }
@@ -245,7 +245,7 @@ change_app() {
 - Web: a fix. (#7)'
   commit "fix"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   [[ "${output}" == *".changeset/unbumped.md: holds entries but bumps nothing"* ]]
 }
@@ -254,7 +254,7 @@ change_app() {
   echo "0.1.5" >VERSION
   commit "drift"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   [[ "${output}" == *"VERSION says 0.1.5, but packages/product/package.json says 0.1.6"* ]]
 }
@@ -264,7 +264,7 @@ change_app() {
   echo '{ "name": "@delve-moar/new", "private": true }' >packages/new/package.json
   commit "new package"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   [[ "${output}" == *"ignore list leaves out @delve-moar/new"* ]]
 }
@@ -277,7 +277,7 @@ change_app() {
 - Web: something. (#8)'
   commit "several"
 
-  run node "${SCRIPT}" --base dev
+  run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
   [ "$(grep -c '^check_changeset: error:' <<<"${output}")" -eq 2 ]
   [[ "${output}" == *"VERSION says 0.1.5"* ]]
