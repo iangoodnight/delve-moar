@@ -255,8 +255,9 @@ satisfied.
   check passes.
 - **Schema changes:** an Alembic migration is included, and any
   backfill or downtime risk is called out in the PR body.
-- **Changelog:** a user-visible change has an entry under
-  `[Unreleased]`, or the "no entry needed" box is honestly checked.
+- **Changelog:** a user-visible change has a changeset, and its
+  entries read well to a user. CI checks only that a PR changing
+  `apps/` has one, so check that an empty one is right.
 - **Tests:** new or changed behavior is covered by tests.
 
 ### Judgement calls CI cannot catch
@@ -298,16 +299,20 @@ Raise anything that fails these checks on the PR.
 ## Changelog
 
 DelveMoar keeps a single root [`CHANGELOG.md`](CHANGELOG.md) in the
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. See
-[ADR 0006](docs/decisions/0006-changelog-convention.md) for the
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. Pull
+requests add their entries as changesets in
+[`.changeset/`](.changeset/README.md), and each release gathers them
+into its section. See
+[ADR 0022](docs/decisions/0022-changesets-changelog.md) for the
 reasoning.
 
 ### Per-PR
 
-If your PR makes a user-visible change, add a line under the
-appropriate sub-section of `[Unreleased]` (`Added`, `Changed`,
-`Deprecated`, `Removed`, `Fixed`, `Security`) on your branch, in the
-same PR as the change.
+If your PR makes a user-visible change, add a changeset in the same
+PR, with `pnpm changeset` or by hand. Its body holds the entries under
+the appropriate headings (`Added`, `Changed`, `Deprecated`, `Removed`,
+`Fixed`, `Security`), and its bump is `patch` unless the PR closes a
+phase. [`.changeset/README.md`](.changeset/README.md) shows one.
 
 Write entries in user-facing language, not as commit subjects.
 
@@ -318,8 +323,10 @@ Write entries in user-facing language, not as commit subjects.
 When in doubt: would a non-contributor reading the release notes know
 what changed? If yes, it deserves an entry.
 
-PRs that do not warrant an entry (internal refactors, tooling, CI,
-docs-only) can skip it. The PR template has a checkbox to confirm
+A PR that changes `apps/` with nothing for users to notice (an
+internal refactor, a test) adds an empty changeset instead, with
+`pnpm changeset --empty`; CI fails without one. Tooling, CI, and
+docs-only PRs can skip it. The PR template has a checkbox to confirm
 either case.
 
 ### Cutting a release (manual)
@@ -330,16 +337,21 @@ branch, so the version-bump + changelog dating happens on `dev`, and
 the tag goes on `main` after the release PR merges.
 
 1. **On `dev`, in a single PR:**
-   1. Bump [`VERSION`](VERSION) to the new version (e.g. `0.0.0` to
-      `0.1.0`).
-   2. In `CHANGELOG.md`, rename `[Unreleased]` to
-      `## [X.Y.Z] - YYYY-MM-DD`.
-   3. Insert a fresh empty `[Unreleased]` block at the top with the
-      six sub-sections.
-   4. In [`SECURITY.md`](SECURITY.md), bump the supported-versions
+   1. If the release closes a phase, add a changeset with a `minor`
+      bump that says so
+      ([ADR 0004](docs/decisions/0004-versioning-model.md)). Otherwise
+      the changesets bump the patch version.
+   2. Run `pnpm release:version`. It writes the
+      `## [X.Y.Z] - YYYY-MM-DD` section of `CHANGELOG.md` from the
+      changesets, copies the new version into [`VERSION`](VERSION),
+      and deletes the changesets. If the release announces a
+      deprecation whose `Link` header names the section's date, pass
+      that date with `--date YYYY-MM-DD`.
+   3. In [`SECURITY.md`](SECURITY.md), bump the supported-versions
       table so the new version is the latest supported and the prior
       release drops to unsupported.
-   5. Merge the version-bump PR into `dev`.
+   4. Commit all of it as `chore(release): vX.Y.Z`, and merge the PR
+      into `dev`.
 2. **Open a `dev` → `main` Release PR** titled
    `chore(release): vX.Y.Z`. The body is the new `[X.Y.Z]` section of
    the changelog. Use the conventional-commit form (not a bare
@@ -447,7 +459,9 @@ the tag goes on `main` after the release PR merges.
      `dev` share history, so the only new first-parent commit is the
      release merge (a `Merge ...` subject commitlint ignores).
 
-Future automation of this ritual is tracked in
+`pnpm release:version` writes the version and the changelog; opening
+the release PR and tagging are still by hand, and automating them is
+tracked in
 [#102](https://github.com/iangoodnight/delve-moar/issues/102).
 
 Per-app versions (`apps/api/pyproject.toml`, `apps/web/package.json`)
