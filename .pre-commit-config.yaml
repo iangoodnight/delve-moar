@@ -102,6 +102,16 @@ repos:
         files: ^apps/mcp/.*\.(ts|json)$
         stages: [pre-commit]
 
+  # ── Scripts — format (prettier) ───────────────────────────────────────────
+  - repo: local
+    hooks:
+      - id: prettier-scripts
+        name: prettier (scripts)
+        language: system
+        entry: pnpm exec prettier --write
+        files: ^scripts/.*\.mjs$
+        stages: [pre-commit]
+
   # ── Markdown — format (prettier, proseWrap at 70) ─────────────────────────
   - repo: local
     hooks:

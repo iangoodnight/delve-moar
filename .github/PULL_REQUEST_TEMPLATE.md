@@ -24,8 +24,8 @@ Closes #
 
 ## Changelog
 
-- [ ] Added an entry under `[Unreleased]` in `CHANGELOG.md`
-- [ ] This PR does not warrant a changelog entry (chore, internal refactor, tooling, docs-only)
+- [ ] Added a changeset with an entry for users (`pnpm changeset`)
+- [ ] Nothing for users to notice; added an empty changeset if `apps/` changed (`pnpm changeset --empty`)
 
 ## Test plan
 

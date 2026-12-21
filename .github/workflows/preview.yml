@@ -2,8 +2,9 @@ name: Preview
 
 # Gives each pull request's Vercel preview a host under staging,
 # pr-<number>.staging.delvemoar.com, so it is the same site as the staging API,
-# which trusts exactly those hosts (#664). The host comes off when the pull
-# request closes. See docs/runbooks/staging.md.
+# which trusts exactly those hosts (#664). A comment on the pull request links it
+# (#671). Both are removed when the pull request closes. See
+# docs/runbooks/staging.md.
 #
 # Vercel's GitHub integration builds the preview itself; this workflow only
 # finds that build and assigns it the host. It is not a required check: a
@@ -39,6 +40,7 @@ jobs:
       url: https://pr-${{ github.event.pull_request.number }}.staging.delvemoar.com
     permissions:
       contents: read # to check out the repository
+      pull-requests: write # to comment with the preview's link
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,6 +58,21 @@ jobs:
           bash scripts/deploy_web.sh alias "${HEAD_SHA}"
           "pr-${PR_NUMBER}.staging.delvemoar.com"
 
+      # `--edit-last` edits the last comment github-actions[bot] left, which is
+      # this one as long as no other workflow comments on pull requests.
+      - name: Link the preview in a comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "${PR_NUMBER}" --edit-last --create-if-none \
+            --body-file - <<EOF
+          **Preview:** https://pr-${PR_NUMBER}.staging.delvemoar.com
+          Shows ${HEAD_SHA}, running against the staging API.
+          EOF
+
   release-staging-host:
     name: Preview — release staging host
     if: >-
@@ -67,6 +84,7 @@ jobs:
     environment: preview
     permissions:
       contents: read # to check out the repository
+      pull-requests: write # to remove the comment
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -80,3 +98,19 @@ jobs:
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: bash scripts/deploy_web.sh unalias "pr-${PR_NUMBER}.staging.delvemoar.com"
+
+      # Runs even if the host did not come off, since the pull request is closed
+      # either way. A preview that never got its host has no comment, and
+      # `--delete-last` fails when there is none.
+      - name: Remove the comment
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          comments="$(gh pr view "${PR_NUMBER}" --json comments \
+            --jq '[.comments[] | select(.viewerDidAuthor)] | length')"
+          if [ "${comments}" -gt 0 ]; then
+            gh pr comment "${PR_NUMBER}" --delete-last --yes
+          fi

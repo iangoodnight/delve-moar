@@ -1,0 +1,6 @@
+{
+  "name": "delvemoar",
+  "version": "0.1.6",
+  "private": true,
+  "description": "The DelveMoar product version, which Changesets bumps at each release."
+}
