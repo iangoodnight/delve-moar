@@ -219,7 +219,7 @@ introduce:
 ## Tests
 
 - Vitest. `foo.test.ts` in a sibling `__tests__/`. Coverage thresholds
-  live in `vite.config.ts` (see ADR 0008), not here.
+  live in `vitest.config.ts` (see ADR 0008), not here.
 - Every page render and every interactive component gets a
   `vitest-axe` `toHaveNoViolations` check; pure presentational
   primitives don't need one.

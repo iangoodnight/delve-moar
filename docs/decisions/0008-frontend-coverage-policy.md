@@ -74,7 +74,7 @@ coverage measurement entirely.**
 
 ### Coverage thresholds
 
-In `apps/web/vite.config.ts` (`test.coverage.thresholds`):
+In `apps/web/vitest.config.ts` (`test.coverage.thresholds`):
 
 ```ts
 thresholds: {
@@ -131,7 +131,7 @@ the string / array / object / falsy paths.
 
 ## Considered alternatives
 
-- **Per-file threshold overrides.** `vite.config.ts` supports
+- **Per-file threshold overrides.** `vitest.config.ts` supports
   `thresholds[<glob>]: { statements: 72, branches: 50, ... }` per
   file. Rejected: doesn't scale. Every new wrapper would need an
   override, and the numbers drift as the compiler version changes.
@@ -209,7 +209,7 @@ the string / array / object / falsy paths.
 
 ## Links
 
-- `apps/web/vite.config.ts` (the coverage config and exclude list)
+- `apps/web/vitest.config.ts` (the coverage config and exclude list)
 - `apps/web/src/components/ui/typography/` (the original case study)
 - `apps/web/src/utils/style/class-names.ts` and its
   [tests](../../apps/web/src/utils/style/__tests__/class-names.test.ts)

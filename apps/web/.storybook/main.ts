@@ -20,6 +20,7 @@ export default defineMain({
       },
     },
     getAbsolutePath('@storybook/addon-a11y'),
+    getAbsolutePath('@storybook/addon-vitest'),
   ],
   core: {
     disableTelemetry: true,
