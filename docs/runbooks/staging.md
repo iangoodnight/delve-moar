@@ -142,26 +142,30 @@ staging automatically.
 Vercel builds a preview of every pull request. The Preview workflow
 (`.github/workflows/preview.yml`) gives each one from a branch of this
 repository a host under staging, `pr-<number>.staging.delvemoar.com`,
-and the pull request links it as its deployment. The host is the same
+and links it in a comment on the pull request. The host is the same
 site as `api.staging.delvemoar.com`, falls under the staging cookie
 domain, and is trusted by the staging API through
 `CORS_ALLOWED_ORIGIN_REGEX`, so a preview works the way staging does,
 signing in included, and one sign-in works across staging and every
 preview. Like staging, it sits behind Vercel's login. When the pull
-request closes, the host comes off.
+request closes, the host comes off and the comment is deleted.
 
 The workflow waits for Vercel's build of the pull request's head
-commit and assigns it the host with `scripts/deploy_web.sh alias`. A
-newer push replaces a run still waiting. The workflow is not a
+commit, assigns it the host with `scripts/deploy_web.sh alias`, and
+comments with the link and that commit. A newer push replaces a run
+still waiting, and its run edits the comment. The workflow is not a
 required check: when Vercel's build fails, the job fails with Vercel's
-reason, and the next push, or a rerun, assigns the host again.
+reason, the host and the comment stay on the last build that worked,
+and the next push, or a rerun, assigns the host again.
 
 What a preview does not cover:
 
 - **Forks and Dependabot.** Their runs get no secrets, so their
-  previews get no host, and the staging API does not trust a
-  `vercel.app` origin. Vercel builds a fork's preview only once a
-  maintainer authorizes it.
+  previews get no host and no comment, and the staging API does not
+  trust a `vercel.app` origin. Vercel does not build a fork's preview
+  until a maintainer authorizes it. Until then, Vercel's commit status
+  on the pull request fails with "Authorization required to deploy",
+  and links to the approval.
 - **API changes.** A preview calls the staging API, which runs the
   code last deployed to staging. A pull request that changes the API
   and the web together works fully in its preview only once its API
@@ -207,9 +211,14 @@ What a preview does not cover:
    Vercel keeps one Preview value per variable, so a row that covers
    both Production and Preview has to be limited to Production first;
    otherwise every preview calls the production API.
+6. **Vercel:** turn off pull request comments, in the project's
+   **Settings → Git**, under **Connected Git Repository**. Vercel's
+   bot links each build's `vercel.app` address, which the staging API
+   does not trust. Its commit status is a separate setting, and still
+   links each build and its logs.
 
-To check, open a pull request's deployment link, sign in, and save
-something: the browser console shows no CORS errors.
+To check, open the link in a pull request's preview comment, sign in,
+and save something: the browser console shows no CORS errors.
 
 ## Configuration reference
 
