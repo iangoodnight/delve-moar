@@ -99,6 +99,54 @@ const SONNER_RESTRICTED = { group: ['sonner'], message: SONNER_IMPORT_MESSAGE };
 // src/constants/breakpoints.ts
 const BREAKPOINTS = ['initial', 'xs', 'sm', 'md', 'lg', 'xl'];
 
+// unicorn rules our code still breaks. once a rule's findings are fixed, take
+// it off this list to turn it on
+const UNICORN_STILL_TO_FIX = [
+  'catch-error-name',
+  'consistent-boolean-name',
+  'consistent-conditional-object-spread',
+  'consistent-function-scoping',
+  'custom-error-definition',
+  'import-style',
+  'name-replacements',
+  'no-array-callback-reference',
+  'no-array-reduce',
+  'no-document-cookie',
+  'no-for-each',
+  'no-global-object-property-assignment',
+  'no-negated-condition',
+  'no-non-function-verb-prefix',
+  'no-top-level-assignment-in-function',
+  'no-top-level-side-effects',
+  'no-unnecessary-array-flat-map',
+  'no-unnecessary-default-arguments',
+  'no-unnecessary-global-this',
+  'no-unnecessary-parameters',
+  'no-useless-boolean-cast',
+  'prefer-array-from-map',
+  'prefer-await',
+  'prefer-combined-guards',
+  'prefer-default-parameters',
+  'prefer-dom-node-append',
+  'prefer-early-return',
+  'prefer-escaped-irregular-whitespace',
+  'prefer-global-number-constants',
+  'prefer-global-this',
+  'prefer-object-define-properties',
+  'prefer-options-parameter',
+  'prefer-query-selector',
+  'prefer-scoped-selector',
+  'prefer-simple-condition-first',
+  'prefer-smaller-scope',
+  'prefer-split-limit',
+  'prefer-ternary',
+  'prefer-then-catch',
+  'relative-url-style',
+  'require-module-specifiers',
+  'switch-case-braces',
+  'try-complexity',
+];
+
 export default tseslint.config(
   // IGNORED PATHS
   { ignores: ['dist/**', 'coverage/**', 'storybook-static/**'] }, // LINTER OPTIONS
@@ -259,7 +307,6 @@ export default tseslint.config(
   }, // CODE STYLE
   {
     files: ['**/*.{ts,tsx}'],
-    plugins: { unicorn },
     rules: {
       // cyclomatic cap; bump if a legitimately branchy function outgrows it.
       complexity: ['error', 15],
@@ -277,11 +324,68 @@ export default tseslint.config(
           selector: 'TSEnumDeclaration',
         },
       ],
+    },
+  }, // UNICORN
+  {
+    // every rule unicorn has for javascript and typescript, so a new one
+    // arrives with each upgrade. the next two blocks name the ones that are off
+    extends: [unicorn.configs.all],
+    files: ['**/*.{js,ts,tsx}'],
+    rules: {
+      // only names in mixed case, like `Github`: `url` and `api` stay lowercase
+      'unicorn/comment-content': ['error', { checkUniformCase: false }],
+      // react's names
+      'unicorn/name-replacements': [
+        'error',
+        { replacements: { props: false, ref: false } },
+      ],
       'unicorn/numeric-separators-style': [
         'error',
-        { number: { minimumDigits: 4 } },
+        { hexadecimal: { groupLength: 4 }, number: { minimumDigits: 4 } },
       ],
+      'unicorn/single-line-block-comment-style': ['error', 'single-line'],
+      // the default of 1 reports a lone `??` inside a try
+      'unicorn/try-complexity': ['error', { max: 3 }],
     },
+  },
+  {
+    files: ['**/*.{js,ts,tsx}'],
+    name: 'unicorn rules we leave off',
+    rules: {
+      // a multiline jsx or object body reads well without a `return`
+      'unicorn/consistent-arrow-return-style': 'off',
+      // checks nothing without a naming pattern, and we have none
+      'unicorn/id-match': 'off',
+      // the usual form of a doc comment, which editors continue on enter
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
+      // a feature's index.ts is its public entry (web-style-guide.md)
+      'unicorn/no-barrel-files': 'off',
+      // `className` is react's name, and `newPassword` says what it holds
+      'unicorn/no-keyword-prefix': 'off',
+      // comments wrap by hand, at 80 columns
+      'unicorn/no-manually-wrapped-comments': 'off',
+      // react renders null for nothing, and the api sends it
+      'unicorn/no-null': 'off',
+      // `new URL(url).pathname` reads well without a variable in between
+      'unicorn/no-unreadable-new-expression': 'off',
+      // `using` needs Symbol.dispose, which not every browser has
+      'unicorn/prefer-dispose': 'off',
+      // these ask for apis that typescript does not know under our `lib`,
+      // es2023, and that not every browser has
+      'unicorn/prefer-error-is-error': 'off',
+      'unicorn/prefer-iterator-concat': 'off',
+      'unicorn/prefer-regexp-escape': 'off',
+      'unicorn/prefer-temporal': 'off',
+      'unicorn/prefer-uint8array-base64': 'off',
+      'unicorn/prefer-uint8array-hex': 'off',
+    },
+  },
+  {
+    files: ['**/*.{js,ts,tsx}'],
+    name: 'unicorn rules still to fix',
+    rules: Object.fromEntries(
+      UNICORN_STILL_TO_FIX.map((rule) => [`unicorn/${rule}`, 'off']),
+    ),
   }, // ARCHITECTURAL BOUNDARIES
   {
     files: ['**/*.{ts,tsx}'],
