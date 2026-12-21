@@ -1,7 +1,6 @@
 # delve-moar
 
-[![CI (main)](https://github.com/iangoodnight/delve-moar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/iangoodnight/delve-moar/actions/workflows/ci.yml)
-[![CI (dev)](https://github.com/iangoodnight/delve-moar/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/iangoodnight/delve-moar/actions/workflows/ci.yml)
+[![CI](https://github.com/iangoodnight/delve-moar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/iangoodnight/delve-moar/actions/workflows/ci.yml)
 [![Deploy](https://github.com/iangoodnight/delve-moar/actions/workflows/deploy.yml/badge.svg)](https://github.com/iangoodnight/delve-moar/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
