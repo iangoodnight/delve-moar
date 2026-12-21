@@ -3,7 +3,7 @@ name: Commitlint
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
-    branches: [main, dev, "release/*"]
+    branches: [main, "release/*"]
 
 # No token permissions by default; the job asks for what it uses.
 permissions: {}
@@ -31,19 +31,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Walk only the first parent of merge commits so commits brought in by
-      # a release-merge (e.g. main -> dev after a squash) don't get re-linted.
+      # Walk only the first parent of merge commits, so the commits that a
+      # merge of main, or of a release branch, brings in aren't linted again.
       - name: Lint first-parent commits in PR range
         run: |
           set -euo pipefail
-          # A main -> dev back-merge only carries commits that were already
-          # vetted when they first merged; re-linting them fails on historical
-          # release-merge titles (e.g. a squashed "Release vX.Y.Z"). Skip and
-          # exit 0 so a required check still passes.
-          if [ "$HEAD_REF" = "main" ]; then
-            echo "Back-merge from main; commits already vetted. Skipping."
-            exit 0
-          fi
           base="$BASE_SHA"
           head="$HEAD_SHA"
           mapfile -t commits < <(git log --first-parent --format=%H "$base..$head")
@@ -61,6 +53,5 @@ jobs:
           done
           exit $status
         env:
-          HEAD_REF: ${{ github.head_ref }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}

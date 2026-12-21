@@ -2,18 +2,17 @@ name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
-    branches: [main, dev, "release/*"]
+    branches: [main, "release/*"]
 
 # No token permissions by default; each job asks for what it uses.
 permissions: {}
 
 # One group per pull request, one per pushed commit. A new push to a PR
-# cancels that PR's older run; a push to main or dev never cancels
-# another, so every commit there gets a full run. A commit that heads
-# an open PR and also lands on main/dev (a dev -> main release, a
-# back-merge) runs once per event: when both shared a SHA-keyed group,
+# cancels that PR's older run; a push to main never cancels another, so
+# every commit there gets a full run. A commit that heads an open PR and
+# is on main too runs once per event: when both shared a SHA-keyed group,
 # the later run cancelled the earlier one and its cancelled jobs showed
 # as failed checks on the PR (#515).
 concurrency:
