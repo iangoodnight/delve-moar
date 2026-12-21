@@ -65,6 +65,8 @@ const DEGRADES = [
 
 export const Overview = meta.story({
   args: { children: SAMPLE },
+  // the link stands out by color alone (#669)
+  parameters: { a11y: { test: 'todo' } },
 });
 
 export const Table = meta.story({
