@@ -11,7 +11,8 @@ the bar consistent.
 Code style, naming, and structure conventions live in
 [`docs/conventions/`](docs/conventions/README.md): a
 [web style guide](docs/conventions/web-style-guide.md) (TypeScript,
-React, CSS) and a
+React, CSS), a [Storybook guide](docs/conventions/storybook.md)
+(stories and their tests), and a
 [markdown style guide](docs/conventions/markdown-style-guide.md). Read
 them before writing code; most rules are lint- or type-enforced, the
 rest are review-enforced.
@@ -81,9 +82,10 @@ A full task list: `task --list`.
 
 ## Testing
 
-`task test` runs every suite in parallel: `task test:api`,
+`task test` runs the suites in parallel: `task test:api`,
 `task test:web`, `task test:mcp`, and `task test:shell` are the
-individual tasks.
+individual tasks. The web app's stories run on their own, with
+`task test:storybook`, because they need a browser.
 
 ### Shell scripts
 
@@ -124,6 +126,15 @@ step, so no extra setup is needed there.
 
 Only the auth tests hit the database — the read-only SRD route tests
 still use a mocked SQLAlchemy session and need no Postgres.
+
+### The stories run in a browser
+
+`task test:storybook` tests every Storybook story in headless
+Chromium: it has to render, its play function to pass, and axe to find
+no accessibility violation. The task downloads the browser when it is
+missing. CI runs the same tests in its `Web — stories` job; the git
+hooks do not. The [Storybook guide](docs/conventions/storybook.md)
+covers how to write a story.
 
 ## Branch model
 

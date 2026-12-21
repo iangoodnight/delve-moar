@@ -219,7 +219,7 @@ introduce:
 ## Tests
 
 - Vitest. `foo.test.ts` in a sibling `__tests__/`. Coverage thresholds
-  live in `vite.config.ts` (see ADR 0008), not here.
+  live in `vitest.config.ts` (see ADR 0008), not here.
 - Every page render and every interactive component gets a
   `vitest-axe` `toHaveNoViolations` check; pure presentational
   primitives don't need one.
@@ -237,16 +237,9 @@ introduce:
 
 ## Storybook
 
-- `<component>.stories.tsx` next to the component, in CSF 4: import
-  `preview` from `#.storybook/preview`, build the meta with
-  `preview.meta()`, and export each story by name as `meta.story()`.
-  No default export, and no `Meta` or `StoryObj` types.
-- The meta's `component` types the args, and every required prop needs
-  a value from the meta or the story. Args that are not one
-  component's props (a showcase that renders several) get a type of
-  their own: `preview.type<{ args: ShowcaseArgs }>().meta()`.
-- Building a shared primitive in Storybook first is encouraged; keep
-  fixtures and wrappers colocated with the story.
+Stories have a guide of their own, [storybook.md](storybook.md): the
+CSF 4 format, the shared fixtures and MSW handlers, play functions,
+and the accessibility check that every story gets.
 
 ## Enforcement
 
@@ -259,7 +252,7 @@ Caught before the diff lands:
   `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`,
   `verbatimModuleSyntax`.
 - **CI** on every PR: lint (no `--fix`, zero warnings), type-check,
-  tests, coverage.
+  tests, the stories in a browser, coverage.
 
 `pnpm lint` only reports; `pnpm lint:fix` applies ESLint's fixes.
 `pnpm format` writes Prettier's formatting; `pnpm format:check` only

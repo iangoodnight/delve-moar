@@ -14,6 +14,8 @@ const meta = preview.meta({
 // toggle the ThemePanel's appearance to preview light and dark. the toaster
 // comes from the preview, as in every story
 export const Overview = meta.story({
+  // the red, green, and blue buttons' contrast (#667)
+  parameters: { a11y: { test: 'todo' } },
   render: () => (
     <Row gap="3" p="5" wrap="wrap">
       <Button

@@ -9,7 +9,7 @@
   "scripts": {
     "build": "tsc -b && vite build",
     "build-storybook": "storybook build",
-    "coverage": "vitest run --coverage",
+    "coverage": "vitest run --project unit --coverage",
     "dev": "vite",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -17,8 +17,9 @@
     "lint:fix": "eslint --max-warnings 0 --fix .",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
-    "test": "vitest run",
-    "test:ui": "vitest --ui"
+    "test": "vitest run --project unit",
+    "test:storybook": "vitest run --project storybook",
+    "test:ui": "vitest --project unit --ui"
   },
   "dependencies": {
     "@delve-moar/api-types": "workspace:*",
@@ -57,6 +58,7 @@
     "@sentry/vite-plugin": "^11.27.0",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-docs": "^11.0.7",
+    "@storybook/addon-vitest": "^11.0.7",
     "@storybook/react-vite": "^11.0.7",
     "@tanstack/react-query-devtools": "^5.108.7",
     "@testing-library/jest-dom": "^8.0.0",
@@ -68,6 +70,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/eslint-plugin": "^1.6.28",
     "@vitest/ui": "^5.1.2",
@@ -89,6 +92,7 @@
     "globals": "^17.15.0",
     "jsdom": "^31.3.0",
     "msw": "^3.0.11",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",

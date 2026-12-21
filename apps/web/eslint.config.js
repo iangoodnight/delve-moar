@@ -478,8 +478,17 @@ export default tseslint.config(
       'vitest/no-disabled-tests': 'error',
       'vitest/no-focused-tests': 'error',
     },
+  }, // STORIES
+  storybook.configs['flat/recommended'],
+  {
+    files: ['**/*.stories.tsx'],
+    rules: {
+      // recommended only warns on these
+      'storybook/hierarchy-separator': 'error',
+      'storybook/no-redundant-story-name': 'error',
+      'storybook/prefer-pascal-case': 'error',
+    },
   }, // PRETTIER
   // prettier must be last
   prettier,
-  storybook.configs['flat/recommended'],
 );

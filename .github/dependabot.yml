@@ -9,7 +9,8 @@
 # Noise control: minor + patch bumps are grouped into one PR per ecosystem;
 # majors stay individual so breaking changes get reviewed one at a time. The
 # exceptions are sets of packages that only work at one shared version (npm's
-# `storybook` and `kubb` groups): their majors arrive together in one PR.
+# `storybook`, `kubb`, and `vitest` groups): their majors arrive together in
+# one PR.
 # `commit-message.prefix: chore` + `include: scope` yields `chore(deps): ...`
 # titles that pass the commitlint first-parent check.
 #
@@ -51,6 +52,15 @@ updates:
       kubb:
         applies-to: version-updates
         patterns: ["kubb", "@kubb/*"]
+      # So are Vitest's: each @vitest/* package takes one exact Vitest version
+      # as its peer. Vitest 5 came as three PRs that had to land one after
+      # another (#408, #409, #410). Its ESLint plugin has a version line of its
+      # own, so it stays out. Every update type is grouped, and this group
+      # stays above npm-minor-patch too.
+      vitest:
+        applies-to: version-updates
+        patterns: ["vitest", "@vitest/*"]
+        exclude-patterns: ["@vitest/eslint-plugin"]
       npm-minor-patch:
         applies-to: version-updates
         patterns: ["*"]

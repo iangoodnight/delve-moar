@@ -13,7 +13,11 @@ const meta = preview.meta({
 });
 
 export const Verified = meta.story({
-  parameters: { auth: { user: { ...DEMO_USER, emailVerified: true } } },
+  parameters: {
+    // the red button's contrast (#667) and the green badge's (#668)
+    a11y: { test: 'todo' },
+    auth: { user: { ...DEMO_USER, emailVerified: true } },
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText('mara')).toBeInTheDocument();
@@ -22,6 +26,8 @@ export const Verified = meta.story({
 
 export const Unverified = meta.story({
   parameters: {
+    // the red button's contrast (#667)
+    a11y: { test: 'todo' },
     auth: { user: { ...DEMO_USER, emailVerified: false } },
     msw: {
       handlers: [http.post(apiUrl('/v1/auth/resend-verification'), noContent)],

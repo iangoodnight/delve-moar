@@ -35,7 +35,10 @@ const meta = preview.meta({
 });
 
 // Signed out: a muted control that opens a sign-in popover.
-export const Anonymous = meta.story();
+export const Anonymous = meta.story({
+  // the faded label's contrast (#670)
+  parameters: { a11y: { test: 'todo' } },
+});
 
 // Signed in, the trigger opens the reader's book menu instead of the prompt.
 export const NoBooksYet = meta.story({
