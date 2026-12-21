@@ -3,7 +3,8 @@ import { useId } from 'react';
 import { Column } from '@/components/ui/layout';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Label } from '@/components/ui/typography';
-import { type Edition, EDITIONS, parseEdition } from '@/constants/editions';
+import type { Edition } from '@/constants/editions';
+import { EDITIONS, parseEdition } from '@/constants/editions';
 
 import styles from './edition-toggle.module.css';
 

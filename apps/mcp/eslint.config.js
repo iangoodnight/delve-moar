@@ -54,10 +54,11 @@ export default tseslint.config(
       },
     },
     rules: {
-      // align with verbatimModuleSyntax - always use "import type"
+      // types come in through `import type`, a statement of its own that
+      // verbatimModuleSyntax erases whole, and the fix writes that form too
       '@typescript-eslint/consistent-type-imports': [
         'error',
-        { fixStyle: 'inline-type-imports', prefer: 'type-imports' },
+        { fixStyle: 'separate-type-imports', prefer: 'type-imports' },
       ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
     },
@@ -66,24 +67,32 @@ export default tseslint.config(
     extends: [perfectionist.configs['recommended-natural']],
     files: ['**/*.{js,ts}'],
     rules: {
-      // imports group by where they come from, types beside values: packages,
-      // then parents, then siblings. side effects lead and keep their order
+      // what a file takes from a module is in one place: a module comes in
+      // once, or once for its types and once for its values, re-exports
+      // included
+      'no-duplicate-imports': [
+        'error',
+        { allowSeparateTypeImports: true, includeExports: true },
+      ],
+      // the web app's import order: packages (node's built-ins among them),
+      // then internal ones (@/, #), then parents, then siblings. side effects
+      // lead and keep their order. a module's type import sits right before
+      // its values, so the pair has one order
       'perfectionist/sort-imports': [
         'error',
         {
+          fallbackSort: { type: 'type-import-first' },
           groups: [
-            'side-effect',
-            [
-              'type-builtin',
-              'value-builtin',
-              'type-external',
-              'value-external',
-            ],
-            ['type-parent', 'value-parent'],
-            ['type-sibling', 'value-sibling', 'type-index', 'value-index'],
+            ['side-effect', 'side-effect-style'],
+            ['builtin', 'external'],
+            'internal',
+            'parent',
+            ['sibling', 'index'],
             'ts-equals-import',
             'unknown',
           ],
+          order: 'asc',
+          type: 'natural',
         },
       ],
       // a union with null or undefined reads "a T, or nothing"
@@ -106,6 +115,13 @@ export default tseslint.config(
           message:
             'Avoid `enum`; use an `as const` object or string-literal union instead (no runtime emit, real literal types).',
           selector: 'TSEnumDeclaration',
+        },
+        // no rule we run reports a `type` among a value import's names
+        {
+          message:
+            'Import types in an `import type` statement of their own, not with `type` inside a value import.',
+          selector:
+            'ImportDeclaration[importKind!="type"] > ImportSpecifier[importKind="type"]',
         },
       ],
     },

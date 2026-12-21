@@ -3,7 +3,8 @@ import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query';
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
 
 import { AuthProvider } from '@/lib/auth';
 import { mutationCacheConfig, queryConfig } from '@/lib/react-query';

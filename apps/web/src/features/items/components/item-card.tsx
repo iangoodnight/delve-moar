@@ -11,7 +11,8 @@ import { paths } from '@/config/paths';
 import { DEFAULT_EDITION, withDetailEdition } from '@/constants/editions';
 import { getItemCategoryLabel } from '@/constants/item-categories';
 import { getRarityOption } from '@/constants/item-rarities';
-import { type ItemSummary, prefetchItem } from '@/features/items/api';
+import type { ItemSummary } from '@/features/items/api';
+import { prefetchItem } from '@/features/items/api';
 
 import styles from './item-card.module.css';
 

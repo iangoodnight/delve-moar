@@ -1,7 +1,7 @@
 import type { components } from '@delve-moar/api-types';
+import type { QueryClient } from '@tanstack/react-query';
 import {
   hashKey,
-  type QueryClient,
   queryOptions,
   useMutation,
   useQueryClient,

@@ -8,11 +8,8 @@ import { Form, FormTextField } from '@/components/ui/form';
 import { Column } from '@/components/ui/layout';
 import { paths } from '@/config/paths';
 import { getApiErrorMessage } from '@/lib/api-client';
-import {
-  type AccountExport,
-  useDeleteAccount,
-  useExportAccount,
-} from '@/lib/auth';
+import type { AccountExport } from '@/lib/auth';
+import { useDeleteAccount, useExportAccount } from '@/lib/auth';
 
 import { deleteAccountFieldForError } from '../error-mapping';
 import { deleteAccountSchema } from '../schemas';

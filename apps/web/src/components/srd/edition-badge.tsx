@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { VisuallyHidden } from '@/components/ui/utils';
-import { type Edition, getEditionOption } from '@/constants/editions';
+import type { Edition } from '@/constants/editions';
+import { getEditionOption } from '@/constants/editions';
 
 interface EditionBadgeProps {
   readonly edition: Edition | null;

@@ -61,8 +61,8 @@ markdown conventions in
   intersections, mapped/conditional, and utility-wrapped shapes.
 - No `any` (`no-explicit-any`). `unknown` when you'll narrow, `never`
   for the unreachable branch.
-- `import type` for type-only imports, inlined
-  (`consistent-type-imports`).
+- Types come in through `import type`, a statement of its own (see
+  [Imports](#imports)).
 - Readonly at the boundaries: wrap component props in `Readonly<>` at
   the destructure site (even when the fields are already `readonly`),
   mark object fields `readonly`, and type array params/returns
@@ -158,11 +158,21 @@ introduce:
 
 ## Imports
 
-- `perfectionist` owns order: packages, then `@/` and `#` subpath
-  imports, then `../`, then `./`, each group in order with types
-  beside values, and side-effect imports (the stylesheets) first.
-  `pnpm lint:fix` applies it; don't reorder by hand.
-- `import type`, inlined, for type-only imports.
+- `perfectionist` owns order: side-effect imports (the stylesheets)
+  first, in the order written, which the cascade follows; then
+  packages, Node's built-ins among them; then `@/` and `#` subpath
+  imports; then `../`; then `./`. A blank line separates the groups,
+  each sorts in natural order with case ignored, and a module's
+  `import type` sits right before its value import. `pnpm lint:fix`
+  applies it; don't reorder by hand.
+- A type comes in through `import type`, a statement of its own, never
+  as `type` inside a value import's braces (`import { type X, y }`).
+  Every type import then has one form, and `verbatimModuleSyntax`
+  drops each such statement whole, so an import line says by itself
+  whether the build keeps it.
+- A file imports a module once, or once for its types and once for its
+  values, and a barrel re-exports from a module once
+  (`no-duplicate-imports`).
 - Named exports by default. Defaults only where a framework demands
   one: route modules (`lazy()`) and config files, Storybook's
   `main.ts` and `preview.tsx` among them.
@@ -263,7 +273,9 @@ reports.
 | kebab files and folders            | `check-file`                                   |
 | import order                       | `perfectionist/sort-imports`                   |
 | sorted keys, members, unions       | `perfectionist` (`recommended-natural`)        |
-| `import type`, inlined             | `consistent-type-imports`                      |
+| `import type`, its own statement   | `consistent-type-imports`                      |
+| no `type` inside a value import    | `no-restricted-syntax`                         |
+| a module imported once             | `no-duplicate-imports`                         |
 | module-level function decls        | `no-restricted-syntax`                         |
 | no `enum`                          | `no-restricted-syntax`                         |
 | no `any`                           | `no-explicit-any` (strict preset)              |

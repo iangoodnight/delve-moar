@@ -1,7 +1,6 @@
 // re-exported from radix, plus some convenience wrappers
 
-export type { HeadingProps } from './heading';
-export { H1, H2, H3, H4, Heading } from './heading';
+export { H1, H2, H3, H4 } from './heading';
 export type { LabelProps } from './label';
 export { Label } from './label';
 export type { ParagraphProps } from './paragraph';
@@ -10,6 +9,7 @@ export type {
   BlockquoteProps,
   CodeProps,
   EmProps,
+  HeadingProps,
   KbdProps,
   LinkProps,
   QuoteProps,
@@ -20,6 +20,7 @@ export {
   Blockquote,
   Code,
   Em,
+  Heading,
   Kbd,
   Link,
   Quote,

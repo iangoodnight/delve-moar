@@ -1,5 +1,6 @@
 import type { components } from '@delve-moar/api-types';
-import { type QueryClient, queryOptions } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
 
