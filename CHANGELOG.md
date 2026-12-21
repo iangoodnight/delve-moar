@@ -23,6 +23,12 @@ For the per-PR convention and the manual release ritual, see the
   Other users appear only by their public handle, never by email or
   id. The new fields, `campaigns`, `campaignMemberships`, and
   `campaignInvites`, are additive. (#590)
+- API: `CORS_ALLOWED_ORIGIN_REGEX` lets a deployment trust the origins
+  that match a pattern, alongside the exact origins in
+  `CORS_ALLOWED_ORIGINS`. The pattern must match a whole `https`
+  origin (`^https://...$`), and one that also matches an unrelated
+  origin is rejected at startup. Staging uses it for pull request
+  previews. (#664)
 
 ### Changed
 
