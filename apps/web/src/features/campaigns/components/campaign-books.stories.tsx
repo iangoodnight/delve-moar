@@ -49,7 +49,7 @@ export const AsTheDmWithNothingOn = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByText(/No books are turned on yet/),
+      await canvas.findByText(/No books are turned on yet/u),
     ).toBeInTheDocument();
   },
 });
@@ -60,7 +60,7 @@ export const AsTheDmWithNoBooks = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByText(/have any books yet/),
+      await canvas.findByText(/have any books yet/u),
     ).toBeInTheDocument();
   },
 });
@@ -78,7 +78,7 @@ export const AsAPlayerWithNothingShared = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByText(/shared any books yet/),
+      await canvas.findByText(/shared any books yet/u),
     ).toBeInTheDocument();
   },
 });

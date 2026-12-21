@@ -34,16 +34,16 @@ function SearchParamsProbe() {
 describe('ItemFilters', () => {
   it('renders search, category, and rarity controls', () => {
     renderFilters();
-    expect(screen.getByPlaceholderText(/search items/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/category/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/rarity/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/search items/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/category/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/rarity/iu)).toBeInTheDocument();
   });
 
   it('debounces search input updates to the URL', async () => {
     const user = userEvent.setup();
     renderFilters();
 
-    await user.type(screen.getByPlaceholderText(/search items/i), 'sword');
+    await user.type(screen.getByPlaceholderText(/search items/iu), 'sword');
 
     await waitFor(() => {
       expect(searchParamsNode()).toHaveTextContent('search=sword');
@@ -52,14 +52,14 @@ describe('ItemFilters', () => {
 
   it('initializes the search input from the URL on mount', () => {
     renderFilters('/items?search=potion');
-    expect(screen.getByPlaceholderText(/search items/i)).toHaveValue('potion');
+    expect(screen.getByPlaceholderText(/search items/iu)).toHaveValue('potion');
   });
 
   it('clears the input and search param on Escape', async () => {
     const user = userEvent.setup();
     renderFilters('/items?search=potion');
 
-    const input = screen.getByPlaceholderText(/search items/i);
+    const input = screen.getByPlaceholderText(/search items/iu);
     expect(input).toHaveValue('potion');
 
     await user.click(input);
@@ -73,22 +73,22 @@ describe('ItemFilters', () => {
 
   it('reflects an existing item_category URL param on the category trigger', () => {
     renderFilters('/items?item_category=weapon');
-    expect(screen.getByLabelText(/category/i)).toHaveTextContent('Weapon');
+    expect(screen.getByLabelText(/category/iu)).toHaveTextContent('Weapon');
   });
 
   it('enables the rarity select when no category is selected', () => {
     renderFilters();
-    expect(screen.getByLabelText(/rarity/i)).not.toBeDisabled();
+    expect(screen.getByLabelText(/rarity/iu)).not.toBeDisabled();
   });
 
   it('disables the rarity select for mundane-only categories', () => {
     renderFilters('/items?item_category=adventuring-gear');
-    expect(screen.getByLabelText(/rarity/i)).toBeDisabled();
+    expect(screen.getByLabelText(/rarity/iu)).toBeDisabled();
   });
 
   it('keeps the rarity select enabled for rarity-capable categories', () => {
     renderFilters('/items?item_category=wondrous-items');
-    expect(screen.getByLabelText(/rarity/i)).not.toBeDisabled();
+    expect(screen.getByLabelText(/rarity/iu)).not.toBeDisabled();
   });
 
   it('has no accessibility violations', async () => {

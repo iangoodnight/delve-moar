@@ -34,7 +34,7 @@ describe('RouterLink', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Items' }).className).toMatch(
-      /custom/,
+      /custom/u,
     );
   });
 

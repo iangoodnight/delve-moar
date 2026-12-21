@@ -42,7 +42,7 @@ function serveInvites(invites: CampaignInvite[], delay = 0): CampaignInvite[] {
         }, delay);
       }),
   );
-  mock.onDelete(/\/v1\/campaign-invites\/.+/).reply(({ url }) => {
+  mock.onDelete(/\/v1\/campaign-invites\/.+/u).reply(({ url }) => {
     const index = invites.findIndex(({ id }) => url?.endsWith(id) === true);
     if (index !== -1) {
       invites.splice(index, 1);
@@ -56,7 +56,7 @@ function serveInvites(invites: CampaignInvite[], delay = 0): CampaignInvite[] {
 // out. each response is a copy, as over the wire
 function serveMembers(members: CampaignMember[]) {
   mock.onGet(MEMBERS_URL).reply(() => [200, [...members]]);
-  mock.onDelete(new RegExp(`${MEMBERS_URL}/.+`)).reply(({ url }) => {
+  mock.onDelete(new RegExp(`${MEMBERS_URL}/.+`, 'u')).reply(({ url }) => {
     const index = members.findIndex(
       ({ user }) => url?.endsWith(`/${user.username}`) === true,
     );
@@ -79,8 +79,8 @@ describe('CampaignPlayers', () => {
     const section = await screen.findByRole('region', { name: 'Players' });
     const rows = await within(section).findAllByRole('listitem');
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent(/^sable\s*Joined .*2026$/);
-    expect(rows[1]).toHaveTextContent(/^theo\s*Joined .*2026$/);
+    expect(rows[0]).toHaveTextContent(/^sable\s*Joined .*2026$/u);
+    expect(rows[1]).toHaveTextContent(/^theo\s*Joined .*2026$/u);
   });
 
   it('says so when no one has joined yet', async () => {
@@ -98,7 +98,7 @@ describe('CampaignPlayers', () => {
     renderPlayers();
 
     expect(
-      await screen.findByText(/could not load this campaign's players/i),
+      await screen.findByText(/could not load this campaign's players/iu),
     ).toBeInTheDocument();
   });
 
@@ -109,7 +109,7 @@ describe('CampaignPlayers', () => {
     await screen.findByText('sable');
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /remove/i }),
+      screen.queryByRole('button', { name: /remove/iu }),
     ).not.toBeInTheDocument();
     expect(mock.history.get.map(({ url }) => url)).not.toContain(INVITES_URL);
   });

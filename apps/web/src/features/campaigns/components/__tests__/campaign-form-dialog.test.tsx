@@ -225,7 +225,7 @@ describe('CampaignFormDialog (edit)', () => {
     const dialog = await rename(user, 'Mine');
 
     expect(
-      await dialog.findByText(/changed while you were editing/i),
+      await dialog.findByText(/changed while you were editing/iu),
     ).toBeInTheDocument();
     expect(dialog.getByLabelText('Name')).toHaveValue('Mine');
     expect(dialog.getByLabelText('Description')).toHaveValue(
@@ -251,7 +251,7 @@ describe('CampaignFormDialog (edit)', () => {
     renderDialog(VERSION);
 
     const first = await rename(user, 'Mine');
-    await first.findByText(/changed while you were editing/i);
+    await first.findByText(/changed while you were editing/iu);
     await user.click(first.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -259,7 +259,7 @@ describe('CampaignFormDialog (edit)', () => {
 
     const second = await open(user);
     expect(
-      second.queryByText(/changed while you were editing/i),
+      second.queryByText(/changed while you were editing/iu),
     ).not.toBeInTheDocument();
   });
 
@@ -272,7 +272,7 @@ describe('CampaignFormDialog (edit)', () => {
     renderDialog(VERSION);
 
     const dialog = await rename(user, 'Mine');
-    await dialog.findByText(/changed while you were editing/i);
+    await dialog.findByText(/changed while you were editing/iu);
 
     expect(await axe(screen.getByRole('dialog'))).toHaveNoViolations();
   });

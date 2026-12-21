@@ -38,8 +38,8 @@ describe('PendingInvites', () => {
     const list = await screen.findByRole('list', { name: 'Invited' });
     const rows = within(list).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent(/^quill\s*Expires .*2026/);
-    expect(rows[1]).toHaveTextContent(/^wren\s*Expires .*2026/);
+    expect(rows[0]).toHaveTextContent(/^quill\s*Expires .*2026/u);
+    expect(rows[1]).toHaveTextContent(/^wren\s*Expires .*2026/u);
   });
 
   it('shows nothing while no one is invited', async () => {
@@ -99,7 +99,7 @@ describe('PendingInvites', () => {
     renderPending();
 
     expect(
-      await screen.findByText(/could not load the pending invites/i),
+      await screen.findByText(/could not load the pending invites/iu),
     ).toBeInTheDocument();
   });
 

@@ -23,7 +23,7 @@ describe('ItemDetailBlock — 2024 content', () => {
       </Theme>,
     );
 
-    expect(screen.getByText(/^Mastery:?$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Mastery:?$/u)).toBeInTheDocument();
     expect(screen.getByText('Sap')).toBeInTheDocument();
     expect(screen.getByText('2024')).toBeInTheDocument();
   });
@@ -34,6 +34,6 @@ describe('ItemDetailBlock — 2024 content', () => {
         <ItemDetailBlock item={longswordItem} />
       </Theme>,
     );
-    expect(screen.queryByText(/^Mastery:?$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Mastery:?$/u)).not.toBeInTheDocument();
   });
 });

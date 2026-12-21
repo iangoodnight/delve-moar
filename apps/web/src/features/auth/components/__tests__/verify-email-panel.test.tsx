@@ -30,7 +30,7 @@ describe('VerifyEmailPanel', () => {
   it('shows an invalid-link message and makes no request without a token', () => {
     renderVerifyEmailPanel('/verify-email');
     expect(
-      screen.getByText(/this verification link is invalid/i),
+      screen.getByText(/this verification link is invalid/iu),
     ).toBeInTheDocument();
     expect(mock.history.post).toHaveLength(0);
   });
@@ -77,7 +77,7 @@ describe('VerifyEmailPanel', () => {
 
     expect(
       await screen.findByText(
-        /this verification link is invalid or has expired/i,
+        /this verification link is invalid or has expired/iu,
       ),
     ).toBeInTheDocument();
   });

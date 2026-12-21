@@ -28,7 +28,7 @@ const DECLINE_TOMB = 'Decline the invite to Tomb of Annihilation';
 // each response is a copy, as over the wire
 function serveMyInvites(invites: MyCampaignInvite[]) {
   mock.onGet(MY_INVITES_URL).reply(() => [200, [...invites]]);
-  mock.onDelete(/\/v1\/campaign-invites\/.+/).reply(({ url }) => {
+  mock.onDelete(/\/v1\/campaign-invites\/.+/u).reply(({ url }) => {
     const index = invites.findIndex(({ id }) => url?.endsWith(id) === true);
     if (index !== -1) {
       invites.splice(index, 1);
@@ -106,7 +106,7 @@ describe('MyCampaigns', () => {
     renderRouted(<MyCampaigns />);
 
     expect(
-      await screen.findByText(/could not load your campaigns/i),
+      await screen.findByText(/could not load your campaigns/iu),
     ).toBeInTheDocument();
   });
 

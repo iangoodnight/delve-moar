@@ -81,7 +81,7 @@ describe('BookContentSection', () => {
     renderSection(props);
     expect(screen.getByRole('link', { name: 'Goblin' })).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /remove/i }),
+      screen.queryByRole('button', { name: /remove/iu }),
     ).not.toBeInTheDocument();
   });
 
@@ -97,7 +97,7 @@ describe('BookContentSection', () => {
     renderSection(props);
 
     await user.click(
-      screen.getByRole('button', { name: /remove goblin from this book/i }),
+      screen.getByRole('button', { name: /remove goblin from this book/iu }),
     );
     // The row control opens a confirmation rather than removing immediately.
     expect(onRemoveRow).not.toHaveBeenCalled();
@@ -113,7 +113,7 @@ describe('BookContentSection', () => {
     renderSection(props);
 
     await user.click(
-      screen.getByRole('button', { name: /remove goblin from this book/i }),
+      screen.getByRole('button', { name: /remove goblin from this book/iu }),
     );
     const dialog = await screen.findByRole('alertdialog');
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
@@ -145,7 +145,7 @@ describe('BookContentSection', () => {
     const { onDirectionToggle, props } = makeProps();
     renderSection(props);
 
-    await user.click(screen.getByRole('button', { name: /sort direction/i }));
+    await user.click(screen.getByRole('button', { name: /sort direction/iu }));
     expect(onDirectionToggle).toHaveBeenCalledTimes(1);
   });
 
@@ -153,7 +153,7 @@ describe('BookContentSection', () => {
     const { props } = makeProps();
     renderSection({ ...props, sort: { ...props.sort, direction: 'desc' } });
     expect(
-      screen.getByRole('button', { name: /descending/i }),
+      screen.getByRole('button', { name: /descending/iu }),
     ).toBeInTheDocument();
   });
 
@@ -173,7 +173,7 @@ describe('BookContentSection', () => {
       search: { ...props.search, hasActiveQuery: true },
     });
     expect(
-      screen.getByText(/no monsters match your search/i),
+      screen.getByText(/no monsters match your search/iu),
     ).toBeInTheDocument();
   });
 
@@ -189,7 +189,7 @@ describe('BookContentSection', () => {
       },
     });
     expect(screen.getByRole('alert')).toHaveTextContent(
-      /could not load monsters/i,
+      /could not load monsters/iu,
     );
   });
 

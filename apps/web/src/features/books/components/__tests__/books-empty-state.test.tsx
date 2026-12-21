@@ -15,7 +15,7 @@ describe('BooksEmptyState', () => {
       screen.getByRole('heading', { name: 'No books yet' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /create your first book/i }),
+      screen.getByRole('button', { name: /create your first book/iu }),
     ).toBeInTheDocument();
   });
 
@@ -24,7 +24,7 @@ describe('BooksEmptyState', () => {
     renderWithProvider(<BooksEmptyState />);
 
     await user.click(
-      screen.getByRole('button', { name: /create your first book/i }),
+      screen.getByRole('button', { name: /create your first book/iu }),
     );
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });

@@ -80,7 +80,7 @@ describe('AccountPanel', () => {
     renderAccountPanel(makeUser({ pendingEmail: 'new@example.com' }));
 
     expect(
-      await screen.findByText(/pending change to new@example\.com/i),
+      await screen.findByText(/pending change to new@example\.com/iu),
     ).toBeInTheDocument();
   });
 
@@ -108,7 +108,7 @@ describe('AccountPanel', () => {
     await screen.findByText('mara');
 
     expect(
-      screen.queryByRole('button', { name: /resend/i }),
+      screen.queryByRole('button', { name: /resend/iu }),
     ).not.toBeInTheDocument();
   });
 

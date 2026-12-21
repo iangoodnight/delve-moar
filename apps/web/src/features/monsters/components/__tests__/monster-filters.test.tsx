@@ -38,17 +38,19 @@ function SearchParamsProbe() {
 describe('MonsterFilters', () => {
   it('renders search, type, CR min, and CR max controls', () => {
     renderFilters();
-    expect(screen.getByPlaceholderText(/search monsters/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/type/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/CR min/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/CR max/i)).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText(/search monsters/iu),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/type/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/cr min/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/cr max/iu)).toBeInTheDocument();
   });
 
   it('debounces search input updates to the URL', async () => {
     const user = userEvent.setup();
     renderFilters();
 
-    await user.type(screen.getByPlaceholderText(/search monsters/i), 'dragon');
+    await user.type(screen.getByPlaceholderText(/search monsters/iu), 'dragon');
 
     await waitFor(() => {
       expect(searchParamsNode()).toHaveTextContent('search=dragon');
@@ -59,7 +61,7 @@ describe('MonsterFilters', () => {
     const user = userEvent.setup();
     renderFilters();
 
-    await user.type(screen.getByLabelText(/CR min/i), '5');
+    await user.type(screen.getByLabelText(/cr min/iu), '5');
 
     await waitFor(() => {
       expect(searchParamsNode()).toHaveTextContent('cr_min=5');
@@ -70,7 +72,7 @@ describe('MonsterFilters', () => {
     const user = userEvent.setup();
     renderFilters();
 
-    await user.type(screen.getByLabelText(/CR max/i), '20');
+    await user.type(screen.getByLabelText(/cr max/iu), '20');
 
     await waitFor(() => {
       expect(searchParamsNode()).toHaveTextContent('cr_max=20');
@@ -79,7 +81,7 @@ describe('MonsterFilters', () => {
 
   it('initializes the search input from the URL on mount', () => {
     renderFilters('/monsters?search=fiend');
-    expect(screen.getByPlaceholderText(/search monsters/i)).toHaveValue(
+    expect(screen.getByPlaceholderText(/search monsters/iu)).toHaveValue(
       'fiend',
     );
   });
@@ -88,7 +90,7 @@ describe('MonsterFilters', () => {
     const user = userEvent.setup();
     renderFilters('/monsters?search=fiend');
 
-    const input = screen.getByPlaceholderText(/search monsters/i);
+    const input = screen.getByPlaceholderText(/search monsters/iu);
     expect(input).toHaveValue('fiend');
 
     await user.click(input);

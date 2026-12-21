@@ -12,7 +12,7 @@ export function useHashTab<T extends string>(
   const location = useLocation();
   const navigate = useNavigate();
 
-  const hash = location.hash.replace(/^#/, '');
+  const hash = location.hash.replace(/^#/u, '');
   const active = (valid as readonly string[]).includes(hash)
     ? (hash as T)
     : fallback;

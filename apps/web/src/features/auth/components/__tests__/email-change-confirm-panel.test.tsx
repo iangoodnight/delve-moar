@@ -50,7 +50,7 @@ describe('EmailChangeConfirmPanel', () => {
     renderPanel('/confirm-email-change?token=bad-token');
 
     expect(
-      await screen.findByText(/this link is invalid or has expired/i),
+      await screen.findByText(/this link is invalid or has expired/iu),
     ).toBeInTheDocument();
   });
 

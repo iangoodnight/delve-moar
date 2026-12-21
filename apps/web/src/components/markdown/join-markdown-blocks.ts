@@ -1,4 +1,4 @@
-const TABLE_ROW = /^\s*\|/;
+const TABLE_ROW = /^\s*\|/u;
 
 // srd descriptions keep each table row as its own block, and a table only
 // parses when its rows sit on adjacent lines

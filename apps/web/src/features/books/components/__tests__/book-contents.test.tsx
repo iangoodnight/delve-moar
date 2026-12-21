@@ -97,7 +97,7 @@ function serveMonsters(monsters: BookMonster[]) {
     .onGet(`/v1/books/${BOOK_ID}/monsters`)
     .reply(() => [200, page([...monsters])]);
   mock
-    .onDelete(new RegExp(`/v1/books/${BOOK_ID}/monsters/.+`))
+    .onDelete(new RegExp(`/v1/books/${BOOK_ID}/monsters/.+`, 'u'))
     .reply(({ url }) => {
       const index = monsters.findIndex(({ id }) => url?.endsWith(id) === true);
       if (index !== -1) {
@@ -133,13 +133,13 @@ describe('BookContents', () => {
   it('renders a tab per content type with counts', () => {
     renderContents();
     expect(
-      screen.getByRole('tab', { name: /monsters \(1\)/i }),
+      screen.getByRole('tab', { name: /monsters \(1\)/iu }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('tab', { name: /spells \(1\)/i }),
+      screen.getByRole('tab', { name: /spells \(1\)/iu }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('tab', { name: /items \(0\)/i }),
+      screen.getByRole('tab', { name: /items \(0\)/iu }),
     ).toBeInTheDocument();
   });
 
@@ -155,7 +155,7 @@ describe('BookContents', () => {
     renderContents();
     await screen.findByRole('link', { name: 'Goblin' });
 
-    await user.click(screen.getByRole('tab', { name: /spells/i }));
+    await user.click(screen.getByRole('tab', { name: /spells/iu }));
 
     expect(
       await screen.findByRole('link', { name: 'Fireball' }),
@@ -169,9 +169,9 @@ describe('BookContents', () => {
     const search = await screen.findByPlaceholderText('Search monsters...');
     await user.type(search, 'gob');
 
-    await user.click(screen.getByRole('tab', { name: /spells/i }));
+    await user.click(screen.getByRole('tab', { name: /spells/iu }));
     await screen.findByPlaceholderText('Search spells...');
-    await user.click(screen.getByRole('tab', { name: /monsters/i }));
+    await user.click(screen.getByRole('tab', { name: /monsters/iu }));
 
     expect(
       await screen.findByPlaceholderText('Search monsters...'),
@@ -199,7 +199,7 @@ describe('BookContents', () => {
       await screen.findByRole('link', { name: 'Goblin' }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /remove/i }),
+      screen.queryByRole('button', { name: /remove/iu }),
     ).not.toBeInTheDocument();
   });
 });
@@ -237,7 +237,7 @@ describe('BookContents — after a removal', () => {
     await user.click(await screen.findByRole('button', { name: 'Remove' }));
 
     await waitFor(() => {
-      expect(screen.getByRole('tab', { name: /^monsters/i })).toHaveFocus();
+      expect(screen.getByRole('tab', { name: /^monsters/iu })).toHaveFocus();
     });
     expect(
       screen.getByText('No monsters in this book yet.'),

@@ -72,9 +72,9 @@ describe('AddToBookControl', () => {
     const user = userEvent.setup();
     renderControl();
 
-    await user.click(screen.getByRole('button', { name: /add to book/i }));
+    await user.click(screen.getByRole('button', { name: /add to book/iu }));
     expect(
-      await screen.findByRole('link', { name: /log in/i }),
+      await screen.findByRole('link', { name: /log in/iu }),
     ).toHaveAttribute('href', '/login');
   });
 
@@ -89,10 +89,10 @@ describe('AddToBookControl', () => {
     // same-labeled button, so gate on the menu trigger before clicking.
     await waitFor(() => {
       expect(
-        screen.getByRole('button', { name: /add to book/i }),
+        screen.getByRole('button', { name: /add to book/iu }),
       ).toHaveAttribute('aria-haspopup', 'menu');
     });
-    await user.click(screen.getByRole('button', { name: /add to book/i }));
+    await user.click(screen.getByRole('button', { name: /add to book/iu }));
     await user.click(
       await screen.findByRole('menuitemcheckbox', {
         name: 'Curse of Strahd prep',

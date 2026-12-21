@@ -16,7 +16,7 @@ describe('AppRouter', () => {
     );
     // Brand mark is a link to "/", not an h1 (h1 is reserved for page topic).
     expect(
-      await screen.findByRole('link', { name: /delvemoar.*home/i }),
+      await screen.findByRole('link', { name: /delvemoar.*home/iu }),
     ).toBeInTheDocument();
   });
 
@@ -28,16 +28,16 @@ describe('AppRouter', () => {
       </AppProvider>,
     );
     expect(
-      await screen.findByRole('heading', { level: 1, name: /not found/i }),
+      await screen.findByRole('heading', { level: 1, name: /not found/iu }),
     ).toBeInTheDocument();
   });
 
   it.each([
-    ['/login', /log in/i],
-    ['/signup', /create account/i],
-    ['/forgot-password', /reset password/i],
-    ['/reset-password', /invalid reset link/i],
-    ['/verify-email', /invalid verification link/i],
+    ['/login', /log in/iu],
+    ['/signup', /create account/iu],
+    ['/forgot-password', /reset password/iu],
+    ['/reset-password', /invalid reset link/iu],
+    ['/verify-email', /invalid verification link/iu],
   ])('renders the auth page at %s', async (path, heading) => {
     window.history.pushState({}, '', path);
     render(
@@ -59,7 +59,7 @@ describe('AppRouter', () => {
     );
     // ProtectedRoute sends an unauthenticated visitor to the login page.
     expect(
-      await screen.findByRole('heading', { level: 1, name: /log in/i }),
+      await screen.findByRole('heading', { level: 1, name: /log in/iu }),
     ).toBeInTheDocument();
   });
 });

@@ -53,21 +53,21 @@ describe('Spells route', () => {
   it('renders the page heading', () => {
     renderRoute();
     expect(
-      screen.getByRole('heading', { level: 1, name: /spells/i }),
+      screen.getByRole('heading', { level: 1, name: /spells/iu }),
     ).toBeInTheDocument();
   });
 
   it('renders the search and filter controls', () => {
     renderRoute();
-    expect(screen.getByPlaceholderText(/search spells/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/school/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/level min/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/level max/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/search spells/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/school/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/level min/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/level max/iu)).toBeInTheDocument();
   });
 
   it('has no accessibility violations once the empty state has rendered', async () => {
     const { container } = renderRoute();
-    await screen.findByText(/no spells found/i);
+    await screen.findByText(/no spells found/iu);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

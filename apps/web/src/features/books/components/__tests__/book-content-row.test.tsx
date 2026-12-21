@@ -40,7 +40,7 @@ describe('BookContentRow', () => {
   it('has no remove button without an onRemove handler', () => {
     renderRow();
     expect(
-      screen.queryByRole('button', { name: /remove/i }),
+      screen.queryByRole('button', { name: /remove/iu }),
     ).not.toBeInTheDocument();
   });
 
@@ -50,7 +50,7 @@ describe('BookContentRow', () => {
     renderRow(onRemove);
 
     await user.click(
-      screen.getByRole('button', { name: /remove goblin from this book/i }),
+      screen.getByRole('button', { name: /remove goblin from this book/iu }),
     );
     expect(onRemove).toHaveBeenCalledTimes(1);
   });

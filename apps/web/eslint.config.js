@@ -9,6 +9,7 @@ import perfectionist from 'eslint-plugin-perfectionist';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
+import regexp from 'eslint-plugin-regexp';
 // For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
 import storybook from 'eslint-plugin-storybook';
 import unicorn from 'eslint-plugin-unicorn';
@@ -101,6 +102,14 @@ const BREAKPOINTS = ['initial', 'xs', 'sm', 'md', 'lg', 'xl'];
 
 // unicorn rules our code still breaks. once a rule's findings are fixed, take
 // it off this list to turn it on
+// what eslint-plugin-regexp's full set only warns about, as errors, so a rule
+// an update adds fails the run like the rest
+const REGEXP_WARNINGS_AS_ERRORS = Object.fromEntries(
+  Object.entries(regexp.configs['flat/all'].rules)
+    .filter(([, level]) => level === 'warn')
+    .map(([rule]) => [rule, 'error']),
+);
+
 const UNICORN_STILL_TO_FIX = [
   'catch-error-name',
   'consistent-boolean-name',
@@ -354,10 +363,13 @@ export default tseslint.config(
         'error',
         { replacements: { props: false, ref: false } },
       ],
+      // separators from four digits (1_000), and hexadecimal in fours, the
+      // groups a code point is written in (0xd800 for U+D800)
       'unicorn/numeric-separators-style': [
         'error',
         { hexadecimal: { groupLength: 4 }, number: { minimumDigits: 4 } },
       ],
+      // a short doc comment stays on one line, as tsdoc writes it
       'unicorn/single-line-block-comment-style': ['error', 'single-line'],
       // the default of 1 reports a lone `??` inside a try
       'unicorn/try-complexity': ['error', { max: 3 }],
@@ -401,6 +413,42 @@ export default tseslint.config(
     rules: Object.fromEntries(
       UNICORN_STILL_TO_FIX.map((rule) => [`unicorn/${rule}`, 'off']),
     ),
+  }, // REGEXP
+  {
+    // every rule eslint-plugin-regexp has, so a new one arrives with each
+    // upgrade
+    extends: [regexp.configs['flat/all']],
+    files: ['**/*.{js,ts,tsx}'],
+    rules: {
+      ...REGEXP_WARNINGS_AS_ERRORS,
+      // a regex literal wrapped in `new RegExp` for nothing too
+      'prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
+      // `\xa9` and `\u{a9}` are one character, and
+      // unicorn/prefer-unicode-code-point-escapes asks for the second, which
+      // this rule's default would turn back into the first
+      'regexp/hexadecimal-escape': ['error', 'never'],
+      // escapes in upper case, as unicorn/escape-case has them, in patterns
+      // built from strings with `new RegExp` too, which unicorn reads as text
+      'regexp/letter-case': [
+        'error',
+        { hexadecimalEscape: 'uppercase', unicodeEscape: 'uppercase' },
+      ],
+      // require-unicode-regexp below asks for the flag; these would ask again
+      'regexp/require-unicode-regexp': 'off',
+      'regexp/require-unicode-sets-regexp': 'off',
+      // under the v flag a class can subtract or intersect, and a stray
+      // character in one is a syntax error rather than a silent literal
+      'require-unicode-regexp': ['error', { requireFlag: 'v' }],
+    },
+  },
+  {
+    // the browsers we build for (vite's default target: chrome 111, firefox
+    // 114, safari 16.4) cannot run the v flag, which needs chrome 112,
+    // firefox 116, and safari 17. tsconfig.app.json, which checks this code,
+    // keeps es2023 for that reason, and typescript rejects v below es2024
+    files: ['src/**/*.{ts,tsx}', '.storybook/**/*.{ts,tsx}'],
+    ignores: ['.storybook/main.ts'],
+    rules: { 'require-unicode-regexp': ['error', { requireFlag: 'u' }] },
   }, // ARCHITECTURAL BOUNDARIES
   {
     files: ['**/*.{ts,tsx}'],

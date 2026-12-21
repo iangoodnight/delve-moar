@@ -72,10 +72,10 @@ Object.defineProperty(globalThis, 'ResizeObserver', {
 
 // width queries answer from jsdom's window (1024 wide), as a browser that size
 // would, so breakpoint layouts render as they do there; nothing else matches
-const WIDTH_QUERY = /^\((min|max)-width:\s*(\d+)px\)$/;
+const WIDTH_QUERY = /^\((?<bound>max|min)-width:\s*(?<px>\d+)px\)$/u;
 
 function matchesWidthQuery(query: string): boolean {
-  const [, bound, px] = WIDTH_QUERY.exec(query.trim()) ?? [];
+  const { bound, px } = WIDTH_QUERY.exec(query.trim())?.groups ?? {};
   if (bound === undefined || px === undefined) {
     return false;
   }

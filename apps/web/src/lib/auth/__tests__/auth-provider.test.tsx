@@ -89,7 +89,7 @@ describe('AuthProvider', () => {
   it('throws when useAuth is used outside an AuthProvider', () => {
     // The failed render logs the expected error; silence it for clean output.
     const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    expect(() => render(<Probe />)).toThrow(/AuthProvider/);
+    expect(() => render(<Probe />)).toThrow(/AuthProvider/u);
     spy.mockRestore();
   });
 });

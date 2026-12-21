@@ -19,18 +19,18 @@ describe('MonsterStatBlock', () => {
   it('renders the identity line: name heading, size + type + alignment', () => {
     renderStatBlock();
     expect(
-      screen.getByRole('heading', { level: 1, name: /adult red dragon/i }),
+      screen.getByRole('heading', { level: 1, name: /adult red dragon/iu }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Huge dragon, chaotic evil/)).toBeInTheDocument();
+    expect(screen.getByText(/Huge dragon, chaotic evil/u)).toBeInTheDocument();
   });
 
   it('renders combat stats: AC, HP with hit dice, speed', () => {
     renderStatBlock();
-    expect(screen.getByText(/^Armor Class:?$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Armor Class:?$/u)).toBeInTheDocument();
     expect(screen.getByText('19 (natural)')).toBeInTheDocument();
-    expect(screen.getByText(/^Hit Points:?$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Hit Points:?$/u)).toBeInTheDocument();
     expect(screen.getByText('256 (19d12)')).toBeInTheDocument();
-    expect(screen.getByText(/^Speed:?$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Speed:?$/u)).toBeInTheDocument();
     expect(
       screen.getByText('40 ft., climb 40 ft., fly 80 ft.'),
     ).toBeInTheDocument();
@@ -65,31 +65,31 @@ describe('MonsterStatBlock', () => {
     expect(screen.getByText('Languages')).toBeInTheDocument();
     expect(screen.getByText('Common, Draconic')).toBeInTheDocument();
     expect(screen.getByText('Challenge')).toBeInTheDocument();
-    expect(screen.getByText(/17 \(18,000 XP\)/)).toBeInTheDocument();
+    expect(screen.getByText(/17 \(18,000 XP\)/u)).toBeInTheDocument();
     expect(screen.getByText('Proficiency Bonus')).toBeInTheDocument();
   });
 
   it('renders Special Abilities, Actions, and Legendary Actions sections', () => {
     renderStatBlock();
     expect(
-      screen.getByRole('heading', { level: 2, name: /special abilities/i }),
+      screen.getByRole('heading', { level: 2, name: /special abilities/iu }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Legendary Resistance/)).toBeInTheDocument();
+    expect(screen.getByText(/Legendary Resistance/u)).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 2, name: /^actions$/i }),
+      screen.getByRole('heading', { level: 2, name: /^actions$/iu }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Bite\./)).toBeInTheDocument();
-    expect(screen.getByText(/Claw\./)).toBeInTheDocument();
+    expect(screen.getByText(/Bite\./u)).toBeInTheDocument();
+    expect(screen.getByText(/Claw\./u)).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 2, name: /legendary actions/i }),
+      screen.getByRole('heading', { level: 2, name: /legendary actions/iu }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Detect\./)).toBeInTheDocument();
+    expect(screen.getByText(/Detect\./u)).toBeInTheDocument();
   });
 
   it('omits Reactions when the monster has none', () => {
     renderStatBlock();
     expect(
-      screen.queryByRole('heading', { level: 2, name: /reactions/i }),
+      screen.queryByRole('heading', { level: 2, name: /reactions/iu }),
     ).not.toBeInTheDocument();
   });
 
@@ -128,7 +128,7 @@ describe('MonsterStatBlock — 2024 content', () => {
     expect(headings.indexOf('Bonus Actions')).toBeGreaterThan(
       headings.indexOf('Actions'),
     );
-    expect(screen.getByText(/Nimble Escape/)).toBeInTheDocument();
+    expect(screen.getByText(/Nimble Escape/u)).toBeInTheDocument();
   });
 
   it('omits the section when there are no bonus actions', () => {

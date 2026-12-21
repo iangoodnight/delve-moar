@@ -13,7 +13,7 @@ describe('TextField', () => {
 
     expect(screen.getByLabelText('Email')).toHaveAttribute('type', 'email');
     expect(
-      screen.queryByRole('button', { name: /password/i }),
+      screen.queryByRole('button', { name: /password/iu }),
     ).not.toBeInTheDocument();
   });
 

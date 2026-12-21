@@ -50,7 +50,7 @@ export const InvalidToken = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByText(/this link is invalid or has expired/i),
+      await canvas.findByText(/this link is invalid or has expired/iu),
     ).toBeInTheDocument();
   },
 });

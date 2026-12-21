@@ -65,8 +65,8 @@ export default definePreview({
     a11y: { test: 'error' },
     controls: {
       matchers: {
-        color: /(background|color)$/i,
-        date: /Date$/i,
+        color: /(?:background|color)$/iu,
+        date: /date$/iu,
       },
     },
     // Fill the canvas so the Theme (and its dark/light appearance) covers the

@@ -89,7 +89,7 @@ describe('SpellGrid', () => {
 
     renderGrid();
 
-    expect(await screen.findByText(/no spells found/i)).toBeInTheDocument();
+    expect(await screen.findByText(/no spells found/iu)).toBeInTheDocument();
   });
 
   it('renders an error state when the API call fails', async () => {
@@ -104,7 +104,7 @@ describe('SpellGrid', () => {
     renderGrid();
 
     expect(
-      await screen.findByText(/could not load spells/i),
+      await screen.findByText(/could not load spells/iu),
     ).toBeInTheDocument();
   });
 });

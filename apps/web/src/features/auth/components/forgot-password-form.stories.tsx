@@ -38,7 +38,7 @@ export const Submitted = meta.story({
       canvas.getByRole('button', { name: 'Send reset link' }),
     );
     await expect(
-      await canvas.findByText(/reset link is on its way/i),
+      await canvas.findByText(/reset link is on its way/iu),
     ).toBeInTheDocument();
   },
 });

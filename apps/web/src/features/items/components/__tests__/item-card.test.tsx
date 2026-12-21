@@ -66,7 +66,9 @@ describe('ItemCard', () => {
 
   it('does not render a rarity badge for mundane items', () => {
     renderCard(LONGSWORD);
-    expect(screen.queryByText(/common|uncommon|rare/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/common|rare|uncommon/iu),
+    ).not.toBeInTheDocument();
   });
 
   it('renders the rarity badge when the item has a rarity', () => {

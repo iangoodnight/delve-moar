@@ -72,7 +72,7 @@ describe('BookCard', () => {
 
   it('does not call your own book shared', () => {
     renderCard();
-    expect(screen.queryByText(/shared by/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/shared by/iu)).not.toBeInTheDocument();
   });
 
   it('does not call a system book shared', () => {
@@ -84,7 +84,7 @@ describe('BookCard', () => {
       role: 'reader',
       slug: 'srd-5.1',
     });
-    expect(screen.queryByText(/shared by/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/shared by/iu)).not.toBeInTheDocument();
   });
 
   it('names who shared a book with you and offers no edit or delete', () => {
@@ -95,7 +95,7 @@ describe('BookCard', () => {
       screen.getByRole('link', { name: 'Curse of Strahd prep' }),
     ).toHaveAttribute('href', `/account/books/${BOOK.id}`);
     expect(
-      screen.queryByRole('button', { name: /^(edit|delete) /i }),
+      screen.queryByRole('button', { name: /^(?:delete|edit) /iu }),
     ).not.toBeInTheDocument();
   });
 

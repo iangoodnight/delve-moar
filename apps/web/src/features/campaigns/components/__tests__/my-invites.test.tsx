@@ -40,9 +40,9 @@ describe('MyInvites', () => {
     const rows = within(section).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent(
-      /^Tomb of Annihilation\s*theo invited you\. Expires .*2026\./,
+      /^Tomb of Annihilation\s*theo invited you\. Expires .*2026\./u,
     );
-    expect(rows[1]).toHaveTextContent(/^Heroes of the Sunken Road/);
+    expect(rows[1]).toHaveTextContent(/^Heroes of the Sunken Road/u);
   });
 
   it('shows nothing when no invites are waiting', async () => {
@@ -117,7 +117,7 @@ describe('MyInvites', () => {
     renderMyInvites();
 
     expect(
-      await screen.findByText(/could not load your invites/i),
+      await screen.findByText(/could not load your invites/iu),
     ).toBeInTheDocument();
   });
 

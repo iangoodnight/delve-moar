@@ -30,7 +30,7 @@ describe('ResetPasswordForm', () => {
   it('shows an invalid-link message when there is no token', () => {
     renderResetPasswordForm('/reset-password');
     expect(
-      screen.getByText(/this password reset link is invalid/i),
+      screen.getByText(/this password reset link is invalid/iu),
     ).toBeInTheDocument();
   });
 
@@ -47,7 +47,7 @@ describe('ResetPasswordForm', () => {
     await user.click(screen.getByRole('button', { name: 'Reset password' }));
 
     expect(
-      await screen.findByText(/your password has been reset/i),
+      await screen.findByText(/your password has been reset/iu),
     ).toBeInTheDocument();
     expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
       password: 'brand new pw',
@@ -75,7 +75,7 @@ describe('ResetPasswordForm', () => {
     await user.click(screen.getByRole('button', { name: 'Reset password' }));
 
     expect(
-      await screen.findByText(/this link is invalid or has expired/i),
+      await screen.findByText(/this link is invalid or has expired/iu),
     ).toBeInTheDocument();
   });
 

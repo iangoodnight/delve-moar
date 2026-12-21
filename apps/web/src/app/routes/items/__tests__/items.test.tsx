@@ -53,20 +53,20 @@ describe('Items route', () => {
   it('renders the page heading', () => {
     renderRoute();
     expect(
-      screen.getByRole('heading', { level: 1, name: /items/i }),
+      screen.getByRole('heading', { level: 1, name: /items/iu }),
     ).toBeInTheDocument();
   });
 
   it('renders the search and filter controls', () => {
     renderRoute();
-    expect(screen.getByPlaceholderText(/search items/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/category/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/rarity/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/search items/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/category/iu)).toBeInTheDocument();
+    expect(screen.getByLabelText(/rarity/iu)).toBeInTheDocument();
   });
 
   it('has no accessibility violations once the empty state has rendered', async () => {
     const { container } = renderRoute();
-    await screen.findByText(/no items found/i);
+    await screen.findByText(/no items found/iu);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

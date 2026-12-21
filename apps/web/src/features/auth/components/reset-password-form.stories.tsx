@@ -47,7 +47,7 @@ export const Submitted = meta.story({
       canvas.getByRole('button', { name: 'Reset password' }),
     );
     await expect(
-      await canvas.findByText(/your password has been reset/i),
+      await canvas.findByText(/your password has been reset/iu),
     ).toBeInTheDocument();
   },
 });
