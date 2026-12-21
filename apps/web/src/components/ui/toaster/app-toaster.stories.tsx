@@ -11,37 +11,32 @@ const meta = preview.meta({
   title: 'Design System/Toaster',
 });
 
-// toggle the ThemePanel's appearance to preview light and dark
+// toggle the ThemePanel's appearance to preview light and dark. the toaster
+// comes from the preview, as in every story
 export const Overview = meta.story({
   render: () => (
-    <>
-      <Row gap="3" p="5" wrap="wrap">
-        <Button
-          color="green"
-          onClick={() => notify.success('Saved your changes.')}
-        >
-          Success
-        </Button>
-        <Button
-          color="red"
-          onClick={() => notify.error('Something went wrong.')}
-        >
-          Error
-        </Button>
-        <Button
-          color="blue"
-          onClick={() => notify.info('New content is available.')}
-        >
-          Info
-        </Button>
-        <Button
-          color="amber"
-          onClick={() => notify.warning('Double-check this one.')}
-        >
-          Warning
-        </Button>
-      </Row>
-      <AppToaster />
-    </>
+    <Row gap="3" p="5" wrap="wrap">
+      <Button
+        color="green"
+        onClick={() => notify.success('Saved your changes.')}
+      >
+        Success
+      </Button>
+      <Button color="red" onClick={() => notify.error('Something went wrong.')}>
+        Error
+      </Button>
+      <Button
+        color="blue"
+        onClick={() => notify.info('New content is available.')}
+      >
+        Info
+      </Button>
+      <Button
+        color="amber"
+        onClick={() => notify.warning('Double-check this one.')}
+      >
+        Warning
+      </Button>
+    </Row>
   ),
 });

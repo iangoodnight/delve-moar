@@ -8,8 +8,14 @@ import addonDocs from '@storybook/addon-docs';
 import { definePreview } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router-dom';
 
+import { AppToaster } from '@/components/ui/toaster';
+
+import { mswAddon } from './msw';
+import { sessionAddon } from './session';
+import { StoryProviders } from './story-providers';
+
 export default definePreview({
-  addons: [addonDocs(), addonA11y()],
+  addons: [addonDocs(), addonA11y(), sessionAddon, mswAddon],
   decorators: [
     (Story, context) => {
       // Stories that depend on the URL (e.g. a ?token= param) set
@@ -25,20 +31,26 @@ export default definePreview({
       const isStory = context.viewMode !== 'docs';
       return (
         <MemoryRouter initialEntries={initialEntries}>
-          <Theme
-            accentColor="indigo"
-            radius="medium"
-            style={isStory ? { minHeight: '100vh', width: '100%' } : undefined}
-          >
-            <ThemePanel defaultOpen={false} />
-            {isStory ? (
-              <Flex align="center" direction="column" p="5">
+          <StoryProviders>
+            <Theme
+              accentColor="indigo"
+              radius="medium"
+              style={
+                isStory ? { minHeight: '100vh', width: '100%' } : undefined
+              }
+            >
+              <ThemePanel defaultOpen={false} />
+              {isStory ? (
+                <Flex align="center" direction="column" p="5">
+                  <Story />
+                </Flex>
+              ) : (
                 <Story />
-              </Flex>
-            ) : (
-              <Story />
-            )}
-          </Theme>
+              )}
+              {/* one toaster, in the canvas: a docs page renders many stories */}
+              {isStory && <AppToaster />}
+            </Theme>
+          </StoryProviders>
         </MemoryRouter>
       );
     },

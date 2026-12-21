@@ -1,6 +1,3 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
-
 import preview from '#.storybook/preview';
 import { Column } from '@/components/ui/layout';
 
@@ -17,18 +14,6 @@ const meta = preview.meta({
         <Story />
       </Column>
     ),
-    // the card prefetches its detail page on hover
-    function WithQueryClient(Story) {
-      const [queryClient] = useState(
-        () =>
-          new QueryClient({ defaultOptions: { queries: { retry: false } } }),
-      );
-      return (
-        <QueryClientProvider client={queryClient}>
-          <Story />
-        </QueryClientProvider>
-      );
-    },
   ],
   parameters: {
     docs: {

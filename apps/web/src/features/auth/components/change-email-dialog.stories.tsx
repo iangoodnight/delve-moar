@@ -3,13 +3,10 @@ import { expect, userEvent, within } from 'storybook/test';
 import preview from '#.storybook/preview';
 import { Button } from '@/components/ui/button';
 
-import { resetAuthStory, withAuthProviders } from './auth-story-helpers';
 import { ChangeEmailDialog } from './change-email-dialog';
 
 const meta = preview.meta({
-  beforeEach: resetAuthStory,
   component: ChangeEmailDialog,
-  decorators: [withAuthProviders],
   title: 'Features/Auth/ChangeEmailDialog',
 });
 
