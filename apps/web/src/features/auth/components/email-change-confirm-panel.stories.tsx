@@ -1,30 +1,26 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import { http } from 'msw';
 import { expect, within } from 'storybook/test';
 
-import {
-  authMock,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
+import preview from '#.storybook/preview';
+import { apiError, apiUrl, noContent } from '@/testing/msw/api';
+
 import { EmailChangeConfirmPanel } from './email-change-confirm-panel';
 
-const meta: Meta<typeof EmailChangeConfirmPanel> = {
-  title: 'Features/Auth/EmailChangeConfirmPanel',
+const meta = preview.meta({
   component: EmailChangeConfirmPanel,
   parameters: {
     router: { initialEntries: ['/confirm-email-change?token=demo-token'] },
   },
-  decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
-};
+  title: 'Features/Auth/EmailChangeConfirmPanel',
+});
 
-export default meta;
-
-type Story = StoryObj<typeof EmailChangeConfirmPanel>;
-
-export const Confirmed: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/email-change/confirm').reply(204);
+export const Confirmed = meta.story({
+  parameters: {
+    // the green callout's contrast (#668)
+    a11y: { test: 'todo' },
+    msw: {
+      handlers: [http.post(apiUrl('/v1/auth/email-change/confirm'), noContent)],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -32,17 +28,24 @@ export const Confirmed: Story = {
       await canvas.findByText('Your email address has been updated.'),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const InvalidToken: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/email-change/confirm').reply(400, {
-      status: 400,
-      errorCode: 'INVALID_TOKEN',
-      developerMessage: 'Email token is invalid, expired, or already used.',
-      userMessage: 'This link is invalid or has expired.',
-      moreInfo: '',
-    });
+export const InvalidToken = meta.story({
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/email-change/confirm'), () =>
+          apiError({
+            developerMessage:
+              'Email token is invalid, expired, or already used.',
+            errorCode: 'INVALID_TOKEN',
+            moreInfo: '',
+            status: 400,
+            userMessage: 'This link is invalid or has expired.',
+          }),
+        ),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -50,8 +53,8 @@ export const InvalidToken: Story = {
       await canvas.findByText(/this link is invalid or has expired/i),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const NoToken: Story = {
+export const NoToken = meta.story({
   parameters: { router: { initialEntries: ['/confirm-email-change'] } },
-};
+});

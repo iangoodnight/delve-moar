@@ -1,38 +1,37 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import { delay, http } from 'msw';
 import { expect, within } from 'storybook/test';
 
-import {
-  authMock,
-  pendingForever,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
+import preview from '#.storybook/preview';
+import { apiError, apiUrl, noContent } from '@/testing/msw/api';
+
 import { VerifyEmailPanel } from './verify-email-panel';
 
-const meta: Meta<typeof VerifyEmailPanel> = {
-  title: 'Features/Auth/VerifyEmailPanel',
+const meta = preview.meta({
   component: VerifyEmailPanel,
   parameters: {
     router: { initialEntries: ['/verify-email?token=demo-token'] },
   },
-  decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
-};
-
-export default meta;
-
-type Story = StoryObj<typeof VerifyEmailPanel>;
+  title: 'Features/Auth/VerifyEmailPanel',
+});
 
 // Auto-submits on mount; the request never settles, so it stays "verifying".
-export const Verifying: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/verify-email').reply(pendingForever);
+export const Verifying = meta.story({
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/verify-email'), () => delay('infinite')),
+      ],
+    },
   },
-};
+});
 
-export const Verified: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/verify-email').reply(204);
+export const Verified = meta.story({
+  parameters: {
+    // the green callout's contrast (#668)
+    a11y: { test: 'todo' },
+    msw: {
+      handlers: [http.post(apiUrl('/v1/auth/verify-email'), noContent)],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -40,17 +39,23 @@ export const Verified: Story = {
       await canvas.findByText('Your email is verified.'),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const Invalid: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/verify-email').reply(400, {
-      status: 400,
-      errorCode: 'INVALID_TOKEN',
-      developerMessage: 'Token is invalid.',
-      userMessage: 'This link is invalid or has expired.',
-      moreInfo: '',
-    });
+export const Invalid = meta.story({
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/verify-email'), () =>
+          apiError({
+            developerMessage: 'Token is invalid.',
+            errorCode: 'INVALID_TOKEN',
+            moreInfo: '',
+            status: 400,
+            userMessage: 'This link is invalid or has expired.',
+          }),
+        ),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -60,9 +65,9 @@ export const Invalid: Story = {
       ),
     ).toBeInTheDocument();
   },
-};
+});
 
 // No token in the URL: renders the invalid-link state without a request.
-export const NoToken: Story = {
+export const NoToken = meta.story({
   parameters: { router: { initialEntries: ['/verify-email'] } },
-};
+});

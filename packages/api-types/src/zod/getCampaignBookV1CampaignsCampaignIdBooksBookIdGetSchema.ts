@@ -3,28 +3,25 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGetPathParamsSchema = z.object({
-    "campaign_id": z.uuid(),
-"book_id": z.uuid()
-    })
+export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGetPathCampaignIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGet204Schema = z.any()
+export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGetPathBookIdSchema = z.uuid()
 
-/**
- * @description Campaign not found
- */
-export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGetStatus204Schema = z.unknown()
 
-/**
- * @description Validation Error
- */
-export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGetQueryResponseSchema = z.lazy(() => getCampaignBookV1CampaignsCampaignIdBooksBookIdGet204Schema)
+export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGetStatus422Schema = HTTPValidationErrorSchema
+
+export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGetResponseSchema = getCampaignBookV1CampaignsCampaignIdBooksBookIdGetStatus204Schema
+
+export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGetErrorSchema = z.union([getCampaignBookV1CampaignsCampaignIdBooksBookIdGetStatus404Schema, getCampaignBookV1CampaignsCampaignIdBooksBookIdGetStatus422Schema])
+
+export const getCampaignBookV1CampaignsCampaignIdBooksBookIdGetPathSchema = z.object({
+  campaign_id: getCampaignBookV1CampaignsCampaignIdBooksBookIdGetPathCampaignIdSchema,
+  book_id: getCampaignBookV1CampaignsCampaignIdBooksBookIdGetPathBookIdSchema,
+})

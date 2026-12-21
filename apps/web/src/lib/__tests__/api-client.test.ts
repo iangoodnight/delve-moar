@@ -42,22 +42,22 @@ describe('apiClient', () => {
 
   it('wraps an ErrorResponse envelope into an ApiError with matching fields', async () => {
     const envelope = {
-      status: 404,
       developerMessage: 'Item not found: flame-tongue',
-      userMessage: 'That item could not be found.',
       errorCode: 'item_not_found',
       moreInfo: 'https://docs.example.com/errors/item_not_found',
+      status: 404,
+      userMessage: 'That item could not be found.',
     };
     mock.onGet('/v1/items/flame-tongue').reply(404, envelope);
 
     await expect(apiClient.get('/v1/items/flame-tongue')).rejects.toMatchObject(
       {
+        developerMessage: envelope.developerMessage,
+        errorCode: 'item_not_found',
+        moreInfo: envelope.moreInfo,
         name: 'ApiError',
         status: 404,
-        errorCode: 'item_not_found',
-        developerMessage: envelope.developerMessage,
         userMessage: envelope.userMessage,
-        moreInfo: envelope.moreInfo,
       },
     );
   });
@@ -172,31 +172,31 @@ describe('apiClient', () => {
 
   it('still rejects a requestWithEtag failure as an ApiError', async () => {
     mock.onPatch('/v1/campaigns/abc').reply(412, {
-      status: 412,
-      errorCode: 'PRECONDITION_FAILED',
       developerMessage: 'If-Match: no listed tag matches.',
-      userMessage: 'This was changed since you loaded it.',
+      errorCode: 'PRECONDITION_FAILED',
       moreInfo: '',
+      status: 412,
+      userMessage: 'This was changed since you loaded it.',
     });
 
     await expect(
       requestWithEtag({
+        headers: { 'If-Match': '"old"' },
         method: 'patch',
         url: '/v1/campaigns/abc',
-        headers: { 'If-Match': '"old"' },
       }),
-    ).rejects.toMatchObject({ status: 412, errorCode: 'PRECONDITION_FAILED' });
+    ).rejects.toMatchObject({ errorCode: 'PRECONDITION_FAILED', status: 412 });
     expect(mock.history.patch[0]?.headers?.['If-Match']).toBe('"old"');
   });
 
   it('ApiError is an instance of Error', () => {
     const err = new ApiError({
-      status: 500,
-      errorCode: 'boom',
       developerMessage: 'dev',
-      userMessage: 'user',
-      moreInfo: '',
       envelope: null,
+      errorCode: 'boom',
+      moreInfo: '',
+      status: 500,
+      userMessage: 'user',
     });
     expect(err).toBeInstanceOf(Error);
     expect(err.message).toBe('user');
@@ -206,12 +206,12 @@ describe('apiClient', () => {
 describe('getApiErrorMessage', () => {
   function apiError(userMessage: string): ApiError {
     return new ApiError({
-      status: 400,
-      errorCode: 'X',
       developerMessage: 'dev',
-      userMessage,
-      moreInfo: '',
       envelope: null,
+      errorCode: 'X',
+      moreInfo: '',
+      status: 400,
+      userMessage,
     });
   }
 

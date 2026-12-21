@@ -1,24 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
 
-import {
-  getCampaignInvitesQueryOptions,
-  getCampaignMembersQueryOptions,
-} from '../api';
-
-import { CampaignPlayers } from './campaign-players';
+import preview from '#.storybook/preview';
 import {
   DEMO_CAMPAIGN_ID,
   DEMO_INVITES,
   DEMO_MEMBERS,
-  withSeededQueries,
-} from './campaign-story-helpers';
+} from '@/testing/fixtures/campaigns';
+import { campaignInvites, campaignMembers } from '@/testing/msw/campaigns';
 
-const MEMBERS_KEY = getCampaignMembersQueryOptions(DEMO_CAMPAIGN_ID).queryKey;
-const INVITES_KEY = getCampaignInvitesQueryOptions(DEMO_CAMPAIGN_ID).queryKey;
+import { CampaignPlayers } from './campaign-players';
 
-const meta = {
-  component: CampaignPlayers,
+const meta = preview.meta({
   args: { campaignId: DEMO_CAMPAIGN_ID },
+  component: CampaignPlayers,
   decorators: [
     (Story) => (
       <div style={{ maxWidth: 720 }}>
@@ -39,44 +33,47 @@ const meta = {
     },
   },
   title: 'Features/Campaigns/CampaignPlayers',
-} satisfies Meta<typeof CampaignPlayers>;
+});
 
-export default meta;
+export const WithPlayers = meta.story({
+  parameters: { msw: { handlers: [campaignMembers(DEMO_MEMBERS)] } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('quill')).toBeInTheDocument();
+  },
+});
 
-type Story = StoryObj<typeof meta>;
+export const NoPlayersYet = meta.story({
+  parameters: { msw: { handlers: [campaignMembers([])] } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('No players have joined yet.'),
+    ).toBeInTheDocument();
+  },
+});
 
-export const WithPlayers: Story = {
-  decorators: [
-    withSeededQueries((client) => {
-      client.setQueryData(MEMBERS_KEY, [...DEMO_MEMBERS]);
-    }),
-  ],
-};
-
-export const NoPlayersYet: Story = {
-  decorators: [
-    withSeededQueries((client) => {
-      client.setQueryData(MEMBERS_KEY, []);
-    }),
-  ],
-};
-
-export const AsTheDm: Story = {
+export const AsTheDm = meta.story({
   args: { canManage: true },
-  decorators: [
-    withSeededQueries((client) => {
-      client.setQueryData(MEMBERS_KEY, [...DEMO_MEMBERS]);
-      client.setQueryData(INVITES_KEY, [...DEMO_INVITES]);
-    }),
-  ],
-};
+  parameters: {
+    msw: {
+      handlers: [campaignMembers(DEMO_MEMBERS), campaignInvites(DEMO_INVITES)],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('quill')).toBeInTheDocument();
+    await expect(await canvas.findByText('bram')).toBeInTheDocument();
+  },
+});
 
-export const AsTheDmWithNoOneYet: Story = {
+export const AsTheDmWithNoOneYet = meta.story({
   args: { canManage: true },
-  decorators: [
-    withSeededQueries((client) => {
-      client.setQueryData(MEMBERS_KEY, []);
-      client.setQueryData(INVITES_KEY, []);
-    }),
-  ],
-};
+  parameters: { msw: { handlers: [campaignMembers([]), campaignInvites([])] } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('No players have joined yet.'),
+    ).toBeInTheDocument();
+  },
+});

@@ -3,16 +3,13 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description Movement speeds. Strings like \'40 ft.\' verbatim from the SRD.
- */
-export const speedSchema = z.object({
-    "walk": z.string().nullish(),
-"fly": z.string().nullish(),
-"swim": z.string().nullish(),
-"climb": z.string().nullish(),
-"burrow": z.string().nullish(),
-"hover": z.boolean().nullish()
-    }).catchall(z.any()).describe("Movement speeds. Strings like '40 ft.' verbatim from the SRD.")
+export const speedSchema = z.looseObject({
+  walk: z.union([z.string(), z.null().nullable()]).optional(),
+  fly: z.union([z.string(), z.null().nullable()]).optional(),
+  swim: z.union([z.string(), z.null().nullable()]).optional(),
+  climb: z.union([z.string(), z.null().nullable()]).optional(),
+  burrow: z.union([z.string(), z.null().nullable()]).optional(),
+  hover: z.union([z.boolean(), z.null().nullable()]).optional(),
+}).describe('Movement speeds. Strings like \'40 ft.\' verbatim from the SRD.')

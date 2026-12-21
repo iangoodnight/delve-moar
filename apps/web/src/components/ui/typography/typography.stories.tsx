@@ -1,6 +1,6 @@
 import type { HeadingProps, TextProps } from '@radix-ui/themes';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '#.storybook/preview';
 import { Column, Row } from '@/components/ui/layout';
 
 import {
@@ -54,32 +54,37 @@ const COLOR_OPTIONS = [
 ] as const;
 
 interface ShowcaseArgs {
+  readonly headingColor?: HeadingProps['color'];
   readonly headingSize: NonNullable<HeadingProps['size']>;
   readonly headingWeight: NonNullable<HeadingProps['weight']>;
-  readonly headingColor: HeadingProps['color'];
-  readonly paragraphSize: NonNullable<TextProps['size']>;
-  readonly paragraphWeight: NonNullable<TextProps['weight']>;
-  readonly paragraphColor: TextProps['color'];
+  readonly labelColor?: TextProps['color'];
   readonly labelSize: NonNullable<TextProps['size']>;
   readonly labelWeight: NonNullable<TextProps['weight']>;
-  readonly labelColor: TextProps['color'];
+  readonly paragraphColor?: TextProps['color'];
+  readonly paragraphSize: NonNullable<TextProps['size']>;
+  readonly paragraphWeight: NonNullable<TextProps['weight']>;
+  readonly textColor?: TextProps['color'];
   readonly textSize: NonNullable<TextProps['size']>;
   readonly textWeight: NonNullable<TextProps['weight']>;
-  readonly textColor: TextProps['color'];
 }
 
-const meta: Meta<ShowcaseArgs> = {
-  title: 'Components/Typography/Showcase',
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component:
-          'Live preview of every typography component. Use the controls panel to adjust each section independently. For full prop documentation, see the [Components/Typography/Overview](?path=/docs/components-typography-overview--docs) page or the linked Radix docs.',
-      },
-    },
+const meta = preview.type<{ args: ShowcaseArgs }>().meta({
+  args: {
+    headingSize: '6',
+    headingWeight: 'medium',
+    labelSize: '4',
+    labelWeight: 'medium',
+    paragraphSize: '3',
+    paragraphWeight: 'regular',
+    textSize: '3',
+    textWeight: 'regular',
   },
   argTypes: {
+    headingColor: {
+      control: 'select',
+      options: COLOR_OPTIONS,
+      table: { category: 'Heading playground' },
+    },
     headingSize: {
       control: 'inline-radio',
       options: SIZE_OPTIONS,
@@ -90,25 +95,10 @@ const meta: Meta<ShowcaseArgs> = {
       options: WEIGHT_OPTIONS,
       table: { category: 'Heading playground' },
     },
-    headingColor: {
+    labelColor: {
       control: 'select',
       options: COLOR_OPTIONS,
-      table: { category: 'Heading playground' },
-    },
-    paragraphSize: {
-      control: 'inline-radio',
-      options: SIZE_OPTIONS,
-      table: { category: 'Paragraph' },
-    },
-    paragraphWeight: {
-      control: 'inline-radio',
-      options: WEIGHT_OPTIONS,
-      table: { category: 'Paragraph' },
-    },
-    paragraphColor: {
-      control: 'select',
-      options: COLOR_OPTIONS,
-      table: { category: 'Paragraph' },
+      table: { category: 'Label' },
     },
     labelSize: {
       control: 'inline-radio',
@@ -120,10 +110,25 @@ const meta: Meta<ShowcaseArgs> = {
       options: WEIGHT_OPTIONS,
       table: { category: 'Label' },
     },
-    labelColor: {
+    paragraphColor: {
       control: 'select',
       options: COLOR_OPTIONS,
-      table: { category: 'Label' },
+      table: { category: 'Paragraph' },
+    },
+    paragraphSize: {
+      control: 'inline-radio',
+      options: SIZE_OPTIONS,
+      table: { category: 'Paragraph' },
+    },
+    paragraphWeight: {
+      control: 'inline-radio',
+      options: WEIGHT_OPTIONS,
+      table: { category: 'Paragraph' },
+    },
+    textColor: {
+      control: 'select',
+      options: COLOR_OPTIONS,
+      table: { category: 'Text playground' },
     },
     textSize: {
       control: 'inline-radio',
@@ -135,27 +140,18 @@ const meta: Meta<ShowcaseArgs> = {
       options: WEIGHT_OPTIONS,
       table: { category: 'Text playground' },
     },
-    textColor: {
-      control: 'select',
-      options: COLOR_OPTIONS,
-      table: { category: 'Text playground' },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Live preview of every typography component. Use the controls panel to adjust each section independently. For full prop documentation, see the [Components/Typography/Overview](?path=/docs/components-typography-overview--docs) page or the linked Radix docs.',
+      },
     },
+    layout: 'padded',
   },
-  args: {
-    headingSize: '6',
-    headingWeight: 'medium',
-    paragraphSize: '3',
-    paragraphWeight: 'regular',
-    labelSize: '4',
-    labelWeight: 'medium',
-    textSize: '3',
-    textWeight: 'regular',
-  },
-};
-
-export default meta;
-
-type Story = StoryObj<ShowcaseArgs>;
+  title: 'Components/Typography/Showcase',
+});
 
 function SectionHeading({ children }: { readonly children: string }) {
   return (
@@ -171,20 +167,20 @@ function SectionHeading({ children }: { readonly children: string }) {
   );
 }
 
-export const Showcase: Story = {
+export const Showcase = meta.story({
   render: ({
+    headingColor,
     headingSize,
     headingWeight,
-    headingColor,
-    paragraphSize,
-    paragraphWeight,
-    paragraphColor,
+    labelColor,
     labelSize,
     labelWeight,
-    labelColor,
+    paragraphColor,
+    paragraphSize,
+    paragraphWeight,
+    textColor,
     textSize,
     textWeight,
-    textColor,
   }) => (
     <Column gap="4" style={{ maxWidth: '720px' }}>
       <SectionHeading>Headings (locked)</SectionHeading>
@@ -334,4 +330,4 @@ export const Showcase: Story = {
       </Column>
     </Column>
   ),
-};
+});

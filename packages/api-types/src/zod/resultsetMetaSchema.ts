@@ -3,13 +3,10 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description Metadata about a paginated resultset.
- */
 export const resultsetMetaSchema = z.object({
-    "count": z.int().describe("Total records matching the query, across all pages."),
-"offset": z.int().describe("Offset of this page."),
-"limit": z.int().describe("Number of records in this page.")
-    }).describe("Metadata about a paginated resultset.")
+  count: z.int().describe('Total records matching the query, across all pages.'),
+  offset: z.int().describe('Offset of this page.'),
+  limit: z.int().describe('Number of records in this page.'),
+}).describe('Metadata about a paginated resultset.')

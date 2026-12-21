@@ -1,41 +1,41 @@
 import type { components } from '@delve-moar/api-types';
 
-// Response shapes come straight from the generated OpenAPI types, so the client
-// never drifts from the contract the web app and CLI consume.
-type MonsterList = components['schemas']['PaginatedResultset_MonsterSummary_'];
-type SpellList = components['schemas']['PaginatedResultset_SpellSummary_'];
-type ItemList = components['schemas']['PaginatedResultset_ItemSummary_'];
-type MonsterDetail = components['schemas']['MonsterDetail'];
-type SpellDetail = components['schemas']['SpellDetail'];
-type ItemDetail = components['schemas']['ItemDetail'];
-type ErrorResponse = components['schemas']['ErrorResponse'];
-
 export type Edition = NonNullable<
   components['schemas']['MonsterSummary']['edition']
 >;
 
 // `| undefined` on each optional field is deliberate: exactOptionalPropertyTypes
 // otherwise rejects passing a possibly-undefined value through from a tool arg.
-export interface ListParams {
-  edition?: Edition | undefined;
-  search?: string | undefined;
-  limit?: number | undefined;
-  offset?: number | undefined;
-}
-export interface MonsterListParams extends ListParams {
-  type?: string | undefined;
-  crMin?: number | undefined;
-  crMax?: number | undefined;
-}
-export interface SpellListParams extends ListParams {
-  school?: string | undefined;
-  levelMin?: number | undefined;
-  levelMax?: number | undefined;
-}
 export interface ItemListParams extends ListParams {
   category?: string | undefined;
   rarity?: string | undefined;
 }
+export interface ListParams {
+  edition?: Edition | undefined;
+  limit?: number | undefined;
+  offset?: number | undefined;
+  search?: string | undefined;
+}
+export interface MonsterListParams extends ListParams {
+  crMax?: number | undefined;
+  crMin?: number | undefined;
+  type?: string | undefined;
+}
+export interface SpellListParams extends ListParams {
+  levelMax?: number | undefined;
+  levelMin?: number | undefined;
+  school?: string | undefined;
+}
+
+// Response shapes come straight from the generated OpenAPI types, so the client
+// never drifts from the contract the web app consumes.
+type ErrorResponse = components['schemas']['ErrorResponse'];
+type ItemDetail = components['schemas']['ItemDetail'];
+type ItemList = components['schemas']['PaginatedResultset_ItemSummary_'];
+type MonsterDetail = components['schemas']['MonsterDetail'];
+type MonsterList = components['schemas']['PaginatedResultset_MonsterSummary_'];
+type SpellDetail = components['schemas']['SpellDetail'];
+type SpellList = components['schemas']['PaginatedResultset_SpellSummary_'];
 
 const DEFAULT_BASE_URL = 'https://api.delvemoar.com';
 const CACHE_TTL_MS = 60 * 60 * 1_000; // SRD content is static; an hour is plenty.
@@ -52,6 +52,92 @@ interface CacheEntry {
 // expiring after the TTL. Without the cap an unbounded set of distinct search
 // queries would leak memory for the process lifetime.
 const cache = new Map<string, CacheEntry>();
+
+type QueryValue = number | string | undefined;
+
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+// Test seams.
+export function cacheSize(): number {
+  return cache.size;
+}
+
+export function clearCache(): void {
+  cache.clear();
+}
+
+export function getItem(slug: string, edition?: Edition): Promise<ItemDetail> {
+  return getJson(`/v1/items/${encodeURIComponent(slug)}`, { edition });
+}
+
+export function getMonster(
+  slug: string,
+  edition?: Edition,
+): Promise<MonsterDetail> {
+  return getJson(`/v1/monsters/${encodeURIComponent(slug)}`, { edition });
+}
+
+export function getSpell(
+  slug: string,
+  edition?: Edition,
+): Promise<SpellDetail> {
+  return getJson(`/v1/spells/${encodeURIComponent(slug)}`, { edition });
+}
+
+export function listItems(params: ItemListParams): Promise<ItemList> {
+  return getJson('/v1/items', {
+    edition: params.edition,
+    item_category: params.category,
+    limit: params.limit,
+    offset: params.offset,
+    rarity: params.rarity,
+    search: params.search,
+  });
+}
+
+export function listMonsters(params: MonsterListParams): Promise<MonsterList> {
+  return getJson('/v1/monsters', {
+    cr_max: params.crMax,
+    cr_min: params.crMin,
+    edition: params.edition,
+    limit: params.limit,
+    offset: params.offset,
+    search: params.search,
+    type: params.type,
+  });
+}
+
+export function listSpells(params: SpellListParams): Promise<SpellList> {
+  return getJson('/v1/spells', {
+    edition: params.edition,
+    level_max: params.levelMax,
+    level_min: params.levelMin,
+    limit: params.limit,
+    offset: params.offset,
+    school: params.school,
+    search: params.search,
+  });
+}
+
+function baseUrl(): string {
+  return process.env['DELVE_MOAR_API_URL'] ?? DEFAULT_BASE_URL;
+}
+
+function buildUrl(path: string, query: Record<string, QueryValue>): string {
+  const url = new URL(path, baseUrl());
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined) url.searchParams.set(key, String(value));
+  }
+  return url.toString();
+}
 
 function cacheGet(key: string): unknown {
   const hit = cache.get(key);
@@ -73,30 +159,6 @@ function cacheSet(key: string, body: unknown): void {
     const oldest = cache.keys().next().value;
     if (oldest === undefined) break;
     cache.delete(oldest);
-  }
-}
-
-function baseUrl(): string {
-  return process.env['DELVE_MOAR_API_URL'] ?? DEFAULT_BASE_URL;
-}
-
-type QueryValue = string | number | undefined;
-
-function buildUrl(path: string, query: Record<string, QueryValue>): string {
-  const url = new URL(path, baseUrl());
-  for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined) url.searchParams.set(key, String(value));
-  }
-  return url.toString();
-}
-
-export class ApiError extends Error {
-  readonly status: number;
-
-  constructor(status: number, message: string) {
-    super(message);
-    this.name = 'ApiError';
-    this.status = status;
   }
 }
 
@@ -135,66 +197,4 @@ async function getJson<T>(
   const body: unknown = await response.json();
   cacheSet(key, body);
   return body as T;
-}
-
-export function listMonsters(params: MonsterListParams): Promise<MonsterList> {
-  return getJson('/v1/monsters', {
-    edition: params.edition,
-    search: params.search,
-    type: params.type,
-    cr_min: params.crMin,
-    cr_max: params.crMax,
-    limit: params.limit,
-    offset: params.offset,
-  });
-}
-
-export function getMonster(
-  slug: string,
-  edition?: Edition,
-): Promise<MonsterDetail> {
-  return getJson(`/v1/monsters/${encodeURIComponent(slug)}`, { edition });
-}
-
-export function listSpells(params: SpellListParams): Promise<SpellList> {
-  return getJson('/v1/spells', {
-    edition: params.edition,
-    search: params.search,
-    school: params.school,
-    level_min: params.levelMin,
-    level_max: params.levelMax,
-    limit: params.limit,
-    offset: params.offset,
-  });
-}
-
-export function getSpell(
-  slug: string,
-  edition?: Edition,
-): Promise<SpellDetail> {
-  return getJson(`/v1/spells/${encodeURIComponent(slug)}`, { edition });
-}
-
-export function listItems(params: ItemListParams): Promise<ItemList> {
-  return getJson('/v1/items', {
-    edition: params.edition,
-    search: params.search,
-    item_category: params.category,
-    rarity: params.rarity,
-    limit: params.limit,
-    offset: params.offset,
-  });
-}
-
-export function getItem(slug: string, edition?: Edition): Promise<ItemDetail> {
-  return getJson(`/v1/items/${encodeURIComponent(slug)}`, { edition });
-}
-
-// Test seams.
-export function clearCache(): void {
-  cache.clear();
-}
-
-export function cacheSize(): number {
-  return cache.size;
 }

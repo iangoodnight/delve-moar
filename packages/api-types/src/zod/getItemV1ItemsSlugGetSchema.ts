@@ -3,33 +3,34 @@
 * Do not edit manually.
 */
 
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { itemDetailSchema } from "./itemDetailSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { itemDetailSchema } from './itemDetailSchema.ts'
 
-export const getItemV1ItemsSlugGetPathParamsSchema = z.object({
-    "slug": z.string()
-    })
+export const getItemV1ItemsSlugGetPathSlugSchema = z.string()
 
-export const getItemV1ItemsSlugGetQueryParamsSchema = z.object({
-    "include": z.string().describe("Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.").nullish(),
-"edition": z.enum(["2014", "2024"]).describe("SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'.").nullish(),
-"namespace": z.string().describe("Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both.").nullish()
-    }).optional()
+export const getItemV1ItemsSlugGetQueryIncludeSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated optional response expansions. Supported: \'book_memberships\' annotates each entry with the signed-in user\'s own books that contain it.')
 
-/**
- * @description Successful Response
- */
-export const getItemV1ItemsSlugGet200Schema = z.lazy(() => itemDetailSchema).describe("Full item details, used in detail endpoints.")
+export const getItemV1ItemsSlugGetQueryEditionSchema = z.union([z.enum(['2014', '2024']), z.null().nullable()]).optional().describe('SRD edition: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Defaults to \'2014\'.')
 
-/**
- * @description Item not found
- */
-export const getItemV1ItemsSlugGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getItemV1ItemsSlugGetQueryNamespaceSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Source namespace, for homebrew content: \'user:{user_id}\'. Use edition for SRD content; send one or the other, not both.')
 
-/**
- * @description Validation error (e.g. both edition and namespace)
- */
-export const getItemV1ItemsSlugGet422Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getItemV1ItemsSlugGetStatus200Schema = itemDetailSchema.describe('Full item details, used in detail endpoints.')
 
-export const getItemV1ItemsSlugGetQueryResponseSchema = z.lazy(() => getItemV1ItemsSlugGet200Schema)
+export const getItemV1ItemsSlugGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const getItemV1ItemsSlugGetStatus422Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const getItemV1ItemsSlugGetResponseSchema = getItemV1ItemsSlugGetStatus200Schema
+
+export const getItemV1ItemsSlugGetErrorSchema = z.union([getItemV1ItemsSlugGetStatus404Schema, getItemV1ItemsSlugGetStatus422Schema])
+
+export const getItemV1ItemsSlugGetPathSchema = z.object({
+  slug: getItemV1ItemsSlugGetPathSlugSchema,
+})
+
+export const getItemV1ItemsSlugGetQuerySchema = z.object({
+  include: getItemV1ItemsSlugGetQueryIncludeSchema,
+  edition: getItemV1ItemsSlugGetQueryEditionSchema,
+  namespace: getItemV1ItemsSlugGetQueryNamespaceSchema,
+})

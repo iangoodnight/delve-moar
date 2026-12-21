@@ -3,14 +3,12 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
 export const validationErrorSchema = z.object({
-    "loc": z.array(z.union([z.int(), z.string()])),
-"msg": z.string(),
-"type": z.string(),
-"input": z.optional(z.any()),
-"ctx": z.optional(z.object({
-
-    }))
-    })
+  loc: z.array(z.union([z.string(), z.int()])),
+  msg: z.string(),
+  type: z.string(),
+  input: z.unknown().optional(),
+  ctx: z.object({}).optional(),
+})

@@ -12,19 +12,18 @@ import { CAMPAIGNS_QUERY_KEY } from './get-campaigns';
 
 export type MyCampaignInvite = components['schemas']['MyCampaignInvite'];
 
-// invites addressed to the reader, newest first
-function getMyInvites(): Promise<MyCampaignInvite[]> {
-  return apiClient.get<MyCampaignInvite[]>('/v1/campaign-invites');
+interface UseMyInvitesOptions {
+  queryConfig?: QueryConfig<typeof getMyInvitesQueryOptions>;
 }
 
 export function getMyInvitesQueryOptions() {
   return queryOptions({
-    queryKey: [...CAMPAIGNS_QUERY_KEY, 'my-invites'] as const,
     queryFn: getMyInvites,
+    queryKey: [...CAMPAIGNS_QUERY_KEY, 'my-invites'] as const,
     // nothing else tells an invitee yet, so look again when they come back
     // to the tab, at most once a minute
-    staleTime: 60 * 1_000,
     refetchOnWindowFocus: true,
+    staleTime: 60 * 1_000,
   });
 }
 
@@ -35,13 +34,14 @@ export function prefetchMyInvites(queryClient: QueryClient): void {
   void queryClient.prefetchQuery(getMyInvitesQueryOptions());
 }
 
-interface UseMyInvitesOptions {
-  queryConfig?: QueryConfig<typeof getMyInvitesQueryOptions>;
-}
-
 export function useMyInvites({ queryConfig }: UseMyInvitesOptions = {}) {
   return useQuery({
     ...getMyInvitesQueryOptions(),
     ...queryConfig,
   });
+}
+
+// invites addressed to the reader, newest first
+function getMyInvites(): Promise<MyCampaignInvite[]> {
+  return apiClient.get<MyCampaignInvite[]>('/v1/campaign-invites');
 }

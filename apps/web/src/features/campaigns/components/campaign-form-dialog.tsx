@@ -21,25 +21,6 @@ import { campaignFormSchema } from '../schemas';
 
 const FIELDS = ['name', 'description'] as const;
 
-function toFormValues(campaign: Campaign): CampaignFormValues {
-  return { name: campaign.name, description: campaign.description ?? '' };
-}
-
-// the merge patch for what the user changed from where the edit started;
-// fields they left alone stay out, so a change made elsewhere survives
-function changedFields(
-  values: CampaignFormValues,
-  startedFrom: Campaign,
-): CampaignUpdate {
-  const start = toFormValues(startedFrom);
-  return {
-    ...(values.name !== start.name && { name: values.name }),
-    ...(values.description !== start.description && {
-      description: values.description === '' ? null : values.description,
-    }),
-  };
-}
-
 interface CampaignFormDialogProps {
   // present -> edit that version; absent -> create a new campaign
   readonly campaign?: CampaignVersion;
@@ -83,12 +64,8 @@ export function CampaignFormDialog({
             return;
           }
           updateCampaign.mutate(
-            { campaignId: campaign.body.id, data, base: startedFrom },
+            { base: startedFrom, campaignId: campaign.body.id, data },
             {
-              onSuccess: (version) => {
-                close();
-                notify.success(`Campaign "${version.body.name}" updated!`);
-              },
               onError: (error) => {
                 if (!(error instanceof CampaignEditConflict)) {
                   return;
@@ -104,14 +81,18 @@ export function CampaignFormDialog({
                 });
                 setBase(error.latest);
               },
+              onSuccess: (version) => {
+                close();
+                notify.success(`Campaign "${version.body.name}" updated!`);
+              },
             },
           );
           return;
         }
         createCampaign.mutate(
           {
-            name: values.name,
             description: values.description === '' ? null : values.description,
+            name: values.name,
           },
           {
             onSuccess: (created) => {
@@ -160,4 +141,23 @@ export function CampaignFormDialog({
       )}
     </FormDialog>
   );
+}
+
+// the merge patch for what the user changed from where the edit started;
+// fields they left alone stay out, so a change made elsewhere survives
+function changedFields(
+  values: CampaignFormValues,
+  startedFrom: Campaign,
+): CampaignUpdate {
+  const start = toFormValues(startedFrom);
+  return {
+    ...(values.name !== start.name && { name: values.name }),
+    ...(values.description !== start.description && {
+      description: values.description === '' ? null : values.description,
+    }),
+  };
+}
+
+function toFormValues(campaign: Campaign): CampaignFormValues {
+  return { description: campaign.description ?? '', name: campaign.name };
 }

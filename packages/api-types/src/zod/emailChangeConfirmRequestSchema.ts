@@ -3,11 +3,8 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description Payload to confirm a pending email change with its token.
- */
 export const emailChangeConfirmRequestSchema = z.object({
-    "token": z.string().min(1).describe("Email-change token from the confirmation link.")
-    }).describe("Payload to confirm a pending email change with its token.")
+  token: z.string().min(1).describe('Email-change token from the confirmation link.'),
+}).describe('Payload to confirm a pending email change with its token.')

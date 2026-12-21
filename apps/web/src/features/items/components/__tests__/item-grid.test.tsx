@@ -12,32 +12,32 @@ import { AuthProvider } from '@/lib/auth';
 import { ItemGrid } from '../item-grid';
 
 const MUNDANE_ITEM = {
-  slug: 'longsword',
-  name: 'Longsword',
   itemCategory: 'weapon',
+  name: 'Longsword',
   rarity: null,
+  slug: 'longsword',
 };
 
 const MAGIC_ITEM = {
-  slug: 'amulet-of-health',
-  name: 'Amulet of Health',
   itemCategory: 'wondrous-items',
+  name: 'Amulet of Health',
   rarity: 'rare',
+  slug: 'amulet-of-health',
 };
 
 const EMPTY_RESPONSE = {
   data: [],
   metadata: {
-    resultset: { count: 0, offset: 0, limit: 20 },
-    links: { prev: null, next: null },
+    links: { next: null, prev: null },
+    resultset: { count: 0, limit: 20, offset: 0 },
   },
 };
 
 const SINGLE_PAGE_RESPONSE = {
   data: [MUNDANE_ITEM, MAGIC_ITEM],
   metadata: {
-    resultset: { count: 2, offset: 0, limit: 20 },
-    links: { prev: null, next: null },
+    links: { next: null, prev: null },
+    resultset: { count: 2, limit: 20, offset: 0 },
   },
 };
 
@@ -113,11 +113,11 @@ describe('ItemGrid', () => {
 
   it('renders an error state when the API call fails', async () => {
     mock.onGet('/v1/items').reply(500, {
-      status: 500,
       developerMessage: 'Database is down',
-      userMessage: 'Something went wrong on our end.',
       errorCode: 'internal_error',
       moreInfo: '',
+      status: 500,
+      userMessage: 'Something went wrong on our end.',
     });
 
     renderGrid();

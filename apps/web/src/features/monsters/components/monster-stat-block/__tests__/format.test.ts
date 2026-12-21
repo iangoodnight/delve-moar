@@ -66,9 +66,9 @@ describe('formatArmorClass', () => {
       formatArmorClass([
         { type: 'natural', value: 14 },
         {
+          condition: { index: 'prone', name: 'Prone' },
           type: 'condition',
           value: 11,
-          condition: { index: 'prone', name: 'Prone' },
         },
       ]),
     ).toBe('14 (natural), 11 (while prone)');
@@ -78,12 +78,12 @@ describe('formatArmorClass', () => {
 describe('formatSpeed', () => {
   it('renders walk without prefix and other modes with a prefix', () => {
     expect(
-      formatSpeed({ walk: '40 ft.', fly: '80 ft.', climb: '40 ft.' }),
+      formatSpeed({ climb: '40 ft.', fly: '80 ft.', walk: '40 ft.' }),
     ).toBe('40 ft., climb 40 ft., fly 80 ft.');
   });
 
   it('appends (hover) when hover is true', () => {
-    expect(formatSpeed({ walk: '0 ft.', fly: '50 ft.', hover: true })).toBe(
+    expect(formatSpeed({ fly: '50 ft.', hover: true, walk: '0 ft.' })).toBe(
       '0 ft., fly 50 ft. (hover)',
     );
   });
@@ -126,16 +126,16 @@ describe('partitionProficiencies', () => {
   it('routes saves and skills by index prefix and ignores others', () => {
     const profs = [
       {
-        value: 6,
         proficiency: { index: 'saving-throw-dex', name: 'Saving Throw: DEX' },
+        value: 6,
       },
       {
-        value: 13,
         proficiency: { index: 'skill-perception', name: 'Skill: Perception' },
+        value: 13,
       },
       {
-        value: 0,
         proficiency: { index: 'weapon-longsword', name: 'Weapon: Longsword' },
+        value: 0,
       },
     ];
     const { saves, skills } = partitionProficiencies(profs);
@@ -150,8 +150,8 @@ describe('formatProficiency / formatProficiencyList', () => {
   it('strips the prefix and signs the value', () => {
     expect(
       formatProficiency({
-        value: 6,
         proficiency: { index: 'saving-throw-dex', name: 'Saving Throw: DEX' },
+        value: 6,
       }),
     ).toBe('DEX +6');
   });
@@ -160,15 +160,15 @@ describe('formatProficiency / formatProficiencyList', () => {
     expect(
       formatProficiencyList([
         {
-          value: 6,
           proficiency: { index: 'saving-throw-dex', name: 'Saving Throw: DEX' },
+          value: 6,
         },
         {
-          value: 13,
           proficiency: {
             index: 'saving-throw-con',
             name: 'Saving Throw: CON',
           },
+          value: 13,
         },
       ]),
     ).toBe('DEX +6, CON +13');

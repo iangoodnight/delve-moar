@@ -3,31 +3,31 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { campaignMemberCreateSchema } from "./campaignMemberCreateSchema.ts";
-import { campaignMemberSummarySchema } from "./campaignMemberSummarySchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { campaignMemberCreateSchema } from './campaignMemberCreateSchema.ts'
+import { campaignMemberSummarySchema } from './campaignMemberSummarySchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const joinCampaignV1CampaignsCampaignIdMembersPostPathParamsSchema = z.object({
-    "campaign_id": z.uuid()
-    })
+export const joinCampaignV1CampaignsCampaignIdMembersPostPathCampaignIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const joinCampaignV1CampaignsCampaignIdMembersPost201Schema = z.lazy(() => campaignMemberSummarySchema).describe("A member of a campaign, as shown in the roster.")
+export const joinCampaignV1CampaignsCampaignIdMembersPostStatus201Schema = campaignMemberSummarySchema.describe('A member of a campaign, as shown in the roster.')
 
-/**
- * @description Invite not found, expired, or not yours
- */
-export const joinCampaignV1CampaignsCampaignIdMembersPost404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const joinCampaignV1CampaignsCampaignIdMembersPostStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const joinCampaignV1CampaignsCampaignIdMembersPost422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const joinCampaignV1CampaignsCampaignIdMembersPostStatus422Schema = HTTPValidationErrorSchema
 
-export const joinCampaignV1CampaignsCampaignIdMembersPostMutationRequestSchema = z.lazy(() => campaignMemberCreateSchema).describe("Payload to join a campaign: the pending invite addressed to you.")
+export const joinCampaignV1CampaignsCampaignIdMembersPostStatus201HeadersSchema = z.object({
+  Location: z.string().optional().describe('Path of the resource this request created.'),
+  'Content-Location': z.string().optional().describe('The same path: the body is that resource\'s representation.'),
+})
 
-export const joinCampaignV1CampaignsCampaignIdMembersPostMutationResponseSchema = z.lazy(() => joinCampaignV1CampaignsCampaignIdMembersPost201Schema)
+export const joinCampaignV1CampaignsCampaignIdMembersPostResponseSchema = joinCampaignV1CampaignsCampaignIdMembersPostStatus201Schema
+
+export const joinCampaignV1CampaignsCampaignIdMembersPostErrorSchema = z.union([joinCampaignV1CampaignsCampaignIdMembersPostStatus404Schema, joinCampaignV1CampaignsCampaignIdMembersPostStatus422Schema])
+
+export const joinCampaignV1CampaignsCampaignIdMembersPostBodySchema = campaignMemberCreateSchema.describe('Payload to join a campaign: the pending invite addressed to you.')
+
+export const joinCampaignV1CampaignsCampaignIdMembersPostPathSchema = z.object({
+  campaign_id: joinCampaignV1CampaignsCampaignIdMembersPostPathCampaignIdSchema,
+})

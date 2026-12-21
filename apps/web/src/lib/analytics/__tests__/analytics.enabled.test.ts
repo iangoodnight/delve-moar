@@ -7,7 +7,7 @@ describe('analytics (domain set)', () => {
   let initAnalytics: () => void;
   let trackEvent: (
     name: string,
-    props?: Record<string, string | number | boolean>,
+    props?: Record<string, boolean | number | string>,
   ) => void;
 
   beforeEach(async () => {

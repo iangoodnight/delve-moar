@@ -1,7 +1,7 @@
 # Applies to image builds that use the repo root as the build context: the
 # web dev image and the MCP image (both in infra/docker-compose.yml; MCP also
-# deploys from it). The API and CLI images build from their own app-scoped
-# contexts and are unaffected.
+# deploys from it). The API image builds from its own app-scoped context and
+# is unaffected.
 
 # Installed deps and build output — the image reinstalls and rebuilds these.
 **/node_modules
@@ -18,7 +18,6 @@
 
 # App trees the web image never copies.
 apps/api
-apps/cli
 infra
 docs
 

@@ -12,10 +12,10 @@ export function useItemFilters() {
   const preferredEdition = usePreferredEdition();
 
   const filters: ItemFilters = {
-    edition: parseEdition(searchParams.get('edition')) ?? preferredEdition,
-    search: searchParams.get('search') ?? undefined,
     category: searchParams.get('item_category') ?? undefined,
+    edition: parseEdition(searchParams.get('edition')) ?? preferredEdition,
     rarity: searchParams.get('rarity') ?? undefined,
+    search: searchParams.get('search') ?? undefined,
   };
 
   const setSearch = useCallback(
@@ -93,9 +93,9 @@ export function useItemFilters() {
 
   return {
     filters,
-    setEdition,
-    setSearch,
     setCategory,
+    setEdition,
     setRarity,
+    setSearch,
   };
 }

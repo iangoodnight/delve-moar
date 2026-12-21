@@ -1,23 +1,20 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '#.storybook/preview';
 import { AddCard } from '@/components/ui/add-card';
 import { Column } from '@/components/ui/layout';
-
-import { CampaignCard } from './campaign-card';
-import { CampaignCardSkeleton } from './campaign-card-skeleton';
-import { CampaignFormDialog } from './campaign-form-dialog';
 import {
   DEMO_OWNED_CAMPAIGN,
   DEMO_PLAYER_CAMPAIGN,
   toDemoSummary,
-  withSeededQueries,
-} from './campaign-story-helpers';
+} from '@/testing/fixtures/campaigns';
 
-const meta = {
-  component: CampaignCard,
+import { CampaignCard } from './campaign-card';
+import { CampaignCardSkeleton } from './campaign-card-skeleton';
+import { CampaignFormDialog } from './campaign-form-dialog';
+
+const meta = preview.meta({
   args: { campaign: toDemoSummary(DEMO_OWNED_CAMPAIGN) },
+  component: CampaignCard,
   decorators: [
-    withSeededQueries(),
     (Story) => (
       <Column gap="4" style={{ maxWidth: 360 }}>
         <Story />
@@ -35,37 +32,33 @@ const meta = {
     },
   },
   title: 'Features/Campaigns/CampaignCard',
-} satisfies Meta<typeof CampaignCard>;
+});
 
-export default meta;
+export const RunByYou = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const RunByYou: Story = {};
-
-export const PlayingIn: Story = {
+export const PlayingIn = meta.story({
   args: { campaign: toDemoSummary(DEMO_PLAYER_CAMPAIGN) },
-};
+});
 
-export const NoDescription: Story = {
+export const NoDescription = meta.story({
   args: {
     campaign: toDemoSummary({ ...DEMO_OWNED_CAMPAIGN, description: null }),
   },
-};
+});
 
-export const LongContent: Story = {
+export const LongContent = meta.story({
   args: {
     campaign: toDemoSummary({
       ...DEMO_PLAYER_CAMPAIGN,
-      name: 'The Wild Beyond the Witchlight, the extended cut with every side quest',
       description:
         'A carnival, a feywild, and three hags with opinions. '.repeat(4),
+      name: 'The Wild Beyond the Witchlight, the extended cut with every side quest',
     }),
   },
-};
+});
 
 // a card you run, one you play in, and the add tile, as they stack on a phone
-export const WithAddCard: Story = {
+export const WithAddCard = meta.story({
   render: (args) => (
     <>
       <CampaignCard {...args} />
@@ -75,9 +68,9 @@ export const WithAddCard: Story = {
       </CampaignFormDialog>
     </>
   ),
-};
+});
 
 // the placeholder rendered while the list loads
-export const Loading: Story = {
+export const Loading = meta.story({
   render: () => <CampaignCardSkeleton />,
-};
+});

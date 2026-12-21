@@ -9,25 +9,23 @@ import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
 import type { QueryConfig } from '@/lib/react-query';
 
-export type SpellDetailResponse = components['schemas']['SpellDetail'];
-
 // Spell is the codegenned SpellDetail shape verbatim. The API validates
 // the payload at the boundary via Pydantic; the FE no longer parses
 // with Zod.
 export type Spell = SpellDetailResponse;
 
-function getSpell(slug: string, edition: Edition): Promise<Spell> {
-  // book_memberships powers the add-to-book control; the API omits it for
-  // anonymous requests.
-  return apiClient.get<Spell>(`/v1/spells/${slug}`, {
-    params: { edition, include: 'book_memberships' },
-  });
+export type SpellDetailResponse = components['schemas']['SpellDetail'];
+
+interface UseSpellOptions {
+  edition: Edition;
+  queryConfig?: QueryConfig<typeof getSpellQueryOptions>;
+  slug: string;
 }
 
 export function getSpellQueryOptions(slug: string, edition: Edition) {
   return queryOptions({
-    queryKey: ['spells', 'detail', slug, edition] as const,
     queryFn: () => getSpell(slug, edition),
+    queryKey: ['spells', 'detail', slug, edition] as const,
   });
 }
 
@@ -41,15 +39,17 @@ export function prefetchSpell(
   void queryClient.prefetchQuery(getSpellQueryOptions(slug, edition));
 }
 
-interface UseSpellOptions {
-  slug: string;
-  edition: Edition;
-  queryConfig?: QueryConfig<typeof getSpellQueryOptions>;
-}
-
-export function useSpell({ slug, edition, queryConfig }: UseSpellOptions) {
+export function useSpell({ edition, queryConfig, slug }: UseSpellOptions) {
   return useQuery({
     ...getSpellQueryOptions(slug, edition),
     ...queryConfig,
+  });
+}
+
+function getSpell(slug: string, edition: Edition): Promise<Spell> {
+  // book_memberships powers the add-to-book control; the API omits it for
+  // anonymous requests.
+  return apiClient.get<Spell>(`/v1/spells/${slug}`, {
+    params: { edition, include: 'book_memberships' },
   });
 }

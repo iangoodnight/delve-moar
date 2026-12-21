@@ -39,7 +39,7 @@ function renderMemberHooks() {
     );
   }
   const { result } = renderHook(
-    () => ({ remove: useRemovePlayer(), leave: useLeaveCampaign() }),
+    () => ({ leave: useLeaveCampaign(), remove: useRemovePlayer() }),
     { wrapper: Wrapper },
   );
   return { queryClient, result };

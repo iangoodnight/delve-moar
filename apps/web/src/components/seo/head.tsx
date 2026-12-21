@@ -3,13 +3,13 @@ import { Helmet, HelmetData } from 'react-helmet-async';
 import { env } from '@/config/env';
 
 interface HeadProps {
-  readonly title?: string;
   readonly description?: string;
+  readonly title?: string;
 }
 
 const helmetData = new HelmetData({});
 
-export function Head({ title, description }: Readonly<HeadProps>) {
+export function Head({ description, title }: Readonly<HeadProps>) {
   const siteTitle = env.TITLE;
 
   return (

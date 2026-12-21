@@ -3,28 +3,25 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const getBookItemV1BooksBookIdItemsItemIdGetPathParamsSchema = z.object({
-    "book_id": z.uuid(),
-"item_id": z.uuid()
-    })
+export const getBookItemV1BooksBookIdItemsItemIdGetPathBookIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const getBookItemV1BooksBookIdItemsItemIdGet204Schema = z.any()
+export const getBookItemV1BooksBookIdItemsItemIdGetPathItemIdSchema = z.uuid()
 
-/**
- * @description Book or content not found
- */
-export const getBookItemV1BooksBookIdItemsItemIdGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getBookItemV1BooksBookIdItemsItemIdGetStatus204Schema = z.unknown()
 
-/**
- * @description Validation Error
- */
-export const getBookItemV1BooksBookIdItemsItemIdGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const getBookItemV1BooksBookIdItemsItemIdGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const getBookItemV1BooksBookIdItemsItemIdGetQueryResponseSchema = z.lazy(() => getBookItemV1BooksBookIdItemsItemIdGet204Schema)
+export const getBookItemV1BooksBookIdItemsItemIdGetStatus422Schema = HTTPValidationErrorSchema
+
+export const getBookItemV1BooksBookIdItemsItemIdGetResponseSchema = getBookItemV1BooksBookIdItemsItemIdGetStatus204Schema
+
+export const getBookItemV1BooksBookIdItemsItemIdGetErrorSchema = z.union([getBookItemV1BooksBookIdItemsItemIdGetStatus404Schema, getBookItemV1BooksBookIdItemsItemIdGetStatus422Schema])
+
+export const getBookItemV1BooksBookIdItemsItemIdGetPathSchema = z.object({
+  book_id: getBookItemV1BooksBookIdItemsItemIdGetPathBookIdSchema,
+  item_id: getBookItemV1BooksBookIdItemsItemIdGetPathItemIdSchema,
+})

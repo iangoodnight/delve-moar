@@ -9,30 +9,30 @@ import { RouterLink } from '@/components/ui/navigation';
 
 import styles from './book-content-row.module.css';
 
-type BadgeColor = NonNullable<ComponentProps<typeof Badge>['color']>;
-
 export interface BookContentBadge {
-  readonly label: string;
   readonly color?: BadgeColor;
+  readonly label: string;
 }
 
 export interface BookContentRowData {
-  readonly key: string;
-  readonly id: string;
-  readonly name: string;
-  readonly href: string;
   readonly badges: readonly BookContentBadge[];
+  readonly href: string;
+  readonly id: string;
+  readonly key: string;
+  readonly name: string;
 }
 
-type BookContentRowProps = Omit<BookContentRowData, 'key' | 'id'> & {
+type BadgeColor = NonNullable<ComponentProps<typeof Badge>['color']>;
+
+type BookContentRowProps = Omit<BookContentRowData, 'id' | 'key'> & {
   readonly onRemove?: () => void;
   readonly removeRef?: Ref<HTMLButtonElement>;
 };
 
 export function BookContentRow({
-  name,
-  href,
   badges,
+  href,
+  name,
   onRemove,
   removeRef,
 }: Readonly<BookContentRowProps>) {

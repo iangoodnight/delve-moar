@@ -3,21 +3,22 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { campaignCreateSchema } from "./campaignCreateSchema.ts";
-import { campaignDetailSchema } from "./campaignDetailSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { campaignCreateSchema } from './campaignCreateSchema.ts'
+import { campaignDetailSchema } from './campaignDetailSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const createCampaignV1CampaignsPost201Schema = z.lazy(() => campaignDetailSchema).describe("A single campaign with its member and enabled-book counts.")
+export const createCampaignV1CampaignsPostStatus201Schema = campaignDetailSchema.describe('A single campaign with its member and enabled-book counts.')
 
-/**
- * @description Validation Error
- */
-export const createCampaignV1CampaignsPost422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const createCampaignV1CampaignsPostStatus422Schema = HTTPValidationErrorSchema
 
-export const createCampaignV1CampaignsPostMutationRequestSchema = z.lazy(() => campaignCreateSchema).describe("Payload to create a campaign.")
+export const createCampaignV1CampaignsPostStatus201HeadersSchema = z.object({
+  Location: z.string().optional().describe('Path of the resource this request created.'),
+  'Content-Location': z.string().optional().describe('The same path: the body is that resource\'s representation.'),
+})
 
-export const createCampaignV1CampaignsPostMutationResponseSchema = z.lazy(() => createCampaignV1CampaignsPost201Schema)
+export const createCampaignV1CampaignsPostResponseSchema = createCampaignV1CampaignsPostStatus201Schema
+
+export const createCampaignV1CampaignsPostErrorSchema = createCampaignV1CampaignsPostStatus422Schema
+
+export const createCampaignV1CampaignsPostBodySchema = campaignCreateSchema.describe('Payload to create a campaign.')

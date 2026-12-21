@@ -1,0 +1,9 @@
+# zizmor's configuration, read by the workflows job in ci.yml and by a local
+# run from the repository root.
+rules:
+  dependabot-cooldown:
+    config:
+      # Dependabot waits three days before proposing a new version, the same
+      # release age pnpm-workspace.yaml sets (minimumReleaseAge: 4320 minutes).
+      # zizmor's default minimum is seven.
+      days: 3

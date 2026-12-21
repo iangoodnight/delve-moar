@@ -1,36 +1,24 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
+import preview from '#.storybook/preview';
 import { Button } from '@/components/ui/button';
 
-import { resetAuthStory, withAuthProviders } from './auth-story-helpers';
 import { ChangePasswordDialog } from './change-password-dialog';
 
-const meta: Meta<typeof ChangePasswordDialog> = {
-  title: 'Features/Auth/ChangePasswordDialog',
+const meta = preview.meta({
   component: ChangePasswordDialog,
-  decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
-};
+  title: 'Features/Auth/ChangePasswordDialog',
+});
 
-export default meta;
-
-type Story = StoryObj<typeof ChangePasswordDialog>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <ChangePasswordDialog>
       <Button>Change password</Button>
     </ChangePasswordDialog>
   ),
-};
+});
 
-export const Open: Story = {
-  render: () => (
-    <ChangePasswordDialog>
-      <Button>Change password</Button>
-    </ChangePasswordDialog>
-  ),
+export const Open = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -40,4 +28,9 @@ export const Open: Story = {
     const dialog = within(await within(document.body).findByRole('dialog'));
     await expect(dialog.getByLabelText('Current password')).toBeInTheDocument();
   },
-};
+  render: () => (
+    <ChangePasswordDialog>
+      <Button>Change password</Button>
+    </ChangePasswordDialog>
+  ),
+});

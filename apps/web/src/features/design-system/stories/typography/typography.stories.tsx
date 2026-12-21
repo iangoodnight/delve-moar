@@ -1,5 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '#.storybook/preview';
 import { BrandMark } from '@/components/brand';
 import { Column } from '@/components/ui/layout';
 import {
@@ -21,18 +20,14 @@ import { BookPage } from './specimens/book-page';
 import { PairingExample } from './specimens/pairing-example';
 import { SpecimenBlock } from './specimens/specimen-block';
 
-const meta: Meta = {
-  title: 'Design System/Typography/Specimens',
+const meta = preview.meta({
   parameters: {
     layout: 'fullscreen',
   },
-};
+  title: 'Design System/Typography/Specimens',
+});
 
-export default meta;
-
-type Story = StoryObj;
-
-export const Wordmark: Story = {
+export const Wordmark = meta.story({
   render: () => (
     <BookPage eyebrow="Identity" folio="i">
       <Column align="center" gap="5" py="6">
@@ -41,9 +36,9 @@ export const Wordmark: Story = {
           align="center"
           as="div"
           style={{
+            color: 'var(--gray-11)',
             fontFamily: 'var(--font-body)',
             fontSize: '18px',
-            color: 'var(--gray-11)',
             maxWidth: '40ch',
           }}
         >
@@ -53,9 +48,9 @@ export const Wordmark: Story = {
       </Column>
     </BookPage>
   ),
-};
+});
 
-export const BrandSpecimen: Story = {
+export const BrandSpecimen = meta.story({
   render: () => (
     <BookPage eyebrow="Brand" folio="ii">
       <H2>Major Mono Display</H2>
@@ -96,9 +91,9 @@ export const BrandSpecimen: Story = {
       </SpecimenBlock>
     </BookPage>
   ),
-};
+});
 
-export const HeadingScale: Story = {
+export const HeadingScale = meta.story({
   render: () => (
     <BookPage eyebrow="Heading scale" folio="iii">
       <Paragraph>
@@ -120,9 +115,9 @@ export const HeadingScale: Story = {
       </SpecimenBlock>
     </BookPage>
   ),
-};
+});
 
-export const BodySpecimen: Story = {
+export const BodySpecimen = meta.story({
   render: () => (
     <BookPage eyebrow="Body" folio="iv">
       <H2>Atkinson Hyperlegible</H2>
@@ -142,10 +137,10 @@ export const BodySpecimen: Story = {
         <Column gap="2">
           <div
             style={{
+              color: 'var(--gray-12)',
               fontFamily: 'var(--font-body)',
               fontSize: '24px',
               letterSpacing: '0.05em',
-              color: 'var(--gray-12)',
             }}
           >
             Il1 / O0 / rn m / Cc Gg
@@ -158,9 +153,9 @@ export const BodySpecimen: Story = {
       </SpecimenBlock>
     </BookPage>
   ),
-};
+});
 
-export const InlineElements: Story = {
+export const InlineElements = meta.story({
   render: () => (
     <BookPage eyebrow="Inline emphasis" folio="v">
       <H2>Inline elements</H2>
@@ -209,9 +204,9 @@ export const InlineElements: Story = {
       </SpecimenBlock>
     </BookPage>
   ),
-};
+});
 
-export const BlockquoteSpecimen: Story = {
+export const BlockquoteSpecimen = meta.story({
   render: () => (
     <BookPage eyebrow="Block quotation" folio="vi">
       <H2>Blockquote</H2>
@@ -239,9 +234,9 @@ export const BlockquoteSpecimen: Story = {
       </SpecimenBlock>
     </BookPage>
   ),
-};
+});
 
-export const MonoSpecimen: Story = {
+export const MonoSpecimen = meta.story({
   render: () => (
     <BookPage eyebrow="Mono" folio="vii">
       <H2>JetBrains Mono</H2>
@@ -253,13 +248,13 @@ export const MonoSpecimen: Story = {
       <SpecimenBlock label="Stat block" meta="14px / 1.5">
         <pre
           style={{
+            background: 'var(--gray-3)',
+            borderRadius: '8px',
             fontFamily: 'var(--font-mono)',
             fontSize: '14px',
             lineHeight: 'var(--line-height-mono)',
-            background: 'var(--gray-3)',
-            padding: '14px 16px',
-            borderRadius: '8px',
             margin: 0,
+            padding: '14px 16px',
           }}
         >
           {`STR 30 (+10)   DEX 11 (+0)   CON 30 (+10)
@@ -269,9 +264,9 @@ challengeRating: 30  (155,000 XP)`}
       </SpecimenBlock>
     </BookPage>
   ),
-};
+});
 
-export const Pairing: Story = {
+export const Pairing = meta.story({
   render: () => (
     <BookPage eyebrow="In context" folio="viii">
       <H2>Pairing</H2>
@@ -284,4 +279,4 @@ export const Pairing: Story = {
       </Column>
     </BookPage>
   ),
-};
+});

@@ -3,18 +3,18 @@
 * Do not edit manually.
 */
 
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { userResponseSchema } from "./userResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { userResponseSchema } from './userResponseSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const meV1AuthMeGet200Schema = z.lazy(() => userResponseSchema).describe("The owner's own view of their account.\n\nReturned only to the authenticated account holder (signup, login,\n``/me``). ``email`` appears here and nowhere else; other users see the\n``Author`` projection instead.")
+export const meV1AuthMeGetStatus200Schema = userResponseSchema.describe('The owner\'s own view of their account.\n\nReturned only to the authenticated account holder (signup, login,\n``/me``). ``email`` appears here and nowhere else; other users see the\n``Author`` projection instead.')
 
-/**
- * @description Not authenticated
- */
-export const meV1AuthMeGet401Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const meV1AuthMeGetStatus401Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const meV1AuthMeGetQueryResponseSchema = z.lazy(() => meV1AuthMeGet200Schema)
+export const meV1AuthMeGetStatus401HeadersSchema = z.object({
+  'WWW-Authenticate': z.string().optional().describe('The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2).'),
+})
+
+export const meV1AuthMeGetResponseSchema = meV1AuthMeGetStatus200Schema
+
+export const meV1AuthMeGetErrorSchema = meV1AuthMeGetStatus401Schema

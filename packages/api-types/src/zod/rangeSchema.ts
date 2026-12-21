@@ -3,12 +3,9 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description Weapon range in feet. `long` is omitted on melee weapons.
- */
-export const rangeSchema = z.object({
-    "normal": z.number(),
-"long": z.number().nullish()
-    }).catchall(z.any()).describe("Weapon range in feet. `long` is omitted on melee weapons.")
+export const rangeSchema = z.looseObject({
+  normal: z.number(),
+  long: z.union([z.number(), z.null().nullable()]).optional(),
+}).describe('Weapon range in feet. `long` is omitted on melee weapons.')

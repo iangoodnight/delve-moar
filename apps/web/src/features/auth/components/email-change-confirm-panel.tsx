@@ -8,7 +8,7 @@ import { H1, Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
 import { useConfirmEmailChange } from '@/lib/auth';
 
-type ConfirmPhase = 'confirming' | 'confirmed' | 'invalid';
+type ConfirmPhase = 'confirmed' | 'confirming' | 'invalid';
 
 export function EmailChangeConfirmPanel() {
   const [searchParams] = useSearchParams();

@@ -3,7 +3,6 @@
 
 # Explicit text files
 *.py    text eol=lf
-*.go    text eol=lf
 *.ts    text eol=lf
 *.tsx   text eol=lf
 *.js    text eol=lf
@@ -34,3 +33,7 @@
 *.pdf    binary
 *.zip    binary
 *.tar.gz binary
+
+# Linguist reads the Brewfile as Ruby; keep it out of the language stats
+# so CodeQL default setup does not try to scan Ruby
+Brewfile linguist-detectable=false

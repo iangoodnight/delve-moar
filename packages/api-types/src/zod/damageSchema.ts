@@ -3,16 +3,11 @@
 * Do not edit manually.
 */
 
-import { srdReferenceSchema } from "./srdReferenceSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { srdReferenceSchema } from './srdReferenceSchema.ts'
 
-/**
- * @description Weapon damage roll (dice + optional flat bonus + damage type).
- */
-export const damageSchema = z.object({
-    "damageDice": z.string(),
-"damageBonus": z.int().nullish(),
-get "damageType"(){
-                return srdReferenceSchema.describe("An SRD reference link.")
-              }
-    }).catchall(z.any()).describe("Weapon damage roll (dice + optional flat bonus + damage type).")
+export const damageSchema = z.looseObject({
+  damageDice: z.string(),
+  damageBonus: z.union([z.int(), z.null().nullable()]).optional(),
+  damageType: srdReferenceSchema,
+}).describe('Weapon damage roll (dice + optional flat bonus + damage type).')

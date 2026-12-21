@@ -3,38 +3,39 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutPathParamsSchema = z.object({
-    "book_id": z.uuid(),
-"monster_id": z.uuid()
-    })
+export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutPathBookIdSchema = z.uuid()
 
-/**
- * @description The link was created. Not sent yet: a create answers 204 until the deprecation window ends, then 201.
- */
-export const addBookMonsterV1BooksBookIdMonstersMonsterIdPut201Schema = z.any()
+export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutPathMonsterIdSchema = z.uuid()
 
-/**
- * @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated).
- */
-export const addBookMonsterV1BooksBookIdMonstersMonsterIdPut204Schema = z.any()
+export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutStatus201Schema = z.unknown()
 
-/**
- * @description Not the book\'s owner
- */
-export const addBookMonsterV1BooksBookIdMonstersMonsterIdPut403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutStatus204Schema = z.unknown()
 
-/**
- * @description Book or content not found
- */
-export const addBookMonsterV1BooksBookIdMonstersMonsterIdPut404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const addBookMonsterV1BooksBookIdMonstersMonsterIdPut422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutMutationResponseSchema = z.union([z.lazy(() => addBookMonsterV1BooksBookIdMonstersMonsterIdPut201Schema), z.lazy(() => addBookMonsterV1BooksBookIdMonstersMonsterIdPut204Schema)])
+export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutStatus422Schema = HTTPValidationErrorSchema
+
+export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutStatus201HeadersSchema = z.object({
+  Location: z.string().optional().describe('The link this request created: its own path, since a PUT creates its target.'),
+})
+
+export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutStatus204HeadersSchema = z.object({
+  Deprecation: z.string().optional().describe('When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends.'),
+  Sunset: z.string().optional().describe('The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends.'),
+  Link: z.string().optional().describe('The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends.'),
+})
+
+export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutResponseSchema = z.union([addBookMonsterV1BooksBookIdMonstersMonsterIdPutStatus201Schema, addBookMonsterV1BooksBookIdMonstersMonsterIdPutStatus204Schema])
+
+export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutErrorSchema = z.union([addBookMonsterV1BooksBookIdMonstersMonsterIdPutStatus403Schema, addBookMonsterV1BooksBookIdMonstersMonsterIdPutStatus404Schema, addBookMonsterV1BooksBookIdMonstersMonsterIdPutStatus422Schema])
+
+export const addBookMonsterV1BooksBookIdMonstersMonsterIdPutPathSchema = z.object({
+  book_id: addBookMonsterV1BooksBookIdMonstersMonsterIdPutPathBookIdSchema,
+  monster_id: addBookMonsterV1BooksBookIdMonstersMonsterIdPutPathMonsterIdSchema,
+})

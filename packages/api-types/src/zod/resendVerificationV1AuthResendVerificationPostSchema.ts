@@ -3,33 +3,30 @@
 * Do not edit manually.
 */
 
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { messageResponseSchema } from "./messageResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { messageResponseSchema } from './messageResponseSchema.ts'
 
-/**
- * @description The email is queued. Not sent yet: a resend answers 204 until the deprecation window ends, then 202.
- */
-export const resendVerificationV1AuthResendVerificationPost202Schema = z.lazy(() => messageResponseSchema).describe("A generic, non-revealing acknowledgement message.")
+export const resendVerificationV1AuthResendVerificationPostStatus202Schema = messageResponseSchema.describe('A generic, non-revealing acknowledgement message.')
 
-/**
- * @description Already verified, so nothing was sent. Until the deprecation window ends, a queued resend answers 204 too (deprecated).
- */
-export const resendVerificationV1AuthResendVerificationPost204Schema = z.any()
+export const resendVerificationV1AuthResendVerificationPostStatus204Schema = z.unknown()
 
-/**
- * @description Not authenticated
- */
-export const resendVerificationV1AuthResendVerificationPost401Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const resendVerificationV1AuthResendVerificationPostStatus401Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description CSRF token missing or invalid
- */
-export const resendVerificationV1AuthResendVerificationPost403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const resendVerificationV1AuthResendVerificationPostStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Too many resend attempts
- */
-export const resendVerificationV1AuthResendVerificationPost429Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const resendVerificationV1AuthResendVerificationPostStatus429Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const resendVerificationV1AuthResendVerificationPostMutationResponseSchema = z.union([z.lazy(() => resendVerificationV1AuthResendVerificationPost202Schema), z.lazy(() => resendVerificationV1AuthResendVerificationPost204Schema)])
+export const resendVerificationV1AuthResendVerificationPostStatus204HeadersSchema = z.object({
+  Deprecation: z.string().optional().describe('When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the resend queued an email, which will answer 202 once the deprecation window ends.'),
+  Sunset: z.string().optional().describe('The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the resend queued an email, which will answer 202 once the deprecation window ends.'),
+  Link: z.string().optional().describe('The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the resend queued an email, which will answer 202 once the deprecation window ends.'),
+})
+
+export const resendVerificationV1AuthResendVerificationPostStatus401HeadersSchema = z.object({
+  'WWW-Authenticate': z.string().optional().describe('The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2).'),
+})
+
+export const resendVerificationV1AuthResendVerificationPostResponseSchema = z.union([resendVerificationV1AuthResendVerificationPostStatus202Schema, resendVerificationV1AuthResendVerificationPostStatus204Schema])
+
+export const resendVerificationV1AuthResendVerificationPostErrorSchema = z.union([resendVerificationV1AuthResendVerificationPostStatus401Schema, resendVerificationV1AuthResendVerificationPostStatus403Schema, resendVerificationV1AuthResendVerificationPostStatus429Schema])

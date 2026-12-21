@@ -3,18 +3,11 @@
 * Do not edit manually.
 */
 
-import { linksSchema } from "./linksSchema.ts";
-import { resultsetMetaSchema } from "./resultsetMetaSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { linksSchema } from './linksSchema.ts'
+import { resultsetMetaSchema } from './resultsetMetaSchema.ts'
 
-/**
- * @description Envelopes a paginated resultset with metadata.
- */
 export const metadataEnvelopeSchema = z.object({
-    get "resultset"(){
-                return resultsetMetaSchema.describe("Metadata about a paginated resultset.")
-              },
-get "links"(){
-                return linksSchema.describe("Prev/next navigation links for a paginated resultset.")
-              }
-    }).describe("Envelopes a paginated resultset with metadata.")
+  resultset: resultsetMetaSchema.describe('Pagination counters.'),
+  links: linksSchema.describe('Prev/next navigation links.'),
+}).describe('Envelopes a paginated resultset with metadata.')

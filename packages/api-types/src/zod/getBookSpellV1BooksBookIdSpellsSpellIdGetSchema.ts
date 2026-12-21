@@ -3,28 +3,25 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const getBookSpellV1BooksBookIdSpellsSpellIdGetPathParamsSchema = z.object({
-    "book_id": z.uuid(),
-"spell_id": z.uuid()
-    })
+export const getBookSpellV1BooksBookIdSpellsSpellIdGetPathBookIdSchema = z.uuid()
 
-/**
- * @description Successful Response
- */
-export const getBookSpellV1BooksBookIdSpellsSpellIdGet204Schema = z.any()
+export const getBookSpellV1BooksBookIdSpellsSpellIdGetPathSpellIdSchema = z.uuid()
 
-/**
- * @description Book or content not found
- */
-export const getBookSpellV1BooksBookIdSpellsSpellIdGet404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const getBookSpellV1BooksBookIdSpellsSpellIdGetStatus204Schema = z.unknown()
 
-/**
- * @description Validation Error
- */
-export const getBookSpellV1BooksBookIdSpellsSpellIdGet422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const getBookSpellV1BooksBookIdSpellsSpellIdGetStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const getBookSpellV1BooksBookIdSpellsSpellIdGetQueryResponseSchema = z.lazy(() => getBookSpellV1BooksBookIdSpellsSpellIdGet204Schema)
+export const getBookSpellV1BooksBookIdSpellsSpellIdGetStatus422Schema = HTTPValidationErrorSchema
+
+export const getBookSpellV1BooksBookIdSpellsSpellIdGetResponseSchema = getBookSpellV1BooksBookIdSpellsSpellIdGetStatus204Schema
+
+export const getBookSpellV1BooksBookIdSpellsSpellIdGetErrorSchema = z.union([getBookSpellV1BooksBookIdSpellsSpellIdGetStatus404Schema, getBookSpellV1BooksBookIdSpellsSpellIdGetStatus422Schema])
+
+export const getBookSpellV1BooksBookIdSpellsSpellIdGetPathSchema = z.object({
+  book_id: getBookSpellV1BooksBookIdSpellsSpellIdGetPathBookIdSchema,
+  spell_id: getBookSpellV1BooksBookIdSpellsSpellIdGetPathSpellIdSchema,
+})

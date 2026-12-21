@@ -21,18 +21,6 @@ interface OwnerCampaignBooksProps {
   readonly campaignId: string;
 }
 
-// the picker offers the owner's own books; features can't import each other,
-// so the route composes the books feature's query into the campaign's panel
-function OwnerCampaignBooks({ campaignId }: Readonly<OwnerCampaignBooksProps>) {
-  const { data } = useQuery(getOwnedBooksQueryOptions());
-  return (
-    <CampaignBooks
-      campaignId={campaignId}
-      manage={{ ownedBooks: data?.data }}
-    />
-  );
-}
-
 export default function AccountCampaignDetail() {
   const { campaignId } = useParams<{ campaignId: string }>();
   const safeId = campaignId ?? '';
@@ -41,8 +29,8 @@ export default function AccountCampaignDetail() {
   const {
     data: campaign,
     error,
-    isLoading,
     isError,
+    isLoading,
   } = useCampaign({ campaignId: safeId });
   const isNotFound = error instanceof ApiError && error.status === 404;
 
@@ -90,5 +78,17 @@ export default function AccountCampaignDetail() {
         </RouterLink>
       </Box>
     </Column>
+  );
+}
+
+// the picker offers the owner's own books; features can't import each other,
+// so the route composes the books feature's query into the campaign's panel
+function OwnerCampaignBooks({ campaignId }: Readonly<OwnerCampaignBooksProps>) {
+  const { data } = useQuery(getOwnedBooksQueryOptions());
+  return (
+    <CampaignBooks
+      campaignId={campaignId}
+      manage={{ ownedBooks: data?.data }}
+    />
   );
 }

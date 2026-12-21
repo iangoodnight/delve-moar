@@ -13,15 +13,15 @@ import { BookFormDialog } from '../book-form-dialog';
 const mock = new MockAdapter(apiClient);
 
 const BOOK: BookSummary = {
-  id: '11111111-1111-1111-1111-111111111111',
-  name: 'Curse of Strahd prep',
-  slug: null,
+  createdAt: '2026-01-01T00:00:00Z',
   description: 'Barovia.',
+  id: '11111111-1111-1111-1111-111111111111',
   isPublic: false,
   isSystem: false,
+  name: 'Curse of Strahd prep',
   owner: { username: 'mara' },
   role: 'owner',
-  createdAt: '2026-01-01T00:00:00Z',
+  slug: null,
   updatedAt: '2026-06-27T00:00:00Z',
 };
 
@@ -76,8 +76,8 @@ describe('BookFormDialog', () => {
       expect(mock.history.post).toHaveLength(1);
     });
     expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
-      name: 'Curse of Strahd prep',
       description: 'Barovia.',
+      name: 'Curse of Strahd prep',
     });
   });
 

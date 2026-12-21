@@ -31,7 +31,7 @@ export function ManageCampaignBooks({
 
   const toggle = (book: CampaignBook, isEnabled: boolean) => {
     const mutation = isEnabled ? enableBook : disableBook;
-    mutation.mutate({ campaignId, book });
+    mutation.mutate({ book, campaignId });
   };
 
   return (

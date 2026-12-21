@@ -8,12 +8,15 @@
     "./zod": "./src/zod/index.ts"
   },
   "scripts": {
-    "gen:zod": "kubb generate"
+    "gen:zod": "kubb generate --no-lockfile"
   },
   "devDependencies": {
-    "@kubb/cli": "^4.39.3",
-    "@kubb/core": "^4.39.3",
-    "@kubb/plugin-oas": "^4.39.3",
-    "@kubb/plugin-zod": "^4.39.3"
+    "@kubb/parser-ts": "^5.42.0",
+    "@kubb/plugin-zod": "^5.14.2",
+    "kubb": "^5.42.0",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "zod": "^4"
   }
 }

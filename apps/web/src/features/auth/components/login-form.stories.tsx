@@ -1,30 +1,23 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import { delay, http } from 'msw';
 import { expect, userEvent, within } from 'storybook/test';
 
-import {
-  authMock,
-  pendingForever,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
+import preview from '#.storybook/preview';
+import { apiError, apiUrl } from '@/testing/msw/api';
+
 import { LoginForm } from './login-form';
 
-const meta: Meta<typeof LoginForm> = {
-  title: 'Features/Auth/LoginForm',
+const meta = preview.meta({
   component: LoginForm,
-  decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
-};
+  title: 'Features/Auth/LoginForm',
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof LoginForm>;
-
-export const Default: Story = {};
-
-export const Submitting: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/login').reply(pendingForever);
+export const Submitting = meta.story({
+  parameters: {
+    msw: {
+      handlers: [http.post(apiUrl('/v1/auth/login'), () => delay('infinite'))],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -32,17 +25,23 @@ export const Submitting: Story = {
     await userEvent.type(canvas.getByLabelText('Password'), 'correct horse');
     await userEvent.click(canvas.getByRole('button', { name: 'Log in' }));
   },
-};
+});
 
-export const WithFormError: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/login').reply(401, {
-      status: 401,
-      errorCode: 'INVALID_CREDENTIALS',
-      developerMessage: 'Identifier or password is incorrect.',
-      userMessage: 'Invalid username/email or password.',
-      moreInfo: '',
-    });
+export const WithFormError = meta.story({
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/login'), () =>
+          apiError({
+            developerMessage: 'Identifier or password is incorrect.',
+            errorCode: 'INVALID_CREDENTIALS',
+            moreInfo: '',
+            status: 401,
+            userMessage: 'Invalid username/email or password.',
+          }),
+        ),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -53,4 +52,4 @@ export const WithFormError: Story = {
       await canvas.findByText('Invalid username/email or password.'),
     ).toBeInTheDocument();
   },
-};
+});

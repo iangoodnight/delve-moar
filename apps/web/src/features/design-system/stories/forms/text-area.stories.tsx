@@ -1,13 +1,26 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { z } from 'zod';
 
+import preview from '#.storybook/preview';
 import { Button } from '@/components/ui/button';
 import { Form, FormTextArea, TextArea } from '@/components/ui/form';
 import { Column } from '@/components/ui/layout';
 
-const meta: Meta<typeof TextArea> = {
-  title: 'Design System/Forms/TextArea',
+const meta = preview.meta({
+  args: {
+    label: 'Description',
+    placeholder: 'What is this collection for?',
+  },
   component: TextArea,
+  decorators: [
+    // A fixed-width column so the (inline-flex) fields grow to fill it via
+    // align-items: stretch, rather than collapsing to their help-text width.
+    // The preview's centered layout keeps the column centered.
+    (Story) => (
+      <Column gap="2" width="360px">
+        <Story />
+      </Column>
+    ),
+  ],
   parameters: {
     docs: {
       description: {
@@ -19,45 +32,28 @@ const meta: Meta<typeof TextArea> = {
       },
     },
   },
-  args: {
-    label: 'Description',
-    placeholder: 'What is this collection for?',
-  },
-  decorators: [
-    // A fixed-width column so the (inline-flex) fields grow to fill it via
-    // align-items: stretch, rather than collapsing to their help-text width.
-    // The preview's centered layout keeps the column centered.
-    (Story) => (
-      <Column gap="2" width="360px">
-        <Story />
-      </Column>
-    ),
-  ],
-};
+  title: 'Design System/Forms/TextArea',
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof TextArea>;
-
-export const Default: Story = {};
-
-export const WithHelpText: Story = {
+export const WithHelpText = meta.story({
   args: { helpText: 'Optional. Shown at the top of the book.' },
-};
+});
 
-export const WithError: Story = {
+export const WithError = meta.story({
   args: { error: 'Use at most 2000 characters.' },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
-    disabled: true,
     defaultValue: 'Stat blocks and items for the Barovia arc.',
+    disabled: true,
     helpText: 'This field is read-only here.',
   },
-};
+});
 
-export const States: Story = {
+export const States = meta.story({
   render: (args) => (
     <>
       <TextArea
@@ -79,14 +75,14 @@ export const States: Story = {
       />
     </>
   ),
-};
+});
 
 const bookSchema = z.object({
   description: z.string().max(2_000, 'Use at most 2000 characters.'),
 });
 
 // Live form: edits flow through react-hook-form via FormTextArea.
-export const InForm: Story = {
+export const InForm = meta.story({
   render: () => (
     <Form onSubmit={() => undefined} schema={bookSchema}>
       {() => (
@@ -103,4 +99,4 @@ export const InForm: Story = {
       )}
     </Form>
   ),
-};
+});

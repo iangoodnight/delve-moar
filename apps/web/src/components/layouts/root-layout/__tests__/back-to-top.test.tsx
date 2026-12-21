@@ -11,13 +11,6 @@ const TARGET_ID = 'page';
 const SCREEN_HEIGHT = 800;
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
-function scrollWindowTo(y: number) {
-  vi.stubGlobal('scrollY', y);
-  act(() => {
-    window.dispatchEvent(new Event('scroll'));
-  });
-}
-
 // a window SCREEN_HEIGHT tall, scrolled to y, whose scrollTo the test reads
 function renderScrolledTo(y: number) {
   vi.stubGlobal('innerHeight', SCREEN_HEIGHT);
@@ -35,16 +28,23 @@ function renderScrolledTo(y: number) {
   return { scrollTo, ...view };
 }
 
+function scrollWindowTo(y: number) {
+  vi.stubGlobal('scrollY', y);
+  act(() => {
+    window.dispatchEvent(new Event('scroll'));
+  });
+}
+
 function stubPrefersReducedMotion() {
   vi.stubGlobal('matchMedia', (query: string) => ({
+    addEventListener: () => undefined,
+    addListener: () => undefined,
+    dispatchEvent: () => false,
     matches: query === REDUCED_MOTION,
     media: query,
     onchange: null,
-    addEventListener: () => undefined,
     removeEventListener: () => undefined,
-    addListener: () => undefined,
     removeListener: () => undefined,
-    dispatchEvent: () => false,
   }));
 }
 
@@ -79,7 +79,7 @@ describe('BackToTop', () => {
 
     await user.click(screen.getByRole('button', { name: 'Back to top' }));
 
-    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    expect(scrollTo).toHaveBeenCalledWith({ behavior: 'smooth', top: 0 });
     expect(screen.getByRole('main')).toHaveFocus();
   });
 
@@ -90,7 +90,7 @@ describe('BackToTop', () => {
 
     await user.click(screen.getByRole('button', { name: 'Back to top' }));
 
-    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(scrollTo).toHaveBeenCalledWith({ behavior: 'auto', top: 0 });
   });
 
   it('hides once the reader is back near the top', () => {

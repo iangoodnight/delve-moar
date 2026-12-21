@@ -1,10 +1,10 @@
-export type SortDirection = 'asc' | 'desc';
-
 export interface BookSortOption {
   readonly label: string;
   // A sort column the in-book list endpoints accept; direction is separate.
   readonly value: string;
 }
+
+export type SortDirection = 'asc' | 'desc';
 
 export const MONSTER_SORT_OPTIONS: readonly BookSortOption[] = [
   { label: 'Name', value: 'name' },

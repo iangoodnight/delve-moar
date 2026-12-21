@@ -29,9 +29,9 @@ export default function SpellDetail() {
   const {
     data: spell,
     error,
-    isLoading,
     isError,
-  } = useSpell({ slug: safeSlug, edition });
+    isLoading,
+  } = useSpell({ edition, slug: safeSlug });
 
   const isNotFound = error instanceof ApiError && error.status === 404;
 

@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createRef } from 'react';
 
+import preview from '#.storybook/preview';
 import { Box } from '@/components/ui/layout';
 
 import { MONSTER_SORT_OPTIONS } from '../constants';
@@ -13,60 +13,67 @@ function noop() {
 
 const ROWS = [
   {
-    key: 'goblin',
-    id: '11111111-1111-1111-1111-111111111111',
-    name: 'Goblin',
-    href: '/monsters/goblin',
     badges: [{ label: 'Humanoid' }, { label: 'CR 1/4' }],
+    href: '/monsters/goblin',
+    id: '11111111-1111-1111-1111-111111111111',
+    key: 'goblin',
+    name: 'Goblin',
   },
   {
-    key: 'orc',
-    id: '22222222-2222-2222-2222-222222222222',
-    name: 'Orc',
-    href: '/monsters/orc',
     badges: [{ label: 'Humanoid' }, { label: 'CR 1/2' }],
+    href: '/monsters/orc',
+    id: '22222222-2222-2222-2222-222222222222',
+    key: 'orc',
+    name: 'Orc',
   },
   {
-    key: 'adult-red-dragon',
-    id: '33333333-3333-3333-3333-333333333333',
-    name: 'Adult Red Dragon',
-    href: '/monsters/adult-red-dragon',
     badges: [{ label: 'Dragon' }, { label: 'CR 17' }],
+    href: '/monsters/adult-red-dragon',
+    id: '33333333-3333-3333-3333-333333333333',
+    key: 'adult-red-dragon',
+    name: 'Adult Red Dragon',
   },
 ];
 
 const baseArgs = {
-  title: 'Monsters',
   emptyLabel: 'No monsters in this book yet.',
+  fallbackRef: createRef<HTMLElement>(),
+  list: {
+    errorMessage: undefined,
+    hasNextPage: false,
+    isError: false,
+    isFetchingNextPage: false,
+    isLoading: false,
+    onLoadMore: noop,
+    rows: ROWS,
+  },
   onRemoveRow: noop,
   search: {
-    value: '',
-    placeholder: 'Search monsters...',
     hasActiveQuery: false,
     onChange: noop,
+    placeholder: 'Search monsters...',
+    value: '',
   },
   sort: {
     column: 'name',
     direction: 'asc' as const,
-    options: MONSTER_SORT_OPTIONS,
     onColumnChange: noop,
     onDirectionToggle: noop,
+    options: MONSTER_SORT_OPTIONS,
   },
-  list: {
-    rows: ROWS,
-    isLoading: false,
-    isError: false,
-    errorMessage: undefined,
-    hasNextPage: false,
-    isFetchingNextPage: false,
-    onLoadMore: noop,
-  },
-  fallbackRef: createRef<HTMLElement>(),
+  title: 'Monsters',
 };
 
-const meta: Meta<typeof BookContentSection> = {
-  title: 'Features/Books/BookContentSection',
+const meta = preview.meta({
+  args: baseArgs,
   component: BookContentSection,
+  decorators: [
+    (Story) => (
+      <Box style={{ maxWidth: 640, width: '100%' }}>
+        <Story />
+      </Box>
+    ),
+  ],
   parameters: {
     docs: {
       description: {
@@ -79,24 +86,13 @@ const meta: Meta<typeof BookContentSection> = {
       },
     },
   },
-  args: baseArgs,
-  decorators: [
-    (Story) => (
-      <Box style={{ maxWidth: 640, width: '100%' }}>
-        <Story />
-      </Box>
-    ),
-  ],
-};
+  title: 'Features/Books/BookContentSection',
+});
 
-export default meta;
-
-type Story = StoryObj<typeof BookContentSection>;
-
-export const Default: Story = {};
+export const Default = meta.story();
 
 // a book shared with you: the same list, without the remove buttons
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   render: ({ emptyLabel, fallbackRef, list, search, sort, title }) => (
     <BookContentSection
       emptyLabel={emptyLabel}
@@ -107,25 +103,25 @@ export const ReadOnly: Story = {
       title={title}
     />
   ),
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { list: { ...baseArgs.list, rows: [] } },
-};
+});
 
-export const NoResults: Story = {
+export const NoResults = meta.story({
   args: {
-    search: { ...baseArgs.search, value: 'zzz', hasActiveQuery: true },
     list: { ...baseArgs.list, rows: [] },
+    search: { ...baseArgs.search, hasActiveQuery: true, value: 'zzz' },
   },
-};
+});
 
-export const ErrorState: Story = {
+export const ErrorState = meta.story({
   args: {
-    list: { ...baseArgs.list, rows: [], isError: true, errorMessage: 'Boom.' },
+    list: { ...baseArgs.list, errorMessage: 'Boom.', isError: true, rows: [] },
   },
-};
+});
 
-export const Loading: Story = {
-  args: { list: { ...baseArgs.list, rows: [], isLoading: true } },
-};
+export const Loading = meta.story({
+  args: { list: { ...baseArgs.list, isLoading: true, rows: [] } },
+});

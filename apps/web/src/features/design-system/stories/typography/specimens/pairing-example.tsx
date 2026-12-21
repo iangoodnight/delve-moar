@@ -12,11 +12,11 @@ export function PairingExample() {
   return (
     <article
       style={{
-        maxWidth: '608px',
-        padding: '32px 36px',
+        background: 'var(--gray-1)',
         border: '1px solid var(--gray-5)',
         borderRadius: '12px',
-        background: 'var(--gray-1)',
+        maxWidth: '608px',
+        padding: '32px 36px',
       }}
     >
       <Column gap="2">
@@ -42,14 +42,14 @@ export function PairingExample() {
         </Paragraph>
         <pre
           style={{
+            background: 'var(--gray-3)',
+            borderRadius: '8px',
             fontFamily: 'var(--font-mono)',
             fontSize: '14px',
             lineHeight: 'var(--line-height-mono)',
-            background: 'var(--gray-3)',
-            padding: '14px 16px',
-            borderRadius: '8px',
             margin: '12px 0 0',
             overflowX: 'auto',
+            padding: '14px 16px',
           }}
         >
           {`components:   V, S, M (a tiny ball of bat guano and sulfur)

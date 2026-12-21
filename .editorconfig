@@ -12,17 +12,21 @@ trim_trailing_whitespace = true
 [*.py]
 indent_size = 4
 
-# Go uses tabs (gofmt standard)
-[*.go]
-indent_style = tab
-indent_size = 4
-
 # Makefiles require tabs
 [Makefile]
 indent_style = tab
 
 # Markdown: keep trailing whitespace (two spaces = a line break). Prose wraps
-# at 80, enforced by Prettier (proseWrap: always) via task format:docs and CI.
+# at 70, enforced by Prettier (proseWrap: always) via task format:docs and CI.
 [*.md]
 trim_trailing_whitespace = false
-max_line_length = 80
+max_line_length = 70
+
+# The PR and issue templates become GitHub text, which GitHub wraps itself, so
+# Prettier leaves their paragraphs on one line (proseWrap: never).
+[.github/{PULL_REQUEST_TEMPLATE.md,ISSUE_TEMPLATE/*.md}]
+max_line_length = off
+
+# YAML: a workflow's commands and conditions get room at 100.
+[*.{yml,yaml}]
+max_line_length = 100

@@ -13,12 +13,12 @@ import { LoginForm } from '../login-form';
 const mock = new MockAdapter(apiClient);
 
 const USER = {
-  id: '11111111-1111-1111-1111-111111111111',
-  username: 'mara',
+  createdAt: '2026-01-01T00:00:00Z',
   email: 'mara@example.com',
   emailVerified: true,
+  id: '11111111-1111-1111-1111-111111111111',
   preferences: { preferredEdition: null },
-  createdAt: '2026-01-01T00:00:00Z',
+  username: 'mara',
 };
 
 function renderLoginForm() {
@@ -75,11 +75,11 @@ describe('LoginForm', () => {
   it('shows a form-level error when the API rejects the credentials', async () => {
     const user = userEvent.setup();
     mock.onPost('/v1/auth/login').reply(401, {
-      status: 401,
-      errorCode: 'INVALID_CREDENTIALS',
       developerMessage: 'Identifier or password is incorrect.',
-      userMessage: 'Invalid username/email or password.',
+      errorCode: 'INVALID_CREDENTIALS',
       moreInfo: '',
+      status: 401,
+      userMessage: 'Invalid username/email or password.',
     });
     renderLoginForm();
 

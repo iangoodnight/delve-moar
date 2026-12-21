@@ -3,28 +3,21 @@
 * Do not edit manually.
 */
 
-import { srdReferenceSchema } from "./srdReferenceSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { srdReferenceSchema } from './srdReferenceSchema.ts'
 
-/**
- * @description SRD spell content payload.
- */
-export const srdSpellContentSchema = z.object({
-    "name": z.string(),
-"level": z.int(),
-get "school"(){
-                return srdReferenceSchema.describe("An SRD reference link.")
-              },
-"castingTime": z.string(),
-"range": z.string(),
-"components": z.array(z.string()),
-"material": z.string().nullish(),
-"duration": z.string(),
-"concentration": z.boolean(),
-"ritual": z.boolean().nullish(),
-"desc": z.array(z.string()),
-"higherLevel": z.array(z.string()).nullish(),
-get "classes"(){
-                return z.array(srdReferenceSchema.describe("An SRD reference link.")).nullish()
-              }
-    }).catchall(z.any()).describe("SRD spell content payload.")
+export const srdSpellContentSchema = z.looseObject({
+  name: z.string(),
+  level: z.int(),
+  school: srdReferenceSchema,
+  castingTime: z.string(),
+  range: z.string(),
+  components: z.array(z.string()),
+  material: z.union([z.string(), z.null().nullable()]).optional(),
+  duration: z.string(),
+  concentration: z.boolean(),
+  ritual: z.union([z.boolean(), z.null().nullable()]).optional(),
+  desc: z.array(z.string()),
+  higherLevel: z.union([z.array(z.string()), z.null().nullable()]).optional(),
+  classes: z.union([z.array(srdReferenceSchema), z.null().nullable()]).optional(),
+}).describe('SRD spell content payload.')

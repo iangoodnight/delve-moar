@@ -1,31 +1,24 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
+import preview from '#.storybook/preview';
+import { DEMO_USER } from '@/testing/fixtures/auth';
+
 import { AccountDangerZone } from './account-danger-zone';
-import { resetAuthStory, withAuthProviders } from './auth-story-helpers';
 
-const meta: Meta<typeof AccountDangerZone> = {
-  title: 'Features/Auth/AccountDangerZone',
+const meta = preview.meta({
   component: AccountDangerZone,
-  decorators: [withAuthProviders],
-  beforeEach: [
-    resetAuthStory,
-    () => {
-      document.cookie = 'dm_csrf=demo';
-      return () => {
-        document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-      };
-    },
-  ],
-};
+  parameters: { auth: { user: DEMO_USER } },
+  title: 'Features/Auth/AccountDangerZone',
+});
 
-export default meta;
+export const Default = meta.story({
+  // the red button's contrast (#667)
+  parameters: { a11y: { test: 'todo' } },
+});
 
-type Story = StoryObj<typeof AccountDangerZone>;
-
-export const Default: Story = {};
-
-export const ConfirmingDeletion: Story = {
+export const ConfirmingDeletion = meta.story({
+  // the red buttons' contrast (#667)
+  parameters: { a11y: { test: 'todo' } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -37,4 +30,4 @@ export const ConfirmingDeletion: Story = {
     );
     await expect(dialog.getByLabelText('Current password')).toBeInTheDocument();
   },
-};
+});

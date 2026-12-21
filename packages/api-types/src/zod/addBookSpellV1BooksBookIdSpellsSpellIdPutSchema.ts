@@ -3,38 +3,39 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const addBookSpellV1BooksBookIdSpellsSpellIdPutPathParamsSchema = z.object({
-    "book_id": z.uuid(),
-"spell_id": z.uuid()
-    })
+export const addBookSpellV1BooksBookIdSpellsSpellIdPutPathBookIdSchema = z.uuid()
 
-/**
- * @description The link was created. Not sent yet: a create answers 204 until the deprecation window ends, then 201.
- */
-export const addBookSpellV1BooksBookIdSpellsSpellIdPut201Schema = z.any()
+export const addBookSpellV1BooksBookIdSpellsSpellIdPutPathSpellIdSchema = z.uuid()
 
-/**
- * @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated).
- */
-export const addBookSpellV1BooksBookIdSpellsSpellIdPut204Schema = z.any()
+export const addBookSpellV1BooksBookIdSpellsSpellIdPutStatus201Schema = z.unknown()
 
-/**
- * @description Not the book\'s owner
- */
-export const addBookSpellV1BooksBookIdSpellsSpellIdPut403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const addBookSpellV1BooksBookIdSpellsSpellIdPutStatus204Schema = z.unknown()
 
-/**
- * @description Book or content not found
- */
-export const addBookSpellV1BooksBookIdSpellsSpellIdPut404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const addBookSpellV1BooksBookIdSpellsSpellIdPutStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const addBookSpellV1BooksBookIdSpellsSpellIdPut422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const addBookSpellV1BooksBookIdSpellsSpellIdPutStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const addBookSpellV1BooksBookIdSpellsSpellIdPutMutationResponseSchema = z.union([z.lazy(() => addBookSpellV1BooksBookIdSpellsSpellIdPut201Schema), z.lazy(() => addBookSpellV1BooksBookIdSpellsSpellIdPut204Schema)])
+export const addBookSpellV1BooksBookIdSpellsSpellIdPutStatus422Schema = HTTPValidationErrorSchema
+
+export const addBookSpellV1BooksBookIdSpellsSpellIdPutStatus201HeadersSchema = z.object({
+  Location: z.string().optional().describe('The link this request created: its own path, since a PUT creates its target.'),
+})
+
+export const addBookSpellV1BooksBookIdSpellsSpellIdPutStatus204HeadersSchema = z.object({
+  Deprecation: z.string().optional().describe('When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends.'),
+  Sunset: z.string().optional().describe('The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends.'),
+  Link: z.string().optional().describe('The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends.'),
+})
+
+export const addBookSpellV1BooksBookIdSpellsSpellIdPutResponseSchema = z.union([addBookSpellV1BooksBookIdSpellsSpellIdPutStatus201Schema, addBookSpellV1BooksBookIdSpellsSpellIdPutStatus204Schema])
+
+export const addBookSpellV1BooksBookIdSpellsSpellIdPutErrorSchema = z.union([addBookSpellV1BooksBookIdSpellsSpellIdPutStatus403Schema, addBookSpellV1BooksBookIdSpellsSpellIdPutStatus404Schema, addBookSpellV1BooksBookIdSpellsSpellIdPutStatus422Schema])
+
+export const addBookSpellV1BooksBookIdSpellsSpellIdPutPathSchema = z.object({
+  book_id: addBookSpellV1BooksBookIdSpellsSpellIdPutPathBookIdSchema,
+  spell_id: addBookSpellV1BooksBookIdSpellsSpellIdPutPathSpellIdSchema,
+})

@@ -3,42 +3,30 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { changeEmailRequestSchema } from "./changeEmailRequestSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { userResponseSchema } from "./userResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { changeEmailRequestSchema } from './changeEmailRequestSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { userResponseSchema } from './userResponseSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const changeEmailV1AccountEmailPut200Schema = z.lazy(() => userResponseSchema).describe("The owner's own view of their account.\n\nReturned only to the authenticated account holder (signup, login,\n``/me``). ``email`` appears here and nowhere else; other users see the\n``Author`` projection instead.")
+export const changeEmailV1AccountEmailPutStatus200Schema = userResponseSchema.describe('The owner\'s own view of their account.\n\nReturned only to the authenticated account holder (signup, login,\n``/me``). ``email`` appears here and nowhere else; other users see the\n``Author`` projection instead.')
 
-/**
- * @description Not authenticated
- */
-export const changeEmailV1AccountEmailPut401Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const changeEmailV1AccountEmailPutStatus401Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description CSRF token or current password invalid
- */
-export const changeEmailV1AccountEmailPut403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const changeEmailV1AccountEmailPutStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Email already registered or unchanged
- */
-export const changeEmailV1AccountEmailPut409Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const changeEmailV1AccountEmailPutStatus409Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const changeEmailV1AccountEmailPut422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const changeEmailV1AccountEmailPutStatus422Schema = HTTPValidationErrorSchema
 
-/**
- * @description Too many change-email requests
- */
-export const changeEmailV1AccountEmailPut429Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const changeEmailV1AccountEmailPutStatus429Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const changeEmailV1AccountEmailPutMutationRequestSchema = z.lazy(() => changeEmailRequestSchema).describe("Payload to request an email change.\n\nThe new address is staged, not applied, until it is confirmed via the\nemailed link. The current password re-authenticates the request.")
+export const changeEmailV1AccountEmailPutStatus401HeadersSchema = z.object({
+  'WWW-Authenticate': z.string().optional().describe('The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2).'),
+})
 
-export const changeEmailV1AccountEmailPutMutationResponseSchema = z.lazy(() => changeEmailV1AccountEmailPut200Schema)
+export const changeEmailV1AccountEmailPutResponseSchema = changeEmailV1AccountEmailPutStatus200Schema
+
+export const changeEmailV1AccountEmailPutErrorSchema = z.union([changeEmailV1AccountEmailPutStatus401Schema, changeEmailV1AccountEmailPutStatus403Schema, changeEmailV1AccountEmailPutStatus409Schema, changeEmailV1AccountEmailPutStatus422Schema, changeEmailV1AccountEmailPutStatus429Schema])
+
+export const changeEmailV1AccountEmailPutBodySchema = changeEmailRequestSchema.describe('Payload to request an email change.\n\nThe new address is staged, not applied, until it is confirmed via the\nemailed link. The current password re-authenticates the request.')

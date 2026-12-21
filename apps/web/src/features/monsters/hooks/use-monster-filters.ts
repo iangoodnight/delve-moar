@@ -6,36 +6,16 @@ import { parseEdition } from '@/constants/editions';
 import type { MonsterFilters } from '@/features/monsters/api';
 import { usePreferredEdition } from '@/hooks/use-preferred-edition';
 
-function readNumber(value: string | null): number | undefined {
-  if (value === null || value === '') return undefined;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : undefined;
-}
-
-function withParam(
-  prev: URLSearchParams,
-  key: string,
-  value: string | undefined,
-): URLSearchParams {
-  const next = new URLSearchParams(prev);
-  if (value !== undefined && value !== '') {
-    next.set(key, value);
-  } else {
-    next.delete(key);
-  }
-  return next;
-}
-
 export function useMonsterFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
   const preferredEdition = usePreferredEdition();
 
   const filters: MonsterFilters = {
+    crMax: readNumber(searchParams.get('cr_max')),
+    crMin: readNumber(searchParams.get('cr_min')),
     edition: parseEdition(searchParams.get('edition')) ?? preferredEdition,
     search: searchParams.get('search') ?? undefined,
     type: searchParams.get('type') ?? undefined,
-    crMin: readNumber(searchParams.get('cr_min')),
-    crMax: readNumber(searchParams.get('cr_max')),
   };
 
   const setSearch = useCallback(
@@ -122,10 +102,30 @@ export function useMonsterFilters() {
 
   return {
     filters,
+    setCrMax,
+    setCrMin,
     setEdition,
     setSearch,
     setType,
-    setCrMin,
-    setCrMax,
   };
+}
+
+function readNumber(value: string | null): number | undefined {
+  if (value === null || value === '') return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function withParam(
+  prev: URLSearchParams,
+  key: string,
+  value: string | undefined,
+): URLSearchParams {
+  const next = new URLSearchParams(prev);
+  if (value !== undefined && value !== '') {
+    next.set(key, value);
+  } else {
+    next.delete(key);
+  }
+  return next;
 }

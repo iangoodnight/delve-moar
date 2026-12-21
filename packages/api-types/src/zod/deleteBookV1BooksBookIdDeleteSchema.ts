@@ -3,42 +3,35 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const deleteBookV1BooksBookIdDeletePathParamsSchema = z.object({
-    "book_id": z.uuid()
-    })
+export const deleteBookV1BooksBookIdDeletePathBookIdSchema = z.uuid()
 
-export const deleteBookV1BooksBookIdDeleteHeaderParamsSchema = z.object({
-    "If-Match": z.string().describe("Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.").nullish(),
-"If-None-Match": z.string().describe("Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.").nullish()
-    }).optional()
+export const deleteBookV1BooksBookIdDeleteHeaderIfMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412.')
 
-/**
- * @description Successful Response
- */
-export const deleteBookV1BooksBookIdDelete204Schema = z.any()
+export const deleteBookV1BooksBookIdDeleteHeaderIfNoneMatchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Act only if the resource\'s current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412.')
 
-/**
- * @description Not the book\'s owner
- */
-export const deleteBookV1BooksBookIdDelete403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const deleteBookV1BooksBookIdDeleteStatus204Schema = z.unknown()
 
-/**
- * @description Book not found
- */
-export const deleteBookV1BooksBookIdDelete404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const deleteBookV1BooksBookIdDeleteStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description An If-Match or If-None-Match condition was false
- */
-export const deleteBookV1BooksBookIdDelete412Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const deleteBookV1BooksBookIdDeleteStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const deleteBookV1BooksBookIdDelete422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const deleteBookV1BooksBookIdDeleteStatus412Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const deleteBookV1BooksBookIdDeleteMutationResponseSchema = z.lazy(() => deleteBookV1BooksBookIdDelete204Schema)
+export const deleteBookV1BooksBookIdDeleteStatus422Schema = HTTPValidationErrorSchema
+
+export const deleteBookV1BooksBookIdDeleteResponseSchema = deleteBookV1BooksBookIdDeleteStatus204Schema
+
+export const deleteBookV1BooksBookIdDeleteErrorSchema = z.union([deleteBookV1BooksBookIdDeleteStatus403Schema, deleteBookV1BooksBookIdDeleteStatus404Schema, deleteBookV1BooksBookIdDeleteStatus412Schema, deleteBookV1BooksBookIdDeleteStatus422Schema])
+
+export const deleteBookV1BooksBookIdDeletePathSchema = z.object({
+  book_id: deleteBookV1BooksBookIdDeletePathBookIdSchema,
+})
+
+export const deleteBookV1BooksBookIdDeleteHeadersSchema = z.object({
+  'If-Match': deleteBookV1BooksBookIdDeleteHeaderIfMatchSchema,
+  'If-None-Match': deleteBookV1BooksBookIdDeleteHeaderIfNoneMatchSchema,
+})

@@ -8,11 +8,11 @@ import { AppProvider } from '@/app/provider';
 import { createTestQueryClient } from './setup';
 
 interface RenderRoutedOptions {
+  // stand-ins for the pages the ui can navigate to, keyed by route pattern
+  readonly destinations?: Readonly<Record<string, ReactNode>>;
   // where the ui mounts, and the route pattern that matches it
   readonly path?: string;
   readonly route?: string;
-  // stand-ins for the pages the ui can navigate to, keyed by route pattern
-  readonly destinations?: Readonly<Record<string, ReactNode>>;
 }
 
 // renders ui under the app's providers and a router, so a test can assert a
@@ -21,9 +21,9 @@ interface RenderRoutedOptions {
 export function renderRouted(
   ui: ReactElement,
   {
+    destinations = {},
     path = '/under-test',
     route = path,
-    destinations = {},
   }: RenderRoutedOptions = {},
 ) {
   const queryClient = createTestQueryClient();

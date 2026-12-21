@@ -10,6 +10,7 @@ Merge Patch.
 """
 
 import uuid
+from collections import defaultdict
 from datetime import UTC, datetime
 from typing import Annotated
 
@@ -43,6 +44,10 @@ from app.models import (
     BookItem,
     BookMonster,
     BookSpell,
+    Campaign,
+    CampaignBook,
+    CampaignInvite,
+    CampaignMember,
     EmailTokenPurpose,
     User,
 )
@@ -57,10 +62,15 @@ from app.schemas.account import (
     AccountDeleteRequest,
     AccountExport,
     AccountExportBook,
+    AccountExportCampaign,
+    AccountExportMembership,
+    AccountExportReceivedInvite,
+    AccountExportSentInvite,
     ChangeEmailRequest,
     ChangePasswordRequest,
 )
-from app.schemas.auth import UserResponse
+from app.schemas.auth import Author, UserResponse
+from app.schemas.campaigns import CampaignMemberSummary
 from app.schemas.errors import ErrorResponse
 from app.schemas.preferences import AccountPreferences, AccountPreferencesPatch
 
@@ -130,6 +140,168 @@ async def _book_content_ids(
     return monster_ids, spell_ids, item_ids
 
 
+async def _campaign_book_ids(
+    db: DbSession, campaign_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[uuid.UUID]]:
+    """Map each campaign to the ids of the books enabled on it."""
+    rows = await db.execute(
+        select(CampaignBook.campaign_id, CampaignBook.book_id)
+        .where(CampaignBook.campaign_id.in_(campaign_ids))
+        .order_by(CampaignBook.created_at, CampaignBook.book_id)
+    )
+    book_ids: dict[uuid.UUID, list[uuid.UUID]] = defaultdict(list)
+    for campaign_id, book_id in rows:
+        book_ids[campaign_id].append(book_id)
+    return book_ids
+
+
+async def _campaign_members(
+    db: DbSession, campaign_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[CampaignMemberSummary]]:
+    """Map each campaign to its roster: public handles only, by handle."""
+    rows = await db.execute(
+        select(
+            CampaignMember.campaign_id,
+            User.username,
+            CampaignMember.created_at,
+        )
+        .join(User, User.id == CampaignMember.user_id)
+        .where(CampaignMember.campaign_id.in_(campaign_ids))
+        .order_by(User.username)
+    )
+    members: dict[uuid.UUID, list[CampaignMemberSummary]] = defaultdict(list)
+    for campaign_id, handle, joined_at in rows:
+        members[campaign_id].append(
+            CampaignMemberSummary(
+                user=Author(username=handle), joined_at=joined_at
+            )
+        )
+    return members
+
+
+async def _campaign_invites(
+    db: DbSession, campaign_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[AccountExportSentInvite]]:
+    """Map each campaign to its stored invites, by the invitee's handle.
+
+    Lapsed invites are included: they stay stored until the invitee is
+    invited again or the campaign is deleted (#381 will prune them).
+    """
+    rows = await db.execute(
+        select(
+            CampaignInvite.campaign_id,
+            User.username,
+            CampaignInvite.created_at,
+            CampaignInvite.expires_at,
+        )
+        .join(User, User.id == CampaignInvite.invitee_user_id)
+        .where(CampaignInvite.campaign_id.in_(campaign_ids))
+        .order_by(User.username)
+    )
+    invites: dict[uuid.UUID, list[AccountExportSentInvite]] = defaultdict(list)
+    for campaign_id, handle, created_at, expires_at in rows:
+        invites[campaign_id].append(
+            AccountExportSentInvite(
+                invitee=Author(username=handle),
+                created_at=created_at,
+                expires_at=expires_at,
+            )
+        )
+    return invites
+
+
+async def _owned_campaigns(
+    db: DbSession, user: User
+) -> list[AccountExportCampaign]:
+    """Return the campaigns the user runs, with books, members, and invites.
+
+    Each child table is read once for all the campaigns, not per campaign.
+    """
+    campaigns = list(
+        await db.scalars(
+            select(Campaign)
+            .where(Campaign.owner_id == user.id)
+            .order_by(Campaign.created_at, Campaign.id)
+        )
+    )
+    if not campaigns:
+        return []
+    campaign_ids = [campaign.id for campaign in campaigns]
+    book_ids = await _campaign_book_ids(db, campaign_ids)
+    members = await _campaign_members(db, campaign_ids)
+    invites = await _campaign_invites(db, campaign_ids)
+    return [
+        AccountExportCampaign(
+            id=campaign.id,
+            name=campaign.name,
+            slug=campaign.slug,
+            description=campaign.description,
+            created_at=campaign.created_at,
+            updated_at=campaign.updated_at,
+            book_ids=book_ids.get(campaign.id, []),
+            members=members.get(campaign.id, []),
+            invites=invites.get(campaign.id, []),
+        )
+        for campaign in campaigns
+    ]
+
+
+async def _campaign_memberships(
+    db: DbSession, user: User
+) -> list[AccountExportMembership]:
+    """Return the campaigns the user plays in, with each owner's handle."""
+    rows = await db.execute(
+        select(
+            Campaign.id,
+            Campaign.name,
+            User.username,
+            CampaignMember.created_at,
+        )
+        .select_from(CampaignMember)
+        .join(Campaign, Campaign.id == CampaignMember.campaign_id)
+        .join(User, User.id == Campaign.owner_id)
+        .where(CampaignMember.user_id == user.id)
+        .order_by(CampaignMember.created_at, Campaign.id)
+    )
+    return [
+        AccountExportMembership(
+            id=campaign_id,
+            name=name,
+            owner=Author(username=owner_handle),
+            joined_at=joined_at,
+        )
+        for campaign_id, name, owner_handle, joined_at in rows
+    ]
+
+
+async def _received_invites(
+    db: DbSession, user: User
+) -> list[AccountExportReceivedInvite]:
+    """Return the invites stored for the user, lapsed ones included."""
+    rows = await db.execute(
+        select(
+            Campaign.name,
+            User.username,
+            CampaignInvite.created_at,
+            CampaignInvite.expires_at,
+        )
+        .select_from(CampaignInvite)
+        .join(Campaign, Campaign.id == CampaignInvite.campaign_id)
+        .join(User, User.id == Campaign.owner_id)
+        .where(CampaignInvite.invitee_user_id == user.id)
+        .order_by(CampaignInvite.created_at, CampaignInvite.id)
+    )
+    return [
+        AccountExportReceivedInvite(
+            campaign_name=campaign_name,
+            owner=Author(username=owner_handle),
+            created_at=created_at,
+            expires_at=expires_at,
+        )
+        for campaign_name, owner_handle, created_at, expires_at in rows
+    ]
+
+
 @router.get(
     "/export",
     response_model=AccountExport,
@@ -142,10 +314,14 @@ async def _book_content_ids(
     },
 )
 async def export_account(db: DbSession, user: CurrentUser) -> AccountExport:
-    """Return a portable copy of the account record and its owned books.
+    """Return a portable copy of the account and the data it holds.
 
-    Books list their content by id, not inlined, so the export stays a
-    record of what the user collected rather than a copy of the catalog.
+    That is the account record, the books it owns, the campaigns it runs
+    (with their shared books, members, and invites), the campaigns it plays
+    in, and the invites waiting for it, lapsed ones included. Books list
+    their content by id, not inlined, so the export stays a record of what
+    the user collected rather than a copy of the catalog. Other users appear
+    only by their public handle, never by email or id.
     """
     books = list(
         await db.scalars(
@@ -176,6 +352,9 @@ async def export_account(db: DbSession, user: CurrentUser) -> AccountExport:
         exported_at=datetime.now(UTC),
         account=UserResponse.from_user(user),
         books=export_books,
+        campaigns=await _owned_campaigns(db, user),
+        campaign_memberships=await _campaign_memberships(db, user),
+        campaign_invites=await _received_invites(db, user),
     )
 
 
@@ -204,10 +383,11 @@ async def delete_account(
     """Permanently delete the current account after a password re-check.
 
     On success the user row is removed and the database cascades every
-    dependent record: sessions, email tokens, and the user's owned books
-    (and, through the books, their content memberships). The public SRD
-    system book has no owner, so it is untouched. The session and CSRF
-    cookies are cleared, signing the browser out. This is irreversible.
+    dependent record: sessions, email tokens, the books and campaigns the
+    user owns (with everything in them), and their memberships and invites
+    in other campaigns. The public SRD system book has no owner, so it is
+    untouched. The session and CSRF cookies are cleared, signing the
+    browser out. This is irreversible.
     """
     if not await verify_password(user.password_hash, payload.password):
         raise _incorrect_password()

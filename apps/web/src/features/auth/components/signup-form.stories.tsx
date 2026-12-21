@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import { delay, http } from 'msw';
 import { expect, userEvent, within } from 'storybook/test';
 
-import {
-  authMock,
-  pendingForever,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
+import preview from '#.storybook/preview';
+import { apiError, apiUrl } from '@/testing/msw/api';
+
 import { SignupForm } from './signup-form';
 
 async function fillSignup(
@@ -24,20 +21,14 @@ async function fillSignup(
   return canvas;
 }
 
-const meta: Meta<typeof SignupForm> = {
-  title: 'Features/Auth/SignupForm',
+const meta = preview.meta({
   component: SignupForm,
-  decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
-};
+  title: 'Features/Auth/SignupForm',
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof SignupForm>;
-
-export const Default: Story = {};
-
-export const PasswordMismatch: Story = {
+export const PasswordMismatch = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = await fillSignup(canvasElement, 'different');
     await userEvent.click(
@@ -47,17 +38,23 @@ export const PasswordMismatch: Story = {
       await canvas.findByText('Passwords do not match.'),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const UsernameTaken: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/signup').reply(409, {
-      status: 409,
-      errorCode: 'USERNAME_TAKEN',
-      developerMessage: "Username 'mara' is already taken.",
-      userMessage: 'That username is taken.',
-      moreInfo: '',
-    });
+export const UsernameTaken = meta.story({
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/signup'), () =>
+          apiError({
+            developerMessage: "Username 'mara' is already taken.",
+            errorCode: 'USERNAME_TAKEN',
+            moreInfo: '',
+            status: 409,
+            userMessage: 'That username is taken.',
+          }),
+        ),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = await fillSignup(canvasElement);
@@ -68,11 +65,13 @@ export const UsernameTaken: Story = {
       await canvas.findByText('That username is taken.'),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const Submitting: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/signup').reply(pendingForever);
+export const Submitting = meta.story({
+  parameters: {
+    msw: {
+      handlers: [http.post(apiUrl('/v1/auth/signup'), () => delay('infinite'))],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = await fillSignup(canvasElement);
@@ -80,4 +79,4 @@ export const Submitting: Story = {
       canvas.getByRole('button', { name: 'Create account' }),
     );
   },
-};
+});

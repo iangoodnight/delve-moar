@@ -3,15 +3,11 @@
 * Do not edit manually.
 */
 
-import { metadataEnvelopeSchema } from "./metadataEnvelopeSchema.ts";
-import { monsterSummarySchema } from "./monsterSummarySchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { metadataEnvelopeSchema } from './metadataEnvelopeSchema.ts'
+import { monsterSummarySchema } from './monsterSummarySchema.ts'
 
 export const paginatedResultsetMonsterSummarySchema = z.object({
-    get "metadata"(){
-                return metadataEnvelopeSchema.describe("Envelopes a paginated resultset with metadata.")
-              },
-get "data"(){
-                return z.array(monsterSummarySchema.describe("Summary info for a monster, used in list endpoints.")).describe("The records on this page.")
-              }
-    })
+  metadata: metadataEnvelopeSchema.describe('Pagination metadata and links.'),
+  data: z.array(monsterSummarySchema).describe('The records on this page.'),
+})

@@ -3,38 +3,33 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
-export const enableBookV1CampaignsCampaignIdBooksBookIdPutPathParamsSchema = z.object({
-    "campaign_id": z.uuid(),
-"book_id": z.uuid()
-    })
+export const enableBookV1CampaignsCampaignIdBooksBookIdPutPathCampaignIdSchema = z.uuid()
 
-/**
- * @description The book was enabled
- */
-export const enableBookV1CampaignsCampaignIdBooksBookIdPut201Schema = z.any()
+export const enableBookV1CampaignsCampaignIdBooksBookIdPutPathBookIdSchema = z.uuid()
 
-/**
- * @description Already enabled
- */
-export const enableBookV1CampaignsCampaignIdBooksBookIdPut204Schema = z.any()
+export const enableBookV1CampaignsCampaignIdBooksBookIdPutStatus201Schema = z.unknown()
 
-/**
- * @description Not the campaign\'s owner
- */
-export const enableBookV1CampaignsCampaignIdBooksBookIdPut403Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const enableBookV1CampaignsCampaignIdBooksBookIdPutStatus204Schema = z.unknown()
 
-/**
- * @description Campaign not found
- */
-export const enableBookV1CampaignsCampaignIdBooksBookIdPut404Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const enableBookV1CampaignsCampaignIdBooksBookIdPutStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const enableBookV1CampaignsCampaignIdBooksBookIdPut422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const enableBookV1CampaignsCampaignIdBooksBookIdPutStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
-export const enableBookV1CampaignsCampaignIdBooksBookIdPutMutationResponseSchema = z.union([z.lazy(() => enableBookV1CampaignsCampaignIdBooksBookIdPut201Schema), z.lazy(() => enableBookV1CampaignsCampaignIdBooksBookIdPut204Schema)])
+export const enableBookV1CampaignsCampaignIdBooksBookIdPutStatus422Schema = HTTPValidationErrorSchema
+
+export const enableBookV1CampaignsCampaignIdBooksBookIdPutStatus201HeadersSchema = z.object({
+  Location: z.string().optional().describe('The link this request created: its own path, since a PUT creates its target.'),
+})
+
+export const enableBookV1CampaignsCampaignIdBooksBookIdPutResponseSchema = z.union([enableBookV1CampaignsCampaignIdBooksBookIdPutStatus201Schema, enableBookV1CampaignsCampaignIdBooksBookIdPutStatus204Schema])
+
+export const enableBookV1CampaignsCampaignIdBooksBookIdPutErrorSchema = z.union([enableBookV1CampaignsCampaignIdBooksBookIdPutStatus403Schema, enableBookV1CampaignsCampaignIdBooksBookIdPutStatus404Schema, enableBookV1CampaignsCampaignIdBooksBookIdPutStatus422Schema])
+
+export const enableBookV1CampaignsCampaignIdBooksBookIdPutPathSchema = z.object({
+  campaign_id: enableBookV1CampaignsCampaignIdBooksBookIdPutPathCampaignIdSchema,
+  book_id: enableBookV1CampaignsCampaignIdBooksBookIdPutPathBookIdSchema,
+})

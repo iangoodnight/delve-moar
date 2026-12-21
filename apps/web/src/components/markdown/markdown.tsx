@@ -59,16 +59,16 @@ const COMPONENTS: Components = {
       {children}
     </Table.Root>
   ),
-  thead: ({ children }) => <Table.Header>{children}</Table.Header>,
   tbody: ({ children }) => <Table.Body>{children}</Table.Body>,
-  tr: ({ children }) => <Table.Row>{children}</Table.Row>,
   // style only ever carries the column's text-align
-  th: ({ children, style }) => (
-    <Table.ColumnHeaderCell style={style}>{children}</Table.ColumnHeaderCell>
-  ),
   td: ({ children, style }) => (
     <Table.Cell style={style}>{children}</Table.Cell>
   ),
+  th: ({ children, style }) => (
+    <Table.ColumnHeaderCell style={style}>{children}</Table.ColumnHeaderCell>
+  ),
+  thead: ({ children }) => <Table.Header>{children}</Table.Header>,
+  tr: ({ children }) => <Table.Row>{children}</Table.Row>,
 };
 
 export interface MarkdownProps {

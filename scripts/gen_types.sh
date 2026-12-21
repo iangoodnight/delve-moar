@@ -4,15 +4,13 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 # gen_types.sh — OpenAPI type generation pipeline
 #
-# Spins up the FastAPI dev server, fetches /openapi.json, and generates:
+# Spins up this checkout's FastAPI server, fetches /openapi.json, and generates:
 #   • TypeScript types  → packages/api-types/src/index.ts    (openapi-typescript)
 #   • Zod schemas       → packages/api-types/src/zod/        (kubb)
-#   • Go HTTP client    → apps/cli/internal/apiclient/client.gen.go (oapi-codegen)
 #
 # Prerequisites:
 #   uv           python package manager  https://docs.astral.sh/uv/
 #   pnpm         node package manager    https://pnpm.io/
-#   oapi-codegen go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@latest
 #
 # Run from repo root:
 #   bash scripts/gen_types.sh
@@ -21,8 +19,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-API_PORT=8000
-API_URL="http://localhost:${API_PORT}"
+# A free port from the OS, not 8000: the Docker stack's API publishes 8000, and
+# a server another checkout runs there would pass the health check and hand
+# over its own document. 127.0.0.1, not localhost, so nothing on ::1 answers.
+SERVER_PORT="$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')"
+SERVER_URL="http://127.0.0.1:${SERVER_PORT}"
 API_PID=""
 
 # Always stop the background server on exit, even if the script fails.
@@ -36,9 +37,10 @@ cleanup() {
 trap cleanup EXIT
 
 # ── 1. Start the API server in the background ─────────────────────────────
-echo "→ Starting API server on port ${API_PORT}..."
-(cd "${REPO_ROOT}/apps/api" && exec uv run uvicorn app.main:app \
-  --port "${API_PORT}" \
+echo "→ Starting API server on port ${SERVER_PORT}..."
+(cd "${REPO_ROOT}/apps/api" && exec uv run --locked uvicorn app.main:app \
+  --host 127.0.0.1 \
+  --port "${SERVER_PORT}" \
   --log-level warning) &
 API_PID=$!
 
@@ -46,7 +48,12 @@ API_PID=$!
 echo "→ Waiting for API to become healthy..."
 MAX_ATTEMPTS=30
 attempt=0
-until curl -sf "${API_URL}/health" >/dev/null 2>&1; do
+until curl -sf "${SERVER_URL}/health" >/dev/null 2>&1; do
+  if ! kill -0 "${API_PID}" 2>/dev/null; then
+    API_PID=""
+    echo "✗ The API server exited before it answered; its errors are above." >&2
+    exit 1
+  fi
   attempt=$((attempt + 1))
   if [[ ${attempt} -ge ${MAX_ATTEMPTS} ]]; then
     echo "✗ API did not start after ${MAX_ATTEMPTS}s — check apps/api for errors." >&2
@@ -58,22 +65,22 @@ echo "✓ API is healthy."
 
 # ── 3. Generate TypeScript types for apps/web ─────────────────────────────
 echo "→ Generating TypeScript types → packages/api-types/src/index.ts"
-pnpm dlx openapi-typescript "${API_URL}/openapi.json" \
+pnpm dlx openapi-typescript "${SERVER_URL}/openapi.json" \
   --output "${REPO_ROOT}/packages/api-types/src/index.ts"
 echo "✓ TypeScript types generated."
 
 # ── 3a. Generate Zod schemas via Kubb ─────────────────────────────────────
-# Kubb config reads ${API_URL}/openapi.json directly and writes Zod schemas
-# under packages/api-types/src/zod/. See packages/api-types/kubb.config.ts.
+# Kubb config reads ${OPENAPI_URL} directly and writes Zod schemas under
+# packages/api-types/src/zod/. See packages/api-types/kubb.config.ts.
 echo "→ Generating Zod schemas → packages/api-types/src/zod/"
-pnpm --filter @delve-moar/api-types gen:zod
+OPENAPI_URL="${SERVER_URL}/openapi.json" pnpm --filter @delve-moar/api-types gen:zod
 echo "✓ Zod schemas generated."
 
 # ── 3b. Normalize Kubb output ────────────────────────────────────────────
-# Kubb emits files without trailing newlines and sometimes with trailing
-# whitespace on blank lines. The pre-commit 'end-of-file-fixer' and
-# 'trailing-whitespace' hooks fix this on commit, but CI skips those hooks.
-# Running the same normalization here keeps the drift check green.
+# The pre-commit 'end-of-file-fixer' and 'trailing-whitespace' hooks would
+# fix a missing final newline or trailing whitespace on commit, but CI skips
+# those hooks. Kubb writes clean files today; running the same normalization
+# here keeps the drift check green if a release stops doing so.
 echo "→ Normalizing Kubb Zod output..."
 python3 - "${REPO_ROOT}/packages/api-types/src/zod" <<'PYEOF'
 import pathlib, sys
@@ -85,23 +92,7 @@ for p in pathlib.Path(sys.argv[1]).rglob("*.ts"):
 PYEOF
 echo "✓ Kubb output normalized."
 
-# ── 4. Generate Go HTTP client for apps/cli ───────────────────────────────
-echo "→ Generating Go API client → apps/cli/internal/apiclient/client.gen.go"
-(cd "${REPO_ROOT}/apps/cli" && oapi-codegen \
-  -config .oapi-codegen.yaml \
-  "${API_URL}/openapi.json")
-echo "✓ Go client generated."
-
-# ── 5. Sync Go module dependencies ────────────────────────────────────────
-# The generated client may import new oapi-codegen runtime packages.
-# go mod tidy ensures go.mod and go.sum stay consistent after each run.
-echo "→ Running go mod tidy in apps/cli..."
-(cd "${REPO_ROOT}/apps/cli" && go mod tidy)
-echo "✓ Go modules synced."
-
 echo ""
 echo "All done. Review then commit the generated files:"
 echo "  packages/api-types/src/index.ts"
-echo "  apps/cli/internal/apiclient/client.gen.go"
-echo "  apps/cli/go.mod (if dependencies changed)"
-echo "  apps/cli/go.sum (if dependencies changed)"
+echo "  packages/api-types/src/zod/"

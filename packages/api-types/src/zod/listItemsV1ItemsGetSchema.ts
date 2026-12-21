@@ -3,30 +3,44 @@
 * Do not edit manually.
 */
 
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { paginatedResultsetItemSummarySchema } from "./paginatedResultsetItemSummarySchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { paginatedResultsetItemSummarySchema } from './paginatedResultsetItemSummarySchema.ts'
 
-export const listItemsV1ItemsGetQueryParamsSchema = z.object({
-    "edition": z.enum(["2014", "2024"]).default("2014").describe("SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'."),
-"item_category": z.string().describe("Exact match on item category (e.g. 'weapon'). This is not guaranteed to be present for all items, as it depends on the source data.").nullish(),
-"rarity": z.string().describe("Exact match on item rarity (e.g. 'common'). This is not guaranteed to be present for all items, as it depends on the source data. Set to 'none' to filter for items with no rarity (equipment).").nullish(),
-"book": z.array(z.uuid()).describe("Filter to items in any of these books (repeat for multiple). Each must be a book you can read, else 404.").nullish(),
-"limit": z.coerce.number().int().min(1).max(100).default(20),
-"offset": z.coerce.number().int().min(0).default(0),
-"order_by": z.string().describe("Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: item_category, name, rarity.").nullish(),
-"search": z.string().describe("Case-insensitive substring search. Matches against name, item_category. Results are relevance-ordered: earlier columns rank higher than later ones.").nullish(),
-"include": z.string().describe("Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it.").nullish()
-    })
+export const listItemsV1ItemsGetQueryEditionSchema = z.enum(['2014', '2024']).optional().default('2014').describe('SRD edition: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Defaults to \'2014\'.')
 
-/**
- * @description Successful Response
- */
-export const listItemsV1ItemsGet200Schema = z.lazy(() => paginatedResultsetItemSummarySchema)
+export const listItemsV1ItemsGetQueryItemCategorySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Exact match on item category (e.g. \'weapon\'). This is not guaranteed to be present for all items, as it depends on the source data.')
 
-/**
- * @description Validation error
- */
-export const listItemsV1ItemsGet422Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const listItemsV1ItemsGetQueryRaritySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Exact match on item rarity (e.g. \'common\'). This is not guaranteed to be present for all items, as it depends on the source data. Set to \'none\' to filter for items with no rarity (equipment).')
 
-export const listItemsV1ItemsGetQueryResponseSchema = z.lazy(() => listItemsV1ItemsGet200Schema)
+export const listItemsV1ItemsGetQueryBookSchema = z.union([z.array(z.uuid()), z.null().nullable()]).optional().describe('Filter to items in any of these books (repeat for multiple). Each must be a book you can read, else 404.')
+
+export const listItemsV1ItemsGetQueryLimitSchema = z.int().min(1).max(100).optional().default(20)
+
+export const listItemsV1ItemsGetQueryOffsetSchema = z.int().min(0).optional().default(0)
+
+export const listItemsV1ItemsGetQueryOrderBySchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated sort fields in column:direction format. Direction is \'asc\' or \'desc\' (case-insensitive); omitting direction defaults to \'asc\'. Valid columns: item_category, name, rarity.')
+
+export const listItemsV1ItemsGetQuerySearchSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Case-insensitive substring search. Matches against name, item_category. Results are relevance-ordered: earlier columns rank higher than later ones.')
+
+export const listItemsV1ItemsGetQueryIncludeSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Comma-separated optional response expansions. Supported: \'book_memberships\' annotates each entry with the signed-in user\'s own books that contain it.')
+
+export const listItemsV1ItemsGetStatus200Schema = paginatedResultsetItemSummarySchema
+
+export const listItemsV1ItemsGetStatus422Schema = errorResponseSchema.describe('Standard error response schema.')
+
+export const listItemsV1ItemsGetResponseSchema = listItemsV1ItemsGetStatus200Schema
+
+export const listItemsV1ItemsGetErrorSchema = listItemsV1ItemsGetStatus422Schema
+
+export const listItemsV1ItemsGetQuerySchema = z.object({
+  edition: listItemsV1ItemsGetQueryEditionSchema,
+  item_category: listItemsV1ItemsGetQueryItemCategorySchema,
+  rarity: listItemsV1ItemsGetQueryRaritySchema,
+  book: listItemsV1ItemsGetQueryBookSchema,
+  limit: listItemsV1ItemsGetQueryLimitSchema,
+  offset: listItemsV1ItemsGetQueryOffsetSchema,
+  order_by: listItemsV1ItemsGetQueryOrderBySchema,
+  search: listItemsV1ItemsGetQuerySearchSchema,
+  include: listItemsV1ItemsGetQueryIncludeSchema,
+})

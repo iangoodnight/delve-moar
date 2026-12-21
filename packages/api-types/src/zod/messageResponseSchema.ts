@@ -3,11 +3,8 @@
 * Do not edit manually.
 */
 
-import { z } from "zod/v4";
+import * as z from 'zod'
 
-/**
- * @description A generic, non-revealing acknowledgement message.
- */
 export const messageResponseSchema = z.object({
-    "message": z.string().describe("Human-readable acknowledgement message.")
-    }).describe("A generic, non-revealing acknowledgement message.")
+  message: z.string().describe('Human-readable acknowledgement message.'),
+}).describe('A generic, non-revealing acknowledgement message.')

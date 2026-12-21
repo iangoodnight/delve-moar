@@ -3,21 +3,19 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
 
-export const logoutV1AuthLogoutPostQueryParamsSchema = z.object({
-    "everywhere": z.boolean().default(false).describe("Revoke all of this user's sessions, not just this.")
-    })
+export const logoutV1AuthLogoutPostQueryEverywhereSchema = z.boolean().optional().default(false).describe('Revoke all of this user\'s sessions, not just this.')
 
-/**
- * @description Successful Response
- */
-export const logoutV1AuthLogoutPost204Schema = z.any()
+export const logoutV1AuthLogoutPostStatus204Schema = z.unknown()
 
-/**
- * @description Validation Error
- */
-export const logoutV1AuthLogoutPost422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const logoutV1AuthLogoutPostStatus422Schema = HTTPValidationErrorSchema
 
-export const logoutV1AuthLogoutPostMutationResponseSchema = z.lazy(() => logoutV1AuthLogoutPost204Schema)
+export const logoutV1AuthLogoutPostResponseSchema = logoutV1AuthLogoutPostStatus204Schema
+
+export const logoutV1AuthLogoutPostErrorSchema = logoutV1AuthLogoutPostStatus422Schema
+
+export const logoutV1AuthLogoutPostQuerySchema = z.object({
+  everywhere: logoutV1AuthLogoutPostQueryEverywhereSchema,
+})

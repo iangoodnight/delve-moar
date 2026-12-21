@@ -56,7 +56,7 @@ export function ResetPasswordForm() {
       <Form
         onSubmit={(values) => {
           // An invalid/expired token surfaces via the global toast.
-          resetPassword.mutate({ token, password: values.password });
+          resetPassword.mutate({ password: values.password, token });
         }}
         schema={resetPasswordSchema}
       >

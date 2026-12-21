@@ -1,0 +1,27 @@
+name: Set up flyctl
+description: >-
+  Installs flyctl from its GitHub release, checked against the SHA-256 that
+  the release's checksums file lists. Linux x86_64 only, as the deploy jobs
+  run on ubuntu-latest.
+
+runs:
+  using: composite
+  steps:
+    - name: Install flyctl
+      shell: bash
+      # To bump, take a release at least three days old (the repository's
+      # release age) and copy the SHA-256 of its Linux_x86_64 tarball from
+      # flyctl_<version>_checksums.txt.
+      env:
+        FLYCTL_VERSION: "0.5.31"
+        FLYCTL_SHA256: 12df9f489c830da10c9f762de65a65b2a5738635b836acae5d63bdee19d640bb
+      # /usr/local/bin is already on the runner's PATH, so nothing writes to
+      # GITHUB_PATH
+      run: |
+        tarball="$RUNNER_TEMP/flyctl.tar.gz"
+        curl -fsSL --retry 3 -o "$tarball" \
+          "https://github.com/superfly/flyctl/releases/download/v${FLYCTL_VERSION}/flyctl_${FLYCTL_VERSION}_Linux_x86_64.tar.gz"
+        echo "${FLYCTL_SHA256}  ${tarball}" | sha256sum --check --strict
+        tar -xzf "$tarball" -C /usr/local/bin flyctl
+        rm "$tarball"
+        flyctl version

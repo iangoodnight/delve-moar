@@ -8,7 +8,7 @@ import { H1, Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
 import { useVerifyEmail } from '@/lib/auth';
 
-type VerificationPhase = 'verifying' | 'verified' | 'invalid';
+type VerificationPhase = 'invalid' | 'verified' | 'verifying';
 
 export function VerifyEmailPanel() {
   const [searchParams] = useSearchParams();

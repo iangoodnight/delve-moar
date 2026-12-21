@@ -1,22 +1,21 @@
 import '@radix-ui/themes/styles.css';
 import '../src/styles/index.css';
 import '../src/styles/fonts.local.css';
+
 import { Flex, Theme, ThemePanel } from '@radix-ui/themes';
-import type { Preview } from '@storybook/react-vite';
+import addonA11y from '@storybook/addon-a11y';
+import addonDocs from '@storybook/addon-docs';
+import { definePreview } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router-dom';
 
-const preview: Preview = {
-  parameters: {
-    // Fill the canvas so the Theme (and its dark/light appearance) covers the
-    // whole surface; the decorator handles centering and padding.
-    layout: 'fullscreen',
-    controls: {
-      matchers: {
-        color: /(background|color)$/i,
-        date: /Date$/i,
-      },
-    },
-  },
+import { AppToaster } from '@/components/ui/toaster';
+
+import { mswAddon } from './msw';
+import { sessionAddon } from './session';
+import { StoryProviders } from './story-providers';
+
+export default definePreview({
+  addons: [addonDocs(), addonA11y(), sessionAddon, mswAddon],
   decorators: [
     (Story, context) => {
       // Stories that depend on the URL (e.g. a ?token= param) set
@@ -32,24 +31,46 @@ const preview: Preview = {
       const isStory = context.viewMode !== 'docs';
       return (
         <MemoryRouter initialEntries={initialEntries}>
-          <Theme
-            accentColor="indigo"
-            radius="medium"
-            style={isStory ? { minHeight: '100vh', width: '100%' } : undefined}
-          >
-            <ThemePanel defaultOpen={false} />
-            {isStory ? (
-              <Flex align="center" direction="column" p="5">
+          <StoryProviders>
+            <Theme
+              accentColor="indigo"
+              radius="medium"
+              style={
+                isStory ? { minHeight: '100vh', width: '100%' } : undefined
+              }
+            >
+              {/* not in the story tests, where it would be most of the markup a
+                  failed query prints */}
+              {import.meta.env.MODE !== 'test' && (
+                <ThemePanel defaultOpen={false} />
+              )}
+              {isStory ? (
+                <Flex align="center" direction="column" p="5">
+                  <Story />
+                </Flex>
+              ) : (
                 <Story />
-              </Flex>
-            ) : (
-              <Story />
-            )}
-          </Theme>
+              )}
+              {/* one toaster, in the canvas: a docs page renders many stories */}
+              {isStory && <AppToaster />}
+            </Theme>
+          </StoryProviders>
         </MemoryRouter>
       );
     },
   ],
-};
-
-export default preview;
+  parameters: {
+    // a violation fails the story's test. a story with a known one sets 'todo',
+    // which only warns, and names its issue
+    a11y: { test: 'error' },
+    controls: {
+      matchers: {
+        color: /(background|color)$/i,
+        date: /Date$/i,
+      },
+    },
+    // Fill the canvas so the Theme (and its dark/light appearance) covers the
+    // whole surface; the decorator handles centering and padding.
+    layout: 'fullscreen',
+  },
+});

@@ -12,25 +12,25 @@ import { AuthProvider } from '@/lib/auth';
 import { SpellGrid } from '../spell-grid';
 
 const SAMPLE_SPELL = {
-  slug: 'fireball',
-  name: 'Fireball',
   level: '3rd',
+  name: 'Fireball',
   school: 'evocation',
+  slug: 'fireball',
 };
 
 const EMPTY_RESPONSE = {
   data: [],
   metadata: {
-    resultset: { count: 0, offset: 0, limit: 20 },
-    links: { prev: null, next: null },
+    links: { next: null, prev: null },
+    resultset: { count: 0, limit: 20, offset: 0 },
   },
 };
 
 const SINGLE_PAGE_RESPONSE = {
   data: [SAMPLE_SPELL],
   metadata: {
-    resultset: { count: 1, offset: 0, limit: 20 },
-    links: { prev: null, next: null },
+    links: { next: null, prev: null },
+    resultset: { count: 1, limit: 20, offset: 0 },
   },
 };
 
@@ -94,11 +94,11 @@ describe('SpellGrid', () => {
 
   it('renders an error state when the API call fails', async () => {
     mock.onGet('/v1/spells').reply(500, {
-      status: 500,
       developerMessage: 'Database is down',
-      userMessage: 'Something went wrong on our end.',
       errorCode: 'internal_error',
       moreInfo: '',
+      status: 500,
+      userMessage: 'Something went wrong on our end.',
     });
 
     renderGrid();

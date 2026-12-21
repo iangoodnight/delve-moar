@@ -12,19 +12,19 @@ export type CampaignBookListResponse =
 // a campaign turns on a handful of books; one generous page covers them
 const BOOKS_LIMIT = 100;
 
+// nested under the campaign's detail key, so invalidating that covers this
+export function getCampaignBooksQueryOptions(campaignId: string) {
+  return queryOptions({
+    queryFn: () => getCampaignBooks(campaignId),
+    queryKey: [...CAMPAIGNS_QUERY_KEY, 'detail', campaignId, 'books'] as const,
+  });
+}
+
 function getCampaignBooks(
   campaignId: string,
 ): Promise<CampaignBookListResponse> {
   return apiClient.get<CampaignBookListResponse>(
     `/v1/campaigns/${campaignId}/books`,
-    { params: { order_by: 'name:asc', limit: BOOKS_LIMIT } },
+    { params: { limit: BOOKS_LIMIT, order_by: 'name:asc' } },
   );
-}
-
-// nested under the campaign's detail key, so invalidating that covers this
-export function getCampaignBooksQueryOptions(campaignId: string) {
-  return queryOptions({
-    queryKey: [...CAMPAIGNS_QUERY_KEY, 'detail', campaignId, 'books'] as const,
-    queryFn: () => getCampaignBooks(campaignId),
-  });
 }

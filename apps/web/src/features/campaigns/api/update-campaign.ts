@@ -17,6 +17,20 @@ export type CampaignUpdate = components['schemas']['CampaignUpdate'];
 const MERGE_PATCH = 'application/merge-patch+json';
 const PRECONDITION_FAILED = 412;
 
+interface PatchOptions {
+  readonly data: CampaignUpdate;
+  // undefined sends the write unconditionally
+  readonly etag: string | undefined;
+}
+
+interface UpdateCampaignArgs {
+  // the version the edit started from; its etag rides along as If-Match
+  readonly base: CampaignVersion;
+  readonly campaignId: string;
+  // only the fields the user changed: a merge patch leaves the rest alone
+  readonly data: CampaignUpdate;
+}
+
 // someone changed a field this edit writes since the edit started; latest is
 // what the server has now, for the form to explain and build on
 export class CampaignEditConflict extends ApiError {
@@ -29,31 +43,19 @@ export class CampaignEditConflict extends ApiError {
   }
 }
 
-interface UpdateCampaignArgs {
-  readonly campaignId: string;
-  // only the fields the user changed: a merge patch leaves the rest alone
-  readonly data: CampaignUpdate;
-  // the version the edit started from; its etag rides along as If-Match
-  readonly base: CampaignVersion;
-}
-
-interface PatchOptions {
-  readonly data: CampaignUpdate;
-  // undefined sends the write unconditionally
-  readonly etag: string | undefined;
-}
-
-function patchCampaign(
-  campaignId: string,
-  { data, etag }: PatchOptions,
-): Promise<CampaignVersion> {
-  return requestWithEtag<Campaign>({
-    method: 'patch',
-    url: `/v1/campaigns/${campaignId}`,
-    data,
-    headers: {
-      'Content-Type': MERGE_PATCH,
-      ...(etag !== undefined && { 'If-Match': etag }),
+export function useUpdateCampaign() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (args: UpdateCampaignArgs) => updateCampaign(queryClient, args),
+    onSuccess: (version) => {
+      // the PATCH answers with the new representation and its ETag
+      queryClient.setQueryData(
+        getCampaignQueryOptions(version.body.id).queryKey,
+        version,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: [...CAMPAIGNS_QUERY_KEY, 'list'],
+      });
     },
   });
 }
@@ -62,21 +64,24 @@ function isPreconditionFailed(error: unknown): error is ApiError {
   return error instanceof ApiError && error.status === PRECONDITION_FAILED;
 }
 
-// a merge patch writes only the fields it carries, so only those can clash;
-// the rest (another field, the counts) can move without touching the edit
-function writtenFieldsUnchanged(
-  data: CampaignUpdate,
-  base: Campaign,
-  latest: Campaign,
-): boolean {
-  return (Object.keys(data) as (keyof CampaignUpdate)[]).every(
-    (field) => base[field] === latest[field],
-  );
+function patchCampaign(
+  campaignId: string,
+  { data, etag }: PatchOptions,
+): Promise<CampaignVersion> {
+  return requestWithEtag<Campaign>({
+    data,
+    headers: {
+      'Content-Type': MERGE_PATCH,
+      ...(etag !== undefined && { 'If-Match': etag }),
+    },
+    method: 'patch',
+    url: `/v1/campaigns/${campaignId}`,
+  });
 }
 
 async function updateCampaign(
   queryClient: QueryClient,
-  { campaignId, data, base }: UpdateCampaignArgs,
+  { base, campaignId, data }: UpdateCampaignArgs,
 ): Promise<CampaignVersion> {
   try {
     return await patchCampaign(campaignId, { data, etag: base.etag });
@@ -104,19 +109,14 @@ async function updateCampaign(
   }
 }
 
-export function useUpdateCampaign() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (args: UpdateCampaignArgs) => updateCampaign(queryClient, args),
-    onSuccess: (version) => {
-      // the PATCH answers with the new representation and its ETag
-      queryClient.setQueryData(
-        getCampaignQueryOptions(version.body.id).queryKey,
-        version,
-      );
-      void queryClient.invalidateQueries({
-        queryKey: [...CAMPAIGNS_QUERY_KEY, 'list'],
-      });
-    },
-  });
+// a merge patch writes only the fields it carries, so only those can clash;
+// the rest (another field, the counts) can move without touching the edit
+function writtenFieldsUnchanged(
+  data: CampaignUpdate,
+  base: Campaign,
+  latest: Campaign,
+): boolean {
+  return (Object.keys(data) as (keyof CampaignUpdate)[]).every(
+    (field) => base[field] === latest[field],
+  );
 }

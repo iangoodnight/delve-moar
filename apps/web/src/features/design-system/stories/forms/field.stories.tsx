@@ -1,13 +1,26 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { z } from 'zod';
 
+import preview from '#.storybook/preview';
 import { Button } from '@/components/ui/button';
 import { Form, FormTextField, TextField } from '@/components/ui/form';
 import { Column } from '@/components/ui/layout';
 
-const meta: Meta<typeof TextField> = {
-  title: 'Design System/Forms/Field',
+const meta = preview.meta({
+  args: {
+    label: 'Email',
+    placeholder: 'you@example.com',
+  },
   component: TextField,
+  decorators: [
+    // A fixed-width column so the (inline-flex) fields grow to fill it via
+    // align-items: stretch, rather than collapsing to their help-text width.
+    // The preview's centered layout keeps the column centered.
+    (Story) => (
+      <Column gap="2" width="360px">
+        <Story />
+      </Column>
+    ),
+  ],
   parameters: {
     docs: {
       description: {
@@ -20,53 +33,36 @@ const meta: Meta<typeof TextField> = {
       },
     },
   },
-  args: {
-    label: 'Email',
-    placeholder: 'you@example.com',
-  },
-  decorators: [
-    // A fixed-width column so the (inline-flex) fields grow to fill it via
-    // align-items: stretch, rather than collapsing to their help-text width.
-    // The preview's centered layout keeps the column centered.
-    (Story) => (
-      <Column gap="2" width="360px">
-        <Story />
-      </Column>
-    ),
-  ],
-};
+  title: 'Design System/Forms/Field',
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof TextField>;
-
-export const Default: Story = {};
-
-export const WithHelpText: Story = {
+export const WithHelpText = meta.story({
   args: { helpText: 'We will only use this to send account emails.' },
-};
+});
 
-export const WithError: Story = {
+export const WithError = meta.story({
   args: { error: 'Enter a valid email address.' },
-};
+});
 
 // Error wins the message row even when help text is also provided.
-export const ErrorWithHelpText: Story = {
+export const ErrorWithHelpText = meta.story({
   args: {
-    helpText: 'We will only use this to send account emails.',
     error: 'Enter a valid email address.',
+    helpText: 'We will only use this to send account emails.',
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
-    disabled: true,
     defaultValue: 'mara@example.com',
+    disabled: true,
     helpText: 'Email changes happen in account settings.',
   },
-};
+});
 
-export const States: Story = {
+export const States = meta.story({
   render: (args) => (
     <>
       <TextField
@@ -88,15 +84,15 @@ export const States: Story = {
       />
     </>
   ),
-};
+});
 
 const accountSchema = z.object({
-  username: z.string().min(3, 'At least 3 characters.'),
   email: z.email('Enter a valid email address.'),
+  username: z.string().min(3, 'At least 3 characters.'),
 });
 
 // Live form: submit empty to see validation drive the field states.
-export const InForm: Story = {
+export const InForm = meta.story({
   render: () => (
     <Form onSubmit={() => undefined} schema={accountSchema}>
       {() => (
@@ -116,4 +112,4 @@ export const InForm: Story = {
       )}
     </Form>
   ),
-};
+});

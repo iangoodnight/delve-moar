@@ -13,23 +13,26 @@ import {
 import { captureError } from './monitoring.js';
 
 interface PagedResult {
-  metadata: { resultset: { count: number; offset: number; limit: number } };
   data: unknown[];
+  metadata: { resultset: { count: number; limit: number; offset: number } };
 }
 
 function jsonResult(value: unknown) {
   return {
-    content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }],
+    content: [{ text: JSON.stringify(value, null, 2), type: 'text' as const }],
   };
 }
 
 function listResult(list: PagedResult) {
+  /* eslint-disable perfectionist/sort-objects -- this is the tool's output in
+     the order a client reads it: the totals before a long list of results */
   return jsonResult({
     total: list.metadata.resultset.count,
     offset: list.metadata.resultset.offset,
     limit: list.metadata.resultset.limit,
     results: list.data,
   });
+  /* eslint-enable perfectionist/sort-objects -- end of the output's order */
 }
 
 // the SDK turns the rethrow into an isError result for the caller
@@ -73,10 +76,22 @@ export function registerTools(server: McpServer): void {
   server.registerTool(
     'search_monsters',
     {
-      title: 'Search monsters',
       description:
         'Search the D&D 5e SRD monsters of one edition (2014 by default) by name or type, with an optional challenge-rating range. Returns summaries (name, slug, edition, type, CR). Call get_monster with a slug and the same edition for the full stat block.',
       inputSchema: {
+        crMax: z
+          .number()
+          .min(0)
+          .optional()
+          .describe('Inclusive maximum challenge rating.'),
+        crMin: z
+          .number()
+          .min(0)
+          .optional()
+          .describe('Inclusive minimum challenge rating.'),
+        edition,
+        limit,
+        offset,
         query: z
           .string()
           .optional()
@@ -85,31 +100,19 @@ export function registerTools(server: McpServer): void {
           .string()
           .optional()
           .describe("Exact monster type, e.g. 'dragon' or 'undead'."),
-        crMin: z
-          .number()
-          .min(0)
-          .optional()
-          .describe('Inclusive minimum challenge rating.'),
-        crMax: z
-          .number()
-          .min(0)
-          .optional()
-          .describe('Inclusive maximum challenge rating.'),
-        edition,
-        limit,
-        offset,
       },
+      title: 'Search monsters',
     },
     reported('search_monsters', async (args) =>
       listResult(
         await listMonsters({
-          search: args.query,
-          type: args.type,
-          crMin: args.crMin,
           crMax: args.crMax,
+          crMin: args.crMin,
           edition: args.edition,
           limit: args.limit,
           offset: args.offset,
+          search: args.query,
+          type: args.type,
         }),
       ),
     ),
@@ -118,13 +121,13 @@ export function registerTools(server: McpServer): void {
   server.registerTool(
     'get_monster',
     {
-      title: 'Get a monster',
       description:
         'Fetch a single SRD monster by its slug (e.g. "goblin"), including the full stat block.',
       inputSchema: {
-        slug: z.string().describe('The monster slug, e.g. "goblin".'),
         edition,
+        slug: z.string().describe('The monster slug, e.g. "goblin".'),
       },
+      title: 'Get a monster',
     },
     reported('get_monster', async (args) =>
       jsonResult(await getMonster(args.slug, args.edition)),
@@ -134,22 +137,10 @@ export function registerTools(server: McpServer): void {
   server.registerTool(
     'search_spells',
     {
-      title: 'Search spells',
       description:
         'Search the D&D 5e SRD spells of one edition (2014 by default) by name, with optional school and level range. Returns summaries (name, slug, edition, level, school). Call get_spell with a slug and the same edition for the full description.',
       inputSchema: {
-        query: z.string().optional().describe('Substring match on spell name.'),
-        school: z
-          .string()
-          .optional()
-          .describe("Exact school of magic, e.g. 'evocation'."),
-        levelMin: z
-          .number()
-          .int()
-          .min(0)
-          .max(9)
-          .optional()
-          .describe('Inclusive minimum spell level, 0-9 (0 is a cantrip).'),
+        edition,
         levelMax: z
           .number()
           .int()
@@ -157,21 +148,33 @@ export function registerTools(server: McpServer): void {
           .max(9)
           .optional()
           .describe('Inclusive maximum spell level, 0-9.'),
-        edition,
+        levelMin: z
+          .number()
+          .int()
+          .min(0)
+          .max(9)
+          .optional()
+          .describe('Inclusive minimum spell level, 0-9 (0 is a cantrip).'),
         limit,
         offset,
+        query: z.string().optional().describe('Substring match on spell name.'),
+        school: z
+          .string()
+          .optional()
+          .describe("Exact school of magic, e.g. 'evocation'."),
       },
+      title: 'Search spells',
     },
     reported('search_spells', async (args) =>
       listResult(
         await listSpells({
-          search: args.query,
-          school: args.school,
-          levelMin: args.levelMin,
-          levelMax: args.levelMax,
           edition: args.edition,
+          levelMax: args.levelMax,
+          levelMin: args.levelMin,
           limit: args.limit,
           offset: args.offset,
+          school: args.school,
+          search: args.query,
         }),
       ),
     ),
@@ -180,13 +183,13 @@ export function registerTools(server: McpServer): void {
   server.registerTool(
     'get_spell',
     {
-      title: 'Get a spell',
       description:
         'Fetch a single SRD spell by its slug (e.g. "fireball"), including the full description.',
       inputSchema: {
-        slug: z.string().describe('The spell slug, e.g. "fireball".'),
         edition,
+        slug: z.string().describe('The spell slug, e.g. "fireball".'),
       },
+      title: 'Get a spell',
     },
     reported('get_spell', async (args) =>
       jsonResult(await getSpell(args.slug, args.edition)),
@@ -196,35 +199,35 @@ export function registerTools(server: McpServer): void {
   server.registerTool(
     'search_items',
     {
-      title: 'Search items',
       description:
         'Search the D&D 5e SRD items and equipment of one edition (2014 by default) by name, with optional category and rarity. Returns summaries (name, slug, edition, category, rarity). Call get_item with a slug and the same edition for the full entry.',
       inputSchema: {
-        query: z.string().optional().describe('Substring match on item name.'),
         category: z
           .string()
           .optional()
           .describe("Exact item category, e.g. 'weapon' or 'potion'."),
+        edition,
+        limit,
+        offset,
+        query: z.string().optional().describe('Substring match on item name.'),
         rarity: z
           .string()
           .optional()
           .describe(
             "Exact rarity, e.g. 'rare'. Use 'none' for mundane items with no rarity.",
           ),
-        edition,
-        limit,
-        offset,
       },
+      title: 'Search items',
     },
     reported('search_items', async (args) =>
       listResult(
         await listItems({
-          search: args.query,
           category: args.category,
-          rarity: args.rarity,
           edition: args.edition,
           limit: args.limit,
           offset: args.offset,
+          rarity: args.rarity,
+          search: args.query,
         }),
       ),
     ),
@@ -233,13 +236,13 @@ export function registerTools(server: McpServer): void {
   server.registerTool(
     'get_item',
     {
-      title: 'Get an item',
       description:
         'Fetch a single SRD item by its slug (e.g. "longsword"), including the full entry.',
       inputSchema: {
-        slug: z.string().describe('The item slug, e.g. "longsword".'),
         edition,
+        slug: z.string().describe('The item slug, e.g. "longsword".'),
       },
+      title: 'Get an item',
     },
     reported('get_item', async (args) =>
       jsonResult(await getItem(args.slug, args.edition)),

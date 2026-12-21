@@ -8,14 +8,14 @@ from typing import Any
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.auth.dependencies import CSRF_HEADER_NAME
 from app.caching import ValidatorMiddleware
 from app.config import settings
+from app.cors import cors_options
 from app.db import init_db
 from app.exceptions import register_exception_handlers
 from app.http_methods import MethodSemanticsMiddleware
 from app.observability import init_observability
-from app.openapi import document_401_challenge, downgrade_to_openapi_30
+from app.openapi import document_401_challenge
 from app.routers import (
     account,
     auth,
@@ -107,22 +107,8 @@ app.add_middleware(ValidatorMiddleware)
 app.add_middleware(MethodSemanticsMiddleware, routes=app.router.routes)
 
 # Register CORS middleware before any routers or exception handlers, so CORS
-# headers are included in all responses.
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_allowed_origins,
-    allow_credentials=True,
-    # Requests carry credentials (session + CSRF cookies), so advertise only
-    # the methods the API serves and the headers the SPA actually sends,
-    # rather than "*".
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    # If-Match makes a write conditional on the ETag the SPA loaded (ADR
-    # 0017). It is not CORS-safelisted, so without it here the preflight for
-    # a conditional write fails.
-    allow_headers=["Content-Type", CSRF_HEADER_NAME, "If-Match"],
-    # let browser clients read validators and the 201 Location
-    expose_headers=["ETag", "Location"],
-)
+# headers are included in all responses. The policy is in app/cors.py.
+app.add_middleware(CORSMiddleware, **cors_options(settings))
 
 register_exception_handlers(app)
 
@@ -140,16 +126,15 @@ app.include_router(monsters.router, prefix=V1_PREFIX)
 app.include_router(spells.router, prefix=V1_PREFIX)
 
 
-# FastAPI + Pydantic v2 emit OpenAPI 3.1 by default, but oapi-codegen does
-# not yet support 3.1.  Override app.openapi() to downgrade the schema to
-# 3.0.3 at serve time so both the Go and TypeScript generators stay happy.
-# Remove once https://github.com/oapi-codegen/oapi-codegen/issues/373 lands.
+# Serve the OpenAPI 3.1 document FastAPI builds (ADR 0020). The override only
+# adds what the routes leave out: the WWW-Authenticate challenge that the
+# AppError handler sends with every 401.
 _base_openapi = app.openapi
 
 
-def _openapi_30() -> dict[str, Any]:
-    """Return the OpenAPI schema downgraded to 3.0.3."""
-    return downgrade_to_openapi_30(document_401_challenge(_base_openapi()))
+def _openapi() -> dict[str, Any]:
+    """Return FastAPI's OpenAPI schema with every 401 challenge documented."""
+    return document_401_challenge(_base_openapi())
 
 
-app.openapi = _openapi_30  # type: ignore[method-assign]
+app.openapi = _openapi  # type: ignore[method-assign]

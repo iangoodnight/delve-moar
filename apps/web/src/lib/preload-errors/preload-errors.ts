@@ -6,20 +6,6 @@ const RELOAD_KEY = 'dm:preload-reload-at';
 // a reload that fails again this soon means the asset is gone for good
 const RELOAD_WINDOW_MS = 10_000;
 
-// the helper fires the event before it throws, so register this before the
-// first lazy import
-export function trackPreloadErrors(target: Window = window): void {
-  target.addEventListener('vite:preloadError', (event) => {
-    preloadErrors.add(event.payload);
-  });
-}
-
-export function isPreloadError(error: unknown): boolean {
-  return (
-    typeof error === 'object' && error !== null && preloadErrors.has(error)
-  );
-}
-
 // at most one reload per window, so a missing asset ends on the error page
 // instead of reloading forever; without storage, never
 export function claimReload(
@@ -39,6 +25,20 @@ export function claimReload(
   }
 }
 
+export function isPreloadError(error: unknown): boolean {
+  return (
+    typeof error === 'object' && error !== null && preloadErrors.has(error)
+  );
+}
+
 export function reloadPage(): void {
   window.location.reload();
+}
+
+// the helper fires the event before it throws, so register this before the
+// first lazy import
+export function trackPreloadErrors(target: Window = window): void {
+  target.addEventListener('vite:preloadError', (event) => {
+    preloadErrors.add(event.payload);
+  });
 }

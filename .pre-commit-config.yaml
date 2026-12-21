@@ -71,17 +71,6 @@ repos:
         require_serial: true
         stages: [pre-commit]
 
-  # ── Go — lint (requires golangci-lint in PATH) ────────────────────────────
-  - repo: local
-    hooks:
-      - id: golangci-lint
-        name: golangci-lint (cli)
-        language: system
-        entry: bash -c 'cd apps/cli && golangci-lint run ./...'
-        files: ^apps/cli/.*\.go$
-        pass_filenames: false
-        stages: [pre-commit]
-
   # ── TypeScript (web + mcp) ────────────────────────────────────────────────
   - repo: local
     hooks:
@@ -113,7 +102,17 @@ repos:
         files: ^apps/mcp/.*\.(ts|json)$
         stages: [pre-commit]
 
-  # ── Markdown — format (prettier, proseWrap at 80) ─────────────────────────
+  # ── Scripts — format (prettier) ───────────────────────────────────────────
+  - repo: local
+    hooks:
+      - id: prettier-scripts
+        name: prettier (scripts)
+        language: system
+        entry: pnpm exec prettier --write
+        files: ^scripts/.*\.mjs$
+        stages: [pre-commit]
+
+  # ── Markdown — format (prettier, proseWrap at 70) ─────────────────────────
   - repo: local
     hooks:
       - id: prettier-docs
@@ -139,7 +138,7 @@ repos:
       - id: test-api
         name: pytest (api)
         language: system
-        entry: bash -c 'cd apps/api && uv run pytest'
+        entry: bash -c 'cd apps/api && uv run --locked pytest'
         pass_filenames: false
         stages: [pre-push]
 
@@ -154,12 +153,5 @@ repos:
         name: vitest (mcp)
         language: system
         entry: pnpm --filter @delve-moar/mcp test
-        pass_filenames: false
-        stages: [pre-push]
-
-      - id: test-cli
-        name: go test (cli)
-        language: system
-        entry: bash -c 'cd apps/cli && go test -race ./...'
         pass_filenames: false
         stages: [pre-push]

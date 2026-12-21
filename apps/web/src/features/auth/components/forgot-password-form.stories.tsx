@@ -1,32 +1,32 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import { delay, http, HttpResponse } from 'msw';
 import { expect, userEvent, within } from 'storybook/test';
 
-import {
-  authMock,
-  pendingForever,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
+import preview from '#.storybook/preview';
+import { apiUrl } from '@/testing/msw/api';
+
 import { ForgotPasswordForm } from './forgot-password-form';
 
-const meta: Meta<typeof ForgotPasswordForm> = {
-  title: 'Features/Auth/ForgotPasswordForm',
+const meta = preview.meta({
   component: ForgotPasswordForm,
-  decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
-};
+  title: 'Features/Auth/ForgotPasswordForm',
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof ForgotPasswordForm>;
-
-export const Default: Story = {};
-
-export const Submitted: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/password-reset').reply(202, {
-      message: 'If that account exists, a reset link is on its way.',
-    });
+export const Submitted = meta.story({
+  parameters: {
+    // the green callout's contrast (#668)
+    a11y: { test: 'todo' },
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/password-reset'), () =>
+          HttpResponse.json(
+            { message: 'If that account exists, a reset link is on its way.' },
+            { status: 202 },
+          ),
+        ),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -41,11 +41,15 @@ export const Submitted: Story = {
       await canvas.findByText(/reset link is on its way/i),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const Submitting: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/password-reset').reply(pendingForever);
+export const Submitting = meta.story({
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/password-reset'), () => delay('infinite')),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -57,4 +61,4 @@ export const Submitting: Story = {
       canvas.getByRole('button', { name: 'Send reset link' }),
     );
   },
-};
+});

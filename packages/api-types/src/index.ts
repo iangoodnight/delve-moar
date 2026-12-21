@@ -33,10 +33,14 @@ export interface paths {
         };
         /**
          * Export the current account's data
-         * @description Return a portable copy of the account record and its owned books.
+         * @description Return a portable copy of the account and the data it holds.
          *
-         *     Books list their content by id, not inlined, so the export stays a
-         *     record of what the user collected rather than a copy of the catalog.
+         *     That is the account record, the books it owns, the campaigns it runs
+         *     (with their shared books, members, and invites), the campaigns it plays
+         *     in, and the invites waiting for it, lapsed ones included. Books list
+         *     their content by id, not inlined, so the export stays a record of what
+         *     the user collected rather than a copy of the catalog. Other users appear
+         *     only by their public handle, never by email or id.
          */
         get: operations["export_account_v1_account_export_get"];
         put?: never;
@@ -62,10 +66,11 @@ export interface paths {
          * @description Permanently delete the current account after a password re-check.
          *
          *     On success the user row is removed and the database cascades every
-         *     dependent record: sessions, email tokens, and the user's owned books
-         *     (and, through the books, their content memberships). The public SRD
-         *     system book has no owner, so it is untouched. The session and CSRF
-         *     cookies are cleared, signing the browser out. This is irreversible.
+         *     dependent record: sessions, email tokens, the books and campaigns the
+         *     user owns (with everything in them), and their memberships and invites
+         *     in other campaigns. The public SRD system book has no owner, so it is
+         *     untouched. The session and CSRF cookies are cleared, signing the
+         *     browser out. This is irreversible.
          */
         delete: operations["delete_account_v1_account_delete"];
         options?: never;
@@ -1003,6 +1008,8 @@ export interface components {
         /**
          * AccountExport
          * @description A portable copy of everything stored for the current account.
+         *
+         *     Other users appear only by their public handle, never by email or id.
          */
         AccountExport: {
             /**
@@ -1018,6 +1025,21 @@ export interface components {
              * @description The books the account owns, with their content ids.
              */
             books: components["schemas"]["AccountExportBook"][];
+            /**
+             * Campaigns
+             * @description The campaigns the account runs.
+             */
+            campaigns: components["schemas"]["AccountExportCampaign"][];
+            /**
+             * Campaignmemberships
+             * @description The campaigns the account plays in.
+             */
+            campaignMemberships: components["schemas"]["AccountExportMembership"][];
+            /**
+             * Campaigninvites
+             * @description Invites to the account not yet answered, including any that have lapsed.
+             */
+            campaignInvites: components["schemas"]["AccountExportReceivedInvite"][];
         };
         /**
          * AccountExportBook
@@ -1087,6 +1109,138 @@ export interface components {
             itemIds: string[];
         };
         /**
+         * AccountExportCampaign
+         * @description A campaign the user runs, with its shared books, members, and invites.
+         *
+         *     Books are listed by id, like a book's content. Members and invites
+         *     carry the other user's public handle only, never their email or id.
+         */
+        AccountExportCampaign: {
+            /**
+             * Id
+             * Format: uuid
+             * @description Unique identifier for the campaign.
+             */
+            id: string;
+            /**
+             * Name
+             * @description Display name of the campaign.
+             */
+            name: string;
+            /**
+             * Slug
+             * @description Reserved for a stable handle; null, since campaigns are addressed by id.
+             */
+            slug: string | null;
+            /**
+             * Description
+             * @description Longer description, if any.
+             */
+            description: string | null;
+            /**
+             * Createdat
+             * Format: date-time
+             * @description When the campaign was created.
+             */
+            createdAt: string;
+            /**
+             * Updatedat
+             * Format: date-time
+             * @description When the campaign was last updated.
+             */
+            updatedAt: string;
+            /**
+             * Bookids
+             * @description Ids of the books enabled on the campaign.
+             */
+            bookIds: string[];
+            /**
+             * Members
+             * @description The campaign's members, by public handle.
+             */
+            members: components["schemas"]["CampaignMemberSummary"][];
+            /**
+             * Invites
+             * @description Invites not yet answered, including any that have lapsed.
+             */
+            invites: components["schemas"]["AccountExportSentInvite"][];
+        };
+        /**
+         * AccountExportMembership
+         * @description A campaign the user plays in.
+         *
+         *     Only the campaign's name and its owner's public handle come with it,
+         *     not the campaign's books or its other members.
+         */
+        AccountExportMembership: {
+            /**
+             * Id
+             * Format: uuid
+             * @description Unique identifier for the campaign.
+             */
+            id: string;
+            /**
+             * Name
+             * @description Display name of the campaign.
+             */
+            name: string;
+            /** @description Public author projection of the campaign's owner. */
+            owner: components["schemas"]["Author"];
+            /**
+             * Joinedat
+             * Format: date-time
+             * @description When the user joined (accepted their invite).
+             */
+            joinedAt: string;
+        };
+        /**
+         * AccountExportReceivedInvite
+         * @description An invite waiting for the user, not yet answered.
+         */
+        AccountExportReceivedInvite: {
+            /**
+             * Campaignname
+             * @description Name of the campaign.
+             */
+            campaignName: string;
+            /** @description Public author projection of the campaign's owner. */
+            owner: components["schemas"]["Author"];
+            /**
+             * Createdat
+             * Format: date-time
+             * @description When the invite was created.
+             */
+            createdAt: string;
+            /**
+             * Expiresat
+             * Format: date-time
+             * @description When the invite lapses if not accepted (past if it has).
+             */
+            expiresAt: string;
+        };
+        /**
+         * AccountExportSentInvite
+         * @description An invite the user sent from one of their campaigns.
+         *
+         *     Carries the invitee's public handle only, never their email or id.
+         */
+        AccountExportSentInvite: {
+            /** @description Public author projection of the invited user. */
+            invitee: components["schemas"]["Author"];
+            /**
+             * Createdat
+             * Format: date-time
+             * @description When the invite was created.
+             */
+            createdAt: string;
+            /**
+             * Expiresat
+             * Format: date-time
+             * @description When the invite lapses if not accepted (past if it has).
+             */
+            expiresAt: string;
+        };
+        /**
          * AccountPreferences
          * @description The account's preferences. Owner-only.
          */
@@ -1094,9 +1248,8 @@ export interface components {
             /**
              * Preferrededition
              * @description The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
-             * @enum {string|null}
              */
-            preferredEdition: "2014" | "2024" | null;
+            preferredEdition: ("2014" | "2024") | null;
         };
         /**
          * AccountPreferencesPatch
@@ -1110,9 +1263,8 @@ export interface components {
             /**
              * Preferrededition
              * @description The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
-             * @enum {string|null}
              */
-            preferredEdition?: "2014" | "2024" | null;
+            preferredEdition?: ("2014" | "2024") | null;
         };
         /**
          * ActionEntry
@@ -1152,7 +1304,7 @@ export interface components {
             type: string;
             /** Value */
             value: number;
-            condition?: components["schemas"]["SrdReference"];
+            condition?: components["schemas"]["SrdReference"] | null;
         } & {
             [key: string]: unknown;
         };
@@ -1227,7 +1379,7 @@ export interface components {
              */
             isSystem: boolean;
             /** @description Public author projection, or null for a system book. */
-            owner: components["schemas"]["Author"];
+            owner: components["schemas"]["Author"] | null;
             /**
              * Role
              * @description Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
@@ -1321,7 +1473,7 @@ export interface components {
              */
             isSystem: boolean;
             /** @description Public author projection, or null for a system book. */
-            owner: components["schemas"]["Author"];
+            owner: components["schemas"]["Author"] | null;
             /**
              * Role
              * @description Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
@@ -1732,9 +1884,8 @@ export interface components {
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
-             * @enum {string|null}
              */
-            edition: "2014" | "2024" | null;
+            edition: ("2014" | "2024") | null;
             /**
              * Itemcategory
              * @description Category (e.g. 'weapon', 'potion'), if available.
@@ -1779,9 +1930,8 @@ export interface components {
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
-             * @enum {string|null}
              */
-            edition: "2014" | "2024" | null;
+            edition: ("2014" | "2024") | null;
             /**
              * Itemcategory
              * @description Category (e.g. 'weapon', 'potion'), if available.
@@ -1878,9 +2028,8 @@ export interface components {
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
-             * @enum {string|null}
              */
-            edition: "2014" | "2024" | null;
+            edition: ("2014" | "2024") | null;
             /**
              * Monstertype
              * @description Type or category (e.g. 'dragon').
@@ -1925,9 +2074,8 @@ export interface components {
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
-             * @enum {string|null}
              */
-            edition: "2014" | "2024" | null;
+            edition: ("2014" | "2024") | null;
             /**
              * Monstertype
              * @description Type or category (e.g. 'dragon').
@@ -2193,9 +2341,8 @@ export interface components {
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
-             * @enum {string|null}
              */
-            edition: "2014" | "2024" | null;
+            edition: ("2014" | "2024") | null;
             /**
              * Level
              * @description Level as a display string (e.g. 'Cantrip', '1st').
@@ -2240,9 +2387,8 @@ export interface components {
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
-             * @enum {string|null}
              */
-            edition: "2014" | "2024" | null;
+            edition: ("2014" | "2024") | null;
             /**
              * Level
              * @description Level as a display string (e.g. 'Cantrip', '1st').
@@ -2268,22 +2414,22 @@ export interface components {
             name: string;
             /** Desc */
             desc?: string[] | null;
-            cost?: components["schemas"]["Cost"];
+            cost?: components["schemas"]["Cost"] | null;
             /** Weight */
             weight?: number | null;
             /** Weaponcategory */
             weaponCategory?: string | null;
             /** Weaponrange */
             weaponRange?: string | null;
-            damage?: components["schemas"]["Damage"];
-            twoHandedDamage?: components["schemas"]["Damage"];
+            damage?: components["schemas"]["Damage"] | null;
+            twoHandedDamage?: components["schemas"]["Damage"] | null;
             /** Properties */
             properties?: components["schemas"]["SrdReference"][] | null;
-            range?: components["schemas"]["Range"];
-            mastery?: components["schemas"]["SrdReference"];
+            range?: components["schemas"]["Range"] | null;
+            mastery?: components["schemas"]["SrdReference"] | null;
             /** Armorcategory */
             armorCategory?: string | null;
-            armorClass?: components["schemas"]["ArmorClass"];
+            armorClass?: components["schemas"]["ArmorClass"] | null;
             /** Strminimum */
             strMinimum?: number | null;
             /** Stealthdisadvantage */
@@ -2434,7 +2580,6 @@ export interface components {
             email: string;
             /**
              * Pendingemail
-             * Format: email
              * @description A requested new address awaiting confirmation, if any. Owner-only, like ``email``.
              */
             pendingEmail?: string | null;
@@ -4987,7 +5132,7 @@ export interface operations {
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
                 include?: string | null;
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
-                edition?: "2014" | "2024" | null;
+                edition?: ("2014" | "2024") | null;
                 /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
                 namespace?: string | null;
             };
@@ -5036,9 +5181,9 @@ export interface operations {
                 /** @description Exact match on monster type (e.g. 'undead'). */
                 type?: string | null;
                 /** @description Inclusive minimum challenge rating. */
-                cr_min?: (number | string) | null;
+                cr_min?: number | string | null;
                 /** @description Inclusive maximum challenge rating. */
-                cr_max?: (number | string) | null;
+                cr_max?: number | string | null;
                 /** @description Filter to monsters in any of these books (repeat for multiple). Each must be a book you can read, else 404. */
                 book?: string[] | null;
                 limit?: number;
@@ -5082,7 +5227,7 @@ export interface operations {
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
                 include?: string | null;
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
-                edition?: "2014" | "2024" | null;
+                edition?: ("2014" | "2024") | null;
                 /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
                 namespace?: string | null;
             };
@@ -5177,7 +5322,7 @@ export interface operations {
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
                 include?: string | null;
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
-                edition?: "2014" | "2024" | null;
+                edition?: ("2014" | "2024") | null;
                 /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
                 namespace?: string | null;
             };

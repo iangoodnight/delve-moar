@@ -3,21 +3,22 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { bookCreateSchema } from "./bookCreateSchema.ts";
-import { bookDetailSchema } from "./bookDetailSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { bookCreateSchema } from './bookCreateSchema.ts'
+import { bookDetailSchema } from './bookDetailSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const createBookV1BooksPost201Schema = z.lazy(() => bookDetailSchema).describe("A single book with the count of content it holds, by resource type.")
+export const createBookV1BooksPostStatus201Schema = bookDetailSchema.describe('A single book with the count of content it holds, by resource type.')
 
-/**
- * @description Validation Error
- */
-export const createBookV1BooksPost422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const createBookV1BooksPostStatus422Schema = HTTPValidationErrorSchema
 
-export const createBookV1BooksPostMutationRequestSchema = z.lazy(() => bookCreateSchema).describe("Payload to create a book.")
+export const createBookV1BooksPostStatus201HeadersSchema = z.object({
+  Location: z.string().optional().describe('Path of the resource this request created.'),
+  'Content-Location': z.string().optional().describe('The same path: the body is that resource\'s representation.'),
+})
 
-export const createBookV1BooksPostMutationResponseSchema = z.lazy(() => createBookV1BooksPost201Schema)
+export const createBookV1BooksPostResponseSchema = createBookV1BooksPostStatus201Schema
+
+export const createBookV1BooksPostErrorSchema = createBookV1BooksPostStatus422Schema
+
+export const createBookV1BooksPostBodySchema = bookCreateSchema.describe('Payload to create a book.')

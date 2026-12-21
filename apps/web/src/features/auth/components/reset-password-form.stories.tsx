@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import { delay, http } from 'msw';
 import { expect, userEvent, within } from 'storybook/test';
 
-import {
-  authMock,
-  pendingForever,
-  resetAuthStory,
-  withAuthProviders,
-} from './auth-story-helpers';
+import preview from '#.storybook/preview';
+import { apiUrl, noContent } from '@/testing/msw/api';
+
 import { ResetPasswordForm } from './reset-password-form';
 
 async function fillReset(canvasElement: HTMLElement) {
@@ -19,30 +16,30 @@ async function fillReset(canvasElement: HTMLElement) {
   return canvas;
 }
 
-const meta: Meta<typeof ResetPasswordForm> = {
-  title: 'Features/Auth/ResetPasswordForm',
+const meta = preview.meta({
   component: ResetPasswordForm,
   parameters: {
     router: { initialEntries: ['/reset-password?token=demo-token'] },
   },
-  decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
-};
+  title: 'Features/Auth/ResetPasswordForm',
+});
 
-export default meta;
-
-type Story = StoryObj<typeof ResetPasswordForm>;
-
-export const Default: Story = {};
+export const Default = meta.story();
 
 // No token in the URL: the form renders its invalid-link state instead.
-export const InvalidLink: Story = {
+export const InvalidLink = meta.story({
   parameters: { router: { initialEntries: ['/reset-password'] } },
-};
+});
 
-export const Submitted: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/password-reset/confirm').reply(204);
+export const Submitted = meta.story({
+  parameters: {
+    // the green callout's contrast (#668)
+    a11y: { test: 'todo' },
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/password-reset/confirm'), noContent),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = await fillReset(canvasElement);
@@ -53,11 +50,17 @@ export const Submitted: Story = {
       await canvas.findByText(/your password has been reset/i),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const Submitting: Story = {
-  beforeEach: () => {
-    authMock.onPost('/v1/auth/password-reset/confirm').reply(pendingForever);
+export const Submitting = meta.story({
+  parameters: {
+    msw: {
+      handlers: [
+        http.post(apiUrl('/v1/auth/password-reset/confirm'), () =>
+          delay('infinite'),
+        ),
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = await fillReset(canvasElement);
@@ -65,4 +68,4 @@ export const Submitting: Story = {
       canvas.getByRole('button', { name: 'Reset password' }),
     );
   },
-};
+});

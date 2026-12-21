@@ -1,36 +1,24 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
+import preview from '#.storybook/preview';
 import { Button } from '@/components/ui/button';
 
-import { resetAuthStory, withAuthProviders } from './auth-story-helpers';
 import { ChangeEmailDialog } from './change-email-dialog';
 
-const meta: Meta<typeof ChangeEmailDialog> = {
-  title: 'Features/Auth/ChangeEmailDialog',
+const meta = preview.meta({
   component: ChangeEmailDialog,
-  decorators: [withAuthProviders],
-  beforeEach: resetAuthStory,
-};
+  title: 'Features/Auth/ChangeEmailDialog',
+});
 
-export default meta;
-
-type Story = StoryObj<typeof ChangeEmailDialog>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <ChangeEmailDialog>
       <Button>Change email</Button>
     </ChangeEmailDialog>
   ),
-};
+});
 
-export const Open: Story = {
-  render: () => (
-    <ChangeEmailDialog>
-      <Button>Change email</Button>
-    </ChangeEmailDialog>
-  ),
+export const Open = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Change email' }));
@@ -38,4 +26,9 @@ export const Open: Story = {
     const dialog = within(await within(document.body).findByRole('dialog'));
     await expect(dialog.getByLabelText('New email')).toBeInTheDocument();
   },
-};
+  render: () => (
+    <ChangeEmailDialog>
+      <Button>Change email</Button>
+    </ChangeEmailDialog>
+  ),
+});

@@ -3,27 +3,30 @@
 # updates (advisory-driven), which are enabled at the repo level.
 # https://docs.github.com/code-security/dependabot/dependabot-version-updates
 #
-# The default branch is `dev`, so Dependabot reads this file from `dev` and
-# opens version-update PRs against `dev` (no target-branch override needed).
+# Dependabot reads this file from the default branch and opens its
+# version-update PRs against it (no target-branch override needed).
 #
 # Noise control: minor + patch bumps are grouped into one PR per ecosystem;
 # majors stay individual so breaking changes get reviewed one at a time. The
-# exception is a set of packages that only works at one shared version (npm's
-# `storybook` group): its majors arrive together in one PR.
+# exceptions are sets of packages that only work at one shared version (npm's
+# `storybook`, `kubb`, and `vitest` groups): their majors arrive together in
+# one PR.
 # `commit-message.prefix: chore` + `include: scope` yields `chore(deps): ...`
 # titles that pass the commitlint first-parent check.
+#
+# Cooldown: every entry waits three days before proposing a new version, the
+# same hold that pnpm (`minimumReleaseAge` in pnpm-workspace.yaml) and uv
+# (`exclude-newer` in apps/api/pyproject.toml) put on new releases.
+# Dependabot's default is also three days; each entry sets it anyway so the
+# rule holds if that default changes. Security updates ignore the cooldown.
 version: 2
 updates:
-  # ── JavaScript / pnpm workspace (apps/web + packages/*) ────────────────────
+  # ── JavaScript / pnpm workspace (apps/web, apps/mcp, packages/*) ───────────
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
       day: monday
-    # Wait three days before proposing a new version, matching
-    # `minimumReleaseAge` in pnpm-workspace.yaml. Security updates ignore the
-    # cooldown. The uv / gomod / github-actions / docker entries get
-    # Dependabot's default three-day cooldown without a setting.
     cooldown:
       default-days: 3
     open-pull-requests-limit: 5
@@ -41,6 +44,23 @@ updates:
       storybook:
         applies-to: version-updates
         patterns: ["storybook", "@storybook/*", "eslint-plugin-storybook"]
+      # Kubb's packages are the same: `kubb` pins its own @kubb/* packages to
+      # its version, and with only one of them on a new major the Zod plugin
+      # generates nothing, so every committed schema reads as deleted (#398).
+      # Every update type is grouped, and this group stays above
+      # npm-minor-patch too.
+      kubb:
+        applies-to: version-updates
+        patterns: ["kubb", "@kubb/*"]
+      # So are Vitest's: each @vitest/* package takes one exact Vitest version
+      # as its peer. Vitest 5 came as three PRs that had to land one after
+      # another (#408, #409, #410). Its ESLint plugin has a version line of its
+      # own, so it stays out. Every update type is grouped, and this group
+      # stays above npm-minor-patch too.
+      vitest:
+        applies-to: version-updates
+        patterns: ["vitest", "@vitest/*"]
+        exclude-patterns: ["@vitest/eslint-plugin"]
       npm-minor-patch:
         applies-to: version-updates
         patterns: ["*"]
@@ -53,14 +73,6 @@ updates:
     ignore:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
-      # kubb 5 is an architectural rewrite (new @kubb/fabric-* peer deps) whose
-      # config API and generated Zod output shift across the major. It spans
-      # several @kubb/* packages that can only upgrade as a coordinated set, not
-      # one Dependabot PR at a time, so the per-package major PRs each fail the
-      # drift check. Hold the major until 5.x settles; minor and patch bumps
-      # still flow through npm-minor-patch above. Tracked in #398.
-      - dependency-name: "@kubb/*"
-        update-types: ["version-update:semver-major"]
 
   # ── Python / uv (apps/api) ─────────────────────────────────────────────────
   - package-ecosystem: uv
@@ -68,6 +80,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore
@@ -78,28 +92,14 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
 
-  # ── Go modules (apps/cli) ──────────────────────────────────────────────────
-  - package-ecosystem: gomod
-    directory: /apps/cli
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: chore
-      include: scope
-    groups:
-      gomod-minor-patch:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-
   # ── GitHub Actions workflow pins ───────────────────────────────────────────
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore
@@ -109,15 +109,17 @@ updates:
         applies-to: version-updates
         patterns: ["*"]
 
-  # ── Docker base images (apps/api + apps/cli + apps/web) ────────────────────
+  # ── Docker base images (apps/api, apps/web, apps/mcp) ──────────────────────
   - package-ecosystem: docker
     directories:
       - /apps/api
-      - /apps/cli
       - /apps/web
+      - /apps/mcp
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore

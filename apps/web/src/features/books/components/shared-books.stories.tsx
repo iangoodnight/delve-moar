@@ -1,36 +1,25 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import { http } from 'msw';
+import { expect, within } from 'storybook/test';
+
+import preview from '#.storybook/preview';
+import { DEMO_SHARED_BOOK } from '@/testing/fixtures/books';
+import { apiError, apiUrl } from '@/testing/msw/api';
+import { bookList } from '@/testing/msw/books';
 
 import type { BookSummary } from '../api/get-books';
 
-import {
-  booksApiMock,
-  DEMO_SHARED_BOOK,
-  mockBooksApi,
-  withQueryClient,
-} from './book-story-helpers';
 import { SharedBooks } from './shared-books';
 
 // a second campaign, a second DM
 const RUMORS: BookSummary = {
   ...DEMO_SHARED_BOOK,
+  description: null,
   id: '88888888-8888-8888-8888-888888888888',
   name: 'Port Nyanzaru rumors',
-  description: null,
   owner: { username: 'rhea' },
 };
 
-function booksList(books: BookSummary[]) {
-  return {
-    data: books,
-    metadata: {
-      resultset: { count: books.length, offset: 0, limit: 100 },
-      links: { prev: null, next: null },
-    },
-  };
-}
-
-const meta: Meta<typeof SharedBooks> = {
-  title: 'Features/Books/SharedBooks',
+const meta = preview.meta({
   component: SharedBooks,
   parameters: {
     docs: {
@@ -43,30 +32,35 @@ const meta: Meta<typeof SharedBooks> = {
       },
     },
   },
-  decorators: [withQueryClient],
-  beforeEach: [mockBooksApi],
-};
+  title: 'Features/Books/SharedBooks',
+});
 
-export default meta;
-
-type Story = StoryObj<typeof SharedBooks>;
-
-export const Default: Story = {
-  beforeEach: () => {
-    booksApiMock
-      .onGet('/v1/books')
-      .reply(200, booksList([DEMO_SHARED_BOOK, RUMORS]));
+export const Default = meta.story({
+  parameters: { msw: { handlers: [bookList([DEMO_SHARED_BOOK, RUMORS])] } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText(RUMORS.name)).toBeInTheDocument();
   },
-};
+});
 
-export const LoadError: Story = {
-  beforeEach: () => {
-    booksApiMock.onGet('/v1/books').reply(500, {
-      status: 500,
-      errorCode: 'INTERNAL',
-      developerMessage: 'boom',
-      userMessage: 'Something went wrong. Try again in a moment.',
-      moreInfo: '',
-    });
+export const LoadError = meta.story({
+  parameters: {
+    msw: {
+      handlers: [
+        http.get(apiUrl('/v1/books'), () =>
+          apiError({
+            developerMessage: 'boom',
+            errorCode: 'INTERNAL',
+            moreInfo: '',
+            status: 500,
+            userMessage: 'Something went wrong. Try again in a moment.',
+          }),
+        ),
+      ],
+    },
   },
-};
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole('alert')).toBeInTheDocument();
+  },
+});

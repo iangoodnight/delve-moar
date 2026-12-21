@@ -3,26 +3,19 @@
 * Do not edit manually.
 */
 
-import { HTTPValidationErrorSchema } from "./HTTPValidationErrorSchema.ts";
-import { errorResponseSchema } from "./errorResponseSchema.ts";
-import { verifyEmailRequestSchema } from "./verifyEmailRequestSchema.ts";
-import { z } from "zod/v4";
+import * as z from 'zod'
+import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
+import { verifyEmailRequestSchema } from './verifyEmailRequestSchema.ts'
 
-/**
- * @description Successful Response
- */
-export const verifyEmailV1AuthVerifyEmailPost204Schema = z.any()
+export const verifyEmailV1AuthVerifyEmailPostStatus204Schema = z.unknown()
 
-/**
- * @description Token is invalid or expired
- */
-export const verifyEmailV1AuthVerifyEmailPost400Schema = z.lazy(() => errorResponseSchema).describe("Standard error response schema.")
+export const verifyEmailV1AuthVerifyEmailPostStatus400Schema = errorResponseSchema.describe('Standard error response schema.')
 
-/**
- * @description Validation Error
- */
-export const verifyEmailV1AuthVerifyEmailPost422Schema = z.lazy(() => HTTPValidationErrorSchema)
+export const verifyEmailV1AuthVerifyEmailPostStatus422Schema = HTTPValidationErrorSchema
 
-export const verifyEmailV1AuthVerifyEmailPostMutationRequestSchema = z.lazy(() => verifyEmailRequestSchema).describe("Payload to confirm an email address with a verification token.")
+export const verifyEmailV1AuthVerifyEmailPostResponseSchema = verifyEmailV1AuthVerifyEmailPostStatus204Schema
 
-export const verifyEmailV1AuthVerifyEmailPostMutationResponseSchema = z.lazy(() => verifyEmailV1AuthVerifyEmailPost204Schema)
+export const verifyEmailV1AuthVerifyEmailPostErrorSchema = z.union([verifyEmailV1AuthVerifyEmailPostStatus400Schema, verifyEmailV1AuthVerifyEmailPostStatus422Schema])
+
+export const verifyEmailV1AuthVerifyEmailPostBodySchema = verifyEmailRequestSchema.describe('Payload to confirm an email address with a verification token.')

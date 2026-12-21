@@ -1,3 +1,4 @@
+import { useDebouncedValue } from '@goodnight-dev/react-hooks';
 import { capitalize } from '@goodnight-dev/string';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import type { RefObject } from 'react';
@@ -25,7 +26,6 @@ import {
   MONSTER_SORT_OPTIONS,
   SPELL_SORT_OPTIONS,
 } from '../constants';
-import { useDebouncedValue } from '../hooks';
 
 import type { BookContentBadge, BookContentRowData } from './book-content-row';
 import { BookContentSection } from './book-content-section';
@@ -35,7 +35,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 // a book can hold both editions, so every row says which it is
 function editionBadges(edition: Edition | null): BookContentBadge[] {
   const option = getEditionOption(edition);
-  return option ? [{ label: option.label, color: option.badgeColor }] : [];
+  return option ? [{ color: option.badgeColor, label: option.label }] : [];
 }
 
 const REMOVE_ERROR_MESSAGE =
@@ -47,69 +47,72 @@ interface SectionProps {
   readonly bookId: string;
   // false for a book the viewer can only read
   readonly canRemove: boolean;
+  readonly onDirectionToggle: () => void;
+  readonly onSearchChange: (value: string) => void;
+  readonly onSortColumnChange: (value: string) => void;
   readonly search: string;
   readonly sortColumn: string;
   readonly sortDirection: SortDirection;
-  readonly onSearchChange: (value: string) => void;
-  readonly onSortColumnChange: (value: string) => void;
-  readonly onDirectionToggle: () => void;
   // the section's tab, which takes focus once its last entry is removed
   readonly tabRef: RefObject<HTMLButtonElement | null>;
 }
 
-export function BookMonstersSection({
+export function BookItemsSection({
   bookId,
   canRemove,
+  onDirectionToggle,
+  onSearchChange,
+  onSortColumnChange,
   search,
   sortColumn,
   sortDirection,
-  onSearchChange,
-  onSortColumnChange,
-  onDirectionToggle,
   tabRef,
 }: Readonly<SectionProps>) {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const removeMutation = useRemoveContentFromBook();
   const query = useInfiniteQuery(
-    getBookMonstersInfiniteQueryOptions(bookId, {
-      search: debouncedSearch || undefined,
+    getBookItemsInfiniteQueryOptions(bookId, {
       orderBy: `${sortColumn}:${sortDirection}`,
+      search: debouncedSearch || undefined,
     }),
   );
   const rows: BookContentRowData[] = (
     query.data?.pages.flatMap((page) => page.data) ?? []
-  ).map((monster) => ({
-    key: monster.id,
-    id: monster.id,
-    name: monster.name,
-    href: withDetailEdition(
-      `${paths.monsterDetail.getHref(monster.slug)}?fromBook=${bookId}`,
-      monster.edition,
-    ),
-    badges: [
-      { label: capitalize(monster.monsterType ?? 'Unknown') },
-      { label: `CR ${monster.challengeRating}` },
-      ...editionBadges(monster.edition),
-    ],
-  }));
+  ).map((item) => {
+    const rarity = getRarityOption(item.rarity);
+    return {
+      badges: [
+        { label: getItemCategoryLabel(item.itemCategory) },
+        ...(rarity ? [{ color: rarity.badgeColor, label: rarity.label }] : []),
+        ...editionBadges(item.edition),
+      ],
+      href: withDetailEdition(
+        `${paths.itemDetail.getHref(item.slug)}?fromBook=${bookId}`,
+        item.edition,
+      ),
+      id: item.id,
+      key: item.id,
+      name: item.name,
+    };
+  });
 
   return (
     <BookContentSection
-      emptyLabel="No monsters in this book yet."
+      emptyLabel="No items in this book yet."
       fallbackRef={tabRef}
       list={{
-        rows,
-        isLoading: query.isLoading,
-        isError: query.isError,
         errorMessage: query.error?.message,
         hasNextPage: query.hasNextPage,
+        isError: query.isError,
         isFetchingNextPage: query.isFetchingNextPage,
+        isLoading: query.isLoading,
         onLoadMore: () => void query.fetchNextPage(),
+        rows,
       }}
       {...(canRemove && {
         onRemoveRow: (contentId: string) => {
           removeMutation.mutate(
-            { bookId, contentType: 'monster', contentId },
+            { bookId, contentId, contentType: 'item' },
             {
               onError: () => {
                 notify.error(REMOVE_ERROR_MESSAGE);
@@ -119,17 +122,96 @@ export function BookMonstersSection({
         },
       })}
       search={{
-        value: search,
-        placeholder: 'Search monsters...',
         hasActiveQuery: debouncedSearch.trim() !== '',
         onChange: onSearchChange,
+        placeholder: 'Search items...',
+        value: search,
       }}
       sort={{
         column: sortColumn,
         direction: sortDirection,
-        options: MONSTER_SORT_OPTIONS,
         onColumnChange: onSortColumnChange,
         onDirectionToggle,
+        options: ITEM_SORT_OPTIONS,
+      }}
+      title="Items"
+    />
+  );
+}
+
+export function BookMonstersSection({
+  bookId,
+  canRemove,
+  onDirectionToggle,
+  onSearchChange,
+  onSortColumnChange,
+  search,
+  sortColumn,
+  sortDirection,
+  tabRef,
+}: Readonly<SectionProps>) {
+  const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
+  const removeMutation = useRemoveContentFromBook();
+  const query = useInfiniteQuery(
+    getBookMonstersInfiniteQueryOptions(bookId, {
+      orderBy: `${sortColumn}:${sortDirection}`,
+      search: debouncedSearch || undefined,
+    }),
+  );
+  const rows: BookContentRowData[] = (
+    query.data?.pages.flatMap((page) => page.data) ?? []
+  ).map((monster) => ({
+    badges: [
+      { label: capitalize(monster.monsterType ?? 'Unknown') },
+      { label: `CR ${monster.challengeRating}` },
+      ...editionBadges(monster.edition),
+    ],
+    href: withDetailEdition(
+      `${paths.monsterDetail.getHref(monster.slug)}?fromBook=${bookId}`,
+      monster.edition,
+    ),
+    id: monster.id,
+    key: monster.id,
+    name: monster.name,
+  }));
+
+  return (
+    <BookContentSection
+      emptyLabel="No monsters in this book yet."
+      fallbackRef={tabRef}
+      list={{
+        errorMessage: query.error?.message,
+        hasNextPage: query.hasNextPage,
+        isError: query.isError,
+        isFetchingNextPage: query.isFetchingNextPage,
+        isLoading: query.isLoading,
+        onLoadMore: () => void query.fetchNextPage(),
+        rows,
+      }}
+      {...(canRemove && {
+        onRemoveRow: (contentId: string) => {
+          removeMutation.mutate(
+            { bookId, contentId, contentType: 'monster' },
+            {
+              onError: () => {
+                notify.error(REMOVE_ERROR_MESSAGE);
+              },
+            },
+          );
+        },
+      })}
+      search={{
+        hasActiveQuery: debouncedSearch.trim() !== '',
+        onChange: onSearchChange,
+        placeholder: 'Search monsters...',
+        value: search,
+      }}
+      sort={{
+        column: sortColumn,
+        direction: sortDirection,
+        onColumnChange: onSortColumnChange,
+        onDirectionToggle,
+        options: MONSTER_SORT_OPTIONS,
       }}
       title="Monsters"
     />
@@ -139,37 +221,37 @@ export function BookMonstersSection({
 export function BookSpellsSection({
   bookId,
   canRemove,
+  onDirectionToggle,
+  onSearchChange,
+  onSortColumnChange,
   search,
   sortColumn,
   sortDirection,
-  onSearchChange,
-  onSortColumnChange,
-  onDirectionToggle,
   tabRef,
 }: Readonly<SectionProps>) {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const removeMutation = useRemoveContentFromBook();
   const query = useInfiniteQuery(
     getBookSpellsInfiniteQueryOptions(bookId, {
-      search: debouncedSearch || undefined,
       orderBy: `${sortColumn}:${sortDirection}`,
+      search: debouncedSearch || undefined,
     }),
   );
   const rows: BookContentRowData[] = (
     query.data?.pages.flatMap((page) => page.data) ?? []
   ).map((spell) => ({
-    key: spell.id,
-    id: spell.id,
-    name: spell.name,
-    href: withDetailEdition(
-      `${paths.spellDetail.getHref(spell.slug)}?fromBook=${bookId}`,
-      spell.edition,
-    ),
     badges: [
       { label: capitalize(spell.school ?? 'Unknown') },
       { label: formatSpellLevel(spell.level) },
       ...editionBadges(spell.edition),
     ],
+    href: withDetailEdition(
+      `${paths.spellDetail.getHref(spell.slug)}?fromBook=${bookId}`,
+      spell.edition,
+    ),
+    id: spell.id,
+    key: spell.id,
+    name: spell.name,
   }));
 
   return (
@@ -177,18 +259,18 @@ export function BookSpellsSection({
       emptyLabel="No spells in this book yet."
       fallbackRef={tabRef}
       list={{
-        rows,
-        isLoading: query.isLoading,
-        isError: query.isError,
         errorMessage: query.error?.message,
         hasNextPage: query.hasNextPage,
+        isError: query.isError,
         isFetchingNextPage: query.isFetchingNextPage,
+        isLoading: query.isLoading,
         onLoadMore: () => void query.fetchNextPage(),
+        rows,
       }}
       {...(canRemove && {
         onRemoveRow: (contentId: string) => {
           removeMutation.mutate(
-            { bookId, contentType: 'spell', contentId },
+            { bookId, contentId, contentType: 'spell' },
             {
               onError: () => {
                 notify.error(REMOVE_ERROR_MESSAGE);
@@ -198,101 +280,19 @@ export function BookSpellsSection({
         },
       })}
       search={{
-        value: search,
-        placeholder: 'Search spells...',
         hasActiveQuery: debouncedSearch.trim() !== '',
         onChange: onSearchChange,
+        placeholder: 'Search spells...',
+        value: search,
       }}
       sort={{
         column: sortColumn,
         direction: sortDirection,
-        options: SPELL_SORT_OPTIONS,
         onColumnChange: onSortColumnChange,
         onDirectionToggle,
+        options: SPELL_SORT_OPTIONS,
       }}
       title="Spells"
-    />
-  );
-}
-
-export function BookItemsSection({
-  bookId,
-  canRemove,
-  search,
-  sortColumn,
-  sortDirection,
-  onSearchChange,
-  onSortColumnChange,
-  onDirectionToggle,
-  tabRef,
-}: Readonly<SectionProps>) {
-  const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
-  const removeMutation = useRemoveContentFromBook();
-  const query = useInfiniteQuery(
-    getBookItemsInfiniteQueryOptions(bookId, {
-      search: debouncedSearch || undefined,
-      orderBy: `${sortColumn}:${sortDirection}`,
-    }),
-  );
-  const rows: BookContentRowData[] = (
-    query.data?.pages.flatMap((page) => page.data) ?? []
-  ).map((item) => {
-    const rarity = getRarityOption(item.rarity);
-    return {
-      key: item.id,
-      id: item.id,
-      name: item.name,
-      href: withDetailEdition(
-        `${paths.itemDetail.getHref(item.slug)}?fromBook=${bookId}`,
-        item.edition,
-      ),
-      badges: [
-        { label: getItemCategoryLabel(item.itemCategory) },
-        ...(rarity ? [{ label: rarity.label, color: rarity.badgeColor }] : []),
-        ...editionBadges(item.edition),
-      ],
-    };
-  });
-
-  return (
-    <BookContentSection
-      emptyLabel="No items in this book yet."
-      fallbackRef={tabRef}
-      list={{
-        rows,
-        isLoading: query.isLoading,
-        isError: query.isError,
-        errorMessage: query.error?.message,
-        hasNextPage: query.hasNextPage,
-        isFetchingNextPage: query.isFetchingNextPage,
-        onLoadMore: () => void query.fetchNextPage(),
-      }}
-      {...(canRemove && {
-        onRemoveRow: (contentId: string) => {
-          removeMutation.mutate(
-            { bookId, contentType: 'item', contentId },
-            {
-              onError: () => {
-                notify.error(REMOVE_ERROR_MESSAGE);
-              },
-            },
-          );
-        },
-      })}
-      search={{
-        value: search,
-        placeholder: 'Search items...',
-        hasActiveQuery: debouncedSearch.trim() !== '',
-        onChange: onSearchChange,
-      }}
-      sort={{
-        column: sortColumn,
-        direction: sortDirection,
-        options: ITEM_SORT_OPTIONS,
-        onColumnChange: onSortColumnChange,
-        onDirectionToggle,
-      }}
-      title="Items"
     />
   );
 }

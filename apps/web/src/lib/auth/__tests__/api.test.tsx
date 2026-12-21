@@ -22,12 +22,12 @@ import {
 const mock = new MockAdapter(apiClient);
 
 const USER: User = {
-  id: '11111111-1111-1111-1111-111111111111',
-  username: 'mara',
+  createdAt: '2026-01-01T00:00:00Z',
   email: 'mara@example.com',
   emailVerified: false,
+  id: '11111111-1111-1111-1111-111111111111',
   preferences: { preferredEdition: null },
-  createdAt: '2026-01-01T00:00:00Z',
+  username: 'mara',
 };
 
 // what one account cached, which no other account may see
@@ -36,8 +36,8 @@ const ACCOUNT_DATA_KEY = ['campaigns', 'detail', 'a-campaign'] as const;
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: {
-      queries: { retry: false },
       mutations: { retry: false },
+      queries: { retry: false },
     },
   });
   function Wrapper({ children }: { children: ReactNode }) {
@@ -76,9 +76,9 @@ describe('lib/auth api hooks', () => {
     const { result } = renderHook(() => useSignup(), { wrapper: Wrapper });
 
     result.current.mutate({
-      username: 'mara',
       email: 'mara@example.com',
       password: 'correct horse',
+      username: 'mara',
     });
 
     await waitFor(() => {
@@ -141,7 +141,7 @@ describe('lib/auth api hooks', () => {
       wrapper: Wrapper,
     });
 
-    result.current.mutate({ token: 'reset-token', password: 'new password' });
+    result.current.mutate({ password: 'new password', token: 'reset-token' });
 
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
@@ -184,9 +184,9 @@ describe('a change of account', () => {
     const { result } = renderHook(() => useSignup(), { wrapper: Wrapper });
 
     result.current.mutate({
-      username: 'mara',
       email: 'mara@example.com',
       password: 'correct horse',
+      username: 'mara',
     });
 
     await waitFor(() => {
@@ -222,7 +222,7 @@ describe('a change of account', () => {
       wrapper: Wrapper,
     });
 
-    result.current.mutate({ token: 'reset-token', password: 'new password' });
+    result.current.mutate({ password: 'new password', token: 'reset-token' });
 
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
