@@ -13,7 +13,7 @@ import { useCreateCampaign } from '../api/create-campaign';
 import type { Campaign, CampaignVersion } from '../api/get-campaign';
 import type { CampaignUpdate } from '../api/update-campaign';
 import {
-  CampaignEditConflict,
+  CampaignEditConflictError,
   useUpdateCampaign,
 } from '../api/update-campaign';
 import type { CampaignFormValues } from '../schemas';
@@ -32,14 +32,14 @@ export function CampaignFormDialog({
   children,
 }: Readonly<CampaignFormDialogProps>) {
   const navigate = useNavigate();
-  const createCampaign = useCreateCampaign();
-  const updateCampaign = useUpdateCampaign();
+  const campaignCreation = useCreateCampaign();
+  const campaignUpdate = useUpdateCampaign();
   // the version an edit started from: pinned on open, so a background refetch
   // can't move it, and advanced only when the user has seen a conflict
   const [base, setBase] = useState(campaign);
   const isEdit = campaign !== undefined;
-  const hasConflict = updateCampaign.error instanceof CampaignEditConflict;
-  const pending = createCampaign.isPending || updateCampaign.isPending;
+  const hasConflict = campaignUpdate.error instanceof CampaignEditConflictError;
+  const isPending = campaignCreation.isPending || campaignUpdate.isPending;
 
   return (
     <FormDialog
@@ -55,7 +55,7 @@ export function CampaignFormDialog({
         }
 
         setBase(campaign);
-        updateCampaign.reset();
+        campaignUpdate.reset();
       }}
       onSubmit={(values, methods, close) => {
         if (isEdit) {
@@ -65,22 +65,22 @@ export function CampaignFormDialog({
             close();
             return;
           }
-          updateCampaign.mutate(
+          campaignUpdate.mutate(
             { base: startedFrom, campaignId: campaign.body.id, data },
             {
               onError: (error) => {
-                if (!(error instanceof CampaignEditConflict)) {
+                if (!(error instanceof CampaignEditConflictError)) {
                   return;
                 }
                 // show the latest wherever the user changed nothing, keep
                 // their edits, and let a second save apply them knowingly
                 const start = toFormValues(startedFrom.body);
                 const latest = toFormValues(error.latest.body);
-                FIELDS.filter(
-                  (field) => values[field] === start[field],
-                ).forEach((field) => {
-                  methods.setValue(field, latest[field]);
-                });
+                for (const field of FIELDS) {
+                  if (values[field] === start[field]) {
+                    methods.setValue(field, latest[field]);
+                  }
+                }
                 setBase(error.latest);
               },
               onSuccess: (version) => {
@@ -91,7 +91,7 @@ export function CampaignFormDialog({
           );
           return;
         }
-        createCampaign.mutate(
+        campaignCreation.mutate(
           {
             description: values.description === '' ? null : values.description,
             name: values.name,
@@ -110,7 +110,7 @@ export function CampaignFormDialog({
       schema={campaignFormSchema}
       submitIcon={<UsersThreeIcon aria-hidden="true" weight="bold" />}
       submitLabel={isEdit ? 'Save' : 'Create campaign'}
-      submitting={pending}
+      submitting={isPending}
       title={isEdit ? 'Edit campaign' : 'New campaign'}
       trigger={children}
     >

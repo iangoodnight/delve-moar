@@ -1,9 +1,9 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
-  claimReload,
   isPreloadError,
   trackPreloadErrors,
+  tryClaimReload,
 } from '../preload-errors';
 
 // what vite's preload helper dispatches before it throws the same error
@@ -42,16 +42,16 @@ describe('claimReload', () => {
   it('allows one reload, then none until the window passes', () => {
     sessionStorage.clear();
 
-    expect(claimReload(sessionStorage, 100_000)).toBe(true);
-    expect(claimReload(sessionStorage, 105_000)).toBe(false);
-    expect(claimReload(sessionStorage, 110_000)).toBe(true);
+    expect(tryClaimReload(sessionStorage, 100_000)).toBe(true);
+    expect(tryClaimReload(sessionStorage, 105_000)).toBe(false);
+    expect(tryClaimReload(sessionStorage, 110_000)).toBe(true);
   });
 
   it('allows a reload after the clock was set back', () => {
     sessionStorage.clear();
 
-    expect(claimReload(sessionStorage, 100_000)).toBe(true);
-    expect(claimReload(sessionStorage, 50_000)).toBe(true);
+    expect(tryClaimReload(sessionStorage, 100_000)).toBe(true);
+    expect(tryClaimReload(sessionStorage, 50_000)).toBe(true);
   });
 
   it('never reloads without storage', () => {
@@ -61,7 +61,7 @@ describe('claimReload', () => {
       },
     } as unknown as Storage;
 
-    expect(claimReload(broken, 100_000)).toBe(false);
+    expect(tryClaimReload(broken, 100_000)).toBe(false);
   });
 
   it('never reloads where the browser blocks site storage', () => {
@@ -70,6 +70,6 @@ describe('claimReload', () => {
       throw new DOMException('Access is denied', 'SecurityError');
     });
 
-    expect(claimReload()).toBe(false);
+    expect(tryClaimReload()).toBe(false);
   });
 });

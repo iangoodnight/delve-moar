@@ -30,12 +30,12 @@ interface UpdateCampaignArgs {
 
 // someone changed a field this edit writes since the edit started; latest is
 // what the server has now, for the form to explain and build on
-export class CampaignEditConflict extends ApiError {
+export class CampaignEditConflictError extends ApiError {
   readonly latest: CampaignVersion;
 
   constructor(cause: ApiError, latest: CampaignVersion) {
     super(cause);
-    this.name = 'CampaignEditConflict';
+    this.name = 'CampaignEditConflictError';
     this.latest = latest;
   }
 }
@@ -55,6 +55,18 @@ export function useUpdateCampaign() {
       });
     },
   });
+}
+
+// a merge patch writes only the fields it carries, so only those can clash;
+// the rest (another field, the counts) can move without touching the edit
+function areWrittenFieldsUnchanged(
+  data: CampaignUpdate,
+  base: Campaign,
+  latest: Campaign,
+): boolean {
+  return (Object.keys(data) as (keyof CampaignUpdate)[]).every(
+    (field) => base[field] === latest[field],
+  );
 }
 
 function isPreconditionFailed(error: unknown): error is ApiError {
@@ -93,27 +105,15 @@ async function updateCampaign(
       ...getCampaignQueryOptions(campaignId),
       staleTime: 0,
     });
-    if (!writtenFieldsUnchanged(data, base.body, latest.body)) {
-      throw new CampaignEditConflict(error, latest);
+    if (!areWrittenFieldsUnchanged(data, base.body, latest.body)) {
+      throw new CampaignEditConflictError(error, latest);
     }
     try {
       return await patchCampaign(campaignId, { data, etag: latest.etag });
     } catch (retryError) {
       throw isPreconditionFailed(retryError)
-        ? new CampaignEditConflict(retryError, latest)
+        ? new CampaignEditConflictError(retryError, latest)
         : retryError;
     }
   }
-}
-
-// a merge patch writes only the fields it carries, so only those can clash;
-// the rest (another field, the counts) can move without touching the edit
-function writtenFieldsUnchanged(
-  data: CampaignUpdate,
-  base: Campaign,
-  latest: Campaign,
-): boolean {
-  return (Object.keys(data) as (keyof CampaignUpdate)[]).every(
-    (field) => base[field] === latest[field],
-  );
 }

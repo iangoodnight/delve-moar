@@ -28,7 +28,7 @@ interface SearchFieldProps extends Omit<
 // see the Design System > SearchField doc for usage guidance
 export function SearchField({
   className,
-  defaultValue,
+  defaultValue = '',
   focusOnSlash = false,
   onChange,
   onClear,
@@ -39,7 +39,7 @@ export function SearchField({
   ...props
 }: Readonly<SearchFieldProps>) {
   const innerRef = useRef<HTMLInputElement>(null);
-  const [uncontrolled, setUncontrolled] = useState(defaultValue ?? '');
+  const [uncontrolled, setUncontrolled] = useState(defaultValue);
   const isControlled = value !== undefined;
   const currentValue = value ?? uncontrolled;
 

@@ -17,7 +17,7 @@ interface ConfirmDestructiveProps extends Omit<
   readonly description: ReactNode;
   readonly formId?: string;
   readonly onConfirm?: () => void;
-  readonly onOpenChange: (open: boolean) => void;
+  readonly onOpenChange: (isOpen: boolean) => void;
   readonly open: boolean;
   readonly title: ReactNode;
   // omit for list-driven dialogs opened from an external control.

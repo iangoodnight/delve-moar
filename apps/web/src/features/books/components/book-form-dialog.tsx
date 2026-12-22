@@ -24,10 +24,10 @@ export function BookFormDialog({
   children,
   tooltip,
 }: Readonly<BookFormDialogProps>) {
-  const createBook = useCreateBook();
-  const updateBook = useUpdateBook();
+  const bookCreation = useCreateBook();
+  const bookUpdate = useUpdateBook();
   const isEdit = book !== undefined;
-  const pending = createBook.isPending || updateBook.isPending;
+  const isPending = bookCreation.isPending || bookUpdate.isPending;
 
   return (
     <FormDialog
@@ -45,7 +45,7 @@ export function BookFormDialog({
         const description =
           values.description === '' ? null : values.description;
         if (isEdit) {
-          updateBook.mutate(
+          bookUpdate.mutate(
             { bookId: book.id, data: { description, name: values.name } },
             {
               onSuccess: () => {
@@ -56,7 +56,7 @@ export function BookFormDialog({
           );
           return;
         }
-        createBook.mutate(
+        bookCreation.mutate(
           { description, name: values.name },
           {
             onSuccess: () => {
@@ -71,7 +71,7 @@ export function BookFormDialog({
       schema={bookFormSchema}
       submitIcon={<BookIcon aria-hidden="true" weight="bold" />}
       submitLabel={isEdit ? 'Save' : 'Create book'}
-      submitting={pending}
+      submitting={isPending}
       title={isEdit ? 'Edit book' : 'New book'}
       trigger={children}
       triggerTooltip={tooltip}

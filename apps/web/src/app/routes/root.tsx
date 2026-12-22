@@ -5,7 +5,11 @@ import { NavCountsContext } from '@/components/layouts/nav-counts';
 import { RootLayout } from '@/components/layouts/root-layout';
 import { useMyInvites } from '@/features/campaigns/api';
 import { useAuth } from '@/lib/auth';
-import { claimReload, isPreloadError, reloadPage } from '@/lib/preload-errors';
+import {
+  isPreloadError,
+  reloadPage,
+  tryClaimReload,
+} from '@/lib/preload-errors';
 
 export default function AppRoot() {
   const { status } = useAuth();
@@ -24,12 +28,12 @@ export default function AppRoot() {
 }
 
 export function ErrorBoundary() {
-  const stale = isPreloadError(useRouteError());
+  const isStale = isPreloadError(useRouteError());
 
   // a chunk a newer deploy replaced: reload this page onto the new deploy
   useEffect(() => {
-    if (stale && claimReload()) reloadPage();
-  }, [stale]);
+    if (isStale && tryClaimReload()) reloadPage();
+  }, [isStale]);
 
   return (
     <RootLayout>

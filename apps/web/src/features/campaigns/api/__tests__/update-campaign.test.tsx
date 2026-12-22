@@ -13,7 +13,10 @@ import {
   OWNED_CAMPAIGN,
 } from '../../__tests__/campaign-fixtures';
 import { getCampaignQueryOptions } from '../get-campaign';
-import { CampaignEditConflict, useUpdateCampaign } from '../update-campaign';
+import {
+  CampaignEditConflictError,
+  useUpdateCampaign,
+} from '../update-campaign';
 
 const URL = `/v1/campaigns/${CAMPAIGN_ID}`;
 const BASE = { body: OWNED_CAMPAIGN, etag: '"v1"' };
@@ -130,7 +133,7 @@ describe('useUpdateCampaign', () => {
       data: CHANGES,
     });
 
-    await expect(update).rejects.toBeInstanceOf(CampaignEditConflict);
+    await expect(update).rejects.toBeInstanceOf(CampaignEditConflictError);
     await expect(update).rejects.toHaveProperty('latest', {
       body: theirs,
       etag: '"v2"',
@@ -155,7 +158,7 @@ describe('useUpdateCampaign', () => {
         campaignId: CAMPAIGN_ID,
         data: CHANGES,
       }),
-    ).rejects.toBeInstanceOf(CampaignEditConflict);
+    ).rejects.toBeInstanceOf(CampaignEditConflictError);
     expect(mock.history.patch).toHaveLength(2);
   });
 
@@ -170,7 +173,7 @@ describe('useUpdateCampaign', () => {
     });
 
     await expect(update).rejects.toBeInstanceOf(ApiError);
-    await expect(update).rejects.not.toBeInstanceOf(CampaignEditConflict);
+    await expect(update).rejects.not.toBeInstanceOf(CampaignEditConflictError);
     expect(mock.history.get).toHaveLength(0);
   });
 });

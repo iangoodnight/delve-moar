@@ -18,7 +18,7 @@ declare global {
 }
 
 // respect an explicit Do Not Track signal from the browser
-function doNotTrackEnabled(): boolean {
+function isDoNotTrackEnabled(): boolean {
   return (
     navigator.doNotTrack === '1' ||
     navigator.doNotTrack === 'yes' ||
@@ -26,24 +26,25 @@ function doNotTrackEnabled(): boolean {
   );
 }
 
-let initialized = false;
+// the injected script marks analytics as started, so a second call finds it
+const SCRIPT_ID = 'plausible-script';
 
 export function initAnalytics(): void {
   if (
-    initialized ||
     environment.ANALYTICS_DOMAIN === undefined ||
-    doNotTrackEnabled()
+    document.querySelector(`#${SCRIPT_ID}`) !== null ||
+    isDoNotTrackEnabled()
   ) {
     return;
   }
   // Plausible's script auto-tracks pageviews and hooks the History API, so SPA
   // route changes are counted without wiring the router.
   const script = document.createElement('script');
+  script.id = SCRIPT_ID;
   script.defer = true;
   script.dataset['domain'] = environment.ANALYTICS_DOMAIN;
   script.src = environment.ANALYTICS_SRC;
   document.head.append(script);
-  initialized = true;
 }
 
 // custom-event seam for later activation/retention events; a no-op until the

@@ -14,9 +14,9 @@ import {
 import { apiClient } from '@/lib/api-client';
 import type * as PreloadErrors from '@/lib/preload-errors';
 import {
-  claimReload,
   reloadPage,
   trackPreloadErrors,
+  tryClaimReload,
 } from '@/lib/preload-errors';
 import { renderWithProvider } from '@/testing/setup';
 
@@ -151,7 +151,7 @@ describe('ErrorBoundary', () => {
   });
 
   it('stays on the error page when it reloaded moments ago', async () => {
-    claimReload();
+    tryClaimReload();
     renderFailingRoute({ fromVite: true });
 
     expect(

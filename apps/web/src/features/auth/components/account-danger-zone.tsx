@@ -12,7 +12,7 @@ import type { AccountExport } from '@/lib/auth';
 import { useDeleteAccount, useExportAccount } from '@/lib/auth';
 
 import { deleteAccountFieldForError } from '../error-mapping';
-import { deleteAccountSchema } from '../schemas';
+import { accountDeletionSchema } from '../schemas';
 
 // The export and delete controls for the account "Actions" section. Rendered
 // inline (no heading) so the account panel can group them with the other
@@ -20,7 +20,7 @@ import { deleteAccountSchema } from '../schemas';
 export function AccountDangerZone() {
   const navigate = useNavigate();
   const exportAccount = useExportAccount();
-  const deleteAccount = useDeleteAccount();
+  const accountDeletion = useDeleteAccount();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
@@ -41,7 +41,7 @@ export function AccountDangerZone() {
       </Button>
 
       <ConfirmDestructive
-        confirmLoading={deleteAccount.isPending}
+        confirmLoading={accountDeletion.isPending}
         confirmText={
           <>
             <TrashIcon aria-hidden="true" weight="bold" /> Delete account
@@ -63,7 +63,7 @@ export function AccountDangerZone() {
         <Form
           id="delete-account-form"
           onSubmit={(values, methods) => {
-            deleteAccount.mutate(
+            accountDeletion.mutate(
               { password: values.password },
               {
                 onError: (error) => {
@@ -82,7 +82,7 @@ export function AccountDangerZone() {
               },
             );
           }}
-          schema={deleteAccountSchema}
+          schema={accountDeletionSchema}
         >
           {() => (
             <Column gap="3" mt="4">

@@ -37,4 +37,7 @@ export {
 } from './get-my-invites';
 export { useAcceptInvite, useDeclineInvite } from './my-invites';
 export type { CampaignUpdate } from './update-campaign';
-export { CampaignEditConflict, useUpdateCampaign } from './update-campaign';
+export {
+  CampaignEditConflictError,
+  useUpdateCampaign,
+} from './update-campaign';

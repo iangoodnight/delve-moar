@@ -102,17 +102,17 @@ describe('CampaignFormDialog (create)', () => {
   });
 });
 
-describe('CampaignFormDialog (edit)', () => {
-  // opens the dialog and renames the campaign, the usual edit in these tests
-  async function rename(user: ReturnType<typeof userEvent.setup>, to: string) {
-    const dialog = await open(user);
-    const name = dialog.getByLabelText('Name');
-    await user.clear(name);
-    await user.type(name, to);
-    await user.click(dialog.getByRole('button', { name: 'Save' }));
-    return dialog;
-  }
+// opens the dialog and renames the campaign, the usual edit in these tests
+async function rename(user: ReturnType<typeof userEvent.setup>, to: string) {
+  const dialog = await open(user);
+  const name = dialog.getByLabelText('Name');
+  await user.clear(name);
+  await user.type(name, to);
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  return dialog;
+}
 
+describe('CampaignFormDialog (edit)', () => {
   it('pre-fills the fields and saves on the ETag it opened with', async () => {
     const user = userEvent.setup();
     mock

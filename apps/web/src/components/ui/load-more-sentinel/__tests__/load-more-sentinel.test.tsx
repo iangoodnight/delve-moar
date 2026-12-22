@@ -16,8 +16,8 @@ function stubIntersectionObserver() {
       {} as IntersectionObserver,
     );
   }
-  function scrollTo(next: boolean) {
-    isIntersecting = next;
+  function scrollTo(isInView: boolean) {
+    isIntersecting = isInView;
     act(() => {
       callbacks.forEach(report);
     });

@@ -52,7 +52,7 @@ export function MyBooks() {
 
       {isLoading && (
         <Grid aria-busy="true" columns={BOOK_GRID_COLUMNS} gap="4">
-          {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
+          {Array.from({ length: SKELETON_COUNT }, (_, index) => (
             <BookCardSkeleton key={index} />
           ))}
         </Grid>

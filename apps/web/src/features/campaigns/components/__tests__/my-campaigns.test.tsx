@@ -92,9 +92,9 @@ describe('MyCampaigns', () => {
     // the header button comes first; the grid's add tile closes the list
     const newButtons = screen.getAllByRole('button', { name: 'New campaign' });
     expect(newButtons).toHaveLength(2);
-    const addTile = newButtons.at(-1);
-    assert(addTile !== undefined);
-    await user.click(addTile);
+    const newCampaignTile = newButtons.at(-1);
+    assert(newCampaignTile !== undefined);
+    await user.click(newCampaignTile);
 
     expect(
       await screen.findByRole('dialog', { name: 'New campaign' }),

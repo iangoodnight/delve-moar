@@ -29,7 +29,6 @@ export interface SpellListParams extends ListParams {
 
 // Response shapes come straight from the generated OpenAPI types, so the client
 // never drifts from the contract the web app consumes.
-type ErrorResponse = components['schemas']['ErrorResponse'];
 type ItemDetail = components['schemas']['ItemDetail'];
 type ItemList = components['schemas']['PaginatedResultset_ItemSummary_'];
 type MonsterDetail = components['schemas']['MonsterDetail'];
@@ -58,10 +57,13 @@ type QueryValue = number | string | undefined;
 export class ApiError extends Error {
   readonly status: number;
 
-  constructor(status: number, message: string) {
-    super(message);
+  constructor(
+    message: string,
+    options: ErrorOptions & { readonly status: number },
+  ) {
+    super(message, options);
     this.name = 'ApiError';
-    this.status = status;
+    this.status = options.status;
   }
 }
 
@@ -162,23 +164,31 @@ function cacheSet(key: string, body: unknown): void {
   }
 }
 
-async function errorFrom(response: Response): Promise<ApiError> {
-  let detail = response.statusText;
+// the error body's message for people, then the one for developers, then the
+// status text
+async function errorDetail(response: Response): Promise<string> {
+  type ErrorResponse = components['schemas']['ErrorResponse'];
+  let body: Partial<ErrorResponse>;
   try {
-    const raw: unknown = await response.json();
-    const body = raw as Partial<ErrorResponse>;
-    if (typeof body.userMessage === 'string' && body.userMessage.length > 0) {
-      detail = body.userMessage;
-    } else if (typeof body.developerMessage === 'string') {
-      detail = body.developerMessage;
-    }
+    body = (await response.json()) as Partial<ErrorResponse>;
   } catch {
     // non-JSON error body; keep the status text
+    return response.statusText;
   }
-  return new ApiError(
-    response.status,
-    `API ${String(response.status)}: ${detail}`,
-  );
+  if (typeof body.userMessage === 'string' && body.userMessage.length > 0) {
+    return body.userMessage;
+  }
+  if (typeof body.developerMessage === 'string') {
+    return body.developerMessage;
+  }
+  return response.statusText;
+}
+
+async function errorFrom(response: Response): Promise<ApiError> {
+  const detail = await errorDetail(response);
+  return new ApiError(`API ${String(response.status)}: ${detail}`, {
+    status: response.status,
+  });
 }
 
 async function getJson<T>(

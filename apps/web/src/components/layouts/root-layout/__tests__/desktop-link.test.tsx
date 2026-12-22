@@ -13,8 +13,13 @@ import { DesktopLink } from '../desktop-link';
 
 function renderInNavMenu(
   ui: ReactNode,
-  initialPath = '/',
-  registry: PrefetchRegistry = {},
+  {
+    initialPath = '/',
+    registry = {},
+  }: {
+    readonly initialPath?: string;
+    readonly registry?: PrefetchRegistry;
+  } = {},
 ) {
   const queryClient = createTestQueryClient();
   return {
@@ -45,10 +50,9 @@ describe('DesktopLink', () => {
   });
 
   it('marks the link as current when the pathname matches `to`', () => {
-    renderInNavMenu(
-      <DesktopLink to="/monsters">Monsters</DesktopLink>,
-      '/monsters',
-    );
+    renderInNavMenu(<DesktopLink to="/monsters">Monsters</DesktopLink>, {
+      initialPath: '/monsters',
+    });
 
     expect(screen.getByRole('link', { name: 'Monsters' })).toHaveAttribute(
       'aria-current',
@@ -57,10 +61,9 @@ describe('DesktopLink', () => {
   });
 
   it('does not set aria-current when the pathname does not match', () => {
-    renderInNavMenu(
-      <DesktopLink to="/monsters">Monsters</DesktopLink>,
-      '/items',
-    );
+    renderInNavMenu(<DesktopLink to="/monsters">Monsters</DesktopLink>, {
+      initialPath: '/items',
+    });
 
     expect(screen.getByRole('link', { name: 'Monsters' })).not.toHaveAttribute(
       'aria-current',
@@ -83,8 +86,7 @@ describe('DesktopLink', () => {
     const prefetch = vi.fn();
     const { queryClient } = renderInNavMenu(
       <DesktopLink to="/monsters">Monsters</DesktopLink>,
-      '/',
-      { '/monsters': prefetch },
+      { registry: { '/monsters': prefetch } },
     );
 
     fireEvent.mouseEnter(screen.getByRole('link', { name: 'Monsters' }));

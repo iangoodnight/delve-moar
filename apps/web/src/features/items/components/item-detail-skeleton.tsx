@@ -20,7 +20,7 @@ export function ItemDetailSkeleton() {
             width="12rem"
           />
           <Grid columns={{ initial: '1', md: '3' }} gap="3">
-            {Array.from({ length: ITEM_STAT_COUNT }).map((_, index) => (
+            {Array.from({ length: ITEM_STAT_COUNT }, (_, index) => (
               <Skeleton
                 key={index}
                 height="calc(2.4rem - calc(var(--space-1) / 2)"
@@ -34,7 +34,7 @@ export function ItemDetailSkeleton() {
       <Section size="1">
         <Column gap="2">
           <Skeleton height="4.32rem" width="26rem" />
-          {Array.from({ length: DESC_PARAGRAPH_COUNT }).map((_, index) => (
+          {Array.from({ length: DESC_PARAGRAPH_COUNT }, (_, index) => (
             <Skeleton
               key={index}
               height="5.1rem"

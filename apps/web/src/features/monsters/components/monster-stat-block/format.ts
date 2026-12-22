@@ -38,7 +38,7 @@ export function formatProficiency(p: Proficiency): string {
 }
 
 export function formatProficiencyList(profs: Proficiency[]): string {
-  return profs.map(formatProficiency).join(', ');
+  return profs.map((prof) => formatProficiency(prof)).join(', ');
 }
 
 export function formatReferenceList(references: SrdReference[]): string {

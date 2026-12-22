@@ -12,8 +12,8 @@ import { useBook } from '@/features/books/api';
 import { ApiError } from '@/lib/api-client';
 
 export default function AccountBookDetail() {
-  const { bookId } = useParams<{ bookId: string }>();
-  const safeId = bookId ?? '';
+  const { bookId = '' } = useParams<{ bookId: string }>();
+  const safeId = bookId;
 
   const { data: book, error, isError, isLoading } = useBook({ bookId: safeId });
   const isNotFound = error instanceof ApiError && error.status === 404;

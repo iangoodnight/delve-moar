@@ -30,7 +30,7 @@ export function ItemGrid() {
   if (isLoading) {
     return (
       <Grid aria-busy="true" columns={GRID_COLUMNS} gap="3">
-        {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
+        {Array.from({ length: SKELETON_COUNT }, (_, index) => (
           <ItemCardSkeleton key={index} />
         ))}
       </Grid>

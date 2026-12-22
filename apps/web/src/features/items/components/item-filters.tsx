@@ -43,7 +43,7 @@ export function ItemFilters() {
     };
   }, [urlSearch, searchInput, setSearch]);
 
-  const rarityEnabled = isRarityCapable(filters.category);
+  const isRarityEnabled = isRarityCapable(filters.category);
 
   return (
     <Row align="end" gap="3" pb="1" wrap={FILTER_ROW_WRAP}>
@@ -108,7 +108,7 @@ export function ItemFilters() {
           >
             <Label htmlFor="item-rarity">Rarity</Label>
             <Select.Root
-              disabled={!rarityEnabled}
+              disabled={!isRarityEnabled}
               onValueChange={(value) => {
                 setRarity(value === ALL_VALUE ? '' : value);
               }}

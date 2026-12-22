@@ -66,7 +66,7 @@ export function BookItemsSection({
   tabRef,
 }: Readonly<SectionProps>) {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
-  const removeMutation = useRemoveContentFromBook();
+  const contentRemoval = useRemoveContentFromBook();
   const query = useInfiniteQuery(
     getBookItemsInfiniteQueryOptions(bookId, {
       orderBy: `${sortColumn}:${sortDirection}`,
@@ -108,7 +108,7 @@ export function BookItemsSection({
       }}
       {...(canRemove && {
         onRemoveRow: (contentId: string) => {
-          removeMutation.mutate(
+          contentRemoval.mutate(
             { bookId, contentId, contentType: 'item' },
             {
               onError: () => {
@@ -148,7 +148,7 @@ export function BookMonstersSection({
   tabRef,
 }: Readonly<SectionProps>) {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
-  const removeMutation = useRemoveContentFromBook();
+  const contentRemoval = useRemoveContentFromBook();
   const query = useInfiniteQuery(
     getBookMonstersInfiniteQueryOptions(bookId, {
       orderBy: `${sortColumn}:${sortDirection}`,
@@ -187,7 +187,7 @@ export function BookMonstersSection({
       }}
       {...(canRemove && {
         onRemoveRow: (contentId: string) => {
-          removeMutation.mutate(
+          contentRemoval.mutate(
             { bookId, contentId, contentType: 'monster' },
             {
               onError: () => {
@@ -227,7 +227,7 @@ export function BookSpellsSection({
   tabRef,
 }: Readonly<SectionProps>) {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
-  const removeMutation = useRemoveContentFromBook();
+  const contentRemoval = useRemoveContentFromBook();
   const query = useInfiniteQuery(
     getBookSpellsInfiniteQueryOptions(bookId, {
       orderBy: `${sortColumn}:${sortDirection}`,
@@ -266,7 +266,7 @@ export function BookSpellsSection({
       }}
       {...(canRemove && {
         onRemoveRow: (contentId: string) => {
-          removeMutation.mutate(
+          contentRemoval.mutate(
             { bookId, contentId, contentType: 'spell' },
             {
               onError: () => {

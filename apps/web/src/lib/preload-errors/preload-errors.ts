@@ -6,25 +6,6 @@ const RELOAD_KEY = 'dm:preload-reload-at';
 // a reload that fails again this soon means the asset is gone for good
 const RELOAD_WINDOW_MS = 10_000;
 
-// at most one reload per window, so a missing asset ends on the error page
-// instead of reloading forever; without storage, never
-export function claimReload(
-  storage?: Storage,
-  now: number = Date.now(),
-): boolean {
-  try {
-    // reading sessionStorage throws where the browser blocks site storage
-    const store = storage ?? globalThis.sessionStorage;
-    const elapsed = now - Number(store.getItem(RELOAD_KEY));
-    // a clock set back since the last reload doesn't hold this one up
-    if (elapsed >= 0 && elapsed < RELOAD_WINDOW_MS) return false;
-    store.setItem(RELOAD_KEY, String(now));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export function isPreloadError(error: unknown): boolean {
   return (
     typeof error === 'object' && error !== null && preloadErrors.has(error)
@@ -43,4 +24,27 @@ export function trackPreloadErrors(
   target.addEventListener('vite:preloadError', (event) => {
     preloadErrors.add(event.payload);
   });
+}
+
+// at most one reload per window, so a missing asset ends on the error page
+// instead of reloading forever; without storage, never
+export function tryClaimReload(
+  storage?: Storage,
+  now: number = Date.now(),
+): boolean {
+  try {
+    // reading sessionStorage throws where the browser blocks site storage
+    const store = storage ?? globalThis.sessionStorage;
+    if (isWithinReloadWindow(now, store.getItem(RELOAD_KEY))) return false;
+    store.setItem(RELOAD_KEY, String(now));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// a clock set back since the last reload doesn't hold this one up
+function isWithinReloadWindow(now: number, lastReloadAt: string | null) {
+  const elapsed = now - Number(lastReloadAt);
+  return elapsed >= 0 && elapsed < RELOAD_WINDOW_MS;
 }

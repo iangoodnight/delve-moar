@@ -1,7 +1,7 @@
 import { defineMain } from '@storybook/react-vite/node';
 import { msw } from 'msw/vite';
 import { readFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import remarkGfm from 'remark-gfm';
@@ -48,7 +48,9 @@ export default defineMain({
 });
 
 function getAbsolutePath(value: string): string {
-  return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
+  return path.dirname(
+    fileURLToPath(import.meta.resolve(`${value}/package.json`)),
+  );
 }
 
 function readExampleEnvironment(): Record<string, string> {
@@ -56,6 +58,6 @@ function readExampleEnvironment(): Record<string, string> {
     readFileSync(new URL('../.env.example', import.meta.url), 'utf8'),
   );
   return Object.fromEntries(
-    Object.entries(example).map(([key, value]) => [key, value ?? '']),
+    Object.entries(example).map(([key, value = '']) => [key, value]),
   );
 }

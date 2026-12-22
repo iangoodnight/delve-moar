@@ -150,17 +150,17 @@ describe('lib/auth api hooks', () => {
   });
 });
 
+function cachedKeys(queryClient: QueryClient) {
+  return queryClient
+    .getQueryCache()
+    .getAll()
+    .map(({ queryKey }) => queryKey);
+}
+
 describe('a change of account', () => {
   afterEach(() => {
     mock.reset();
   });
-
-  function cachedKeys(queryClient: QueryClient) {
-    return queryClient
-      .getQueryCache()
-      .getAll()
-      .map(({ queryKey }) => queryKey);
-  }
 
   it('signing in drops what an earlier account cached', async () => {
     mock.onPost('/v1/auth/login').reply(200, USER);

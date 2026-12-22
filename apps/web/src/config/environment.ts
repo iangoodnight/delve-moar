@@ -20,15 +20,11 @@ function createEnvironment() {
     TITLE: z.string().default('DelveMoar'),
   });
 
-  const environmentVariables = Object.entries(import.meta.env).reduce<
-    Record<string, string>
-  >((accumulator, current) => {
-    const [key, value] = current as [string, string];
-    if (key.startsWith('VITE_APP_')) {
-      accumulator[key.replace('VITE_APP_', '')] = value;
-    }
-    return accumulator;
-  }, {});
+  const environmentVariables = Object.fromEntries(
+    Object.entries(import.meta.env)
+      .filter(([key]) => key.startsWith('VITE_APP_'))
+      .map(([key, value]) => [key.replace('VITE_APP_', ''), String(value)]),
+  );
 
   const parsedEnvironment = EnvironmentSchema.safeParse(environmentVariables);
   if (!parsedEnvironment.success) {

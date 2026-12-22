@@ -30,10 +30,12 @@ export function CampaignPlayers({
   campaignId,
   canManage = false,
 }: Readonly<CampaignPlayersProps>) {
-  const { data, error, isError, isLoading } = useQuery(
-    getCampaignMembersQueryOptions(campaignId),
-  );
-  const members = data ?? [];
+  const {
+    data: members = [],
+    error,
+    isError,
+    isLoading,
+  } = useQuery(getCampaignMembersQueryOptions(campaignId));
   const isReady = !isLoading && !isError;
   // takes focus when a removal leaves no row in either list to move to
   const heading = useRef<HTMLHeadingElement>(null);

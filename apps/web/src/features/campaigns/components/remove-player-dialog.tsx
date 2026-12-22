@@ -24,11 +24,11 @@ export function RemovePlayerDialog({
   triggerRef,
 }: Readonly<RemovePlayerDialogProps>) {
   const [open, setOpen] = useState(false);
-  const removePlayer = useRemovePlayer();
+  const playerRemoval = useRemovePlayer();
 
   return (
     <ConfirmDestructive
-      confirmLoading={removePlayer.isPending}
+      confirmLoading={playerRemoval.isPending}
       confirmText={
         <>
           <UserMinusIcon aria-hidden="true" weight="bold" /> Remove player
@@ -43,7 +43,7 @@ export function RemovePlayerDialog({
       onConfirm={() => {
         onConfirm?.();
         // the row goes once the roster refetches, so act on the promise
-        void removePlayer
+        void playerRemoval
           .mutateAsync({ campaignId, handle })
           .then(() => {
             setOpen(false);
