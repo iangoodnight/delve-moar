@@ -281,6 +281,10 @@ export default tseslint.config(
       // once. one that must, for speed, breaks the rule at its site with the
       // measurement in the reason
       complexity: ['error', 10],
+      // an await in a loop runs the steps one at a time. when the order is the
+      // point, @goodnight-dev/async's forEachInSequence or mapInSequence says
+      // so; otherwise Promise.all runs them together
+      'no-await-in-loop': 'error',
       'no-restricted-syntax': [
         'error',
         {

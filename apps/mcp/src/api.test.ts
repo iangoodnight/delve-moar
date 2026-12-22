@@ -158,9 +158,11 @@ describe('cache', () => {
   it('stays bounded no matter how many distinct queries run', async () => {
     stubFetch(emptyPage);
 
-    for (let index = 0; index < CACHE_MAX_ENTRIES + 200; index++) {
-      await listMonsters({ search: `q${String(index)}` });
-    }
+    await Promise.all(
+      Array.from({ length: CACHE_MAX_ENTRIES + 200 }, (_, index) =>
+        listMonsters({ search: `q${String(index)}` }),
+      ),
+    );
 
     expect(cacheSize()).toBe(CACHE_MAX_ENTRIES);
   });
