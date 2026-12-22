@@ -118,7 +118,7 @@ homebrew read query.
 
 ## Links
 
-- [#153](https://github.com/iangoodnight/delve-moar/issues/153): Phase
+- [#153](https://github.com/iangoodnight/delvemoar/issues/153): Phase
   1b scope
 - ADR [0010](0010-authentication.md): establishes the `user_id` and
   the identity seam this model's authorization rule depends on

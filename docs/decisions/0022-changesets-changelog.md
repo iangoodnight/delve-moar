@@ -151,9 +151,9 @@ stays as a heading, with one line that points at `.changeset/`.
 
 ## Links
 
-- [#604](https://github.com/iangoodnight/delve-moar/issues/604) — the
+- [#604](https://github.com/iangoodnight/delvemoar/issues/604) — the
   issue this ADR was written under
-- [#102](https://github.com/iangoodnight/delve-moar/issues/102) —
+- [#102](https://github.com/iangoodnight/delvemoar/issues/102) —
   automating the release PR and the tag
 - ADR [0006](0006-changelog-convention.md) — the changelog convention
   this ADR supersedes; its format, its single root file, and `VERSION`

@@ -12,7 +12,7 @@ live). That model is fine for a repo with no deployment surface —
 every merge is just another commit on the working trunk.
 
 Phase 1a is closing with a production deploy
-([#126](https://github.com/iangoodnight/delve-moar/issues/126)). Once
+([#126](https://github.com/iangoodnight/delvemoar/issues/126)). Once
 the site is publicly hosted, "merge to `main`" and "ship to
 production" collapse into the same event unless we split them. Two
 problems with that collapse:
@@ -55,7 +55,7 @@ Day-to-day:
   decision, separate issue).
 
 Release ritual (manual today; see
-[#102](https://github.com/iangoodnight/delve-moar/issues/102) for
+[#102](https://github.com/iangoodnight/delvemoar/issues/102) for
 future automation): version bump + changelog dating on `dev`, then a
 Release PR `dev` → `main`, then tag the merge on `main`, then
 `gh release create` to fire the CD workflow.
@@ -110,7 +110,7 @@ Branch protection enforces the model:
 - Every release is now two PRs: the version bump on `dev` and the
   `dev` → `main` Release PR. The manual ritual in `CONTRIBUTING.md`
   documents this; release-please / similar
-  ([#102](https://github.com/iangoodnight/delve-moar/issues/102)) will
+  ([#102](https://github.com/iangoodnight/delvemoar/issues/102)) will
   fold it back into one when adopted.
 - New contributors have to learn the two-branch convention before
   opening their first PR. Mitigated by: branch protection enforces it
@@ -135,11 +135,11 @@ Branch protection enforces the model:
 
 ## Links
 
-- [#125](https://github.com/iangoodnight/delve-moar/issues/125) — the
+- [#125](https://github.com/iangoodnight/delvemoar/issues/125) — the
   issue this ADR was written under
-- [#126](https://github.com/iangoodnight/delve-moar/issues/126) — the
+- [#126](https://github.com/iangoodnight/delvemoar/issues/126) — the
   production deploy pipeline that depends on this branch model
-- [#102](https://github.com/iangoodnight/delve-moar/issues/102) —
+- [#102](https://github.com/iangoodnight/delvemoar/issues/102) —
   future automation of the release ritual
 - ADR [0004](0004-versioning-model.md), the versioning model whose
   tags live on `main`

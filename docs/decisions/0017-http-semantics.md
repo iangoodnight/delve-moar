@@ -23,8 +23,8 @@ was not followed consistently: 201s with no `Location`, 401s with no
 routes taking plain JSON (and a 500 on `{"name": null}`),
 non-idempotent PUTs, a DELETE with a body, and no validators or
 caching headers anywhere
-([#472](https://github.com/iangoodnight/delve-moar/issues/472) through
-[#485](https://github.com/iangoodnight/delve-moar/issues/485)).
+([#472](https://github.com/iangoodnight/delvemoar/issues/472) through
+[#485](https://github.com/iangoodnight/delvemoar/issues/485)).
 
 The RFCs settle most questions, but leave some choices to the server.
 Ours are shaped by how the API authenticates: a server-side session in
@@ -197,11 +197,11 @@ Where the RFCs leave a choice, we choose:
   validator.
 - New routes follow the White House naming rules from the start, and
   the unreleased invite routes move to them now
-  ([#479](https://github.com/iangoodnight/delve-moar/issues/479)). The
+  ([#479](https://github.com/iangoodnight/delvemoar/issues/479)). The
   proposed replacements for the account PUTs use noun paths under
   `/v1/auth`
-  ([#480](https://github.com/iangoodnight/delve-moar/issues/480),
-  [#481](https://github.com/iangoodnight/delve-moar/issues/481)).
+  ([#480](https://github.com/iangoodnight/delvemoar/issues/480),
+  [#481](https://github.com/iangoodnight/delvemoar/issues/481)).
 - The `Cookie` challenge is our own convention on an unregistered
   scheme. If an IETF scheme for cookie sessions is ever registered, we
   should move to it.
@@ -214,11 +214,10 @@ Where the RFCs leave a choice, we choose:
 
 - [`docs/conventions/http-api.md`](../conventions/http-api.md), the
   rules.
-- [#486](https://github.com/iangoodnight/delve-moar/issues/486),
+- [#486](https://github.com/iangoodnight/delvemoar/issues/486),
   writing them down, and
-  [#472](https://github.com/iangoodnight/delve-moar/issues/472)
-  through
-  [#485](https://github.com/iangoodnight/delve-moar/issues/485), the
+  [#472](https://github.com/iangoodnight/delvemoar/issues/472) through
+  [#485](https://github.com/iangoodnight/delvemoar/issues/485), the
   deviations the audit found.
 - [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110),
   [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111),

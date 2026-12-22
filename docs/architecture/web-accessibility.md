@@ -58,7 +58,7 @@ marked for a known issue, where it only warns.
 rules for those marks.
 
 The tests check the light theme only. Checking the dark theme too is
-part of [#596](https://github.com/iangoodnight/delve-moar/issues/596).
+part of [#596](https://github.com/iangoodnight/delvemoar/issues/596).
 
 To review one story by hand, run `pnpm storybook` and open its
 Accessibility tab.

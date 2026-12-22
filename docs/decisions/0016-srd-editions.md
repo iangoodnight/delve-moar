@@ -9,7 +9,7 @@ The catalog has served one ruleset, the SRD 5.1 (2014 rules). The SRD
 5.2 (2024 rules) is out under the same CC BY 4.0 license, and the same
 upstream data project publishes it, so we are adding it next to the
 2014 content
-([#463](https://github.com/iangoodnight/delve-moar/issues/463)). The
+([#463](https://github.com/iangoodnight/delvemoar/issues/463)). The
 two catalogs overlap heavily: most monsters, spells, and items exist
 in both, often under the same slug, with different rules. A goblin in
 one edition is not the goblin in the other.
@@ -94,10 +94,10 @@ We will expose the ruleset as an **edition**: `"2014"` or `"2024"`.
 
 ## Links
 
-- [#463](https://github.com/iangoodnight/delve-moar/issues/463):
-  ingest the 2024 SRD
-- [#354](https://github.com/iangoodnight/delve-moar/issues/354):
-  vendor the SRD and load it on every deploy
+- [#463](https://github.com/iangoodnight/delvemoar/issues/463): ingest
+  the 2024 SRD
+- [#354](https://github.com/iangoodnight/delvemoar/issues/354): vendor
+  the SRD and load it on every deploy
 - [ADR 0014](0014-book-model.md): book model, SRD as a system book
 - [ADR 0019](0019-homebrew-content-model.md): homebrew content, with
   `edition: null`. It deprecates the `namespace` parameter this ADR

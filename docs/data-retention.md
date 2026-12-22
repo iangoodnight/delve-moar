@@ -29,7 +29,7 @@ Rows that expire without ever being used, a session a user never signs
 out of, a reset token nobody clicks, an invite nobody answers, are
 ignored but not yet actively pruned from their table. A periodic
 cleanup job to delete them is tracked in
-[#381](https://github.com/iangoodnight/delve-moar/issues/381). This is
+[#381](https://github.com/iangoodnight/delvemoar/issues/381). This is
 a housekeeping gap, not an access one: an expired row grants nothing.
 
 ## Analytics
@@ -102,7 +102,7 @@ back.
 
 Scheduled backups to storage outside Fly are not yet in place; they
 are tracked in
-[#227](https://github.com/iangoodnight/delve-moar/issues/227), which
+[#227](https://github.com/iangoodnight/delvemoar/issues/227), which
 adds their lifetime here. The
 [backup and restore runbook](runbooks/postgres-backup-restore.md) has
 the procedures.
@@ -131,7 +131,7 @@ campaign's books or its other players: those are the owner's to
 export. Invites are exported as stored, so an unanswered invite that
 has lapsed stays in the export, with its expiry in the past, until the
 cleanup in
-[#381](https://github.com/iangoodnight/delve-moar/issues/381) deletes
+[#381](https://github.com/iangoodnight/delvemoar/issues/381) deletes
 it.
 
 The export leaves out sessions and email tokens. They are short-lived

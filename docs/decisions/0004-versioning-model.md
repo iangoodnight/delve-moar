@@ -104,7 +104,7 @@ text. ADR [0006](0006-changelog-convention.md) records the reasoning.
 - [`VERSION`](../../VERSION), the top-level monorepo version file
 - [`CHANGELOG.md`](../../CHANGELOG.md), the file the per-PR convention
   governs
-- [#621](https://github.com/iangoodnight/delve-moar/issues/621): the
+- [#621](https://github.com/iangoodnight/delvemoar/issues/621): the
   CLI left the repository before any `cli/vX.Y.Z` tag was cut
 - ADR [0022](0022-changesets-changelog.md), which has Changesets set
   the product version, copied into `VERSION` at each release

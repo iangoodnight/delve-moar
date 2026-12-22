@@ -27,7 +27,7 @@ from typing import Any
 from fastapi import Response
 
 CHANGELOG_URL = (
-    "https://github.com/iangoodnight/delve-moar/blob/main/CHANGELOG.md"
+    "https://github.com/iangoodnight/delvemoar/blob/main/CHANGELOG.md"
 )
 
 

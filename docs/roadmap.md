@@ -25,7 +25,7 @@ Scope:
   scripts.
 
 Milestone:
-[Phase 0 - Foundation](https://github.com/iangoodnight/delve-moar/milestone/1).
+[Phase 0 - Foundation](https://github.com/iangoodnight/delvemoar/milestone/1).
 
 What is true at the end of Phase 0: a contributor can clone the repo,
 run `task dev`, and have the full stack running locally. CI catches
@@ -47,7 +47,7 @@ Scope:
   GitHub Release, noindex while product matures.
 
 Milestone:
-[Phase 1a - SRD Catalog (read-only)](https://github.com/iangoodnight/delve-moar/milestone/2).
+[Phase 1a - SRD Catalog (read-only)](https://github.com/iangoodnight/delvemoar/milestone/2).
 
 What is true at the end of Phase 1a: anyone can browse the full 5e SRD
 through the web app. The full stack (seed to API to codegen to web) is
@@ -80,7 +80,7 @@ The architecture is settled in three ADRs: authentication
 ([0012](decisions/0012-visibility-and-sharing.md)).
 
 Milestone:
-[Phase 1b - Homebrew and Accounts](https://github.com/iangoodnight/delve-moar/milestone/4).
+[Phase 1b - Homebrew and Accounts](https://github.com/iangoodnight/delvemoar/milestone/4).
 
 Shipped to production so far (through v0.1.6): user accounts and
 sessions, email verification and password reset, account settings

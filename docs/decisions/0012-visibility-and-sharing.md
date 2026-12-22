@@ -98,8 +98,8 @@ owner-only per ADR 0011.
 
 ## Links
 
-- [#153](https://github.com/iangoodnight/delve-moar/issues/153) —
-  Phase 1b scope
+- [#153](https://github.com/iangoodnight/delvemoar/issues/153) — Phase
+  1b scope
 - ADR [0011](0011-campaign-model.md) — the campaign membership
   structure this policy rides on
 - ADR [0010](0010-authentication.md) — identity for owner and member

@@ -156,7 +156,7 @@ async def test_origin_pattern_allows_a_matching_origin() -> None:
         "https://pr-12.staging.delvemoar.com.example.com",
         "https://pr-x.staging.delvemoar.com",
         "http://pr-12.staging.delvemoar.com",
-        "https://delve-moar-abc123-team.vercel.app",
+        "https://delvemoar-abc123-team.vercel.app",
         "https://staging.delvemoar.com",
     ],
 )

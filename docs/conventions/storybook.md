@@ -211,7 +211,7 @@ export const Default = meta.story({
 - **Never use `'off'`.** It hides the violation, where `'todo'` still
   reports it.
 - **Only the light theme is checked.** The dark theme is part of
-  [#596](https://github.com/iangoodnight/delve-moar/issues/596).
+  [#596](https://github.com/iangoodnight/delvemoar/issues/596).
 
 ## Enforcement
 

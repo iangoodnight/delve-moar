@@ -123,7 +123,7 @@ def _openapi() -> dict[str, Any]:
 app.openapi = _openapi  # type: ignore[method-assign]
 ```
 
-Until [#585](https://github.com/iangoodnight/delve-moar/issues/585),
+Until [#585](https://github.com/iangoodnight/delvemoar/issues/585),
 the API converted the document to 3.0.3 for the Go CLI's generator
 ([ADR 0005](../decisions/0005-openapi-30-downgrade.md), superseded by
 0020).
