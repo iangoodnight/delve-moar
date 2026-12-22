@@ -35,6 +35,6 @@ describe('TextField', () => {
     const { container } = renderWithProvider(
       <TextField label="Password" type="password" />,
     );
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

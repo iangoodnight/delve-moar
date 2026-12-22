@@ -36,7 +36,7 @@ describe('AccountNav', () => {
 
   it('has no accessibility violations with a count', async () => {
     const { container } = renderNav('/account', 1);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 
   it('links to the account, books, and campaigns sections', () => {
@@ -79,6 +79,6 @@ describe('AccountNav', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderNav();
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

@@ -106,6 +106,6 @@ describe('SpellDetailBlock', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderBlock();
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

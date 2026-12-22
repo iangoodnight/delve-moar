@@ -26,3 +26,12 @@ export function createTestQueryClient(): QueryClient {
 export function renderWithProvider(ui: React.ReactElement) {
   return render(ui, { wrapper: AppProvider });
 }
+
+// a query's queryFn, which queryOptions types as possibly absent, so a test
+// can call it as the query client would
+export function requireQueryFunction<T>(queryFunction: T | undefined): T {
+  if (queryFunction === undefined) {
+    throw new Error('queryFn must be defined');
+  }
+  return queryFunction;
+}

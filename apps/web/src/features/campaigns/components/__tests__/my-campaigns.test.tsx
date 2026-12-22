@@ -60,25 +60,25 @@ describe('MyCampaigns', () => {
     expect(
       invites.compareDocumentPosition(firstCampaign) &
         Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('shows the empty state when the user has no campaigns', async () => {
     mock.onGet('/v1/campaigns').reply(HttpStatus.OK, page([]));
     renderRouted(<MyCampaigns />);
 
-    expect(
-      await screen.findByRole('heading', { name: 'No campaigns yet' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('heading', { name: 'No campaigns yet' }),
+    ).resolves.toBeInTheDocument();
   });
 
   it('renders a card for each campaign the user runs or plays in', async () => {
     mock.onGet('/v1/campaigns').reply(HttpStatus.OK, page(CAMPAIGNS));
     renderRouted(<MyCampaigns />);
 
-    expect(
-      await screen.findByRole('link', { name: 'Curse of Strahd' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('link', { name: 'Curse of Strahd' }),
+    ).resolves.toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Tomb of Annihilation' }),
     ).toBeInTheDocument();
@@ -98,9 +98,9 @@ describe('MyCampaigns', () => {
     assert(newCampaignTile !== undefined);
     await user.click(newCampaignTile);
 
-    expect(
-      await screen.findByRole('dialog', { name: 'New campaign' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('dialog', { name: 'New campaign' }),
+    ).resolves.toBeInTheDocument();
   });
 
   it('shows an error state when the request fails', async () => {
@@ -112,9 +112,9 @@ describe('MyCampaigns', () => {
       );
     renderRouted(<MyCampaigns />);
 
-    expect(
-      await screen.findByText(/could not load your campaigns/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/could not load your campaigns/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it("moves focus to the next invite's Decline button once one is declined", async () => {
@@ -161,6 +161,6 @@ describe('MyCampaigns', () => {
     const { container } = renderRouted(<MyCampaigns />);
 
     await screen.findByRole('link', { name: 'Curse of Strahd' });
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

@@ -44,7 +44,9 @@ describe('InvitePlayerForm', () => {
     await user.type(screen.getByLabelText(FIELD), 'quill');
     await user.click(screen.getByRole('button', { name: 'Invite' }));
 
-    expect(await screen.findByText(/^Invited quill\./u)).toBeInTheDocument();
+    await expect(
+      screen.findByText(/^Invited quill\./u),
+    ).resolves.toBeInTheDocument();
     expect(postedHandle()).toBe('quill');
     expect(screen.getByLabelText(FIELD)).toHaveValue('');
   });
@@ -70,11 +72,11 @@ describe('InvitePlayerForm', () => {
     await user.type(screen.getByLabelText(FIELD), 'no spaces');
     await user.click(screen.getByRole('button', { name: 'Invite' }));
 
-    expect(
-      await screen.findByText(
+    await expect(
+      screen.findByText(
         'Use lowercase letters, numbers, hyphen, and underscore only.',
       ),
-    ).toBeInTheDocument();
+    ).resolves.toBeInTheDocument();
     expect(mock.history.post).toHaveLength(0);
   });
 
@@ -114,7 +116,7 @@ describe('InvitePlayerForm', () => {
       await user.type(screen.getByLabelText(FIELD), 'quill');
       await user.click(screen.getByRole('button', { name: 'Invite' }));
 
-      expect(await screen.findByText(message)).toBeInTheDocument();
+      await expect(screen.findByText(message)).resolves.toBeInTheDocument();
       // the envelope's generic wording is what a toast would show
       expect(
         screen.queryByText('Something went wrong.'),
@@ -126,6 +128,6 @@ describe('InvitePlayerForm', () => {
   it('has no accessibility violations', async () => {
     const { container } = renderForm();
 
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

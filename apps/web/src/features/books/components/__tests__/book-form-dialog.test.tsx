@@ -41,7 +41,7 @@ describe('BookFormDialog', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'New book' }));
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await expect(screen.findByRole('dialog')).resolves.toBeInTheDocument();
   });
 
   it('blocks an empty submission and shows a validation error', async () => {
@@ -55,7 +55,9 @@ describe('BookFormDialog', () => {
     await user.click(screen.getByRole('button', { name: 'New book' }));
     await user.click(screen.getByRole('button', { name: 'Create book' }));
 
-    expect(await screen.findByText('Enter a name.')).toBeInTheDocument();
+    await expect(
+      screen.findByText('Enter a name.'),
+    ).resolves.toBeInTheDocument();
     expect(mock.history.post).toHaveLength(0);
   });
 
@@ -76,7 +78,7 @@ describe('BookFormDialog', () => {
     await waitFor(() => {
       expect(mock.history.post).toHaveLength(1);
     });
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
+    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
       description: 'Barovia.',
       name: 'Curse of Strahd prep',
     });
@@ -94,9 +96,9 @@ describe('BookFormDialog', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Edit' }));
-    expect(
-      await screen.findByDisplayValue('Curse of Strahd prep'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByDisplayValue('Curse of Strahd prep'),
+    ).resolves.toBeInTheDocument();
 
     const nameField = screen.getByLabelText('Name');
     await user.clear(nameField);
@@ -124,6 +126,6 @@ describe('BookFormDialog', () => {
 
     await user.click(screen.getByRole('button', { name: 'New book' }));
     const dialog = await screen.findByRole('dialog');
-    expect(await axe(dialog)).toHaveNoViolations();
+    await expect(axe(dialog)).resolves.toHaveNoViolations();
   });
 });

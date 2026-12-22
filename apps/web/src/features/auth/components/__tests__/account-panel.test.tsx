@@ -50,9 +50,9 @@ describe('AccountPanel', () => {
   it('shows the profile heading, username, email, and verified badge', async () => {
     renderAccountPanel();
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'My Profile' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('heading', { level: 1, name: 'My Profile' }),
+    ).resolves.toBeInTheDocument();
     expect(screen.getByText('mara')).toBeInTheDocument();
     expect(screen.getByText('mara@example.com')).toBeInTheDocument();
     // "Verified" is both the row label and the status badge.
@@ -81,9 +81,9 @@ describe('AccountPanel', () => {
   it('shows the pending email change when one is outstanding', async () => {
     renderAccountPanel(makeUser({ pendingEmail: 'new@example.com' }));
 
-    expect(
-      await screen.findByText(/pending change to new@example\.com/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/pending change to new@example\.com/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('shows an Unverified badge and resend button for an unverified email', async () => {
@@ -91,7 +91,7 @@ describe('AccountPanel', () => {
     mock.onPost('/v1/auth/resend-verification').reply(HttpStatus.NO_CONTENT);
     renderAccountPanel(makeUser({ emailVerified: false }));
 
-    expect(await screen.findByText('Unverified')).toBeInTheDocument();
+    await expect(screen.findByText('Unverified')).resolves.toBeInTheDocument();
     await user.click(
       screen.getByRole('button', { name: 'Resend verification email' }),
     );
@@ -118,7 +118,7 @@ describe('AccountPanel', () => {
     const { container } = renderAccountPanel();
     await screen.findByText('mara');
 
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });
 
@@ -166,7 +166,7 @@ describe('AccountPanel — preferences', () => {
     await waitFor(() => {
       expect(mock.history.patch).toHaveLength(1);
     });
-    expect(JSON.parse(mock.history.patch[0]?.data as string)).toEqual({
+    expect(JSON.parse(mock.history.patch[0]?.data as string)).toStrictEqual({
       preferredEdition: '2024',
     });
     expect(mock.history.patch[0]?.headers?.['Content-Type']).toBe(

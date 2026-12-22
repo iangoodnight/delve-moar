@@ -41,6 +41,6 @@ describe('notify', () => {
     notify.dismiss('saved-toast');
     notify.dismiss();
 
-    expect(dismiss.mock.calls).toEqual([['saved-toast'], [undefined]]);
+    expect(dismiss.mock.calls).toStrictEqual([['saved-toast'], [undefined]]);
   });
 });

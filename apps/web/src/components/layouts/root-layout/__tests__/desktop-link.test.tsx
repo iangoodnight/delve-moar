@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { PrefetchRegistry } from '@/lib/prefetch';
+import type { PathPrefetch, PrefetchRegistry } from '@/lib/prefetch';
 import { PrefetchRegistryProvider } from '@/lib/prefetch';
 import { createTestQueryClient } from '@/testing/setup';
 
@@ -83,7 +83,7 @@ describe('DesktopLink', () => {
   });
 
   it('warms a registered path on pointer enter', async () => {
-    const prefetch = vi.fn();
+    const prefetch = vi.fn<PathPrefetch>();
     const { queryClient } = renderInNavMenu(
       <DesktopLink to="/monsters">Monsters</DesktopLink>,
       { registry: { '/monsters': prefetch } },

@@ -75,6 +75,6 @@ describe('Monsters route', () => {
     // Wait for the grid to settle — axe should evaluate the post-loading DOM,
     // not the skeleton flash.
     await screen.findByText(/no monsters found/iu);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

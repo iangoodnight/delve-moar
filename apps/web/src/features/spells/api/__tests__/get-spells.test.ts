@@ -22,7 +22,7 @@ describe('getSpellsInfiniteQueryOptions', () => {
       school: 'evocation',
       search: 'fire',
     });
-    expect(options.queryKey).toEqual([
+    expect(options.queryKey).toStrictEqual([
       'spells',
       'list',
       { edition: '2024', school: 'evocation', search: 'fire' },

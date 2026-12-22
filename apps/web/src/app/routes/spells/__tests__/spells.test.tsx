@@ -69,6 +69,6 @@ describe('Spells route', () => {
   it('has no accessibility violations once the empty state has rendered', async () => {
     const { container } = renderRoute();
     await screen.findByText(/no spells found/iu);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

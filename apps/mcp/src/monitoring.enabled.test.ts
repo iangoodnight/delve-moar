@@ -25,11 +25,11 @@ const FLUSH_TIMEOUT_MS = 2_000;
 const LINES_PER_ITEM = 2;
 
 // the real SDK with an in-memory transport, so nothing leaves the machine
-vi.mock('@sentry/node', async (importOriginal) => {
+vi.mock(import('@sentry/node'), async (importOriginal) => {
   const actual = await importOriginal<typeof Sentry>();
   return {
     ...actual,
-    init: (options: NodeOptions) =>
+    init: (options?: NodeOptions) =>
       actual.init({
         ...options,
         transport: (transportOptions) =>
@@ -105,16 +105,16 @@ beforeAll(async () => {
   });
 });
 
+beforeEach(() => {
+  envelopes.length = 0;
+  clearCache();
+});
+
 afterAll(async () => {
   app.close();
   upstream.close();
   vi.unstubAllEnvs();
   await Sentry.close();
-});
-
-beforeEach(() => {
-  envelopes.length = 0;
-  clearCache();
 });
 
 async function callTool(
@@ -195,7 +195,7 @@ describe('error tracking with a DSN', () => {
       expect(event.user?.ip_address).toBeUndefined();
       expect(
         event.breadcrumbs?.filter((crumb) => crumb.category === 'http') ?? [],
-      ).toEqual([]);
+      ).toStrictEqual([]);
       for (const secret of Object.values(secrets)) {
         expect(sent).not.toContain(secret);
       }
@@ -214,6 +214,6 @@ describe('error tracking with a DSN', () => {
     const result = await callTool('get_monster', { slug: 'missing' });
 
     expect(result).toContain('API 404: Monster not found.');
-    expect(sentEvents()).toEqual([]);
+    expect(sentEvents()).toStrictEqual([]);
   });
 });

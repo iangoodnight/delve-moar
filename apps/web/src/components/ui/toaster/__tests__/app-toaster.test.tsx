@@ -11,6 +11,8 @@ describe('AppToaster', () => {
 
     notify.error('Something went wrong');
 
-    expect(await screen.findByText('Something went wrong')).toBeInTheDocument();
+    await expect(
+      screen.findByText('Something went wrong'),
+    ).resolves.toBeInTheDocument();
   });
 });

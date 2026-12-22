@@ -173,11 +173,11 @@ describe('ItemDetailBlock — armor edge cases', () => {
 describe('ItemDetailBlock — accessibility', () => {
   it('has no accessibility violations on a mundane weapon', async () => {
     const { container } = renderBlock();
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 
   it('has no accessibility violations on a magic item', async () => {
     const { container } = renderBlock(amuletOfHealthItem);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

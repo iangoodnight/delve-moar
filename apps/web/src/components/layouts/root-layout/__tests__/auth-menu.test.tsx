@@ -50,11 +50,11 @@ describe('AuthMenu', () => {
       }),
     );
 
-    expect(
-      await screen.findByRole('menuitem', {
+    await expect(
+      screen.findByRole('menuitem', {
         name: 'Campaigns (1 pending invite)',
       }),
-    ).toHaveAttribute('href', '/account/campaigns');
+    ).resolves.toHaveAttribute('href', '/account/campaigns');
   });
 
   it('opens sign-in options when anonymous', async () => {
@@ -63,9 +63,9 @@ describe('AuthMenu', () => {
 
     await user.click(screen.getByRole('button', { name: 'Account menu' }));
 
-    expect(
-      await screen.findByRole('menuitem', { name: 'Log in' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('menuitem', { name: 'Log in' }),
+    ).resolves.toBeInTheDocument();
     expect(
       screen.getByRole('menuitem', { name: 'Sign up' }),
     ).toBeInTheDocument();
@@ -84,9 +84,9 @@ describe('AuthMenu', () => {
       await screen.findByRole('button', { name: /signed in as mara/iu }),
     );
 
-    expect(
-      await screen.findByRole('menuitem', { name: 'Account' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('menuitem', { name: 'Account' }),
+    ).resolves.toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Campaigns' })).toHaveAttribute(
       'href',
       '/account/campaigns',
@@ -115,8 +115,8 @@ describe('AuthMenu', () => {
     });
 
     // The trigger flips back to the anonymous label without a /me refetch.
-    expect(
-      await screen.findByRole('button', { name: 'Account menu' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('button', { name: 'Account menu' }),
+    ).resolves.toBeInTheDocument();
   });
 });

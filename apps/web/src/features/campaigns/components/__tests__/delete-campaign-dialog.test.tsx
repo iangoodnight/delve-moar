@@ -36,10 +36,12 @@ describe('DeleteCampaignDialog', () => {
     renderDialog();
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    await expect(screen.findByRole('alertdialog')).resolves.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Delete campaign' }));
 
-    expect(await screen.findByText('Campaigns page')).toBeInTheDocument();
+    await expect(
+      screen.findByText('Campaigns page'),
+    ).resolves.toBeInTheDocument();
     expect(mock.history.delete).toHaveLength(1);
   });
 
@@ -63,6 +65,6 @@ describe('DeleteCampaignDialog', () => {
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     const dialog = await screen.findByRole('alertdialog');
-    expect(await axe(dialog)).toHaveNoViolations();
+    await expect(axe(dialog)).resolves.toHaveNoViolations();
   });
 });

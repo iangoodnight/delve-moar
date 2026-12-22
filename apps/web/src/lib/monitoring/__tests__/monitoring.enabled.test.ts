@@ -1,4 +1,5 @@
-import type { Breadcrumb, BrowserOptions, ErrorEvent } from '@sentry/react';
+import type * as Sentry from '@sentry/react';
+import type { Breadcrumb, ErrorEvent } from '@sentry/react';
 import type { Mock } from 'vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,17 +9,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 describe('monitoring (DSN set)', () => {
   let initMonitoring: () => void;
   let captureError: (error: unknown) => void;
-  let init: Mock<(options: BrowserOptions) => unknown>;
+  let init: Mock<typeof Sentry.init>;
   let captureException: Mock<(error: unknown) => string>;
 
   beforeEach(async () => {
     vi.resetModules();
-    vi.doMock('@/config/environment', () => ({
-      environment: { SENTRY_DSN: 'https://key@example.test/1' },
-    }));
-    init = vi.fn();
-    captureException = vi.fn(() => 'event-id');
-    vi.doMock('@sentry/react', () => ({
+    vi.doMock(import('@/config/environment'), async (importOriginal) => {
+      const { environment } = await importOriginal();
+      return {
+        environment: {
+          ...environment,
+          SENTRY_DSN: 'https://key@example.test/1',
+        },
+      };
+    });
+    init = vi.fn<typeof Sentry.init>();
+    captureException = vi.fn<(error: unknown) => string>(() => 'event-id');
+    vi.doMock(import('@sentry/react'), async (importOriginal) => ({
+      ...(await importOriginal()),
       captureException,
       init,
       // as the SDK reports once init has run

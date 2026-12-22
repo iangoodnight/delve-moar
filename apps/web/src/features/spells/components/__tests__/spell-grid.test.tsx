@@ -84,7 +84,7 @@ describe('SpellGrid', () => {
 
     renderGrid();
 
-    expect(await screen.findByText('Fireball')).toBeInTheDocument();
+    await expect(screen.findByText('Fireball')).resolves.toBeInTheDocument();
   });
 
   it('renders an empty state when the results array is empty', async () => {
@@ -92,7 +92,9 @@ describe('SpellGrid', () => {
 
     renderGrid();
 
-    expect(await screen.findByText(/no spells found/iu)).toBeInTheDocument();
+    await expect(
+      screen.findByText(/no spells found/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('renders an error state when the API call fails', async () => {
@@ -106,8 +108,8 @@ describe('SpellGrid', () => {
 
     renderGrid();
 
-    expect(
-      await screen.findByText(/could not load spells/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/could not load spells/iu),
+    ).resolves.toBeInTheDocument();
   });
 });

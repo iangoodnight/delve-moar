@@ -292,6 +292,24 @@ introduce:
 - Don't mutate outer-scope variables from a test component (the
   compiler rule holds in tests too); render an inspector and assert
   via `getByTestId`.
+- Every rule of `@vitest/eslint-plugin` runs on the tests, read from
+  the plugin, so a rule an update adds is on from that update; the
+  fourteen that don't fit are off by name in `eslint.config.js`, each
+  with its reason. What that asks of a test:
+  - A mock says what it stands in for (`vi.fn<() => void>()`), and a
+    module mock takes the `import()` form, which types its factory
+    (`vi.mock(import('react-router-dom'), …)`): spread
+    `importOriginal()` for what the mock leaves real.
+  - `toStrictEqual`, not `toEqual`; `toBe(true)`, not `toBeTruthy()`;
+    `toHaveBeenCalledTimes(1)`, not `toHaveBeenCalledOnce()`; and an
+    expected call names its arguments, `expect.anything()` included.
+  - `await expect(promise).resolves…`, not `expect(await promise)…`,
+    and `toThrow` names what it expects (`toThrow(ApiError)`).
+  - A test takes one path: no `if` inside an `it`. A guard goes in a
+    helper, as `requireQueryFunction` in `testing/setup` does.
+  - An `it` title starts lowercase; a `describe` title names its
+    subject as the code spells it (`MonsterCard`).
+  - A `.only` fails the commit instead of being stripped from it.
 
 ## Storybook
 
@@ -350,6 +368,7 @@ reports.
 | no disable that suppresses nothing | `reportUnusedDisableDirectives`                |
 | no focused or skipped tests        | `vitest/no-focused-tests`, `no-disabled-tests` |
 | every test asserts something       | `vitest/expect-expect`                         |
+| every Vitest rule but fourteen     | `@vitest/eslint-plugin`, read from the plugin  |
 
 A disable comment names the rule and gives the reason after `--`:
 `// eslint-disable-next-line <rule> -- <reason>`. A reason too long

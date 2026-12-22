@@ -24,7 +24,7 @@ describe('apiClient', () => {
     const body = await apiClient.get<{ status: string; version: string }>(
       '/health',
     );
-    expect(body).toEqual({ status: 'ok', version: '0.0.0' });
+    expect(body).toStrictEqual({ status: 'ok', version: '0.0.0' });
   });
 
   it('types unwrapped get<T> as Promise<T>, not Promise<AxiosResponse<T>>', () => {
@@ -39,7 +39,7 @@ describe('apiClient', () => {
     // env.API_URL is resolved at import time from VITE_APP_API_URL.
     // We only assert the client exposes a non-empty string, to avoid coupling
     // the test to a specific env value.
-    expect(typeof apiClient.defaults.baseURL).toBe('string');
+    expect(apiClient.defaults.baseURL).toBeTypeOf('string');
     expect(apiClient.defaults.baseURL).not.toBe('');
   });
 
@@ -149,7 +149,7 @@ describe('apiClient', () => {
       url: '/v1/campaigns/abc',
     });
 
-    expect(result).toEqual({ body: { name: 'Barovia' }, etag: '"3f2a"' });
+    expect(result).toStrictEqual({ body: { name: 'Barovia' }, etag: '"3f2a"' });
   });
 
   it('leaves the etag undefined when the response carries none', async () => {
@@ -168,7 +168,7 @@ describe('apiClient', () => {
       .onGet('/v1/campaigns/abc')
       .reply(HttpStatus.OK, { name: 'Barovia' }, { ETag: '"3f2a"' });
 
-    await expect(apiClient.get('/v1/campaigns/abc')).resolves.toEqual({
+    await expect(apiClient.get('/v1/campaigns/abc')).resolves.toStrictEqual({
       name: 'Barovia',
     });
   });
@@ -195,7 +195,7 @@ describe('apiClient', () => {
     expect(mock.history.patch[0]?.headers?.['If-Match']).toBe('"old"');
   });
 
-  it('ApiError is an instance of Error', () => {
+  it('apiError is an instance of Error', () => {
     const error = new ApiError({
       developerMessage: 'dev',
       envelope: null,

@@ -74,12 +74,12 @@ describe('MonsterDetail route', () => {
 
     renderDetail();
 
-    expect(
-      await screen.findByRole('heading', {
+    await expect(
+      screen.findByRole('heading', {
         level: 1,
         name: /adult red dragon/iu,
       }),
-    ).toBeInTheDocument();
+    ).resolves.toBeInTheDocument();
     expect(screen.getByText(/Huge dragon, chaotic evil/u)).toBeInTheDocument();
   });
 
@@ -90,9 +90,9 @@ describe('MonsterDetail route', () => {
 
     renderDetail();
 
-    expect(
-      await screen.findByRole('link', { name: 'CC BY 4.0' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('link', { name: 'CC BY 4.0' }),
+    ).resolves.toBeInTheDocument();
   });
 
   it('renders a back link to the monsters list', async () => {
@@ -116,7 +116,7 @@ describe('MonsterDetail route', () => {
     const { container } = renderDetail();
     await screen.findByRole('heading', { level: 1 });
 
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 
   it('renders the loading skeleton (aria-busy) on first load', () => {
@@ -144,7 +144,9 @@ describe('MonsterDetail route', () => {
 
     renderDetail();
 
-    expect(await screen.findByText(/monster not found/iu)).toBeInTheDocument();
+    await expect(
+      screen.findByText(/monster not found/iu),
+    ).resolves.toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { level: 1, name: /adult red dragon/iu }),
     ).not.toBeInTheDocument();
@@ -163,9 +165,9 @@ describe('MonsterDetail route', () => {
 
     renderDetail();
 
-    expect(
-      await screen.findByText(/could not load monster/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/could not load monster/iu),
+    ).resolves.toBeInTheDocument();
   });
 });
 

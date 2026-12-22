@@ -39,7 +39,7 @@ describe('prefetchCampaigns and prefetchCampaign', () => {
     await waitFor(() => {
       expect(
         queryClient.getQueryData(getCampaignQueryOptions(CAMPAIGN_ID).queryKey),
-      ).toEqual({ body: OWNED_CAMPAIGN, etag: '"v1"' });
+      ).toStrictEqual({ body: OWNED_CAMPAIGN, etag: '"v1"' });
     });
     expect(
       queryClient.getQueryData(getCampaignsQueryOptions().queryKey)?.data,
@@ -66,7 +66,7 @@ describe('getCampaignsQueryOptions', () => {
 
 describe('getCampaignQueryOptions', () => {
   it('keys the detail under the campaigns root', () => {
-    expect(getCampaignQueryOptions(CAMPAIGN_ID).queryKey).toEqual([
+    expect(getCampaignQueryOptions(CAMPAIGN_ID).queryKey).toStrictEqual([
       'campaigns',
       'detail',
       CAMPAIGN_ID,
@@ -82,13 +82,13 @@ describe('getCampaignQueryOptions', () => {
       getCampaignQueryOptions(CAMPAIGN_ID),
     );
 
-    expect(version).toEqual({ body: OWNED_CAMPAIGN, etag: '"v1"' });
+    expect(version).toStrictEqual({ body: OWNED_CAMPAIGN, etag: '"v1"' });
   });
 });
 
 describe('getCampaignBooksQueryOptions', () => {
   it("nests the campaign's books under its detail key", () => {
-    expect(getCampaignBooksQueryOptions(CAMPAIGN_ID).queryKey).toEqual([
+    expect(getCampaignBooksQueryOptions(CAMPAIGN_ID).queryKey).toStrictEqual([
       ...getCampaignQueryOptions(CAMPAIGN_ID).queryKey,
       'books',
     ]);
@@ -103,7 +103,7 @@ describe('getCampaignBooksQueryOptions', () => {
       getCampaignBooksQueryOptions(CAMPAIGN_ID),
     );
 
-    expect(list.data).toEqual([STRAHD_BOOK]);
+    expect(list.data).toStrictEqual([STRAHD_BOOK]);
     expect(mock.history.get[0]?.params).toMatchObject({
       order_by: 'name:asc',
     });

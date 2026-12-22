@@ -23,11 +23,11 @@ const ROWS = [
 ];
 
 function makeProps({ canRemove = true }: { canRemove?: boolean } = {}) {
-  const onSearchChange = vi.fn();
-  const onColumnChange = vi.fn();
-  const onDirectionToggle = vi.fn();
-  const onLoadMore = vi.fn();
-  const onRemoveRow = vi.fn();
+  const onSearchChange = vi.fn<(value: string) => void>();
+  const onColumnChange = vi.fn<(value: string) => void>();
+  const onDirectionToggle = vi.fn<() => void>();
+  const onLoadMore = vi.fn<() => void>();
+  const onRemoveRow = vi.fn<(id: string) => void>();
   const props: Props = {
     emptyLabel: 'No monsters in this book yet.',
     title: 'Monsters',
@@ -196,6 +196,6 @@ describe('BookContentSection', () => {
   it('has no accessibility violations', async () => {
     const { props } = makeProps();
     const { container } = renderSection(props);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

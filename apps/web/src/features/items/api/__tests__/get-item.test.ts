@@ -3,6 +3,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { apiClient } from '@/lib/api-client';
+import { requireQueryFunction } from '@/testing/setup';
 
 import { getItemQueryOptions } from '../get-item';
 
@@ -35,14 +36,18 @@ describe('getItemQueryOptions', () => {
 
   it('keys the cache by slug', () => {
     const options = getItemQueryOptions('longsword', '2014');
-    expect(options.queryKey).toEqual(['items', 'detail', 'longsword', '2014']);
+    expect(options.queryKey).toStrictEqual([
+      'items',
+      'detail',
+      'longsword',
+      '2014',
+    ]);
   });
 
   it('fetches the item from the API and returns the typed response', async () => {
     mock.onGet('/v1/items/iron-spike').reply(HttpStatus.OK, minimalResponse);
     const options = getItemQueryOptions('iron-spike', '2014');
-    if (!options.queryFn) throw new Error('queryFn must be defined');
-    const item = await options.queryFn({
+    const item = await requireQueryFunction(options.queryFn)({
       client: undefined as never,
       meta: undefined,
       queryKey: options.queryKey,
@@ -53,11 +58,11 @@ describe('getItemQueryOptions', () => {
     expect(item.itemCategory).toBe('adventuring-gear');
     expect(item.rarity).toBeNull();
   });
+
   it('asks the API for the requested edition', async () => {
     mock.onGet('/v1/items/iron-spike').reply(HttpStatus.OK, minimalResponse);
     const options = getItemQueryOptions('iron-spike', '2024');
-    if (!options.queryFn) throw new Error('queryFn must be defined');
-    await options.queryFn({
+    await requireQueryFunction(options.queryFn)({
       client: undefined as never,
       meta: undefined,
       queryKey: options.queryKey,

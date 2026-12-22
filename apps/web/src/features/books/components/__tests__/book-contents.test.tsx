@@ -148,9 +148,9 @@ describe('BookContents', () => {
 
   it('defaults to the monsters tab and lists its content', async () => {
     renderContents();
-    expect(
-      await screen.findByRole('link', { name: 'Goblin' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('link', { name: 'Goblin' }),
+    ).resolves.toBeInTheDocument();
   });
 
   it('switches tabs and reflects the active tab in the URL hash', async () => {
@@ -160,9 +160,9 @@ describe('BookContents', () => {
 
     await user.click(screen.getByRole('tab', { name: /spells/iu }));
 
-    expect(
-      await screen.findByRole('link', { name: 'Fireball' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('link', { name: 'Fireball' }),
+    ).resolves.toBeInTheDocument();
     expect(screen.getByTestId('hash')).toHaveTextContent('#spells');
   });
 
@@ -176,31 +176,31 @@ describe('BookContents', () => {
     await screen.findByPlaceholderText('Search spells...');
     await user.click(screen.getByRole('tab', { name: /monsters/iu }));
 
-    expect(
-      await screen.findByPlaceholderText('Search monsters...'),
-    ).toHaveValue('gob');
+    await expect(
+      screen.findByPlaceholderText('Search monsters...'),
+    ).resolves.toHaveValue('gob');
   });
 
   it('has no accessibility violations', async () => {
     const { container } = renderContents();
     await screen.findByRole('link', { name: 'Goblin' });
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 
   it('offers to remove each entry from your own book', async () => {
     renderContents();
-    expect(
-      await screen.findByRole('button', {
+    await expect(
+      screen.findByRole('button', {
         name: 'Remove Goblin from this book',
       }),
-    ).toBeInTheDocument();
+    ).resolves.toBeInTheDocument();
   });
 
   it('lists a book shared with you without remove buttons', async () => {
     renderContents({ ...BOOK, role: 'reader' });
-    expect(
-      await screen.findByRole('link', { name: 'Goblin' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('link', { name: 'Goblin' }),
+    ).resolves.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /remove/iu }),
     ).not.toBeInTheDocument();
@@ -281,7 +281,7 @@ describe('BookContents — editions', () => {
     renderContents();
 
     const links = await screen.findAllByRole('link', { name: 'Aboleth' });
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    expect(links.map((link) => link.getAttribute('href'))).toStrictEqual([
       `/monsters/aboleth?fromBook=${BOOK_ID}`,
       `/monsters/aboleth?fromBook=${BOOK_ID}&edition=2024`,
     ]);

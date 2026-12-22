@@ -44,7 +44,7 @@ describe('Hero', () => {
     expect(list).toBeInTheDocument();
 
     const items = screen.getAllByRole('listitem');
-    expect(items.map((item) => item.textContent)).toEqual([
+    expect(items.map((item) => item.textContent)).toStrictEqual([
       paths.monsters.displayName,
       paths.items.displayName,
       paths.spells.displayName,

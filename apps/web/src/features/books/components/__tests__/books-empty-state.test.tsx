@@ -26,11 +26,11 @@ describe('BooksEmptyState', () => {
     await user.click(
       screen.getByRole('button', { name: /create your first book/iu }),
     );
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    await expect(screen.findByRole('dialog')).resolves.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {
     const { container } = renderWithProvider(<BooksEmptyState />);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

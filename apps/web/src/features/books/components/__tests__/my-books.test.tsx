@@ -134,32 +134,34 @@ describe('MyBooks', () => {
       expect(queryClient.isFetching()).toBe(0);
     });
     const scopes = mock.history.get.map((request) => scopeOf(request.params));
-    expect(new Set(scopes)).toEqual(new Set(['owned', 'shared']));
+    expect(new Set(scopes)).toStrictEqual(new Set(['owned', 'shared']));
   });
 
   it('shows the empty state when there are no books', async () => {
     mockBooks({});
     renderMyBooks();
 
-    expect(await screen.findByText('No books yet')).toBeInTheDocument();
+    await expect(
+      screen.findByText('No books yet'),
+    ).resolves.toBeInTheDocument();
   });
 
   it('renders a card for each owned book', async () => {
     mockBooks({ owned: [BOOK] });
     renderMyBooks();
 
-    expect(
-      await screen.findByRole('link', { name: 'Curse of Strahd prep' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('link', { name: 'Curse of Strahd prep' }),
+    ).resolves.toBeInTheDocument();
   });
 
   it('shows an error state when the request fails', async () => {
     mockBooks({ owned: 'error' });
     renderMyBooks();
 
-    expect(
-      await screen.findByText(/could not load your books/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/could not load your books/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('lists books shared with you in a section of their own', async () => {
@@ -185,10 +187,12 @@ describe('MyBooks', () => {
     mockBooks({ shared: [SHARED_BOOK] });
     renderMyBooks();
 
-    expect(
-      await screen.findByRole('region', { name: 'Shared with you' }),
-    ).toBeInTheDocument();
-    expect(await screen.findByText('No books yet')).toBeInTheDocument();
+    await expect(
+      screen.findByRole('region', { name: 'Shared with you' }),
+    ).resolves.toBeInTheDocument();
+    await expect(
+      screen.findByText('No books yet'),
+    ).resolves.toBeInTheDocument();
   });
 
   it('leaves the shared section out when nothing is shared', async () => {
@@ -267,6 +271,6 @@ describe('MyBooks', () => {
 
     await screen.findByRole('link', { name: 'Curse of Strahd prep' });
     await screen.findByRole('region', { name: 'Shared with you' });
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

@@ -12,12 +12,16 @@ describe('analytics (domain set)', () => {
 
   beforeEach(async () => {
     vi.resetModules();
-    vi.doMock('@/config/environment', () => ({
-      environment: {
-        ANALYTICS_DOMAIN: 'delvemoar.com',
-        ANALYTICS_SRC: 'https://plausible.io/js/script.js',
-      },
-    }));
+    vi.doMock(import('@/config/environment'), async (importOriginal) => {
+      const { environment } = await importOriginal();
+      return {
+        environment: {
+          ...environment,
+          ANALYTICS_DOMAIN: 'delvemoar.com',
+          ANALYTICS_SRC: 'https://plausible.io/js/script.js',
+        },
+      };
+    });
     ({ initAnalytics, trackEvent } = await import('../analytics'));
   });
 
@@ -50,7 +54,7 @@ describe('analytics (domain set)', () => {
   });
 
   it('trackEvent forwards custom events to Plausible', () => {
-    const plausible = vi.fn();
+    const plausible = vi.fn<NonNullable<typeof globalThis.plausible>>();
     vi.stubGlobal('plausible', plausible);
 
     trackEvent('signup', { plan: 'free' });

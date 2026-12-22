@@ -68,6 +68,6 @@ describe('Items route', () => {
   it('has no accessibility violations once the empty state has rendered', async () => {
     const { container } = renderRoute();
     await screen.findByText(/no items found/iu);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

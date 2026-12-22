@@ -83,7 +83,7 @@ describe('MonsterCard', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderCard(ADULT_RED_DRAGON);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 
   it('warms the monster detail cache on pointer enter', async () => {

@@ -48,9 +48,9 @@ describe('LoginForm', () => {
 
     await user.click(screen.getByRole('button', { name: 'Log in' }));
 
-    expect(
-      await screen.findByText('Enter your username or email.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('Enter your username or email.'),
+    ).resolves.toBeInTheDocument();
     expect(screen.getByText('Enter your password.')).toBeInTheDocument();
     expect(mock.history.post).toHaveLength(0);
   });
@@ -67,7 +67,7 @@ describe('LoginForm', () => {
     await waitFor(() => {
       expect(mock.history.post).toHaveLength(1);
     });
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
+    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
       identifier: 'mara',
       password: 'correct horse',
     });
@@ -88,9 +88,9 @@ describe('LoginForm', () => {
     await user.type(screen.getByLabelText('Password'), 'wrong');
     await user.click(screen.getByRole('button', { name: 'Log in' }));
 
-    expect(
-      await screen.findByText('Invalid username/email or password.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('Invalid username/email or password.'),
+    ).resolves.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {

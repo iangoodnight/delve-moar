@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { MouseEventHandler } from 'react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -26,12 +27,14 @@ describe('AddCard', () => {
 
   it('passes handlers and the ref through, so it can be a dialog trigger', async () => {
     const user = userEvent.setup();
-    const handleClick = vi.fn();
+    const handleClick = vi.fn<MouseEventHandler<HTMLButtonElement>>();
     const ref = createRef<HTMLButtonElement>();
     render(<AddCard label="New book" onClick={handleClick} ref={ref} />);
 
     await user.click(screen.getByRole('button', { name: 'New book' }));
-    expect(handleClick).toHaveBeenCalledOnce();
+    expect(handleClick).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: 'click' }),
+    );
     expect(ref.current).toBeInstanceOf(HTMLButtonElement);
   });
 
@@ -45,6 +48,6 @@ describe('AddCard', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = render(<AddCard label="New book" />);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

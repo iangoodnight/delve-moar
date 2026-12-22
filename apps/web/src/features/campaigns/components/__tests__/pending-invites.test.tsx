@@ -68,12 +68,12 @@ describe('PendingInvites', () => {
     await user.click(
       await screen.findByRole('button', { name: "Revoke quill's invite" }),
     );
-    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    await expect(screen.findByRole('alertdialog')).resolves.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Revoke invite' }));
 
-    expect(
-      await screen.findByText('Invite for quill revoked.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('Invite for quill revoked.'),
+    ).resolves.toBeInTheDocument();
     expect(mock.history.delete).toHaveLength(1);
     await waitFor(() => {
       const list = screen.getByRole('list', { name: 'Invited' });
@@ -106,9 +106,9 @@ describe('PendingInvites', () => {
       );
     renderPending();
 
-    expect(
-      await screen.findByText(/could not load the pending invites/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/could not load the pending invites/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {
@@ -116,6 +116,6 @@ describe('PendingInvites', () => {
     const { container } = renderPending();
 
     await screen.findByText('quill');
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

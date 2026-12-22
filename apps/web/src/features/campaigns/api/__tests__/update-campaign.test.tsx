@@ -63,7 +63,7 @@ describe('useUpdateCampaign', () => {
     expect(headers?.['Content-Type']).toBe('application/merge-patch+json');
     expect(
       queryClient.getQueryData(getCampaignQueryOptions(CAMPAIGN_ID).queryKey),
-    ).toEqual({ body: RENAMED, etag: '"v2"' });
+    ).toStrictEqual({ body: RENAMED, etag: '"v2"' });
   });
 
   it('sends the write unconditionally when the base has no ETag', async () => {
@@ -136,7 +136,9 @@ describe('useUpdateCampaign', () => {
       name: RENAMED.name,
     });
     expect(mock.history.patch[1]?.headers?.['If-Match']).toBe('"v2"');
-    expect(JSON.parse(mock.history.patch[1]?.data as string)).toEqual(CHANGES);
+    expect(JSON.parse(mock.history.patch[1]?.data as string)).toStrictEqual(
+      CHANGES,
+    );
   });
 
   it('reports a conflict, with the latest version, when a written field changed', async () => {

@@ -61,8 +61,10 @@ describe('CampaignFormDialog (create)', () => {
     await user.type(dialog.getByLabelText('Description'), 'Barovia.');
     await user.click(dialog.getByRole('button', { name: 'Create campaign' }));
 
-    expect(await screen.findByText('Campaign page')).toBeInTheDocument();
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
+    await expect(
+      screen.findByText('Campaign page'),
+    ).resolves.toBeInTheDocument();
+    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
       description: 'Barovia.',
       name: 'Curse of Strahd',
     });
@@ -80,7 +82,7 @@ describe('CampaignFormDialog (create)', () => {
     await waitFor(() => {
       expect(mock.history.post).toHaveLength(1);
     });
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
+    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
       description: null,
       name: 'Curse of Strahd',
     });
@@ -93,7 +95,9 @@ describe('CampaignFormDialog (create)', () => {
     const dialog = await open(user);
     await user.click(dialog.getByRole('button', { name: 'Create campaign' }));
 
-    expect(await screen.findByText('Enter a name.')).toBeInTheDocument();
+    await expect(
+      screen.findByText('Enter a name.'),
+    ).resolves.toBeInTheDocument();
     expect(mock.history.post).toHaveLength(0);
   });
 
@@ -102,7 +106,7 @@ describe('CampaignFormDialog (create)', () => {
     renderDialog();
 
     await open(user);
-    expect(await axe(screen.getByRole('dialog'))).toHaveNoViolations();
+    await expect(axe(screen.getByRole('dialog'))).resolves.toHaveNoViolations();
   });
 });
 
@@ -162,7 +166,7 @@ describe('CampaignFormDialog (edit)', () => {
     await waitFor(() => {
       expect(mock.history.patch).toHaveLength(1);
     });
-    expect(patchBody(0)).toEqual({ name: 'Renamed' });
+    expect(patchBody(0)).toStrictEqual({ name: 'Renamed' });
   });
 
   it('clears the description with null', async () => {
@@ -183,7 +187,7 @@ describe('CampaignFormDialog (edit)', () => {
     await waitFor(() => {
       expect(mock.history.patch).toHaveLength(1);
     });
-    expect(patchBody(0)).toEqual({ description: null });
+    expect(patchBody(0)).toStrictEqual({ description: null });
   });
 
   it('closes without a request when nothing changed', async () => {
@@ -223,7 +227,7 @@ describe('CampaignFormDialog (edit)', () => {
     });
     expect(mock.history.patch).toHaveLength(PATCH_AND_RETRY);
     expect(mock.history.patch[1]?.headers?.['If-Match']).toBe('"v2"');
-    expect(patchBody(1)).toEqual({ name: 'Mine' });
+    expect(patchBody(1)).toStrictEqual({ name: 'Mine' });
   });
 
   it('explains a clash on the same field, refreshes the rest, and saves on request', async () => {
@@ -246,9 +250,9 @@ describe('CampaignFormDialog (edit)', () => {
 
     const dialog = await rename(user, 'Mine');
 
-    expect(
-      await dialog.findByText(/changed while you were editing/iu),
-    ).toBeInTheDocument();
+    await expect(
+      dialog.findByText(/changed while you were editing/iu),
+    ).resolves.toBeInTheDocument();
     expect(dialog.getByLabelText('Name')).toHaveValue('Mine');
     expect(dialog.getByLabelText('Description')).toHaveValue(
       'Their description.',
@@ -261,7 +265,7 @@ describe('CampaignFormDialog (edit)', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
     expect(mock.history.patch[1]?.headers?.['If-Match']).toBe('"v2"');
-    expect(patchBody(1)).toEqual({ name: 'Mine' });
+    expect(patchBody(1)).toStrictEqual({ name: 'Mine' });
   });
 
   it('clears the conflict notice when the dialog is reopened', async () => {
@@ -314,6 +318,6 @@ describe('CampaignFormDialog (edit)', () => {
     const dialog = await rename(user, 'Mine');
     await dialog.findByText(/changed while you were editing/iu);
 
-    expect(await axe(screen.getByRole('dialog'))).toHaveNoViolations();
+    await expect(axe(screen.getByRole('dialog'))).resolves.toHaveNoViolations();
   });
 });

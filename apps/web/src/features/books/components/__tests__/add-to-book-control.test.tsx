@@ -74,9 +74,9 @@ describe('AddToBookControl', () => {
     renderControl();
 
     await user.click(screen.getByRole('button', { name: /add to book/iu }));
-    expect(
-      await screen.findByRole('link', { name: /log in/iu }),
-    ).toHaveAttribute('href', '/login');
+    await expect(
+      screen.findByRole('link', { name: /log in/iu }),
+    ).resolves.toHaveAttribute('href', '/login');
   });
 
   it("lists the signed-in user's books and adds on toggle", async () => {

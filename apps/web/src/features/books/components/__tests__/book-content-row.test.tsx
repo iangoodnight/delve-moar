@@ -46,7 +46,7 @@ describe('BookContentRow', () => {
 
   it('calls onRemove when the remove button is clicked', async () => {
     const user = userEvent.setup();
-    const onRemove = vi.fn();
+    const onRemove = vi.fn<() => void>();
     renderRow(onRemove);
 
     await user.click(
@@ -57,6 +57,6 @@ describe('BookContentRow', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderRow();
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

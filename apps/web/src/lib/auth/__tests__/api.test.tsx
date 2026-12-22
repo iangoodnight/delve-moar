@@ -64,8 +64,8 @@ describe('lib/auth api hooks', () => {
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
-    expect(queryClient.getQueryData(USER_QUERY_KEY)).toEqual(USER);
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
+    expect(queryClient.getQueryData(USER_QUERY_KEY)).toStrictEqual(USER);
+    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
       identifier: 'mara',
       password: 'correct horse',
     });
@@ -85,7 +85,7 @@ describe('lib/auth api hooks', () => {
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
-    expect(queryClient.getQueryData(USER_QUERY_KEY)).toEqual(USER);
+    expect(queryClient.getQueryData(USER_QUERY_KEY)).toStrictEqual(USER);
   });
 
   it('useLogout posts logout and drops the cached user', async () => {
@@ -112,7 +112,7 @@ describe('lib/auth api hooks', () => {
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
+    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
       token: 'verify-token',
     });
   });
@@ -174,8 +174,8 @@ describe('a change of account', () => {
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
-    expect(cachedKeys(queryClient)).toEqual([USER_QUERY_KEY]);
-    expect(queryClient.getQueryData(USER_QUERY_KEY)).toEqual(USER);
+    expect(cachedKeys(queryClient)).toStrictEqual([USER_QUERY_KEY]);
+    expect(queryClient.getQueryData(USER_QUERY_KEY)).toStrictEqual(USER);
   });
 
   it('signing up drops what an earlier account cached', async () => {
@@ -193,7 +193,7 @@ describe('a change of account', () => {
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
-    expect(cachedKeys(queryClient)).toEqual([USER_QUERY_KEY]);
+    expect(cachedKeys(queryClient)).toStrictEqual([USER_QUERY_KEY]);
   });
 
   // the identity query stays, holding null: removing it would make the
@@ -210,7 +210,7 @@ describe('a change of account', () => {
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
-    expect(cachedKeys(queryClient)).toEqual([USER_QUERY_KEY]);
+    expect(cachedKeys(queryClient)).toStrictEqual([USER_QUERY_KEY]);
     expect(queryClient.getQueryData(USER_QUERY_KEY)).toBeNull();
   });
 
@@ -228,7 +228,7 @@ describe('a change of account', () => {
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
-    expect(cachedKeys(queryClient)).toEqual([USER_QUERY_KEY]);
+    expect(cachedKeys(queryClient)).toStrictEqual([USER_QUERY_KEY]);
   });
 
   it('deleting the account drops what it cached', async () => {
@@ -245,7 +245,7 @@ describe('a change of account', () => {
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
-    expect(cachedKeys(queryClient)).toEqual([USER_QUERY_KEY]);
+    expect(cachedKeys(queryClient)).toStrictEqual([USER_QUERY_KEY]);
   });
 });
 
@@ -275,7 +275,7 @@ describe('useUpdatePreferences', () => {
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
-    expect(JSON.parse(mock.history.patch[0]?.data as string)).toEqual({
+    expect(JSON.parse(mock.history.patch[0]?.data as string)).toStrictEqual({
       preferredEdition: '2024',
     });
     expect(mock.history.patch[0]?.headers?.['Content-Type']).toBe(

@@ -72,9 +72,9 @@ describe('SpellDetail route', () => {
 
     renderDetail();
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: /fireball/iu }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('heading', { level: 1, name: /fireball/iu }),
+    ).resolves.toBeInTheDocument();
   });
 
   it('renders all required stat fields', async () => {
@@ -122,9 +122,9 @@ describe('SpellDetail route', () => {
 
     renderDetail();
 
-    expect(
-      await screen.findByRole('link', { name: 'CC BY 4.0' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('link', { name: 'CC BY 4.0' }),
+    ).resolves.toBeInTheDocument();
   });
 
   it('renders a back link to the spells list', async () => {
@@ -161,7 +161,9 @@ describe('SpellDetail route', () => {
 
     renderDetail();
 
-    expect(await screen.findByText(/spell not found/iu)).toBeInTheDocument();
+    await expect(
+      screen.findByText(/spell not found/iu),
+    ).resolves.toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { level: 1, name: /fireball/iu }),
     ).not.toBeInTheDocument();
@@ -180,9 +182,9 @@ describe('SpellDetail route', () => {
 
     renderDetail();
 
-    expect(
-      await screen.findByText(/could not load spell/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/could not load spell/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('has no accessibility violations once the detail block renders', async () => {
@@ -193,6 +195,6 @@ describe('SpellDetail route', () => {
     const { container } = renderDetail();
     await screen.findByRole('heading', { level: 1 });
 
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

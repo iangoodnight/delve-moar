@@ -23,7 +23,7 @@ describe('getItemsInfiniteQueryOptions', () => {
       rarity: 'rare',
       search: 'sword',
     });
-    expect(options.queryKey).toEqual([
+    expect(options.queryKey).toStrictEqual([
       'items',
       'list',
       { category: 'weapon', edition: '2024', rarity: 'rare', search: 'sword' },

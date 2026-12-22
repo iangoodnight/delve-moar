@@ -40,10 +40,10 @@ describe('VerifyEmailPanel', () => {
     mock.onPost('/v1/auth/verify-email').reply(HttpStatus.NO_CONTENT);
     renderVerifyEmailPanel();
 
-    expect(
-      await screen.findByText('Your email is verified.'),
-    ).toBeInTheDocument();
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
+    await expect(
+      screen.findByText('Your email is verified.'),
+    ).resolves.toBeInTheDocument();
+    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
       token: 'verify-token',
     });
   });
@@ -58,9 +58,9 @@ describe('VerifyEmailPanel', () => {
       </StrictMode>,
     );
 
-    expect(
-      await screen.findByText('Your email is verified.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('Your email is verified.'),
+    ).resolves.toBeInTheDocument();
     // The ref guard keeps StrictMode's double effect to one (single-use) token
     // submission, and the panel still settles out of "verifying".
     expect(mock.history.post).toHaveLength(1);
@@ -76,17 +76,15 @@ describe('VerifyEmailPanel', () => {
     });
     renderVerifyEmailPanel();
 
-    expect(
-      await screen.findByText(
-        /this verification link is invalid or has expired/iu,
-      ),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/this verification link is invalid or has expired/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {
     mock.onPost('/v1/auth/verify-email').reply(HttpStatus.NO_CONTENT);
     const { container } = renderVerifyEmailPanel();
     await screen.findByText('Your email is verified.');
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

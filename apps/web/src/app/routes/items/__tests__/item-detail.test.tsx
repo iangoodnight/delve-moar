@@ -72,9 +72,9 @@ describe('ItemDetail route', () => {
 
     renderDetail();
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: /longsword/iu }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('heading', { level: 1, name: /longsword/iu }),
+    ).resolves.toBeInTheDocument();
   });
 
   it('renders the core stat fields for a weapon', async () => {
@@ -97,9 +97,9 @@ describe('ItemDetail route', () => {
 
     renderDetail();
 
-    expect(
-      await screen.findByRole('link', { name: 'CC BY 4.0' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('link', { name: 'CC BY 4.0' }),
+    ).resolves.toBeInTheDocument();
   });
 
   it('renders a back link to the items list', async () => {
@@ -136,7 +136,9 @@ describe('ItemDetail route', () => {
 
     renderDetail();
 
-    expect(await screen.findByText(/item not found/iu)).toBeInTheDocument();
+    await expect(
+      screen.findByText(/item not found/iu),
+    ).resolves.toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { level: 1, name: /longsword/iu }),
     ).not.toBeInTheDocument();
@@ -155,9 +157,9 @@ describe('ItemDetail route', () => {
 
     renderDetail();
 
-    expect(
-      await screen.findByText(/could not load item/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/could not load item/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('has no accessibility violations once the detail block renders', async () => {
@@ -168,6 +170,6 @@ describe('ItemDetail route', () => {
     const { container } = renderDetail();
     await screen.findByRole('heading', { level: 1 });
 
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

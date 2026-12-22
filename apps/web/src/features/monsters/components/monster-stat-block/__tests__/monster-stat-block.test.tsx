@@ -95,7 +95,7 @@ describe('MonsterStatBlock', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderStatBlock();
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });
 

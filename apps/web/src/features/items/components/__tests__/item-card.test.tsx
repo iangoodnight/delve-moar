@@ -96,7 +96,7 @@ describe('ItemCard', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderCard(AMULET);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 
   it('warms the item detail cache on pointer enter', async () => {
