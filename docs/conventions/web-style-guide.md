@@ -34,6 +34,9 @@ markdown conventions in
   `PascalCase`; module-scope config constants `UPPER_SNAKE_CASE`.
 - Booleans read as predicates: `is`/`has`/`should`/`can`
   (`isDarkMode`, `hasBinding`).
+- Names are spelled out (`previous`, `options`, `request`, `index`),
+  as `unicorn/name-replacements` asks. `args`, `params`, `props`, and
+  `ref` stay short: our libraries give those names.
 - Event handlers: `handleX` for the implementation, `onX` for the prop
   (`<Button onClick={handleClick}>`).
 - Generic type params: `TPascalCase` when descriptive (`TSchema`,

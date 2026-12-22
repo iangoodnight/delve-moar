@@ -20,7 +20,7 @@ export function useMonsterFilters() {
 
   const setSearch = useCallback(
     (search: string) => {
-      setSearchParams((prev) => withParam(prev, 'search', search), {
+      setSearchParams((previous) => withParameter(previous, 'search', search), {
         replace: true,
       });
     },
@@ -30,8 +30,8 @@ export function useMonsterFilters() {
   const setType = useCallback(
     (type: string) => {
       setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        (previous) => {
+          const next = new URLSearchParams(previous);
           if (type) {
             next.set('type', type);
           } else {
@@ -48,14 +48,14 @@ export function useMonsterFilters() {
   const setCrMin = useCallback(
     (crMin: number | undefined) => {
       setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        (previous) => {
+          const next = new URLSearchParams(previous);
           if (crMin === undefined) {
             next.delete('cr_min');
           } else {
             next.set('cr_min', String(crMin));
             // Keep cr_max >= cr_min: bump the other bound if it would invert.
-            const currentMax = readNumber(prev.get('cr_max'));
+            const currentMax = readNumber(previous.get('cr_max'));
             if (currentMax !== undefined && currentMax < crMin) {
               next.set('cr_max', String(crMin));
             }
@@ -71,14 +71,14 @@ export function useMonsterFilters() {
   const setCrMax = useCallback(
     (crMax: number | undefined) => {
       setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        (previous) => {
+          const next = new URLSearchParams(previous);
           if (crMax === undefined) {
             next.delete('cr_max');
           } else {
             next.set('cr_max', String(crMax));
             // Keep cr_min <= cr_max: bump the other bound if it would invert.
-            const currentMin = readNumber(prev.get('cr_min'));
+            const currentMin = readNumber(previous.get('cr_min'));
             if (currentMin !== undefined && currentMin > crMax) {
               next.set('cr_min', String(crMax));
             }
@@ -93,9 +93,12 @@ export function useMonsterFilters() {
 
   const setEdition = useCallback(
     (edition: Edition) => {
-      setSearchParams((prev) => withParam(prev, 'edition', edition), {
-        replace: true,
-      });
+      setSearchParams(
+        (previous) => withParameter(previous, 'edition', edition),
+        {
+          replace: true,
+        },
+      );
     },
     [setSearchParams],
   );
@@ -116,12 +119,12 @@ function readNumber(value: string | null): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function withParam(
-  prev: URLSearchParams,
+function withParameter(
+  previous: URLSearchParams,
   key: string,
   value: string | undefined,
 ): URLSearchParams {
-  const next = new URLSearchParams(prev);
+  const next = new URLSearchParams(previous);
   if (value === undefined || value === '') {
     next.delete(key);
   } else {

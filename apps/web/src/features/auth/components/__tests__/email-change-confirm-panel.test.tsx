@@ -32,7 +32,7 @@ describe('EmailChangeConfirmPanel', () => {
       await screen.findByText('Your email address has been updated.'),
     ).toBeInTheDocument();
     const request = mock.history.post.find(
-      (req) => req.url === '/v1/auth/email-change/confirm',
+      (entry) => entry.url === '/v1/auth/email-change/confirm',
     );
     expect(JSON.parse(request?.data as string)).toEqual({
       token: 'good-token',

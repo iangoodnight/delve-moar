@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
-function createEnv() {
-  const EnvSchema = z.object({
+function createEnvironment() {
+  const EnvironmentSchema = z.object({
     // empty/unset disables analytics (dev, CI, opted-out self-hosters); when
     // set it is the Plausible data-domain. ANALYTICS_SRC points at the script
     // (cloud default; self-hosters override to their own instance).
@@ -20,24 +20,24 @@ function createEnv() {
     TITLE: z.string().default('DelveMoar'),
   });
 
-  const envVars = Object.entries(import.meta.env).reduce<
+  const environmentVariables = Object.entries(import.meta.env).reduce<
     Record<string, string>
-  >((acc, curr) => {
-    const [key, value] = curr as [string, string];
+  >((accumulator, current) => {
+    const [key, value] = current as [string, string];
     if (key.startsWith('VITE_APP_')) {
-      acc[key.replace('VITE_APP_', '')] = value;
+      accumulator[key.replace('VITE_APP_', '')] = value;
     }
-    return acc;
+    return accumulator;
   }, {});
 
-  const parsedEnv = EnvSchema.safeParse(envVars);
-  if (!parsedEnv.success) {
+  const parsedEnvironment = EnvironmentSchema.safeParse(environmentVariables);
+  if (!parsedEnvironment.success) {
     throw new Error(
-      `Invalid env provided.\n${z.prettifyError(parsedEnv.error)}`,
+      `Invalid env provided.\n${z.prettifyError(parsedEnvironment.error)}`,
     );
   }
 
-  return parsedEnv.data;
+  return parsedEnvironment.data;
 }
 
-export const env = createEnv();
+export const environment = createEnvironment();

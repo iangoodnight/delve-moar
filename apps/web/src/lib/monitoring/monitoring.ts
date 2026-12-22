@@ -1,7 +1,7 @@
 import type { Breadcrumb, ErrorEvent } from '@sentry/react';
 import * as Sentry from '@sentry/react';
 
-import { env } from '@/config/env';
+import { environment } from '@/config/environment';
 
 // Strip query strings before anything reaches Sentry. The verify-email and
 // reset-password routes carry single-use tokens in the query, and breadcrumbs
@@ -44,14 +44,14 @@ let initialized = false;
 // intentionally not enabled (it captures the DOM); tracing is off (errors only)
 // to stay within the free quota.
 export function captureError(error: unknown): void {
-  if (env.SENTRY_DSN === undefined) {
+  if (environment.SENTRY_DSN === undefined) {
     return;
   }
   Sentry.captureException(error);
 }
 
 export function initMonitoring(): void {
-  if (initialized || env.SENTRY_DSN === undefined) {
+  if (initialized || environment.SENTRY_DSN === undefined) {
     return;
   }
   Sentry.init({
@@ -65,7 +65,7 @@ export function initMonitoring(): void {
       urlQueryParams: false,
       userInfo: false,
     },
-    dsn: env.SENTRY_DSN,
+    dsn: environment.SENTRY_DSN,
     environment: import.meta.env.MODE,
     tracesSampleRate: 0,
   });

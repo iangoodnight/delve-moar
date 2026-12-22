@@ -1,7 +1,7 @@
 import type { components } from '@delvemoar/api-types';
 import { HttpResponse } from 'msw';
 
-import { env } from '@/config/env';
+import { environment } from '@/config/environment';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 
@@ -12,7 +12,7 @@ export function apiError(body: ErrorResponse) {
 
 // a path on the API the app talks to
 export function apiUrl(path: string) {
-  return `${env.API_URL}${path}`;
+  return `${environment.API_URL}${path}`;
 }
 
 export function noContent() {

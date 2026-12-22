@@ -17,18 +17,18 @@ type SrdReference = components['schemas']['SrdReference'];
 export function formatArmorClass(entries: ArmorClassEntry[]): string {
   return entries
     .map((entry) => {
-      const valueStr = String(entry.value);
+      const valueString = String(entry.value);
       if (entry.condition) {
-        return `${valueStr} (while ${entry.condition.name.toLowerCase()})`;
+        return `${valueString} (while ${entry.condition.name.toLowerCase()})`;
       }
-      return entry.type ? `${valueStr} (${entry.type})` : valueStr;
+      return entry.type ? `${valueString} (${entry.type})` : valueString;
     })
     .join(', ');
 }
 
 export function formatModifier(score: number): string {
-  const mod = Math.floor((score - 10) / 2);
-  return `${mod >= 0 ? '+' : ''}${String(mod)}`;
+  const modifier = Math.floor((score - 10) / 2);
+  return `${modifier >= 0 ? '+' : ''}${String(modifier)}`;
 }
 
 export function formatProficiency(p: Proficiency): string {
@@ -41,8 +41,8 @@ export function formatProficiencyList(profs: Proficiency[]): string {
   return profs.map(formatProficiency).join(', ');
 }
 
-export function formatReferenceList(refs: SrdReference[]): string {
-  return refs.map((r) => r.name).join(', ');
+export function formatReferenceList(references: SrdReference[]): string {
+  return references.map((r) => r.name).join(', ');
 }
 
 export function formatSenses(senses: Senses): string {

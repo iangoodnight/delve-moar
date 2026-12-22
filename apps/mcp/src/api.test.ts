@@ -21,16 +21,18 @@ function requireDefined<T>(value: T | undefined): T {
 
 function stubFetch(payload: unknown, ok = true, status = 200) {
   const calls: FetchCall[] = [];
-  const fn = vi.fn((input: Request | string | URL, init?: RequestInit) => {
-    calls.push({ init, url: urlOf(input) });
-    return Promise.resolve({
-      json: () => Promise.resolve(payload),
-      ok,
-      status,
-      statusText: 'Status',
-    } as unknown as Response);
-  });
-  vi.stubGlobal('fetch', fn);
+  const fetchMock = vi.fn(
+    (input: Request | string | URL, init?: RequestInit) => {
+      calls.push({ init, url: urlOf(input) });
+      return Promise.resolve({
+        json: () => Promise.resolve(payload),
+        ok,
+        status,
+        statusText: 'Status',
+      } as unknown as Response);
+    },
+  );
+  vi.stubGlobal('fetch', fetchMock);
   return calls;
 }
 
@@ -155,8 +157,8 @@ describe('cache', () => {
   it('stays bounded no matter how many distinct queries run', async () => {
     stubFetch(emptyPage);
 
-    for (let i = 0; i < CACHE_MAX_ENTRIES + 200; i++) {
-      await listMonsters({ search: `q${String(i)}` });
+    for (let index = 0; index < CACHE_MAX_ENTRIES + 200; index++) {
+      await listMonsters({ search: `q${String(index)}` });
     }
 
     expect(cacheSize()).toBe(CACHE_MAX_ENTRIES);

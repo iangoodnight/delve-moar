@@ -12,8 +12,8 @@ describe('analytics (domain set)', () => {
 
   beforeEach(async () => {
     vi.resetModules();
-    vi.doMock('@/config/env', () => ({
-      env: {
+    vi.doMock('@/config/environment', () => ({
+      environment: {
         ANALYTICS_DOMAIN: 'delvemoar.com',
         ANALYTICS_SRC: 'https://plausible.io/js/script.js',
       },

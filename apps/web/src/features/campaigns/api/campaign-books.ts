@@ -45,7 +45,7 @@ async function enableBook(args: CampaignBookArgs): Promise<void> {
 // optimistic: the toggle and the list flip at once, roll back on failure,
 // and reconcile with the server once the last toggle in a burst settles
 function useCampaignBookMutation(
-  mutationFn: (args: CampaignBookArgs) => Promise<void>,
+  mutationFunction: (args: CampaignBookArgs) => Promise<void>,
   applyOptimistic: (
     list: CampaignBookListResponse,
     book: CampaignBook,
@@ -53,7 +53,7 @@ function useCampaignBookMutation(
 ) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn,
+    mutationFn: mutationFunction,
     mutationKey: CAMPAIGN_BOOK_MUTATION_KEY,
     onMutate: async ({ book, campaignId }) => {
       const { queryKey } = getCampaignBooksQueryOptions(campaignId);

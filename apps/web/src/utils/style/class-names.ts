@@ -11,12 +11,13 @@
  * */
 export function classNames(...args: unknown[]): string {
   return args
-    .flatMap((arg) => {
-      if (!arg) return [];
-      if (typeof arg === 'string') return [arg];
-      if (Array.isArray(arg)) return classNames(...(arg as unknown[]));
-      if (typeof arg === 'object') {
-        return Object.entries(arg)
+    .flatMap((argument) => {
+      if (!argument) return [];
+      if (typeof argument === 'string') return [argument];
+      if (Array.isArray(argument))
+        return classNames(...(argument as unknown[]));
+      if (typeof argument === 'object') {
+        return Object.entries(argument)
           .filter(([, value]) => value)
           .map(([key]) => key);
       }

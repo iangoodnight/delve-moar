@@ -23,9 +23,9 @@ export function MonsterDetailSkeleton() {
               width="10rem"
             />
             <Grid columns={{ initial: '1', md: '3' }} gap="3">
-              {Array.from({ length: COMBAT_COUNT }).map((_, i) => (
+              {Array.from({ length: COMBAT_COUNT }).map((_, index) => (
                 <Skeleton
-                  key={i}
+                  key={index}
                   height="calc(2.4rem - calc(var(--space-1) / 2)"
                   ml="4"
                   width="18rem"
@@ -39,9 +39,9 @@ export function MonsterDetailSkeleton() {
               width="14rem"
             />
             <Grid columns={{ initial: '3', sm: '6' }} gap="2">
-              {Array.from({ length: ABILITY_COUNT }).map((_, i) => (
+              {Array.from({ length: ABILITY_COUNT }).map((_, index) => (
                 <Skeleton
-                  key={i}
+                  key={index}
                   height="calc(6.4rem - calc(var(--space-1) / 2)"
                 />
               ))}
@@ -62,9 +62,9 @@ export function MonsterDetailSkeleton() {
       <Section size="1">
         <Column gap="2">
           <Skeleton height="4.3rem" width="30%" />
-          {Array.from({ length: ACTION_COUNT }).map((_, i) => (
+          {Array.from({ length: ACTION_COUNT }).map((_, index) => (
             <Skeleton
-              key={i}
+              key={index}
               height="2.5rem"
               maxWidth="80ch"
               ml={{ initial: '0', sm: '4' }}

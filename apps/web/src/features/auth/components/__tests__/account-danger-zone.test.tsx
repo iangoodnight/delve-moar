@@ -13,7 +13,7 @@ import { AccountDangerZone } from '../account-danger-zone';
 
 const mock = new MockAdapter(apiClient);
 
-let createObjectURL: Mock<(obj: Blob | MediaSource) => string>;
+let createObjectURL: Mock<(object: Blob | MediaSource) => string>;
 
 async function openDeleteDialog(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Delete account' }));
@@ -32,7 +32,7 @@ function renderDangerZone() {
 describe('AccountDangerZone', () => {
   beforeEach(() => {
     // jsdom implements neither of these; the export handler needs both.
-    createObjectURL = vi.fn<(obj: Blob | MediaSource) => string>(
+    createObjectURL = vi.fn<(object: Blob | MediaSource) => string>(
       () => 'blob:mock',
     );
     URL.createObjectURL = createObjectURL;
@@ -61,7 +61,9 @@ describe('AccountDangerZone', () => {
 
     await waitFor(() => {
       expect(
-        mock.history.get.some((req) => req.url === '/v1/account/export'),
+        mock.history.get.some(
+          (request) => request.url === '/v1/account/export',
+        ),
       ).toBe(true);
     });
     expect(createObjectURL).toHaveBeenCalledOnce();
@@ -78,7 +80,7 @@ describe('AccountDangerZone', () => {
 
     await waitFor(() => {
       const request = mock.history.delete.find(
-        (req) => req.url === '/v1/account',
+        (entry) => entry.url === '/v1/account',
       );
       expect(request).toBeDefined();
       expect(JSON.parse(request?.data as string)).toEqual({

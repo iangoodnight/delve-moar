@@ -4,7 +4,7 @@ import { HttpResponse } from 'msw';
 import { setupWorker } from 'msw/browser';
 import { HttpNetworkFrame } from 'msw/experimental';
 
-import { env } from '@/config/env';
+import { environment } from '@/config/environment';
 
 // a story's handlers: an array, or named groups so a story can swap one group
 // and keep the rest of its meta's
@@ -15,7 +15,7 @@ interface MswParameters {
 // a request a story makes on mount reaches the worker a moment after render
 const REQUEST_SETTLE_MS = 50;
 
-const apiOrigin = new URL(env.API_URL).origin;
+const apiOrigin = new URL(environment.API_URL).origin;
 // shared with the session addon, which answers /v1/auth/me for a signed-in story
 export const worker = setupWorker();
 const unmocked: string[] = [];

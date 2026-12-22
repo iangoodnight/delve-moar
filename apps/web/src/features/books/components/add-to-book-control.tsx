@@ -58,13 +58,15 @@ function AddToBookMenu({
   const isSaved = count > 0;
 
   const toggle = (bookId: string, nextChecked: boolean) => {
-    setCheckedIds((prev) => withMembership(prev, bookId, nextChecked));
+    setCheckedIds((previous) => withMembership(previous, bookId, nextChecked));
     const mutation = nextChecked ? addMutation : removeMutation;
     mutation.mutate(
       { bookId, contentId, contentType },
       {
         onError: () => {
-          setCheckedIds((prev) => withMembership(prev, bookId, !nextChecked));
+          setCheckedIds((previous) =>
+            withMembership(previous, bookId, !nextChecked),
+          );
         },
       },
     );

@@ -115,7 +115,6 @@ const UNICORN_STILL_TO_FIX = [
   'consistent-function-scoping',
   'custom-error-definition',
   'import-style',
-  'name-replacements',
   'no-array-callback-reference',
   'no-array-reduce',
   'no-document-cookie',
@@ -342,10 +341,19 @@ export default tseslint.config(
     rules: {
       // only names in mixed case, like `Github`: `url` and `api` stay lowercase
       'unicorn/comment-content': ['error', { checkUniformCase: false }],
-      // react's names
+      // names our libraries give: react's props and ref, storybook's args, and
+      // params, as react router's useParams and the url api's URLSearchParams
+      // have them
       'unicorn/name-replacements': [
         'error',
-        { replacements: { props: false, ref: false } },
+        {
+          replacements: {
+            args: false,
+            params: false,
+            props: false,
+            ref: false,
+          },
+        },
       ],
       // separators from four digits (1_000), and hexadecimal in fours, the
       // groups a code point is written in (0xd800 for U+D800)

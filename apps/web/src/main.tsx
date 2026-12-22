@@ -4,7 +4,7 @@ import '@/styles/index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { env } from '@/config/env';
+import { environment } from '@/config/environment';
 import { initAnalytics } from '@/lib/analytics';
 import { captureError, initMonitoring } from '@/lib/monitoring';
 import { trackPreloadErrors } from '@/lib/preload-errors';
@@ -20,7 +20,7 @@ trackPreloadErrors();
 // the fonts only change how text looks, so a stylesheet that fails to load
 // leaves the fallbacks rather than a blank page
 try {
-  if (env.FONT_SOURCE === 'google') {
+  if (environment.FONT_SOURCE === 'google') {
     await import('@/styles/fonts.google.css');
   } else {
     await import('@/styles/fonts.local.css');
@@ -29,15 +29,15 @@ try {
   captureError(error);
 }
 
-const rootEl = document.getElementById('root');
+const rootElement = document.getElementById('root');
 
-if (rootEl === null) {
+if (rootElement === null) {
   throw new Error(
     'Root element #root not found. Verify index.html contains <div id="root">.',
   );
 }
 
-createRoot(rootEl).render(
+createRoot(rootElement).render(
   <StrictMode>
     <App />
   </StrictMode>,

@@ -22,13 +22,13 @@ export function SpellDetailSkeleton() {
       <Section size="1">
         <Column gap="2">
           <Skeleton height="4.32rem" width="26rem" />
-          {Array.from({ length: DESC_PARAGRAPH_COUNT }).map((_, i) => (
+          {Array.from({ length: DESC_PARAGRAPH_COUNT }).map((_, index) => (
             <Skeleton
-              key={i}
+              key={index}
               height="5.1rem"
               maxWidth="80ch"
               ml="4"
-              mt={i === 0 ? '0' : '3'}
+              mt={index === 0 ? '0' : '3'}
               width="calc(100% - var(--space-4))"
             />
           ))}

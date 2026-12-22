@@ -43,18 +43,18 @@ describe('getSpellQueryOptions', () => {
   });
 
   it('keys the cache by slug', () => {
-    const opts = getSpellQueryOptions('fireball', '2014');
-    expect(opts.queryKey).toEqual(['spells', 'detail', 'fireball', '2014']);
+    const options = getSpellQueryOptions('fireball', '2014');
+    expect(options.queryKey).toEqual(['spells', 'detail', 'fireball', '2014']);
   });
 
   it('fetches the spell from the API and returns the typed response', async () => {
     mock.onGet('/v1/spells/light').reply(200, minimalResponse);
-    const opts = getSpellQueryOptions('light', '2014');
-    if (!opts.queryFn) throw new Error('queryFn must be defined');
-    const spell = await opts.queryFn({
+    const options = getSpellQueryOptions('light', '2014');
+    if (!options.queryFn) throw new Error('queryFn must be defined');
+    const spell = await options.queryFn({
       client: undefined as never,
       meta: undefined,
-      queryKey: opts.queryKey,
+      queryKey: options.queryKey,
       signal: new AbortController().signal,
     });
     expect(spell.slug).toBe('light');
@@ -64,12 +64,12 @@ describe('getSpellQueryOptions', () => {
   });
   it('asks the API for the requested edition', async () => {
     mock.onGet('/v1/spells/light').reply(200, minimalResponse);
-    const opts = getSpellQueryOptions('light', '2024');
-    if (!opts.queryFn) throw new Error('queryFn must be defined');
-    await opts.queryFn({
+    const options = getSpellQueryOptions('light', '2024');
+    if (!options.queryFn) throw new Error('queryFn must be defined');
+    await options.queryFn({
       client: undefined as never,
       meta: undefined,
-      queryKey: opts.queryKey,
+      queryKey: options.queryKey,
       signal: new AbortController().signal,
     });
     expect(mock.history.get[0]?.params).toMatchObject({ edition: '2024' });

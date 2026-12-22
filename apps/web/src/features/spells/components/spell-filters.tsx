@@ -34,10 +34,10 @@ export function SpellFilters() {
   const rememberEdition = useRememberEdition();
   const urlSearch = filters.search ?? '';
   const [searchInput, setSearchInput] = useState<string>(urlSearch);
-  const [prevUrlSearch, setPrevUrlSearch] = useState<string>(urlSearch);
+  const [previousUrlSearch, setPreviousUrlSearch] = useState<string>(urlSearch);
 
-  if (urlSearch !== prevUrlSearch) {
-    setPrevUrlSearch(urlSearch);
+  if (urlSearch !== previousUrlSearch) {
+    setPreviousUrlSearch(urlSearch);
     setSearchInput(urlSearch);
   }
 

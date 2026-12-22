@@ -26,7 +26,6 @@ const REGEXP_WARNINGS_AS_ERRORS = Object.fromEntries(
 const UNICORN_STILL_TO_FIX = [
   'consistent-boolean-name',
   'custom-error-definition',
-  'name-replacements',
   'no-null',
   'no-top-level-assignment-in-function',
   'prefer-await',
@@ -142,6 +141,12 @@ export default tseslint.config(
     rules: {
       // only names in mixed case, like `Github`: `url` and `api` stay lowercase
       'unicorn/comment-content': ['error', { checkUniformCase: false }],
+      // the mcp sdk hands a tool its input as args, and the api's list routes
+      // take params, as the url api's URLSearchParams has them
+      'unicorn/name-replacements': [
+        'error',
+        { replacements: { args: false, params: false } },
+      ],
       // separators from four digits (1_000), and hexadecimal in fours, the
       // groups a code point is written in (0xd800 for U+D800)
       'unicorn/numeric-separators-style': [

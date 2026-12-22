@@ -97,7 +97,7 @@ describe('AccountPanel', () => {
     await waitFor(() => {
       expect(
         mock.history.post.some(
-          (req) => req.url === '/v1/auth/resend-verification',
+          (request) => request.url === '/v1/auth/resend-verification',
         ),
       ).toBe(true);
     });

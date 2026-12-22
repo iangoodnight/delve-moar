@@ -33,16 +33,16 @@ const toolsList = JSON.stringify({
 // node:http, since fetch overrides a Host header with the URL's host
 function postMcpStatus(host: string): Promise<number | undefined> {
   return new Promise((resolve, reject) => {
-    const req = request(
+    const clientRequest = request(
       `${baseUrl}/mcp`,
       { headers: { ...mcpHeaders, Host: host }, method: 'POST' },
-      (res) => {
-        res.resume();
-        resolve(res.statusCode);
+      (response) => {
+        response.resume();
+        resolve(response.statusCode);
       },
     );
-    req.on('error', reject);
-    req.end(toolsList);
+    clientRequest.on('error', reject);
+    clientRequest.end(toolsList);
   });
 }
 

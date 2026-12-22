@@ -27,7 +27,7 @@ export default defineMain({
   },
   // stories run on .env.example's values. they win over a local .env or a
   // shell variable of the same name, so every checkout and CI see the same
-  env: readExampleEnv(),
+  env: readExampleEnvironment(),
   framework: {
     name: getAbsolutePath('@storybook/react-vite'),
     options: {},
@@ -51,7 +51,7 @@ function getAbsolutePath(value: string): string {
   return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
 }
 
-function readExampleEnv(): Record<string, string> {
+function readExampleEnvironment(): Record<string, string> {
   const example = parseEnv(
     readFileSync(new URL('../.env.example', import.meta.url), 'utf8'),
   );

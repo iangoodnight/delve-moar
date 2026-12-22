@@ -27,7 +27,7 @@ export function renderRouted(
   }: RenderRoutedOptions = {},
 ) {
   const queryClient = createTestQueryClient();
-  const utils = render(
+  const utilities = render(
     <AppProvider>
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={[path]}>
@@ -41,5 +41,5 @@ export function renderRouted(
       </QueryClientProvider>
     </AppProvider>,
   );
-  return { ...utils, queryClient };
+  return { ...utilities, queryClient };
 }
