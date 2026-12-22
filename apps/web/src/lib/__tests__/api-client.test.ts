@@ -81,11 +81,11 @@ describe('apiClient', () => {
     }
 
     expect(caught).toBeInstanceOf(ApiError);
-    const err = caught as ApiError;
-    expect(err.status).toBe(422);
-    expect(err.errorCode).toBe('validation_error');
-    expect(err.developerMessage).toContain('query.namespace');
-    expect(err.developerMessage).toContain('field required');
+    const error = caught as ApiError;
+    expect(error.status).toBe(422);
+    expect(error.errorCode).toBe('validation_error');
+    expect(error.developerMessage).toContain('query.namespace');
+    expect(error.developerMessage).toContain('field required');
   });
 
   it('wraps network errors as ApiError with status 0 and errorCode "unknown_error"', async () => {
@@ -99,9 +99,9 @@ describe('apiClient', () => {
     }
 
     expect(caught).toBeInstanceOf(ApiError);
-    const err = caught as ApiError;
-    expect(err.status).toBe(0);
-    expect(err.errorCode).toBe('unknown_error');
+    const error = caught as ApiError;
+    expect(error.status).toBe(0);
+    expect(error.errorCode).toBe('unknown_error');
   });
 
   it('sets withCredentials so session cookies ride along on API calls', () => {
@@ -190,7 +190,7 @@ describe('apiClient', () => {
   });
 
   it('ApiError is an instance of Error', () => {
-    const err = new ApiError({
+    const error = new ApiError({
       developerMessage: 'dev',
       envelope: null,
       errorCode: 'boom',
@@ -198,8 +198,8 @@ describe('apiClient', () => {
       status: 500,
       userMessage: 'user',
     });
-    expect(err).toBeInstanceOf(Error);
-    expect(err.message).toBe('user');
+    expect(error).toBeInstanceOf(Error);
+    expect(error.message).toBe('user');
   });
 });
 

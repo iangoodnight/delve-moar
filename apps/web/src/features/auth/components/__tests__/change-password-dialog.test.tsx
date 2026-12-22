@@ -61,7 +61,7 @@ describe('ChangePasswordDialog', () => {
 
     await waitFor(() => {
       const request = mock.history.put.find(
-        (req) => req.url === '/v1/account/password',
+        (entry) => entry.url === '/v1/account/password',
       );
       expect(request).toBeDefined();
       expect(JSON.parse(request?.data as string)).toEqual({
@@ -112,7 +112,9 @@ describe('ChangePasswordDialog', () => {
       await screen.findByText('Passwords do not match.'),
     ).toBeInTheDocument();
     expect(
-      mock.history.put.some((req) => req.url === '/v1/account/password'),
+      mock.history.put.some(
+        (request) => request.url === '/v1/account/password',
+      ),
     ).toBe(false);
   });
 

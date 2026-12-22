@@ -13,8 +13,8 @@ describe('monitoring (DSN set)', () => {
 
   beforeEach(async () => {
     vi.resetModules();
-    vi.doMock('@/config/env', () => ({
-      env: { SENTRY_DSN: 'https://key@example.test/1' },
+    vi.doMock('@/config/environment', () => ({
+      environment: { SENTRY_DSN: 'https://key@example.test/1' },
     }));
     init = vi.fn();
     captureException = vi.fn(() => 'event-id');

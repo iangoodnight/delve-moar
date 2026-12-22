@@ -52,15 +52,18 @@ export function BookContents({ book }: Readonly<BookContentsProps>) {
   const itemsTab = useRef<HTMLButtonElement>(null);
 
   const patch = (type: ContentTab, next: Partial<ContentFilter>) => {
-    setFilters((prev) => ({ ...prev, [type]: { ...prev[type], ...next } }));
+    setFilters((previous) => ({
+      ...previous,
+      [type]: { ...previous[type], ...next },
+    }));
   };
 
   const toggleDirection = (type: ContentTab) => {
-    setFilters((prev) => ({
-      ...prev,
+    setFilters((previous) => ({
+      ...previous,
       [type]: {
-        ...prev[type],
-        sortDirection: prev[type].sortDirection === 'asc' ? 'desc' : 'asc',
+        ...previous[type],
+        sortDirection: previous[type].sortDirection === 'asc' ? 'desc' : 'asc',
       },
     }));
   };

@@ -18,12 +18,12 @@ export function captureError(error: unknown, tool?: string): void {
 // without a DSN the SDK is never even loaded, so stdio, self-hosted, and local
 // runs send nothing
 export async function initMonitoring(
-  env: NodeJS.ProcessEnv = process.env,
+  variables: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
   if (sentry !== undefined) return true;
-  const dsn = env['SENTRY_DSN']?.trim();
+  const dsn = variables['SENTRY_DSN']?.trim();
   if (!dsn) return false;
-  const environment = env['SENTRY_ENVIRONMENT']?.trim();
+  const environment = variables['SENTRY_ENVIRONMENT']?.trim();
 
   const sdk = await import('@sentry/node');
   sdk.init({

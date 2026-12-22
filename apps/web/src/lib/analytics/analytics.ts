@@ -1,4 +1,4 @@
-import { env } from '@/config/env';
+import { environment } from '@/config/environment';
 
 // thin seam over Plausible so features never touch the global directly. Inert
 // until VITE_APP_ANALYTICS_DOMAIN is set (unset in dev, CI, tests), and skipped
@@ -31,7 +31,7 @@ let initialized = false;
 export function initAnalytics(): void {
   if (
     initialized ||
-    env.ANALYTICS_DOMAIN === undefined ||
+    environment.ANALYTICS_DOMAIN === undefined ||
     doNotTrackEnabled()
   ) {
     return;
@@ -40,8 +40,8 @@ export function initAnalytics(): void {
   // route changes are counted without wiring the router.
   const script = document.createElement('script');
   script.defer = true;
-  script.dataset['domain'] = env.ANALYTICS_DOMAIN;
-  script.src = env.ANALYTICS_SRC;
+  script.dataset['domain'] = environment.ANALYTICS_DOMAIN;
+  script.src = environment.ANALYTICS_SRC;
   document.head.append(script);
   initialized = true;
 }

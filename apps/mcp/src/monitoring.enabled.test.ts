@@ -59,11 +59,11 @@ function upstreamReply(path: string): [number, string, string] {
   return [200, 'text/html', '<!doctype html><title>Bad gateway</title>'];
 }
 
-const upstream = createServer((req, res) => {
+const upstream = createServer((request, response) => {
   const [status, type, body] = upstreamReply(
-    new URL(req.url ?? '/', 'http://upstream').pathname,
+    new URL(request.url ?? '/', 'http://upstream').pathname,
   );
-  res.writeHead(status, { 'Content-Type': type }).end(body);
+  response.writeHead(status, { 'Content-Type': type }).end(body);
 });
 const app = createServer(createApp());
 let appUrl: string;
@@ -133,10 +133,10 @@ function sentEvents(): ErrorEvent[] {
   const events: ErrorEvent[] = [];
   for (const envelope of envelopes) {
     const [, ...items] = envelope.split('\n');
-    for (let i = 0; i + 1 < items.length; i += 2) {
-      const header = JSON.parse(items[i] ?? '{}') as { type?: string };
+    for (let index = 0; index + 1 < items.length; index += 2) {
+      const header = JSON.parse(items[index] ?? '{}') as { type?: string };
       if (header.type === 'event') {
-        events.push(JSON.parse(items[i + 1] ?? '{}') as ErrorEvent);
+        events.push(JSON.parse(items[index + 1] ?? '{}') as ErrorEvent);
       }
     }
   }

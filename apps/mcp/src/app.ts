@@ -21,16 +21,16 @@ export function createApp(): Express {
   const app = express();
   app.use(express.json());
 
-  app.get('/health', (_req, res) => {
-    res.json({ status: 'ok' });
+  app.get('/health', (_request, response) => {
+    response.json({ status: 'ok' });
   });
 
-  app.post('/mcp', hostHeaderValidation(ALLOWED_HOSTS), (req, res) => {
-    void handleMcp(req, res).catch((error: unknown) => {
+  app.post('/mcp', hostHeaderValidation(ALLOWED_HOSTS), (request, response) => {
+    void handleMcp(request, response).catch((error: unknown) => {
       console.error(error);
       captureError(error);
-      if (!res.headersSent) {
-        res.status(500).json({ error: 'internal server error' });
+      if (!response.headersSent) {
+        response.status(500).json({ error: 'internal server error' });
       }
     });
   });
@@ -38,15 +38,15 @@ export function createApp(): Express {
   return app;
 }
 
-async function handleMcp(req: Request, res: Response): Promise<void> {
+async function handleMcp(request: Request, response: Response): Promise<void> {
   // Stateless: a fresh server + transport per request, torn down on close.
   // Omitting sessionIdGenerator is what selects stateless mode.
   const server = createServer();
   const transport = new StreamableHTTPServerTransport();
-  res.on('close', () => {
+  response.on('close', () => {
     void transport.close();
     void server.close();
   });
   await server.connect(transport);
-  await transport.handleRequest(req, res, req.body as unknown);
+  await transport.handleRequest(request, response, request.body as unknown);
 }

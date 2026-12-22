@@ -7,7 +7,7 @@ import type {
 } from 'axios';
 import axios, { AxiosHeaders } from 'axios';
 
-import { env } from '@/config/env';
+import { environment } from '@/config/environment';
 
 type ErrorResponse = components['schemas']['ErrorResponse'];
 type HTTPValidationError = components['schemas']['HTTPValidationError'];
@@ -153,7 +153,7 @@ function readCookie(name: string): string | null {
 }
 
 export const apiClient = axios.create({
-  baseURL: env.API_URL,
+  baseURL: environment.API_URL,
   headers: { 'Content-Type': 'application/json' },
   // Send and receive the session/CSRF cookies on cross-origin API calls.
   withCredentials: true,

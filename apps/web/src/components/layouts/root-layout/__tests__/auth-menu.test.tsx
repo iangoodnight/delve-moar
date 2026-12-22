@@ -109,7 +109,7 @@ describe('AuthMenu', () => {
 
     await waitFor(() => {
       expect(
-        mock.history.post.some((req) => req.url === '/v1/auth/logout'),
+        mock.history.post.some((request) => request.url === '/v1/auth/logout'),
       ).toBe(true);
     });
 

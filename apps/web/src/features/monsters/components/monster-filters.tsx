@@ -33,10 +33,10 @@ export function MonsterFilters() {
   // equality check below detects it and re-syncs.  This is React's
   // "store information from previous renders" pattern — preferred over
   // setState-inside-useEffect, which the React Compiler flags as a cascade.
-  const [prevUrlSearch, setPrevUrlSearch] = useState<string>(urlSearch);
+  const [previousUrlSearch, setPreviousUrlSearch] = useState<string>(urlSearch);
 
-  if (urlSearch !== prevUrlSearch) {
-    setPrevUrlSearch(urlSearch);
+  if (urlSearch !== previousUrlSearch) {
+    setPreviousUrlSearch(urlSearch);
     setSearchInput(urlSearch);
   }
 

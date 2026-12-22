@@ -23,7 +23,7 @@ vi.mock('@sentry/node', () => {
   };
 });
 
-const env = {
+const environment = {
   SENTRY_DSN: 'https://public@example.test/1',
   SENTRY_ENVIRONMENT: 'production',
 };
@@ -72,25 +72,25 @@ describe('monitoring without a DSN', () => {
 
 describe('monitoring with a DSN', () => {
   it('starts the SDK once, tagged with the environment', async () => {
-    expect(await monitoring.initMonitoring(env)).toBe(true);
-    expect(await monitoring.initMonitoring(env)).toBe(true);
+    expect(await monitoring.initMonitoring(environment)).toBe(true);
+    expect(await monitoring.initMonitoring(environment)).toBe(true);
 
     expect(sdk.loaded).toHaveBeenCalledTimes(1);
     expect(sdk.init).toHaveBeenCalledTimes(1);
     expect(initOptions()).toMatchObject({
-      dsn: env.SENTRY_DSN,
+      dsn: environment.SENTRY_DSN,
       environment: 'production',
     });
   });
 
   it('leaves the environment to the SDK default when unset', async () => {
-    await monitoring.initMonitoring({ SENTRY_DSN: env.SENTRY_DSN });
+    await monitoring.initMonitoring({ SENTRY_DSN: environment.SENTRY_DSN });
 
     expect(initOptions()).not.toHaveProperty('environment');
   });
 
   it('turns off every kind of request and caller data', async () => {
-    await monitoring.initMonitoring(env);
+    await monitoring.initMonitoring(environment);
 
     const options = initOptions();
     expect(options.dataCollection).toEqual({
@@ -107,7 +107,7 @@ describe('monitoring with a DSN', () => {
   });
 
   it('keeps the crash on an unhandled rejection', async () => {
-    await monitoring.initMonitoring(env);
+    await monitoring.initMonitoring(environment);
 
     expect(sdk.onUnhandledRejectionIntegration).toHaveBeenCalledWith({
       mode: 'strict',
@@ -119,7 +119,7 @@ describe('monitoring with a DSN', () => {
   });
 
   it('drops outgoing HTTP breadcrumbs and keeps the rest', async () => {
-    await monitoring.initMonitoring(env);
+    await monitoring.initMonitoring(environment);
     const { beforeBreadcrumb } = initOptions();
     const http: Breadcrumb = {
       category: 'http',
@@ -132,7 +132,7 @@ describe('monitoring with a DSN', () => {
   });
 
   it('reports a tool failure tagged with the tool', async () => {
-    await monitoring.initMonitoring(env);
+    await monitoring.initMonitoring(environment);
     const error = new ApiError(503, 'API 503: Service Unavailable');
 
     monitoring.captureError(error, 'get_monster');
@@ -143,7 +143,7 @@ describe('monitoring with a DSN', () => {
   });
 
   it('reports an error outside a tool without a tag', async () => {
-    await monitoring.initMonitoring(env);
+    await monitoring.initMonitoring(environment);
     const error = new Error('boom');
 
     monitoring.captureError(error);
@@ -152,7 +152,7 @@ describe('monitoring with a DSN', () => {
   });
 
   it("skips the caller's own mistakes", async () => {
-    await monitoring.initMonitoring(env);
+    await monitoring.initMonitoring(environment);
 
     for (const status of [400, 404, 422]) {
       monitoring.captureError(

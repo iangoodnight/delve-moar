@@ -16,18 +16,18 @@ export function NavProgress() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
+    const element = containerRef.current;
+    if (!element) return;
 
     if (state === PHASES.LOADING) {
-      el.dataset[DATA_PHASE] = PHASES.LOADING;
+      element.dataset[DATA_PHASE] = PHASES.LOADING;
       return;
     }
 
-    if (el.dataset[DATA_PHASE] === PHASES.LOADING) {
-      el.dataset[DATA_PHASE] = PHASES.COMPLETING;
+    if (element.dataset[DATA_PHASE] === PHASES.LOADING) {
+      element.dataset[DATA_PHASE] = PHASES.COMPLETING;
       const timer = setTimeout(() => {
-        el.dataset[DATA_PHASE] = PHASES.IDLE;
+        element.dataset[DATA_PHASE] = PHASES.IDLE;
       }, TIMER_DURATION_MS);
       return () => {
         clearTimeout(timer);

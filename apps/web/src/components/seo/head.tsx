@@ -1,6 +1,6 @@
 import { Helmet, HelmetData } from 'react-helmet-async';
 
-import { env } from '@/config/env';
+import { environment } from '@/config/environment';
 
 interface HeadProps {
   readonly description?: string;
@@ -10,7 +10,7 @@ interface HeadProps {
 const helmetData = new HelmetData({});
 
 export function Head({ description, title }: Readonly<HeadProps>) {
-  const siteTitle = env.TITLE;
+  const siteTitle = environment.TITLE;
 
   return (
     <Helmet

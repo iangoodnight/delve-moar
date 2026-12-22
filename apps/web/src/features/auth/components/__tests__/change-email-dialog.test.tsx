@@ -57,7 +57,7 @@ describe('ChangeEmailDialog', () => {
 
     await waitFor(() => {
       const request = mock.history.put.find(
-        (req) => req.url === '/v1/account/email',
+        (entry) => entry.url === '/v1/account/email',
       );
       expect(request).toBeDefined();
       expect(JSON.parse(request?.data as string)).toEqual({

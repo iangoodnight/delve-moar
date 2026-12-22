@@ -21,8 +21,8 @@ export function useSpellFilters() {
   const setSearch = useCallback(
     (search: string) => {
       setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        (previous) => {
+          const next = new URLSearchParams(previous);
           if (search) {
             next.set('search', search);
           } else {
@@ -39,8 +39,8 @@ export function useSpellFilters() {
   const setSchool = useCallback(
     (school: string) => {
       setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        (previous) => {
+          const next = new URLSearchParams(previous);
           if (school) {
             next.set('school', school);
           } else {
@@ -57,14 +57,14 @@ export function useSpellFilters() {
   const setLevelMin = useCallback(
     (levelMin: number | undefined) => {
       setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        (previous) => {
+          const next = new URLSearchParams(previous);
           if (levelMin === undefined) {
             next.delete('level_min');
           } else {
             next.set('level_min', String(levelMin));
             // Keep level_max >= level_min: bump the other bound if it would invert.
-            const currentMax = readNumber(prev.get('level_max'));
+            const currentMax = readNumber(previous.get('level_max'));
             if (currentMax !== undefined && currentMax < levelMin) {
               next.set('level_max', String(levelMin));
             }
@@ -80,14 +80,14 @@ export function useSpellFilters() {
   const setLevelMax = useCallback(
     (levelMax: number | undefined) => {
       setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        (previous) => {
+          const next = new URLSearchParams(previous);
           if (levelMax === undefined) {
             next.delete('level_max');
           } else {
             next.set('level_max', String(levelMax));
             // Keep level_min <= level_max: bump the other bound if it would invert.
-            const currentMin = readNumber(prev.get('level_min'));
+            const currentMin = readNumber(previous.get('level_min'));
             if (currentMin !== undefined && currentMin > levelMax) {
               next.set('level_min', String(levelMax));
             }
@@ -103,8 +103,8 @@ export function useSpellFilters() {
   const setEdition = useCallback(
     (edition: Edition) => {
       setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        (previous) => {
+          const next = new URLSearchParams(previous);
           next.set('edition', edition);
           return next;
         },

@@ -21,8 +21,8 @@ export function useItemFilters() {
   const setSearch = useCallback(
     (search: string) => {
       setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        (previous) => {
+          const next = new URLSearchParams(previous);
           if (search) {
             next.set('search', search);
           } else {
@@ -39,8 +39,8 @@ export function useItemFilters() {
   const setCategory = useCallback(
     (category: string) => {
       setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        (previous) => {
+          const next = new URLSearchParams(previous);
           if (category) {
             next.set('item_category', category);
             // Mundane-only categories never carry a rarity; drop the
@@ -62,8 +62,8 @@ export function useItemFilters() {
   const setRarity = useCallback(
     (rarity: string) => {
       setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        (previous) => {
+          const next = new URLSearchParams(previous);
           if (rarity) {
             next.set('rarity', rarity);
           } else {
@@ -80,8 +80,8 @@ export function useItemFilters() {
   const setEdition = useCallback(
     (edition: Edition) => {
       setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        (previous) => {
+          const next = new URLSearchParams(previous);
           next.set('edition', edition);
           return next;
         },
