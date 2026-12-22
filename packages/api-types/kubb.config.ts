@@ -6,7 +6,7 @@ import { defineConfig } from 'kubb';
 // output. Drives `src/zod/`; the openapi-typescript output lives at
 // `src/index.ts` alongside it.
 //
-// Run via `pnpm --filter @delve-moar/api-types gen:zod` or as part of
+// Run via `pnpm --filter @delvemoar/api-types gen:zod` or as part of
 // `scripts/gen_types.sh` (which also starts the API server first).
 export default defineConfig({
   root: '.',

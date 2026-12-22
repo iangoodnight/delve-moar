@@ -4,5 +4,5 @@
   "commit": false,
   "baseBranch": "main",
   "privatePackages": { "version": true, "tag": false },
-  "ignore": ["@delve-moar/api-types", "@delve-moar/mcp", "@delve-moar/web"]
+  "ignore": ["@delvemoar/api-types", "@delvemoar/mcp", "@delvemoar/web"]
 }

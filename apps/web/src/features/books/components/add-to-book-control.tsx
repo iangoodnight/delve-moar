@@ -1,4 +1,4 @@
-import type { components } from '@delve-moar/api-types';
+import type { components } from '@delvemoar/api-types';
 import { BookmarkSimpleIcon, CaretDownIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';

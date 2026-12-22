@@ -1,4 +1,4 @@
-import type { components } from '@delve-moar/api-types';
+import type { components } from '@delvemoar/api-types';
 import { infiniteQueryOptions } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';

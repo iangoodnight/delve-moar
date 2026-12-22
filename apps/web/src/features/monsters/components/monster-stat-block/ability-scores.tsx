@@ -1,4 +1,4 @@
-import type { components } from '@delve-moar/api-types';
+import type { components } from '@delvemoar/api-types';
 
 import { Box, Grid } from '@/components/ui/layout';
 import { Text } from '@/components/ui/typography';

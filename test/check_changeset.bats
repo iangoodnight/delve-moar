@@ -21,12 +21,12 @@ packages:
   - 'apps/web'
   - 'packages/*'
 YAML
-  echo '{ "name": "@delve-moar/web", "private": true }' >apps/web/package.json
-  echo '{ "name": "@delve-moar/api-types", "private": true }' >packages/api-types/package.json
+  echo '{ "name": "@delvemoar/web", "private": true }' >apps/web/package.json
+  echo '{ "name": "@delvemoar/api-types", "private": true }' >packages/api-types/package.json
   echo '{ "name": "delvemoar", "version": "0.1.6", "private": true }' >packages/product/package.json
   echo "0.1.6" >VERSION
   changelog "## [0.1.6] - 2026-12-14"
-  echo '{ "ignore": ["@delve-moar/api-types", "@delve-moar/web"] }' >.changeset/config.json
+  echo '{ "ignore": ["@delvemoar/api-types", "@delvemoar/web"] }' >.changeset/config.json
   echo "# Changesets" >.changeset/README.md
   echo "export const app = 1;" >apps/web/index.ts
   echo "# Guide" >docs/guide.md
@@ -168,14 +168,14 @@ change_app() {
 
 @test "fails a changeset that bumps another package" {
   change_app
-  add_changeset web '"@delve-moar/web": patch' '### Fixed
+  add_changeset web '"@delvemoar/web": patch' '### Fixed
 
 - Web: a fix. (#3)'
   commit "fix"
 
   run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
-  [[ "${output}" == *".changeset/web.md: may bump only delvemoar, not @delve-moar/web"* ]]
+  [[ "${output}" == *".changeset/web.md: may bump only delvemoar, not @delvemoar/web"* ]]
 }
 
 @test "fails a frontmatter line that is not a bump" {
@@ -261,12 +261,12 @@ change_app() {
 
 @test "fails a workspace package left out of the ignore list" {
   mkdir -p packages/new
-  echo '{ "name": "@delve-moar/new", "private": true }' >packages/new/package.json
+  echo '{ "name": "@delvemoar/new", "private": true }' >packages/new/package.json
   commit "new package"
 
   run node "${SCRIPT}" --base main
   [ "${status}" -eq 1 ]
-  [[ "${output}" == *"ignore list leaves out @delve-moar/new"* ]]
+  [[ "${output}" == *"ignore list leaves out @delvemoar/new"* ]]
 }
 
 @test "reports every problem at once" {

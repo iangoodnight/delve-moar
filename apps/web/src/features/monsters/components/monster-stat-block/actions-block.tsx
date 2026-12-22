@@ -1,4 +1,4 @@
-import type { components } from '@delve-moar/api-types';
+import type { components } from '@delvemoar/api-types';
 
 import { Markdown } from '@/components/markdown';
 import { Box, Column, Section } from '@/components/ui/layout';

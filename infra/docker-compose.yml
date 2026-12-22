@@ -74,7 +74,7 @@ services:
   web:
     build:
       # Repo root, not apps/web: the web app is a pnpm workspace member and
-      # needs the root lockfile + packages/ to install @delve-moar/api-types.
+      # needs the root lockfile + packages/ to install @delvemoar/api-types.
       context: ..
       dockerfile: apps/web/Dockerfile
     restart: unless-stopped

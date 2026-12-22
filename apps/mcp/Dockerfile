@@ -10,7 +10,7 @@
 #
 # Single stage ships devDeps (typescript) alongside the runtime deps; the app
 # is tiny, so a slimmer multi-stage prune is a later optimization, not a v1
-# need. @delve-moar/api-types is a type-only import, erased at compile, so it is
+# need. @delvemoar/api-types is a type-only import, erased at compile, so it is
 # not a runtime dependency.
 # ---------------------------------------------------------------------------
 FROM node:26-bookworm-slim AS base
@@ -36,7 +36,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 COPY tsconfig.base.json ./
 COPY packages/ packages/
 COPY apps/mcp/ apps/mcp/
-RUN pnpm --filter @delve-moar/mcp build
+RUN pnpm --filter @delvemoar/mcp build
 
 WORKDIR /repo/apps/mcp
 ENV PORT=8080

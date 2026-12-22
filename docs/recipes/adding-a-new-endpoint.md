@@ -286,7 +286,7 @@ paginated list, mirror `features/spells/api/get-spells.ts`:
 
 ```ts
 // apps/web/src/features/conditions/api/get-conditions.ts
-import type { components } from "@delve-moar/api-types";
+import type { components } from "@delvemoar/api-types";
 import { infiniteQueryOptions } from "@tanstack/react-query";
 
 import { apiClient } from "@/lib/api-client";
@@ -417,7 +417,7 @@ Two things to notice:
   and shared `@/components/...`, but never from another feature. That
   is the bulletproof boundary in action; see
   [architecture/web-features-layout.md](../architecture/web-features-layout.md).
-- Types come from the generated `@delve-moar/api-types` package, not
+- Types come from the generated `@delvemoar/api-types` package, not
   from hand-written interfaces. If the API shape changes and you
   forget to regenerate, TypeScript will tell you on the next build.
 

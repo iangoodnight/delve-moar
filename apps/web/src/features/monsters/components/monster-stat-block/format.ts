@@ -1,6 +1,6 @@
 // Pure formatters for the monster stat block. Kept separate so they can be
 // unit-tested without rendering React.
-import type { components } from '@delve-moar/api-types';
+import type { components } from '@delvemoar/api-types';
 
 type ArmorClassEntry = SrdMonsterContent['armorClass'][number];
 interface PartitionedProficiencies {
