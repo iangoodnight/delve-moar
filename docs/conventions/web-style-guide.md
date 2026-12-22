@@ -165,6 +165,10 @@ introduce:
 - A floating promise is a lint error (`no-floating-promises`); mark a
   deliberately un-awaited one with `void`
   (`void queryClient.invalidateQueries(...)`).
+- No `await` inside a loop (`no-await-in-loop`): independent steps run
+  together with `Promise.all`, and steps whose order matters go
+  through `@goodnight-dev/async`'s `forEachInSequence` or
+  `mapInSequence`.
 
 ## Imports
 
