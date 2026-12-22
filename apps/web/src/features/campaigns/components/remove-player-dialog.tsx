@@ -43,13 +43,13 @@ export function RemovePlayerDialog({
       onConfirm={() => {
         onConfirm?.();
         // the row goes once the roster refetches, so act on the promise
-        void removePlayer.mutateAsync({ campaignId, handle }).then(
-          () => {
+        void removePlayer
+          .mutateAsync({ campaignId, handle })
+          .then(() => {
             setOpen(false);
             notify.info(`Removed ${handle} from the campaign.`);
-          },
-          () => undefined,
-        );
+          })
+          .catch(() => undefined);
       }}
       onOpenChange={setOpen}
       open={open}

@@ -46,13 +46,13 @@ export function RevokeInviteDialog({
         onConfirm?.();
         // the row goes once the list refetches, so act on the promise rather
         // than on callbacks that die with it
-        void revokeInvite.mutateAsync({ campaignId, inviteId: invite.id }).then(
-          () => {
+        void revokeInvite
+          .mutateAsync({ campaignId, inviteId: invite.id })
+          .then(() => {
             setOpen(false);
             notify.info(`Invite for ${handle} revoked.`);
-          },
-          () => undefined,
-        );
+          })
+          .catch(() => undefined);
       }}
       onOpenChange={setOpen}
       open={open}

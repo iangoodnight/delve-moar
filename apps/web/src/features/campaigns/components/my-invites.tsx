@@ -96,15 +96,15 @@ function AcceptInviteButton({ invite }: Readonly<AcceptInviteButtonProps>) {
       loading={acceptInvite.isPending}
       onClick={() => {
         // the row goes once the invites refetch, so act on the promise
-        void acceptInvite.mutateAsync(invite).then(
-          () => {
+        void acceptInvite
+          .mutateAsync(invite)
+          .then(() => {
             notify.success(`You joined "${invite.campaignName}".`);
             void navigate(
               paths.accountCampaignDetail.getHref(invite.campaignId),
             );
-          },
-          () => undefined,
-        );
+          })
+          .catch(() => undefined);
       }}
     >
       <CheckIcon aria-hidden="true" weight="bold" /> Accept

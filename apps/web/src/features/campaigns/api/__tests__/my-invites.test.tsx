@@ -77,7 +77,9 @@ describe('useAcceptInvite', () => {
     mock.onPost(JOIN_URL).reply(404, errorBody(404, 'RESOURCE_NOT_FOUND'));
     const { queryClient, result } = renderMyInviteHooks();
 
-    await result.current.accept.mutateAsync(TOMB_INVITE).catch(() => undefined);
+    await expect(
+      result.current.accept.mutateAsync(TOMB_INVITE),
+    ).rejects.toThrow();
 
     expect(isInvalidated(queryClient, MY_INVITES_KEY)).toBe(true);
     expect(isInvalidated(queryClient, LIST_KEY)).toBe(false);

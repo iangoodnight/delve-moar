@@ -11,7 +11,9 @@ async function main(): Promise<void> {
   await server.connect(transport);
 }
 
-main().catch((error: unknown) => {
+try {
+  await main();
+} catch (error) {
   console.error(error);
   process.exit(1);
-});
+}

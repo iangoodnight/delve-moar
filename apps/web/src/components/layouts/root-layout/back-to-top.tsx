@@ -35,7 +35,9 @@ export function BackToTop({ focusTargetId }: Readonly<BackToTopProps>) {
       behavior: prefersReducedMotion === false ? 'smooth' : 'auto',
       top: 0,
     });
-    document.getElementById(focusTargetId)?.focus({ preventScroll: true });
+    document
+      .querySelector<HTMLElement>(`#${CSS.escape(focusTargetId)}`)
+      ?.focus({ preventScroll: true });
   };
 
   return (

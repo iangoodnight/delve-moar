@@ -124,16 +124,19 @@ describe('useUpdateCampaign', () => {
     mock.onGet(URL).reply(200, theirs, { ETag: '"v2"' });
     const { result } = renderUpdate();
 
-    const caught: unknown = await result.current
-      .mutateAsync({ base: BASE, campaignId: CAMPAIGN_ID, data: CHANGES })
-      .catch((error: unknown) => error);
+    const update = result.current.mutateAsync({
+      base: BASE,
+      campaignId: CAMPAIGN_ID,
+      data: CHANGES,
+    });
 
-    expect(caught).toBeInstanceOf(CampaignEditConflict);
-    expect((caught as CampaignEditConflict).latest).toEqual({
+    await expect(update).rejects.toBeInstanceOf(CampaignEditConflict);
+    await expect(update).rejects.toHaveProperty('latest', {
       body: theirs,
       etag: '"v2"',
     });
-    expect((caught as CampaignEditConflict).errorCode).toBe(
+    await expect(update).rejects.toHaveProperty(
+      'errorCode',
       'PRECONDITION_FAILED',
     );
     expect(mock.history.patch).toHaveLength(1);
@@ -160,12 +163,14 @@ describe('useUpdateCampaign', () => {
     mock.onPatch(URL).reply(500, errorBody(500, 'INTERNAL'));
     const { result } = renderUpdate();
 
-    const caught: unknown = await result.current
-      .mutateAsync({ base: BASE, campaignId: CAMPAIGN_ID, data: CHANGES })
-      .catch((error: unknown) => error);
+    const update = result.current.mutateAsync({
+      base: BASE,
+      campaignId: CAMPAIGN_ID,
+      data: CHANGES,
+    });
 
-    expect(caught).toBeInstanceOf(ApiError);
-    expect(caught).not.toBeInstanceOf(CampaignEditConflict);
+    await expect(update).rejects.toBeInstanceOf(ApiError);
+    await expect(update).rejects.not.toBeInstanceOf(CampaignEditConflict);
     expect(mock.history.get).toHaveLength(0);
   });
 });

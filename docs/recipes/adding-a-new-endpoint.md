@@ -365,10 +365,9 @@ Add a lazy child to the `AppRoot` children in `src/app/router.tsx`:
 
 ```tsx
 {
-  path: paths.conditions.path,
   HydrateFallback: DefaultHydrateFallback,
-  lazy: () =>
-    import('./routes/conditions/conditions').then(convert(queryClient)),
+  lazy: load(() => import('./routes/conditions/conditions')),
+  path: paths.conditions.path,
 },
 ```
 

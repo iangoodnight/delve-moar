@@ -136,7 +136,7 @@ function buildUrl(path: string, query: Record<string, QueryValue>): string {
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined) url.searchParams.set(key, String(value));
   }
-  return url.toString();
+  return url.href;
 }
 
 function cacheGet(key: string): unknown {

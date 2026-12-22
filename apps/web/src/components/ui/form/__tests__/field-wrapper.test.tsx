@@ -37,9 +37,9 @@ describe('FieldWrapper', () => {
     const input = screen.getByLabelText('Email');
     const describedBy = input.getAttribute('aria-describedby') ?? '';
     expect(describedBy).not.toBe('');
-    expect(document.getElementById(describedBy)).toHaveTextContent(
-      'We never share your email.',
-    );
+    expect(
+      document.querySelector(`#${CSS.escape(describedBy)}`),
+    ).toHaveTextContent('We never share your email.');
   });
 
   it('shows the error instead of help text and marks the field invalid', () => {

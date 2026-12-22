@@ -27,14 +27,13 @@ export function EmailChangeConfirmPanel() {
     // Drive the panel from the promise + local state rather than the mutation
     // observer, which StrictMode's mount/unmount/remount can leave stuck on
     // "pending" (mirrors VerifyEmailPanel).
-    void mutateAsync({ token }).then(
-      () => {
+    void mutateAsync({ token })
+      .then(() => {
         setPhase('confirmed');
-      },
-      () => {
+      })
+      .catch(() => {
         setPhase('invalid');
-      },
-    );
+      });
   }, [token, mutateAsync]);
 
   if (token === null) {

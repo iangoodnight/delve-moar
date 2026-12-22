@@ -29,7 +29,7 @@ try {
   captureError(error);
 }
 
-const rootElement = document.getElementById('root');
+const rootElement = document.querySelector('#root');
 
 if (rootElement === null) {
   throw new Error(
