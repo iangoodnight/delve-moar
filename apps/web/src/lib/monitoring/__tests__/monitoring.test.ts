@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { captureError, initMonitoring, scrubUrlQuery } from '../monitoring';
 
-vi.mock('@sentry/react', () => ({
-  captureException: vi.fn(),
-  init: vi.fn(),
+vi.mock(import('@sentry/react'), () => ({
+  captureException: vi.fn<typeof Sentry.captureException>(),
+  init: vi.fn<typeof Sentry.init>(),
 }));
 
 // the test env sets no VITE_APP_SENTRY_DSN, so env.SENTRY_DSN is undefined and

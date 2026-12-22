@@ -3,6 +3,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { apiClient } from '@/lib/api-client';
+import { requireQueryFunction } from '@/testing/setup';
 
 import { getMonsterQueryOptions } from '../get-monster';
 
@@ -59,7 +60,7 @@ describe('getMonsterQueryOptions', () => {
 
   it('keys the cache by slug', () => {
     const options = getMonsterQueryOptions('adult-red-dragon', '2014');
-    expect(options.queryKey).toEqual([
+    expect(options.queryKey).toStrictEqual([
       'monsters',
       'detail',
       'adult-red-dragon',
@@ -72,8 +73,7 @@ describe('getMonsterQueryOptions', () => {
       .onGet('/v1/monsters/test-monster')
       .reply(HttpStatus.OK, minimalResponse);
     const options = getMonsterQueryOptions('test-monster', '2014');
-    if (!options.queryFn) throw new Error('queryFn must be defined');
-    const monster = await options.queryFn({
+    const monster = await requireQueryFunction(options.queryFn)({
       client: undefined as never,
       meta: undefined,
       queryKey: options.queryKey,
@@ -81,15 +81,15 @@ describe('getMonsterQueryOptions', () => {
     });
     expect(monster.slug).toBe('test-monster');
     expect(monster.content.name).toBe('Test Monster');
-    expect(monster.content.armorClass).toEqual(minimalContent.armorClass);
+    expect(monster.content.armorClass).toStrictEqual(minimalContent.armorClass);
   });
+
   it('asks the API for the requested edition', async () => {
     mock
       .onGet('/v1/monsters/test-monster')
       .reply(HttpStatus.OK, minimalResponse);
     const options = getMonsterQueryOptions('test-monster', '2024');
-    if (!options.queryFn) throw new Error('queryFn must be defined');
-    await options.queryFn({
+    await requireQueryFunction(options.queryFn)({
       client: undefined as never,
       meta: undefined,
       queryKey: options.queryKey,

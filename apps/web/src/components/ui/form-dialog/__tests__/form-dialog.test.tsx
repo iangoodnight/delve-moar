@@ -34,7 +34,7 @@ async function open(
 function renderDialog({
   defaultValues,
   onOpenChange,
-  onSubmit = vi.fn(),
+  onSubmit = vi.fn<NonNullable<RenderOptions['onSubmit']>>(),
   submitting = false,
   triggerTooltip,
 }: RenderOptions = {}) {
@@ -68,7 +68,7 @@ describe('FormDialog', () => {
 
   it('passes the parsed values and a close callback to onSubmit', async () => {
     const user = userEvent.setup();
-    const onSubmit = vi.fn();
+    const onSubmit = vi.fn<NonNullable<RenderOptions['onSubmit']>>();
     renderDialog({ onSubmit });
 
     const dialog = within(await open(user));
@@ -83,8 +83,8 @@ describe('FormDialog', () => {
       unknown,
       () => void,
     ];
-    expect(values).toEqual({ name: 'Ada' });
-    expect(typeof close).toBe('function');
+    expect(values).toStrictEqual({ name: 'Ada' });
+    expect(close).toBeTypeOf('function');
   });
 
   it('closes when onSubmit invokes close()', async () => {
@@ -106,13 +106,15 @@ describe('FormDialog', () => {
 
   it('blocks submit and shows the validation error on invalid input', async () => {
     const user = userEvent.setup();
-    const onSubmit = vi.fn();
+    const onSubmit = vi.fn<NonNullable<RenderOptions['onSubmit']>>();
     renderDialog({ onSubmit });
 
     const dialog = within(await open(user));
     await user.click(dialog.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByText('Enter a name.')).toBeInTheDocument();
+    await expect(
+      screen.findByText('Enter a name.'),
+    ).resolves.toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -156,7 +158,7 @@ describe('FormDialog', () => {
 
   it('reports every open and close through onOpenChange', async () => {
     const user = userEvent.setup();
-    const onOpenChange = vi.fn();
+    const onOpenChange = vi.fn<(isOpen: boolean) => void>();
     renderDialog({
       onOpenChange,
       onSubmit: (_values, _methods, close) => {
@@ -172,14 +174,14 @@ describe('FormDialog', () => {
     await waitFor(() => {
       expect(onOpenChange).toHaveBeenLastCalledWith(false);
     });
-    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    expect(onOpenChange.mock.calls).toStrictEqual([[true], [false]]);
   });
 
   it('opens from a tooltip-wrapped trigger', async () => {
     const user = userEvent.setup();
     renderDialog({ triggerTooltip: 'Add something' });
 
-    expect(await open(user)).toBeInTheDocument();
+    await expect(open(user)).resolves.toBeInTheDocument();
   });
 
   it('has no accessibility violations when open', async () => {
@@ -187,6 +189,6 @@ describe('FormDialog', () => {
     const { baseElement } = renderDialog();
     await open(user);
 
-    expect(await axe(baseElement)).toHaveNoViolations();
+    await expect(axe(baseElement)).resolves.toHaveNoViolations();
   });
 });

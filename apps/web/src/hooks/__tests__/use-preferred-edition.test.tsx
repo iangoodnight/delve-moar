@@ -103,7 +103,7 @@ describe('useRememberEdition', () => {
     await waitFor(() => {
       expect(result.current.edition).toBe('2024');
     });
-    expect(JSON.parse(mock.history.patch[0]?.data as string)).toEqual({
+    expect(JSON.parse(mock.history.patch[0]?.data as string)).toStrictEqual({
       preferredEdition: '2024',
     });
     expect(localStorage.getItem(EDITION_STORAGE_KEY)).toBeNull();

@@ -67,10 +67,12 @@ describe('CampaignOverview', () => {
     renderOverview(MEMBER_CAMPAIGN, 'mara');
 
     await user.click(screen.getByRole('button', { name: 'Leave' }));
-    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    await expect(screen.findByRole('alertdialog')).resolves.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Leave campaign' }));
 
-    expect(await screen.findByText('Campaigns page')).toBeInTheDocument();
+    await expect(
+      screen.findByText('Campaigns page'),
+    ).resolves.toBeInTheDocument();
     expect(mock.history.delete).toHaveLength(1);
   });
 
@@ -103,6 +105,6 @@ describe('CampaignOverview', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderOverview(OWNED_CAMPAIGN);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

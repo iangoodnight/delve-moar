@@ -93,6 +93,6 @@ describe('ItemFilters', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderFilters();
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

@@ -80,7 +80,7 @@ describe('SpellCard', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderCard(FIREBALL);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 
   it('warms the spell detail cache on pointer enter', async () => {

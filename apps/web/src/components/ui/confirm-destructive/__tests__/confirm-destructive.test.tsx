@@ -50,23 +50,25 @@ describe('ConfirmDestructive', () => {
 
     await user.click(screen.getByRole('button', { name: 'Open' }));
 
-    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    await expect(screen.findByRole('alertdialog')).resolves.toBeInTheDocument();
   });
 
   it('calls onConfirm when the confirm button is clicked', async () => {
     const user = userEvent.setup();
-    const onConfirm = vi.fn();
+    const onConfirm = vi.fn<() => void>();
     renderWithProvider(<Harness onConfirm={onConfirm} />);
 
     const dialog = await openDialog(user);
     await user.click(dialog.getByRole('button', { name: 'Delete' }));
 
-    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: 'click' }),
+    );
   });
 
   it('closes without confirming when cancelled', async () => {
     const user = userEvent.setup();
-    const onConfirm = vi.fn();
+    const onConfirm = vi.fn<() => void>();
     renderWithProvider(<Harness onConfirm={onConfirm} />);
 
     const dialog = await openDialog(user);
@@ -80,7 +82,7 @@ describe('ConfirmDestructive', () => {
 
   it('submits the associated form in formId mode', async () => {
     const user = userEvent.setup();
-    const onSubmit = vi.fn();
+    const onSubmit = vi.fn<() => void>();
     renderWithProvider(
       <Harness formId="confirm-form">
         <form
@@ -98,7 +100,7 @@ describe('ConfirmDestructive', () => {
     const dialog = await openDialog(user);
     await user.click(dialog.getByRole('button', { name: 'Delete' }));
 
-    expect(onSubmit).toHaveBeenCalledOnce();
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith();
   });
 
   it('has no accessibility violations when open', async () => {
@@ -108,6 +110,6 @@ describe('ConfirmDestructive', () => {
     await user.click(screen.getByRole('button', { name: 'Open' }));
     const dialog = await screen.findByRole('alertdialog');
 
-    expect(await axe(dialog)).toHaveNoViolations();
+    await expect(axe(dialog)).resolves.toHaveNoViolations();
   });
 });

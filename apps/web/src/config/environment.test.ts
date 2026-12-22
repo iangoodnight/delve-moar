@@ -34,39 +34,39 @@ describe('createEnvironment', () => {
     await expect(import('./environment')).rejects.toThrow(/API_URL/u);
   });
 
-  it('FONT_SOURCE defaults to "local" when not set', async () => {
+  it('fONT_SOURCE defaults to "local" when not set', async () => {
     vi.stubEnv('VITE_APP_API_URL', 'http://localhost:8000');
     const { environment } = await import('./environment');
     expect(environment.FONT_SOURCE).toBe('local');
   });
 
-  it('FONT_SOURCE accepts "local" explicitly', async () => {
+  it('fONT_SOURCE accepts "local" explicitly', async () => {
     vi.stubEnv('VITE_APP_API_URL', 'http://localhost:8000');
     vi.stubEnv('VITE_APP_FONT_SOURCE', 'local');
     const { environment } = await import('./environment');
     expect(environment.FONT_SOURCE).toBe('local');
   });
 
-  it('FONT_SOURCE accepts "google" explicitly', async () => {
+  it('fONT_SOURCE accepts "google" explicitly', async () => {
     vi.stubEnv('VITE_APP_API_URL', 'http://localhost:8000');
     vi.stubEnv('VITE_APP_FONT_SOURCE', 'google');
     const { environment } = await import('./environment');
     expect(environment.FONT_SOURCE).toBe('google');
   });
 
-  it('FONT_SOURCE rejects invalid values', async () => {
+  it('fONT_SOURCE rejects invalid values', async () => {
     vi.stubEnv('VITE_APP_API_URL', 'http://localhost:8000');
     vi.stubEnv('VITE_APP_FONT_SOURCE', 'bunny-cdn');
     await expect(import('./environment')).rejects.toThrow(/FONT_SOURCE/u);
   });
 
-  it('TITLE defaults to "DelveMoar" when not set', async () => {
+  it('tITLE defaults to "DelveMoar" when not set', async () => {
     vi.stubEnv('VITE_APP_API_URL', 'http://localhost:8000');
     const { environment } = await import('./environment');
     expect(environment.TITLE).toBe('DelveMoar');
   });
 
-  it('TITLE accepts custom value', async () => {
+  it('tITLE accepts custom value', async () => {
     vi.stubEnv('VITE_APP_API_URL', 'http://localhost:8000');
     vi.stubEnv('VITE_APP_TITLE', 'My App');
     const { environment } = await import('./environment');

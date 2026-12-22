@@ -3,6 +3,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { apiClient } from '@/lib/api-client';
+import { requireQueryFunction } from '@/testing/setup';
 
 import { getSpellQueryOptions } from '../get-spell';
 
@@ -45,14 +46,18 @@ describe('getSpellQueryOptions', () => {
 
   it('keys the cache by slug', () => {
     const options = getSpellQueryOptions('fireball', '2014');
-    expect(options.queryKey).toEqual(['spells', 'detail', 'fireball', '2014']);
+    expect(options.queryKey).toStrictEqual([
+      'spells',
+      'detail',
+      'fireball',
+      '2014',
+    ]);
   });
 
   it('fetches the spell from the API and returns the typed response', async () => {
     mock.onGet('/v1/spells/light').reply(HttpStatus.OK, minimalResponse);
     const options = getSpellQueryOptions('light', '2014');
-    if (!options.queryFn) throw new Error('queryFn must be defined');
-    const spell = await options.queryFn({
+    const spell = await requireQueryFunction(options.queryFn)({
       client: undefined as never,
       meta: undefined,
       queryKey: options.queryKey,
@@ -61,13 +66,13 @@ describe('getSpellQueryOptions', () => {
     expect(spell.slug).toBe('light');
     expect(spell.content.name).toBe('Light');
     expect(spell.content.level).toBe(0);
-    expect(spell.content.components).toEqual(['V', 'M']);
+    expect(spell.content.components).toStrictEqual(['V', 'M']);
   });
+
   it('asks the API for the requested edition', async () => {
     mock.onGet('/v1/spells/light').reply(HttpStatus.OK, minimalResponse);
     const options = getSpellQueryOptions('light', '2024');
-    if (!options.queryFn) throw new Error('queryFn must be defined');
-    await options.queryFn({
+    await requireQueryFunction(options.queryFn)({
       client: undefined as never,
       meta: undefined,
       queryKey: options.queryKey,

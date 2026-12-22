@@ -61,7 +61,7 @@ describe('ChangeEmailDialog', () => {
         (entry) => entry.url === '/v1/account/email',
       );
       expect(request).toBeDefined();
-      expect(JSON.parse(request?.data as string)).toEqual({
+      expect(JSON.parse(request?.data as string)).toStrictEqual({
         currentPassword: 'oldpassword',
         newEmail: 'new@example.com',
       });
@@ -89,9 +89,9 @@ describe('ChangeEmailDialog', () => {
       dialog.getByRole('button', { name: 'Send confirmation link' }),
     );
 
-    expect(
-      await screen.findByText('That email is already registered.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('That email is already registered.'),
+    ).resolves.toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
@@ -99,6 +99,6 @@ describe('ChangeEmailDialog', () => {
     const user = userEvent.setup();
     const { baseElement } = renderDialog();
     await openDialog(user);
-    expect(await axe(baseElement)).toHaveNoViolations();
+    await expect(axe(baseElement)).resolves.toHaveNoViolations();
   });
 });

@@ -7,6 +7,8 @@ import type { PrefetchRegistry } from '@/lib/prefetch';
 import { PrefetchRegistryProvider, usePathPrefetch } from '@/lib/prefetch';
 import { createTestQueryClient } from '@/testing/setup';
 
+import type { PathPrefetch } from '../prefetch-context';
+
 function createWrapper(
   registry: PrefetchRegistry,
   queryClient = createTestQueryClient(),
@@ -32,7 +34,7 @@ describe('usePathPrefetch', () => {
   });
 
   it('binds the registered prefetch to the query client', () => {
-    const prefetch = vi.fn();
+    const prefetch = vi.fn<PathPrefetch>();
     const queryClient = createTestQueryClient();
     const { result } = renderHook(() => usePathPrefetch('/monsters'), {
       wrapper: createWrapper({ '/monsters': prefetch }, queryClient),

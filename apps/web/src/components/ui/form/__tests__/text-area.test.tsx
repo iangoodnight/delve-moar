@@ -46,6 +46,6 @@ describe('TextArea', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderWithProvider(<TextArea label="Description" />);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

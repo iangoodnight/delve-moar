@@ -45,14 +45,14 @@ describe('ForgotPasswordForm', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Send reset link' }));
 
-    expect(await screen.findByText(message)).toBeInTheDocument();
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
+    await expect(screen.findByText(message)).resolves.toBeInTheDocument();
+    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
       identifier: 'mara@example.com',
     });
   });
 
   it('has no accessibility violations', async () => {
     const { container } = renderForgotPasswordForm();
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

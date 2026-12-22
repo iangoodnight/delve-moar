@@ -88,7 +88,9 @@ describe('MonsterGrid', () => {
 
     renderGrid();
 
-    expect(await screen.findByText('Adult Red Dragon')).toBeInTheDocument();
+    await expect(
+      screen.findByText('Adult Red Dragon'),
+    ).resolves.toBeInTheDocument();
   });
 
   it('renders an empty state when the results array is empty', async () => {
@@ -96,7 +98,9 @@ describe('MonsterGrid', () => {
 
     renderGrid();
 
-    expect(await screen.findByText(/no monsters found/iu)).toBeInTheDocument();
+    await expect(
+      screen.findByText(/no monsters found/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('renders an error state when the API call fails', async () => {
@@ -110,8 +114,8 @@ describe('MonsterGrid', () => {
 
     renderGrid();
 
-    expect(
-      await screen.findByText(/could not load monsters/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/could not load monsters/iu),
+    ).resolves.toBeInTheDocument();
   });
 });

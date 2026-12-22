@@ -5,7 +5,7 @@ import MockAdapter from 'axios-mock-adapter';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { apiClient } from '@/lib/api-client';
+import { apiClient, ApiError } from '@/lib/api-client';
 import { createTestQueryClient } from '@/testing/setup';
 
 import {
@@ -66,7 +66,7 @@ describe('useAcceptInvite', () => {
 
     await result.current.accept.mutateAsync(TOMB_INVITE);
 
-    expect(JSON.parse(String(mock.history.post[0]?.data))).toEqual({
+    expect(JSON.parse(String(mock.history.post[0]?.data))).toStrictEqual({
       inviteId: TOMB_INVITE.id,
     });
     expect(isInvalidated(queryClient, MY_INVITES_KEY)).toBe(true);
@@ -85,7 +85,7 @@ describe('useAcceptInvite', () => {
 
     await expect(
       result.current.accept.mutateAsync(TOMB_INVITE),
-    ).rejects.toThrow();
+    ).rejects.toThrow(ApiError);
 
     expect(isInvalidated(queryClient, MY_INVITES_KEY)).toBe(true);
     expect(isInvalidated(queryClient, LIST_KEY)).toBe(false);

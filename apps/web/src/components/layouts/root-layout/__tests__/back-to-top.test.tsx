@@ -19,7 +19,7 @@ const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 function renderScrolledTo(y: number) {
   vi.stubGlobal('innerHeight', SCREEN_HEIGHT);
   vi.stubGlobal('scrollY', y);
-  const scrollTo = vi.fn();
+  const scrollTo = vi.fn<(options?: ScrollToOptions) => void>();
   vi.stubGlobal('scrollTo', scrollTo);
   const view = renderWithProvider(
     <>
@@ -110,6 +110,6 @@ describe('BackToTop', () => {
   it('has no axe violations', async () => {
     const { container } = renderScrolledTo(WELL_DOWN);
 
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

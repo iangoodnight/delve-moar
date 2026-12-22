@@ -67,7 +67,7 @@ describe('BookCard', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderCard();
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 
   it('does not call your own book shared', () => {
@@ -101,6 +101,6 @@ describe('BookCard', () => {
 
   it('has no accessibility violations when shared', async () => {
     const { container } = renderCard(SHARED);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

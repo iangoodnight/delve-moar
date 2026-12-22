@@ -5,7 +5,7 @@ import MockAdapter from 'axios-mock-adapter';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { apiClient } from '@/lib/api-client';
+import { apiClient, ApiError } from '@/lib/api-client';
 import { createTestQueryClient } from '@/testing/setup';
 
 import {
@@ -83,7 +83,7 @@ describe('useEnableCampaignBook', () => {
     });
 
     await waitFor(() => {
-      expect(bookNames(queryClient)).toEqual([
+      expect(bookNames(queryClient)).toStrictEqual([
         'Curse of Strahd prep',
         'Vampire spawn and friends',
       ]);
@@ -106,9 +106,9 @@ describe('useEnableCampaignBook', () => {
         book: VAMPIRE_BOOK,
         campaignId: CAMPAIGN_ID,
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(ApiError);
 
-    expect(bookNames(queryClient)).toEqual(['Curse of Strahd prep']);
+    expect(bookNames(queryClient)).toStrictEqual(['Curse of Strahd prep']);
   });
 
   it('reconciles the books and the detail, whose book count moved, but not the roster', async () => {
@@ -155,7 +155,7 @@ describe('useEnableCampaignBook', () => {
     // one reconcile: the detail and its books
     const detailAndBooks = 2;
     expect(invalidate).toHaveBeenCalledTimes(detailAndBooks);
-    expect(bookNames(queryClient)).toEqual(['Vampire spawn and friends']);
+    expect(bookNames(queryClient)).toStrictEqual(['Vampire spawn and friends']);
   });
 });
 
@@ -171,7 +171,7 @@ describe('useDisableCampaignBook', () => {
     });
 
     await waitFor(() => {
-      expect(bookNames(queryClient)).toEqual([]);
+      expect(bookNames(queryClient)).toStrictEqual([]);
     });
     expect(mock.history.delete).toHaveLength(1);
     reply.resolve();

@@ -18,13 +18,13 @@ describe('CampaignsEmptyState', () => {
     await user.click(
       screen.getByRole('button', { name: /create your first campaign/iu }),
     );
-    expect(
-      await screen.findByRole('dialog', { name: 'New campaign' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('dialog', { name: 'New campaign' }),
+    ).resolves.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {
     const { container } = renderRouted(<CampaignsEmptyState />);
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

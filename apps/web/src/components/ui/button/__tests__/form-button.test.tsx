@@ -29,7 +29,7 @@ describe('FormButton', () => {
     const label = screen.getByTestId('label');
     expect(
       icon.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('moves the icon after the label when iconRight is set', () => {
@@ -43,7 +43,7 @@ describe('FormButton', () => {
     const label = screen.getByTestId('label');
     expect(
       icon.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_PRECEDING,
-    ).toBeTruthy();
+    ).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   });
 
   it('disables and shows a spinner while loading without an icon', () => {

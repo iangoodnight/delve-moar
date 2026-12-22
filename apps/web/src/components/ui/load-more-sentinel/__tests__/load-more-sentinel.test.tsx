@@ -66,7 +66,7 @@ describe('LoadMoreSentinel', () => {
 
   it('loads more once it nears the viewport', () => {
     const viewport = stubIntersectionObserver();
-    const onLoadMore = vi.fn();
+    const onLoadMore = vi.fn<() => void>();
     render(
       <LoadMoreSentinel hasMore isLoading={false} onLoadMore={onLoadMore} />,
     );
@@ -75,12 +75,12 @@ describe('LoadMoreSentinel', () => {
 
     viewport.scrollIn();
 
-    expect(onLoadMore).toHaveBeenCalledOnce();
+    expect(onLoadMore).toHaveBeenCalledExactlyOnceWith();
   });
 
   it('waits while a page is loading and stops when there is no more', () => {
     const viewport = stubIntersectionObserver();
-    const onLoadMore = vi.fn();
+    const onLoadMore = vi.fn<() => void>();
     const { rerender } = render(
       <LoadMoreSentinel hasMore isLoading onLoadMore={onLoadMore} />,
     );
@@ -99,25 +99,25 @@ describe('LoadMoreSentinel', () => {
 
   it('asks for the next page when one lands with the sentinel still in view', () => {
     const viewport = stubIntersectionObserver();
-    const onLoadMore = vi.fn();
+    const onLoadMore = vi.fn<() => void>();
     const { rerender } = render(
       <LoadMoreSentinel hasMore isLoading={false} onLoadMore={onLoadMore} />,
     );
 
     viewport.scrollIn();
-    expect(onLoadMore).toHaveBeenCalledOnce();
+    expect(onLoadMore).toHaveBeenCalledExactlyOnceWith();
     onLoadMore.mockClear();
     rerender(<LoadMoreSentinel hasMore isLoading onLoadMore={onLoadMore} />);
     rerender(
       <LoadMoreSentinel hasMore isLoading={false} onLoadMore={onLoadMore} />,
     );
 
-    expect(onLoadMore).toHaveBeenCalledOnce();
+    expect(onLoadMore).toHaveBeenCalledExactlyOnceWith();
   });
 
   it('waits for a scroll when the new page pushes it out of view', () => {
     const viewport = stubIntersectionObserver();
-    const onLoadMore = vi.fn();
+    const onLoadMore = vi.fn<() => void>();
     const { rerender } = render(
       <LoadMoreSentinel hasMore isLoading={false} onLoadMore={onLoadMore} />,
     );
@@ -129,18 +129,22 @@ describe('LoadMoreSentinel', () => {
       <LoadMoreSentinel hasMore isLoading={false} onLoadMore={onLoadMore} />,
     );
 
-    expect(onLoadMore).toHaveBeenCalledOnce();
+    expect(onLoadMore).toHaveBeenCalledExactlyOnceWith();
     onLoadMore.mockClear();
 
     viewport.scrollIn();
 
-    expect(onLoadMore).toHaveBeenCalledOnce();
+    expect(onLoadMore).toHaveBeenCalledExactlyOnceWith();
   });
 
   it('hides itself from assistive tech', () => {
     stubIntersectionObserver();
     const { container } = render(
-      <LoadMoreSentinel hasMore isLoading={false} onLoadMore={vi.fn()} />,
+      <LoadMoreSentinel
+        hasMore
+        isLoading={false}
+        onLoadMore={vi.fn<() => void>()}
+      />,
     );
 
     expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');

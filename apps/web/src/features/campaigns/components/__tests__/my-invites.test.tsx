@@ -71,8 +71,10 @@ describe('MyInvites', () => {
 
     await user.click(await screen.findByRole('button', { name: ACCEPT_TOMB }));
 
-    expect(await screen.findByText('Campaign page')).toBeInTheDocument();
-    expect(JSON.parse(String(mock.history.post[0]?.data))).toEqual({
+    await expect(
+      screen.findByText('Campaign page'),
+    ).resolves.toBeInTheDocument();
+    expect(JSON.parse(String(mock.history.post[0]?.data))).toStrictEqual({
       inviteId: TOMB_INVITE.id,
     });
   });
@@ -90,12 +92,12 @@ describe('MyInvites', () => {
     renderMyInvites();
 
     await user.click(await screen.findByRole('button', { name: DECLINE_TOMB }));
-    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    await expect(screen.findByRole('alertdialog')).resolves.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Decline invite' }));
 
-    expect(
-      await screen.findByText('Declined the invite to "Tomb of Annihilation".'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('Declined the invite to "Tomb of Annihilation".'),
+    ).resolves.toBeInTheDocument();
     expect(mock.history.delete).toHaveLength(1);
     await waitFor(() => {
       const section = screen.getByRole('region', { name: 'Invites' });
@@ -126,9 +128,9 @@ describe('MyInvites', () => {
       );
     renderMyInvites();
 
-    expect(
-      await screen.findByText(/could not load your invites/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/could not load your invites/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {
@@ -136,6 +138,6 @@ describe('MyInvites', () => {
     const { container } = renderMyInvites();
 
     await screen.findByRole('region', { name: 'Invites' });
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

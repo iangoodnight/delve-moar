@@ -63,6 +63,15 @@ const SAFE_PROMISE_CALLS = [
   { from: 'package', name: 'close', package: '@modelcontextprotocol/sdk' },
 ];
 
+// every rule of @vitest/eslint-plugin that is not deprecated, at error, read
+// from the plugin, so a rule an update adds is on from that update. the tests
+// block turns off by name the ones that do not fit, each with its reason
+const VITEST_RULES = Object.fromEntries(
+  Object.entries(vitest.rules)
+    .filter(([, rule]) => !rule.meta?.deprecated)
+    .map(([name]) => [`vitest/${name}`, 'error']),
+);
+
 export default tseslint.config(
   { ignores: ['dist/**', 'coverage/**'] },
   {
@@ -317,6 +326,7 @@ export default tseslint.config(
     extends: [vitest.configs.recommended],
     files: ['**/*.test.ts'],
     rules: {
+      ...VITEST_RULES,
       'vitest/consistent-test-it': [
         'error',
         { fn: 'it', withinDescribe: 'it' },
@@ -324,11 +334,63 @@ export default tseslint.config(
       // no expectTypeOf here: the build excludes test files, so nothing would
       // type-check a type-level assertion
       'vitest/expect-expect': 'error',
-      // recommended only warns on a skipped test
-      'vitest/no-disabled-tests': 'error',
-      'vitest/no-focused-tests': 'error',
+      // it caps the expect calls in one test, which makes as many as it needs
+      'vitest/max-expects': 'off',
+      // the commit hook runs ESLint with --fix, which would delete a .only and
+      // commit the test as if it had never been focused: fail instead, as
+      // no-disabled-tests does on a .skip
+      'vitest/no-focused-tests': ['error', { fixable: false }],
+      // the tests reset stubs, timers, and the page in beforeEach and
+      // afterEach, which this bans; require-hook keeps setup inside a hook
+      'vitest/no-hooks': 'off',
+      // every test imports describe, it, expect, and vi from vitest, as
+      // prefer-importing-vitest-globals asks; this asks the opposite
+      'vitest/no-importing-vitest-globals': 'off',
+      // each bans the matchers or vi methods it is given, and none is banned
+      'vitest/no-restricted-matchers': 'off',
+      'vitest/no-restricted-vi-methods': 'off',
+      // layout only: a blank line around each group of expect calls. the
+      // padding rules for hooks, describe blocks, and tests come back on after
+      // eslint-config-prettier, below
+      'vitest/padding-around-all': 'off',
+      'vitest/padding-around-expect-groups': 'off',
+      // it asks for toHaveBeenCalledOnce(), where prefer-called-times asks for
+      // toHaveBeenCalledTimes(1)
+      'vitest/prefer-called-once': 'off',
+      // it asks for describe(useMonsterFilters, …) in place of
+      // describe('useMonsterFilters', …), which reads the same
+      'vitest/prefer-describe-function-title': 'off',
+      // it asks each test to count its assertions; expect-expect already
+      // fails a test that makes none
+      'vitest/prefer-expect-assertions': 'off',
+      // a describe title names the component or function under test as the
+      // code spells it (MonsterCard)
+      'vitest/prefer-lowercase-title': ['error', { ignore: ['describe'] }],
+      // they ask for toBeFalsy() and toBeTruthy(), where
+      // prefer-strict-boolean-matchers asks for toBe(false) and toBe(true),
+      // which also fail on a value that is only falsy or truthy
+      'vitest/prefer-to-be-falsy': 'off',
+      'vitest/prefer-to-be-truthy': 'off',
+      // every test takes vitest's default timeout, set once
+      'vitest/require-test-timeout': 'off',
+      // a file that tests one thing needs no describe around its tests
+      'vitest/require-top-level-describe': 'off',
     },
   },
-  // prettier must be last
+  // prettier comes after every rule but the few below, which it would turn off
   prettier,
+  {
+    // eslint-config-prettier turns off every vitest padding rule. these six
+    // ask only for a blank line between two statements, which prettier keeps
+    // as it finds it, so they come back on after it
+    files: ['**/*.test.ts'],
+    rules: {
+      'vitest/padding-around-after-all-blocks': 'error',
+      'vitest/padding-around-after-each-blocks': 'error',
+      'vitest/padding-around-before-all-blocks': 'error',
+      'vitest/padding-around-before-each-blocks': 'error',
+      'vitest/padding-around-describe-blocks': 'error',
+      'vitest/padding-around-test-blocks': 'error',
+    },
+  },
 );

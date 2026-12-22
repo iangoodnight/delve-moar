@@ -1,18 +1,18 @@
 import { HttpStatus } from '@goodnight-dev/http';
+import type * as Sentry from '@sentry/node';
 import type { Breadcrumb, NodeOptions } from '@sentry/node';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const sdk = vi.hoisted(() => ({
-  captureException: vi.fn(),
-  init: vi.fn<(options: NodeOptions) => void>(),
-  loaded: vi.fn(),
-  onUnhandledRejectionIntegration: vi.fn((options: { mode: string }) => ({
-    name: 'OnUnhandledRejection',
-    options,
-  })),
+  captureException: vi.fn<typeof Sentry.captureException>(),
+  init: vi.fn<typeof Sentry.init>(),
+  loaded: vi.fn<() => void>(),
+  onUnhandledRejectionIntegration: vi.fn<
+    typeof Sentry.onUnhandledRejectionIntegration
+  >((options) => ({ name: 'OnUnhandledRejection', options })),
 }));
 
-vi.mock('@sentry/node', () => {
+vi.mock(import('@sentry/node'), () => {
   sdk.loaded();
   return {
     captureException: sdk.captureException,
@@ -48,7 +48,7 @@ function initOptions(): NodeOptions {
 describe('monitoring without a DSN', () => {
   it('never loads or starts the SDK', async () => {
     const { monitoring } = await load();
-    expect(await monitoring.tryInitMonitoring({})).toBe(false);
+    await expect(monitoring.tryInitMonitoring({})).resolves.toBe(false);
 
     expect(sdk.loaded).not.toHaveBeenCalled();
     expect(sdk.init).not.toHaveBeenCalled();
@@ -56,9 +56,9 @@ describe('monitoring without a DSN', () => {
 
   it('treats a blank DSN as unset', async () => {
     const { monitoring } = await load();
-    expect(await monitoring.tryInitMonitoring({ SENTRY_DSN: '  ' })).toBe(
-      false,
-    );
+    await expect(
+      monitoring.tryInitMonitoring({ SENTRY_DSN: '  ' }),
+    ).resolves.toBe(false);
 
     expect(sdk.init).not.toHaveBeenCalled();
   });
@@ -74,8 +74,8 @@ describe('monitoring without a DSN', () => {
 describe('monitoring with a DSN', () => {
   it('starts the SDK once, tagged with the environment', async () => {
     const { monitoring } = await load();
-    expect(await monitoring.tryInitMonitoring(environment)).toBe(true);
-    expect(await monitoring.tryInitMonitoring(environment)).toBe(true);
+    await expect(monitoring.tryInitMonitoring(environment)).resolves.toBe(true);
+    await expect(monitoring.tryInitMonitoring(environment)).resolves.toBe(true);
 
     expect(sdk.loaded).toHaveBeenCalledTimes(1);
     expect(sdk.init).toHaveBeenCalledTimes(1);
@@ -97,7 +97,7 @@ describe('monitoring with a DSN', () => {
     await monitoring.tryInitMonitoring(environment);
 
     const options = initOptions();
-    expect(options.dataCollection).toEqual({
+    expect(options.dataCollection).toStrictEqual({
       cookies: false,
       httpBodies: [],
       httpHeaders: false,

@@ -91,7 +91,7 @@ describe('ItemGrid', () => {
 
     renderGrid();
 
-    expect(await screen.findByText('Longsword')).toBeInTheDocument();
+    await expect(screen.findByText('Longsword')).resolves.toBeInTheDocument();
     expect(screen.getByText('Amulet of Health')).toBeInTheDocument();
   });
 
@@ -100,7 +100,7 @@ describe('ItemGrid', () => {
 
     renderGrid();
 
-    expect(await screen.findByText('Longsword')).toBeInTheDocument();
+    await expect(screen.findByText('Longsword')).resolves.toBeInTheDocument();
     expect(screen.getByText('Rare')).toBeInTheDocument();
     // Only one rarity badge: the magic item's. The mundane longsword has none.
     expect(screen.queryAllByText(/^Rare$/u)).toHaveLength(1);
@@ -111,7 +111,9 @@ describe('ItemGrid', () => {
 
     renderGrid();
 
-    expect(await screen.findByText(/no items found/iu)).toBeInTheDocument();
+    await expect(
+      screen.findByText(/no items found/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('renders an error state when the API call fails', async () => {
@@ -125,8 +127,8 @@ describe('ItemGrid', () => {
 
     renderGrid();
 
-    expect(
-      await screen.findByText(/could not load items/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/could not load items/iu),
+    ).resolves.toBeInTheDocument();
   });
 });

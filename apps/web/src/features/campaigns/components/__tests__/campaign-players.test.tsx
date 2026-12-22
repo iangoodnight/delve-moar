@@ -88,9 +88,9 @@ describe('CampaignPlayers', () => {
     mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, []);
     renderPlayers();
 
-    expect(
-      await screen.findByText('No players have joined yet.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('No players have joined yet.'),
+    ).resolves.toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 
@@ -103,9 +103,9 @@ describe('CampaignPlayers', () => {
       );
     renderPlayers();
 
-    expect(
-      await screen.findByText(/could not load this campaign's players/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/could not load this campaign's players/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('gives players no invite or remove controls, and no invite list', async () => {
@@ -125,12 +125,12 @@ describe('CampaignPlayers', () => {
     mock.onGet(INVITES_URL).reply(HttpStatus.OK, CAMPAIGN_INVITES);
     renderPlayers({ canManage: true });
 
-    expect(
-      await screen.findByLabelText('Invite a player by username'),
-    ).toBeInTheDocument();
-    expect(
-      await screen.findByRole('list', { name: 'Invited' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByLabelText('Invite a player by username'),
+    ).resolves.toBeInTheDocument();
+    await expect(
+      screen.findByRole('list', { name: 'Invited' }),
+    ).resolves.toBeInTheDocument();
   });
 
   it('lets the DM remove a player once they confirm', async () => {
@@ -147,12 +147,12 @@ describe('CampaignPlayers', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Remove sable' }),
     );
-    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    await expect(screen.findByRole('alertdialog')).resolves.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Remove player' }));
 
-    expect(
-      await screen.findByText('Removed sable from the campaign.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('Removed sable from the campaign.'),
+    ).resolves.toBeInTheDocument();
     expect(mock.history.delete).toHaveLength(1);
     const section = screen.getByRole('region', { name: 'Players' });
     await waitFor(() => {
@@ -174,9 +174,9 @@ describe('CampaignPlayers', () => {
 
     await user.type(await screen.findByLabelText(FIELD), 'quill');
     await user.click(screen.getByRole('button', { name: 'Invite' }));
-    expect(
-      await screen.findByText('quill already has an invite waiting.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('quill already has an invite waiting.'),
+    ).resolves.toBeInTheDocument();
     await user.click(
       screen.getByRole('button', { name: "Revoke quill's invite" }),
     );
@@ -207,9 +207,9 @@ describe('CampaignPlayers', () => {
 
     await user.type(await screen.findByLabelText(FIELD), 'sable');
     await user.click(screen.getByRole('button', { name: 'Invite' }));
-    expect(
-      await screen.findByText('sable is already a player in this campaign.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('sable is already a player in this campaign.'),
+    ).resolves.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Remove sable' }));
     await user.click(
       await screen.findByRole('button', { name: 'Remove player' }),
@@ -237,9 +237,9 @@ describe('CampaignPlayers', () => {
 
     await user.type(await screen.findByLabelText(FIELD), 'nobody');
     await user.click(screen.getByRole('button', { name: 'Invite' }));
-    expect(
-      await screen.findByText('No one has the username nobody.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('No one has the username nobody.'),
+    ).resolves.toBeInTheDocument();
     await user.click(
       screen.getByRole('button', { name: "Revoke quill's invite" }),
     );
@@ -247,9 +247,9 @@ describe('CampaignPlayers', () => {
       await screen.findByRole('button', { name: 'Revoke invite' }),
     );
 
-    expect(
-      await screen.findByText('Invite for quill revoked.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('Invite for quill revoked.'),
+    ).resolves.toBeInTheDocument();
     await waitFor(() => {
       expect(
         screen.queryByRole('button', { name: "Revoke quill's invite" }),
@@ -283,9 +283,9 @@ describe('CampaignPlayers', () => {
     await user.type(field, 'quill');
     await user.click(screen.getByRole('button', { name: 'Invite' }));
 
-    expect(
-      await screen.findByRole('button', { name: "Revoke quill's invite" }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('button', { name: "Revoke quill's invite" }),
+    ).resolves.toBeInTheDocument();
     expect(
       screen.getByText('quill already has an invite waiting.'),
     ).toBeInTheDocument();
@@ -325,9 +325,9 @@ describe('CampaignPlayers', () => {
     await user.type(field, 'zed');
     await user.click(screen.getByRole('button', { name: 'Invite' }));
 
-    expect(
-      await screen.findByRole('button', { name: "Revoke zed's invite" }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('button', { name: "Revoke zed's invite" }),
+    ).resolves.toBeInTheDocument();
     expect(
       screen.getByText('zed already has an invite waiting.'),
     ).toBeInTheDocument();
@@ -351,7 +351,7 @@ describe('CampaignPlayers', () => {
     await user.click(screen.getByRole('button', { name: 'Invite' }));
     await screen.findByText('quill already has an invite waiting.');
     await user.type(screen.getByLabelText(FIELD), '!');
-    expect(await screen.findByText(invalid)).toBeInTheDocument();
+    await expect(screen.findByText(invalid)).resolves.toBeInTheDocument();
     await user.click(
       screen.getByRole('button', { name: "Revoke quill's invite" }),
     );
@@ -359,9 +359,9 @@ describe('CampaignPlayers', () => {
       await screen.findByRole('button', { name: 'Revoke invite' }),
     );
 
-    expect(
-      await screen.findByText('Invite for quill revoked.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('Invite for quill revoked.'),
+    ).resolves.toBeInTheDocument();
     await waitFor(() => {
       expect(
         screen.queryByRole('button', { name: "Revoke quill's invite" }),
@@ -453,7 +453,7 @@ describe('CampaignPlayers', () => {
     const { container } = renderPlayers();
 
     await screen.findByText('sable');
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 
   it('has no accessibility violations with the DM controls', async () => {
@@ -462,6 +462,6 @@ describe('CampaignPlayers', () => {
     const { container } = renderPlayers({ canManage: true });
 
     await screen.findByRole('list', { name: 'Invited' });
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

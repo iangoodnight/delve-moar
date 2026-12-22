@@ -28,7 +28,7 @@ function stubFetch(
   status: HttpStatus = HttpStatus.OK,
 ) {
   const calls: FetchCall[] = [];
-  const fetchMock = vi.fn(
+  const fetchMock = vi.fn<typeof fetch>(
     async (input: Request | string | URL, init?: RequestInit) => {
       calls.push({ init, url: urlOf(input) });
       await Promise.resolve();

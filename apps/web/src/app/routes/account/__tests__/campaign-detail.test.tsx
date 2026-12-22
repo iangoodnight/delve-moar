@@ -85,12 +85,12 @@ describe('AccountCampaignDetail', () => {
     mockOwnedCampaign();
     renderDetail();
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Curse of Strahd' }),
-    ).toBeInTheDocument();
-    expect(
-      await screen.findByRole('button', { name: /manage books/iu }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('heading', { level: 1, name: 'Curse of Strahd' }),
+    ).resolves.toBeInTheDocument();
+    await expect(
+      screen.findByRole('button', { name: /manage books/iu }),
+    ).resolves.toBeInTheDocument();
     await waitFor(() => {
       expect(
         mock.history.get.find(({ url }) => url === '/v1/books')?.params,
@@ -102,9 +102,9 @@ describe('AccountCampaignDetail', () => {
     mockPlayedCampaign();
     renderDetail();
 
-    expect(
-      await screen.findByText("Your DM hasn't shared any books yet."),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText("Your DM hasn't shared any books yet."),
+    ).resolves.toBeInTheDocument();
     expect(mock.history.get.some(({ url }) => url === '/v1/books')).toBe(false);
   });
 
@@ -118,7 +118,9 @@ describe('AccountCampaignDetail', () => {
     renderDetail();
 
     const players = await screen.findByRole('region', { name: 'Players' });
-    expect(await within(players).findByText('sable')).toBeInTheDocument();
+    await expect(
+      within(players).findByText('sable'),
+    ).resolves.toBeInTheDocument();
   });
 
   it('gives the DM a way to invite players', async () => {
@@ -139,9 +141,9 @@ describe('AccountCampaignDetail', () => {
     mockPlayedCampaign();
     renderDetail();
 
-    expect(
-      await screen.findByRole('button', { name: 'Leave' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('button', { name: 'Leave' }),
+    ).resolves.toBeInTheDocument();
     expect(
       screen.queryByLabelText('Invite a player by username'),
     ).not.toBeInTheDocument();
@@ -158,7 +160,9 @@ describe('AccountCampaignDetail', () => {
     });
     renderDetail();
 
-    expect(await screen.findByText('Campaign not found.')).toBeInTheDocument();
+    await expect(
+      screen.findByText('Campaign not found.'),
+    ).resolves.toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Back to campaigns' }),
     ).toHaveAttribute('href', '/account/campaigns');
@@ -169,6 +173,6 @@ describe('AccountCampaignDetail', () => {
     const { container } = renderDetail();
 
     await screen.findByRole('button', { name: /manage books/iu });
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

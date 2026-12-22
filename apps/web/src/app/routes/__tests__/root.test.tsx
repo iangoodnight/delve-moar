@@ -23,11 +23,11 @@ import { renderWithProvider } from '@/testing/setup';
 
 import AppRoot, { ErrorBoundary } from '../root';
 
-vi.mock('@/lib/preload-errors', async () => {
+vi.mock(import('@/lib/preload-errors'), async () => {
   const actual = await vi.importActual<typeof PreloadErrors>(
     '@/lib/preload-errors',
   );
-  return { ...actual, reloadPage: vi.fn() };
+  return { ...actual, reloadPage: vi.fn<typeof actual.reloadPage>() };
 });
 
 const mock = new MockAdapter(apiClient);
@@ -73,20 +73,22 @@ describe('AppRoot', () => {
     mock.onGet('/v1/campaign-invites').reply(HttpStatus.OK, [INVITE]);
     renderRoot();
 
-    expect(
-      await screen.findByRole('button', {
+    await expect(
+      screen.findByRole('button', {
         name: 'Account menu, signed in as mara, 1 pending invite',
       }),
-    ).toBeInTheDocument();
+    ).resolves.toBeInTheDocument();
   });
 
   it('asks for no invites while no one is signed in', async () => {
     renderRoot();
 
-    expect(await screen.findByText('Page contents')).toBeInTheDocument();
-    expect(
-      await screen.findByRole('button', { name: 'Account menu' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('Page contents'),
+    ).resolves.toBeInTheDocument();
+    await expect(
+      screen.findByRole('button', { name: 'Account menu' }),
+    ).resolves.toBeInTheDocument();
     expect(mock.history.get.map(({ url }) => url)).not.toContain(
       '/v1/campaign-invites',
     );
@@ -146,28 +148,28 @@ describe('ErrorBoundary', () => {
   it('reloads once when a chunk a newer deploy replaced fails to load', async () => {
     renderFailingRoute({ fromVite: true });
 
-    expect(
-      await screen.findByRole('heading', { name: 'Something went wrong.' }),
-    ).toBeInTheDocument();
-    expect(reloadPage).toHaveBeenCalledOnce();
+    await expect(
+      screen.findByRole('heading', { name: 'Something went wrong.' }),
+    ).resolves.toBeInTheDocument();
+    expect(reloadPage).toHaveBeenCalledExactlyOnceWith();
   });
 
   it('stays on the error page when it reloaded moments ago', async () => {
     tryClaimReload();
     renderFailingRoute({ fromVite: true });
 
-    expect(
-      await screen.findByRole('heading', { name: 'Something went wrong.' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('heading', { name: 'Something went wrong.' }),
+    ).resolves.toBeInTheDocument();
     expect(reloadPage).not.toHaveBeenCalled();
   });
 
   it('does not reload for other errors', async () => {
     renderFailingRoute({ fromVite: false });
 
-    expect(
-      await screen.findByRole('heading', { name: 'Something went wrong.' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('heading', { name: 'Something went wrong.' }),
+    ).resolves.toBeInTheDocument();
     expect(reloadPage).not.toHaveBeenCalled();
   });
 });

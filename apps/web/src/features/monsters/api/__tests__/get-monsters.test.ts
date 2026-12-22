@@ -22,7 +22,7 @@ describe('getMonstersInfiniteQueryOptions', () => {
       search: 'dragon',
       type: 'monstrosity',
     });
-    expect(options.queryKey).toEqual([
+    expect(options.queryKey).toStrictEqual([
       'monsters',
       'list',
       { edition: '2024', search: 'dragon', type: 'monstrosity' },

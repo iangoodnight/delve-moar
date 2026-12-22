@@ -53,6 +53,6 @@ describe('SrdAttribution', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderAttribution();
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

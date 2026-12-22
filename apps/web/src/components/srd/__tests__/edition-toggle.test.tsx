@@ -4,13 +4,15 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
+import type { Edition } from '@/constants/editions';
+
 import { EditionBadge } from '../edition-badge';
 import { EditionToggle } from '../edition-toggle';
 
 describe('EditionToggle', () => {
   it('marks the current edition and reports a change', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onChange = vi.fn<(edition: Edition) => void>();
     render(
       <Theme>
         <EditionToggle onChange={onChange} value="2014" />
@@ -32,7 +34,11 @@ describe('EditionToggle', () => {
   it('takes its accessible name from a visible label when given one', () => {
     render(
       <Theme>
-        <EditionToggle label="Edition" onChange={vi.fn()} value="2014" />
+        <EditionToggle
+          label="Edition"
+          onChange={vi.fn<(edition: Edition) => void>()}
+          value="2014"
+        />
       </Theme>,
     );
     expect(screen.getByText('Edition')).toBeInTheDocument();
@@ -42,10 +48,13 @@ describe('EditionToggle', () => {
   it('has no accessibility violations', async () => {
     const { container } = render(
       <Theme>
-        <EditionToggle onChange={vi.fn()} value="2024" />
+        <EditionToggle
+          onChange={vi.fn<(edition: Edition) => void>()}
+          value="2024"
+        />
       </Theme>,
     );
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });
 

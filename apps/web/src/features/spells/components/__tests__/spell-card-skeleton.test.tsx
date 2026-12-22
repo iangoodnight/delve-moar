@@ -26,6 +26,6 @@ describe('SpellCardSkeleton', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderSkeleton();
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

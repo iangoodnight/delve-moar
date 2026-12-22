@@ -56,7 +56,7 @@ describe('BrandMark', () => {
           </MemoryRouter>,
         );
 
-        expect(await axe(container)).toHaveNoViolations();
+        await expect(axe(container)).resolves.toHaveNoViolations();
       },
     );
 

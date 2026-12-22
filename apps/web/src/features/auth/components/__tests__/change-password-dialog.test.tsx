@@ -66,7 +66,7 @@ describe('ChangePasswordDialog', () => {
         (entry) => entry.url === '/v1/account/password',
       );
       expect(request).toBeDefined();
-      expect(JSON.parse(request?.data as string)).toEqual({
+      expect(JSON.parse(request?.data as string)).toStrictEqual({
         currentPassword: 'oldpassword',
         newPassword: 'newpassword1',
       });
@@ -93,9 +93,9 @@ describe('ChangePasswordDialog', () => {
       within(container).getByRole('button', { name: 'Change password' }),
     );
 
-    expect(
-      await screen.findByText('That password is incorrect.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('That password is incorrect.'),
+    ).resolves.toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
@@ -113,9 +113,9 @@ describe('ChangePasswordDialog', () => {
       within(container).getByRole('button', { name: 'Change password' }),
     );
 
-    expect(
-      await screen.findByText('Passwords do not match.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('Passwords do not match.'),
+    ).resolves.toBeInTheDocument();
     expect(
       mock.history.put.some(
         (request) => request.url === '/v1/account/password',
@@ -127,6 +127,6 @@ describe('ChangePasswordDialog', () => {
     const user = userEvent.setup();
     const { baseElement } = renderDialog();
     await openDialog(user);
-    expect(await axe(baseElement)).toHaveNoViolations();
+    await expect(axe(baseElement)).resolves.toHaveNoViolations();
   });
 });

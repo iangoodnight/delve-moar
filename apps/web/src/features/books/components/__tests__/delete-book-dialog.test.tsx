@@ -32,7 +32,7 @@ describe('DeleteBookDialog', () => {
     renderDialog();
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    await expect(screen.findByRole('alertdialog')).resolves.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Delete book' }));
 
     await waitFor(() => {
@@ -57,6 +57,6 @@ describe('DeleteBookDialog', () => {
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     const dialog = await screen.findByRole('alertdialog');
-    expect(await axe(dialog)).toHaveNoViolations();
+    await expect(axe(dialog)).resolves.toHaveNoViolations();
   });
 });

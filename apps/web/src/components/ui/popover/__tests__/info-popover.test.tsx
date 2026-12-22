@@ -18,6 +18,8 @@ describe('InfoPopover', () => {
 
     await user.click(screen.getByRole('button', { name: 'Info' }));
 
-    expect(await screen.findByText('Helpful details')).toBeInTheDocument();
+    await expect(
+      screen.findByText('Helpful details'),
+    ).resolves.toBeInTheDocument();
   });
 });

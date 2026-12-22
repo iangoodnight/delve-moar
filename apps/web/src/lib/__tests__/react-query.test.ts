@@ -18,7 +18,7 @@ function factory(slug: string) {
 
 describe('queryConfig', () => {
   it('exposes the expected query defaults', () => {
-    expect(queryConfig.queries).toEqual({
+    expect(queryConfig.queries).toStrictEqual({
       refetchOnWindowFocus: false,
       retry: 1,
       staleTime: FIVE_MINUTES_MS,

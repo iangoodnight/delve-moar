@@ -41,9 +41,9 @@ describe('CampaignBooks (player)', () => {
     mock.onGet(BOOKS_URL).reply(HttpStatus.OK, page([STRAHD_BOOK]));
     renderAsPlayer();
 
-    expect(
-      await screen.findByRole('link', { name: 'Curse of Strahd prep' }),
-    ).toHaveAttribute('href', `/account/books/${STRAHD_BOOK.id}`);
+    await expect(
+      screen.findByRole('link', { name: 'Curse of Strahd prep' }),
+    ).resolves.toHaveAttribute('href', `/account/books/${STRAHD_BOOK.id}`);
     expect(
       screen.queryByRole('button', { name: /manage books/iu }),
     ).not.toBeInTheDocument();
@@ -53,9 +53,9 @@ describe('CampaignBooks (player)', () => {
     mock.onGet(BOOKS_URL).reply(HttpStatus.OK, page([]));
     renderAsPlayer();
 
-    expect(
-      await screen.findByText("Your DM hasn't shared any books yet."),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText("Your DM hasn't shared any books yet."),
+    ).resolves.toBeInTheDocument();
   });
 
   it('shows an error state when the request fails', async () => {
@@ -67,9 +67,9 @@ describe('CampaignBooks (player)', () => {
       );
     renderAsPlayer();
 
-    expect(
-      await screen.findByText(/could not load this campaign's books/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/could not load this campaign's books/iu),
+    ).resolves.toBeInTheDocument();
   });
 });
 
@@ -78,9 +78,9 @@ describe('CampaignBooks (owner)', () => {
     mock.onGet(BOOKS_URL).reply(HttpStatus.OK, page([STRAHD_BOOK]));
     renderAsOwner([STRAHD_BOOK, VAMPIRE_BOOK]);
 
-    expect(
-      await screen.findByRole('link', { name: 'Curse of Strahd prep' }),
-    ).toHaveAttribute('href', `/account/books/${STRAHD_BOOK.id}`);
+    await expect(
+      screen.findByRole('link', { name: 'Curse of Strahd prep' }),
+    ).resolves.toHaveAttribute('href', `/account/books/${STRAHD_BOOK.id}`);
   });
 
   it('turns a book on from the menu, and the list follows', async () => {
@@ -97,11 +97,11 @@ describe('CampaignBooks (owner)', () => {
     await user.click(
       await screen.findByRole('button', { name: /manage books/iu }),
     );
-    expect(
-      await screen.findByRole('menuitemcheckbox', {
+    await expect(
+      screen.findByRole('menuitemcheckbox', {
         name: 'Curse of Strahd prep',
       }),
-    ).toBeChecked();
+    ).resolves.toBeChecked();
     await user.click(
       screen.getByRole('menuitemcheckbox', {
         name: 'Vampire spawn and friends',
@@ -110,9 +110,9 @@ describe('CampaignBooks (owner)', () => {
     // the menu stays open for more toggles and hides the page behind it
     await user.keyboard('{Escape}');
 
-    expect(
-      await screen.findByRole('link', { name: 'Vampire spawn and friends' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('link', { name: 'Vampire spawn and friends' }),
+    ).resolves.toBeInTheDocument();
     expect(mock.history.put).toHaveLength(1);
   });
 
@@ -142,18 +142,18 @@ describe('CampaignBooks (owner)', () => {
     mock.onGet(BOOKS_URL).reply(HttpStatus.OK, page([]));
     renderAsOwner([]);
 
-    expect(
-      await screen.findByRole('link', { name: 'Create one in My books' }),
-    ).toHaveAttribute('href', '/account/books');
+    await expect(
+      screen.findByRole('link', { name: 'Create one in My books' }),
+    ).resolves.toHaveAttribute('href', '/account/books');
   });
 
   it('nudges an owner with books toward the menu when none are on', async () => {
     mock.onGet(BOOKS_URL).reply(HttpStatus.OK, page([]));
     renderAsOwner([STRAHD_BOOK]);
 
-    expect(
-      await screen.findByText(/no books are turned on yet/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/no books are turned on yet/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('shows a loading entry while the owner books load', async () => {
@@ -164,9 +164,9 @@ describe('CampaignBooks (owner)', () => {
     await user.click(
       await screen.findByRole('button', { name: /manage books/iu }),
     );
-    expect(
-      await screen.findByRole('menuitem', { name: 'Loading...' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('menuitem', { name: 'Loading...' }),
+    ).resolves.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {
@@ -176,6 +176,6 @@ describe('CampaignBooks (owner)', () => {
     const { container } = renderAsOwner([STRAHD_BOOK, VAMPIRE_BOOK]);
 
     await screen.findByRole('link', { name: 'Curse of Strahd prep' });
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

@@ -51,11 +51,11 @@ describe('MobileMenu', () => {
       }),
     );
 
-    expect(
-      await screen.findByRole('link', {
+    await expect(
+      screen.findByRole('link', {
         name: 'Campaigns (2 pending invites)',
       }),
-    ).toHaveAttribute('href', '/account/campaigns');
+    ).resolves.toHaveAttribute('href', '/account/campaigns');
   });
 
   it('opens a slideout with sign-in actions and the primary links', async () => {
@@ -64,9 +64,9 @@ describe('MobileMenu', () => {
 
     await user.click(screen.getByRole('button', { name: 'Open menu' }));
 
-    expect(
-      await screen.findByRole('link', { name: 'Log in' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('link', { name: 'Log in' }),
+    ).resolves.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign up' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Monsters' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Spells' })).toBeInTheDocument();
@@ -91,9 +91,9 @@ describe('MobileMenu', () => {
 
     await user.click(screen.getByRole('button', { name: 'Open menu' }));
 
-    expect(
-      await screen.findByRole('link', { name: 'Account' }),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByRole('link', { name: 'Account' }),
+    ).resolves.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Campaigns' })).toHaveAttribute(
       'href',
       '/account/campaigns',

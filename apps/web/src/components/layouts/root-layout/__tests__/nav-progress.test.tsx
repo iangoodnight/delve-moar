@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NavProgress } from '../nav-progress';
 
-vi.mock('react-router-dom', () => ({
-  useNavigation: vi.fn(() => ({ state: 'idle' })),
+// each test sets the navigation it renders under, from beforeEach on
+vi.mock(import('react-router-dom'), () => ({
+  useNavigation: vi.fn<() => Navigation>(),
 }));
 
 const { useNavigation } = await import('react-router-dom');

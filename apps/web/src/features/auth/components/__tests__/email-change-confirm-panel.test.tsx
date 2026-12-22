@@ -29,13 +29,13 @@ describe('EmailChangeConfirmPanel', () => {
     mock.onPost('/v1/auth/email-change/confirm').reply(HttpStatus.NO_CONTENT);
     renderPanel('/confirm-email-change?token=good-token');
 
-    expect(
-      await screen.findByText('Your email address has been updated.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('Your email address has been updated.'),
+    ).resolves.toBeInTheDocument();
     const request = mock.history.post.find(
       (entry) => entry.url === '/v1/auth/email-change/confirm',
     );
-    expect(JSON.parse(request?.data as string)).toEqual({
+    expect(JSON.parse(request?.data as string)).toStrictEqual({
       token: 'good-token',
     });
   });
@@ -50,9 +50,9 @@ describe('EmailChangeConfirmPanel', () => {
     });
     renderPanel('/confirm-email-change?token=bad-token');
 
-    expect(
-      await screen.findByText(/this link is invalid or has expired/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/this link is invalid or has expired/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('shows an invalid state when no token is present', () => {
@@ -66,6 +66,6 @@ describe('EmailChangeConfirmPanel', () => {
     mock.onPost('/v1/auth/email-change/confirm').reply(HttpStatus.NO_CONTENT);
     const { container } = renderPanel('/confirm-email-change?token=good-token');
     await screen.findByText('Your email address has been updated.');
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

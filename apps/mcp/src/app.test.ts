@@ -53,7 +53,7 @@ describe('createApp', () => {
     const response = await fetch(`${baseUrl()}/health`);
 
     expect(response.status).toBe(HttpStatus.OK);
-    expect(await response.json()).toEqual({ status: 'ok' });
+    await expect(response.json()).resolves.toStrictEqual({ status: 'ok' });
   });
 
   it('serves the tools over the Streamable HTTP transport', async () => {
@@ -64,10 +64,12 @@ describe('createApp', () => {
     });
 
     expect(response.status).toBe(HttpStatus.OK);
-    expect(await response.text()).toContain('search_monsters');
+    await expect(response.text()).resolves.toContain('search_monsters');
   });
 
   it('rejects a Host outside the allowlist', async () => {
-    expect(await postMcpStatus('attacker.example')).toBe(HttpStatus.FORBIDDEN);
+    await expect(postMcpStatus('attacker.example')).resolves.toBe(
+      HttpStatus.FORBIDDEN,
+    );
   });
 });

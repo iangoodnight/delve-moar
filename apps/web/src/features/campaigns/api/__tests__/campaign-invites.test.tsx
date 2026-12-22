@@ -5,7 +5,7 @@ import MockAdapter from 'axios-mock-adapter';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { apiClient } from '@/lib/api-client';
+import { apiClient, ApiError } from '@/lib/api-client';
 import { createTestQueryClient } from '@/testing/setup';
 
 import {
@@ -54,7 +54,7 @@ describe('useInvitePlayer', () => {
       handle: 'quill',
     });
 
-    expect(JSON.parse(String(mock.history.post[0]?.data))).toEqual({
+    expect(JSON.parse(String(mock.history.post[0]?.data))).toStrictEqual({
       handle: 'quill',
     });
     expect(queryClient.getQueryState(INVITES_KEY)?.isInvalidated).toBe(true);
@@ -75,10 +75,10 @@ describe('useInvitePlayer', () => {
         campaignId: CAMPAIGN_ID,
         handle: 'quill',
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(ApiError);
 
     const [mutation] = queryClient.getMutationCache().getAll();
-    expect(mutation?.meta).toEqual({ suppressErrorToast: true });
+    expect(mutation?.meta).toStrictEqual({ suppressErrorToast: true });
     expect(queryClient.getQueryState(INVITES_KEY)?.isInvalidated).toBe(false);
   });
 });

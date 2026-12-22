@@ -36,10 +36,8 @@ describe('AccountDangerZone', () => {
     // jsdom implements neither of these; the export handler needs both.
     createObjectURL.mockClear();
     URL.createObjectURL = createObjectURL;
-    URL.revokeObjectURL = vi.fn<(url: string) => void>(() => undefined);
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
-      () => undefined,
-    );
+    vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockReturnValue(undefined);
   });
 
   afterEach(() => {
@@ -66,7 +64,7 @@ describe('AccountDangerZone', () => {
         ),
       ).toBe(true);
     });
-    expect(createObjectURL).toHaveBeenCalledOnce();
+    expect(createObjectURL).toHaveBeenCalledExactlyOnceWith(expect.any(Blob));
   });
 
   it('deletes the account with the confirmed password', async () => {
@@ -83,7 +81,7 @@ describe('AccountDangerZone', () => {
         (entry) => entry.url === '/v1/account',
       );
       expect(request).toBeDefined();
-      expect(JSON.parse(request?.data as string)).toEqual({
+      expect(JSON.parse(request?.data as string)).toStrictEqual({
         password: 'hunter2',
       });
     });
@@ -104,9 +102,9 @@ describe('AccountDangerZone', () => {
     await user.type(dialog.getByLabelText('Current password'), 'wrong');
     await user.click(dialog.getByRole('button', { name: 'Delete account' }));
 
-    expect(
-      await screen.findByText('That password is incorrect.'),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText('That password is incorrect.'),
+    ).resolves.toBeInTheDocument();
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 
@@ -128,6 +126,6 @@ describe('AccountDangerZone', () => {
 
     await openDeleteDialog(user);
 
-    expect(await axe(baseElement)).toHaveNoViolations();
+    await expect(axe(baseElement)).resolves.toHaveNoViolations();
   });
 });

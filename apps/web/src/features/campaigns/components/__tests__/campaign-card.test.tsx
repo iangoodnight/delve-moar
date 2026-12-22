@@ -63,6 +63,6 @@ describe('CampaignCard', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderCard();
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

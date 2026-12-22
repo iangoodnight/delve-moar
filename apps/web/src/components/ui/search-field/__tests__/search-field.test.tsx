@@ -45,7 +45,7 @@ describe('SearchField', () => {
 
   it('drives a controlled value and reports changes', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onChange = vi.fn<(value: string) => void>();
     renderWithProvider(<ControlledSearch onChange={onChange} />);
     const input = screen.getByRole('searchbox');
     await user.type(input, 'orc');
@@ -75,7 +75,7 @@ describe('SearchField', () => {
 
   it('onClear overrides the default clear and leaves the value untouched', async () => {
     const user = userEvent.setup();
-    const onClear = vi.fn();
+    const onClear = vi.fn<() => void>();
     renderWithProvider(
       <SearchField
         aria-label="Search"
@@ -91,7 +91,7 @@ describe('SearchField', () => {
 
   it('fires onSubmit with the current value on Enter', async () => {
     const user = userEvent.setup();
-    const onSubmit = vi.fn();
+    const onSubmit = vi.fn<(value: string) => void>();
     renderWithProvider(<SearchField aria-label="Search" onSubmit={onSubmit} />);
     await user.type(screen.getByRole('searchbox'), 'lich{Enter}');
     expect(onSubmit).toHaveBeenLastCalledWith('lich');
@@ -143,6 +143,6 @@ describe('SearchField', () => {
     const { container } = renderWithProvider(
       <SearchField aria-label="Search spells" defaultValue="dragon" />,
     );
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

@@ -47,10 +47,10 @@ describe('ResetPasswordForm', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Reset password' }));
 
-    expect(
-      await screen.findByText(/your password has been reset/iu),
-    ).toBeInTheDocument();
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toEqual({
+    await expect(
+      screen.findByText(/your password has been reset/iu),
+    ).resolves.toBeInTheDocument();
+    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
       password: 'brand new pw',
       token: 'reset-token',
     });
@@ -77,13 +77,13 @@ describe('ResetPasswordForm', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Reset password' }));
 
-    expect(
-      await screen.findByText(/this link is invalid or has expired/iu),
-    ).toBeInTheDocument();
+    await expect(
+      screen.findByText(/this link is invalid or has expired/iu),
+    ).resolves.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {
     const { container } = renderResetPasswordForm();
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });

@@ -39,12 +39,12 @@ describe('Markdown', () => {
       [...container.querySelectorAll(':scope ul li')].map(
         (item) => item.textContent,
       ),
-    ).toEqual(['one', 'two']);
+    ).toStrictEqual(['one', 'two']);
     expect(
       [...container.querySelectorAll(':scope ol li')].map(
         (item) => item.textContent,
       ),
-    ).toEqual(['first', 'second']);
+    ).toStrictEqual(['first', 'second']);
   });
 
   it('renders links that open safely in a new tab', () => {
@@ -67,7 +67,10 @@ describe('Markdown', () => {
     );
     const table = screen.getByRole('table');
     const headers = within(table).getAllByRole('columnheader');
-    expect(headers.map((header) => header.textContent)).toEqual(['Size', 'HP']);
+    expect(headers.map((header) => header.textContent)).toStrictEqual([
+      'Size',
+      'HP',
+    ]);
     expect(within(table).getAllByRole('row')).toHaveLength(HEADER_AND_TWO_ROWS);
     expect(
       within(table).getByRole('cell', { name: 'Tiny' }),
@@ -136,17 +139,17 @@ describe('Markdown', () => {
 
     it('keeps one level of nesting: the shallowest is h3, deeper is h4', () => {
       renderMarkdown('#### Avatar of Death\n\n##### Traits\n\n##### Actions');
-      expect(levels()).toEqual(['H3', 'H4', 'H4']);
+      expect(levels()).toStrictEqual(['H3', 'H4', 'H4']);
     });
 
     it('collapses anything deeper than one level into h4', () => {
       renderMarkdown('# One\n\n### Three\n\n###### Six\n\n# One again');
-      expect(levels()).toEqual(['H3', 'H4', 'H4', 'H3']);
+      expect(levels()).toStrictEqual(['H3', 'H4', 'H4', 'H3']);
     });
 
     it('starts at h3 even when the first heading is the deeper one', () => {
       renderMarkdown('##### Deeper first\n\n#### Then shallower');
-      expect(levels()).toEqual(['H3', 'H3']);
+      expect(levels()).toStrictEqual(['H3', 'H3']);
     });
   });
 
@@ -160,13 +163,13 @@ describe('Markdown', () => {
     const { container } = renderMarkdown(
       'Body with **bold**, a [link](https://example.com), and a list:\n\n- one\n- two',
     );
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 
   it('has no accessibility violations with headings and a table', async () => {
     const { container } = renderMarkdown(
       'Roll a d4.\n\n##### Effects\n\n| d4 | Effect |\n| --- | --- |\n| 1 | Fire |\n\n###### Notes\n\nNone.',
     );
-    expect(await axe(container)).toHaveNoViolations();
+    await expect(axe(container)).resolves.toHaveNoViolations();
   });
 });
