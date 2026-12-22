@@ -1,4 +1,5 @@
 import type { components } from '@delvemoar/api-types';
+import { isKeyOf } from '@goodnight-dev/predicate';
 import type { QueryClient } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -65,8 +66,8 @@ function areWrittenFieldsUnchanged(
   base: Campaign,
   latest: Campaign,
 ): boolean {
-  return (Object.keys(data) as (keyof CampaignUpdate)[]).every(
-    (field) => base[field] === latest[field],
+  return Object.keys(data).every(
+    (field) => isKeyOf(field, data) && base[field] === latest[field],
   );
 }
 

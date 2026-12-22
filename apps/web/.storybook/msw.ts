@@ -1,16 +1,11 @@
 import type { Preview } from '@storybook/react-vite';
-import type { AnyHandler } from 'msw';
 import { HttpResponse } from 'msw';
 import { setupWorker } from 'msw/browser';
 import { HttpNetworkFrame } from 'msw/experimental';
 
 import { environment } from '@/config/environment';
 
-// a story's handlers: an array, or named groups so a story can swap one group
-// and keep the rest of its meta's
-interface MswParameters {
-  handlers?: AnyHandler[] | Record<string, AnyHandler[]>;
-}
+import { storyParameters } from './parameters';
 
 // a request a story makes on mount reaches the worker a moment after render
 const REQUEST_SETTLE_MS = 50;
@@ -23,7 +18,9 @@ const unmocked: string[] = [];
 export const mswAddon = {
   afterEach: async ({ viewMode }) => {
     if (viewMode !== 'story') return;
-    await new Promise((resolve) => setTimeout(resolve, REQUEST_SETTLE_MS));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, REQUEST_SETTLE_MS);
+    });
     if (unmocked.length > 0) {
       throw new Error(
         `Unmocked API requests: ${unmocked.join(', ')}. Give the story a handler in parameters.msw.handlers.`,
@@ -51,7 +48,7 @@ export const mswAddon = {
     });
   },
   beforeEach: ({ parameters }) => {
-    const { handlers = [] } = (parameters as { msw?: MswParameters }).msw ?? {};
+    const { handlers = [] } = storyParameters(parameters).msw ?? {};
     unmocked.length = 0;
     worker.use(
       ...(Array.isArray(handlers) ? handlers : Object.values(handlers).flat()),

@@ -43,6 +43,7 @@
   "include": [
     "src",
     ".storybook/msw.ts",
+    ".storybook/parameters.ts",
     ".storybook/preview.tsx",
     ".storybook/session.ts",
     ".storybook/story-providers.tsx"

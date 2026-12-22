@@ -1,16 +1,10 @@
 import type { Preview } from '@storybook/react-vite';
 
-import type { User } from '@/lib/auth';
 import { notify } from '@/lib/notifications';
 import { currentUser } from '@/testing/msw/auth';
 
 import { worker } from './msw';
-
-// parameters.auth signs a story in as its user; without it a story is
-// signed out
-interface AuthParameters {
-  user?: User;
-}
+import { storyParameters } from './parameters';
 
 const EXPIRED_COOKIE = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
 
@@ -28,7 +22,7 @@ function clearSession() {
 export const sessionAddon = {
   beforeEach: ({ parameters }) => {
     clearSession();
-    const { user } = (parameters as { auth?: AuthParameters }).auth ?? {};
+    const { user } = storyParameters(parameters).auth ?? {};
     if (user) {
       document.cookie = 'dm_csrf=story-session';
       worker.use(currentUser(user));

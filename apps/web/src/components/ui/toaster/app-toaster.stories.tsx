@@ -20,22 +20,33 @@ export const Overview = meta.story({
     <Row gap="3" p="5" wrap="wrap">
       <Button
         color="green"
-        onClick={() => notify.success('Saved your changes.')}
+        onClick={() => {
+          notify.success('Saved your changes.');
+        }}
       >
         Success
       </Button>
-      <Button color="red" onClick={() => notify.error('Something went wrong.')}>
+      <Button
+        color="red"
+        onClick={() => {
+          notify.error('Something went wrong.');
+        }}
+      >
         Error
       </Button>
       <Button
         color="blue"
-        onClick={() => notify.info('New content is available.')}
+        onClick={() => {
+          notify.info('New content is available.');
+        }}
       >
         Info
       </Button>
       <Button
         color="amber"
-        onClick={() => notify.warning('Double-check this one.')}
+        onClick={() => {
+          notify.warning('Double-check this one.');
+        }}
       >
         Warning
       </Button>

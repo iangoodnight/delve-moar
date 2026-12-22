@@ -50,6 +50,51 @@ function urlOf(input: Request | string | URL): string {
   return input.url;
 }
 
+// a monster as the API sends one, whole, so its schema lets it through
+const MONSTER = {
+  challengeRating: '0',
+  content: {
+    actions: [],
+    alignment: 'neutral',
+    armorClass: [{ type: 'natural', value: 12 }],
+    challengeRating: 0,
+    charisma: 10,
+    conditionImmunities: [],
+    constitution: 10,
+    damageImmunities: [],
+    damageResistances: [],
+    damageVulnerabilities: [],
+    dexterity: 10,
+    hitDice: '1d8',
+    hitPoints: 10,
+    intelligence: 10,
+    languages: 'Common',
+    name: 'Test Monster',
+    proficiencies: [],
+    senses: { passivePerception: 10 },
+    size: 'Medium',
+    specialAbilities: [],
+    speed: { walk: '30 ft.' },
+    strength: 10,
+    type: 'humanoid',
+    wisdom: 10,
+    xp: 0,
+  },
+  contentSource: {
+    attribution: 'Wizards of the Coast LLC',
+    dataProvider: '5e-bits/5e-database',
+    dataProviderUrl: 'https://github.com/5e-bits/5e-database',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    type: 'srd',
+  },
+  edition: '2014',
+  id: '3f1b7c0e-6d1a-4c55-9b55-2f7a3c7e9a01',
+  monsterType: 'humanoid',
+  name: 'Test Monster',
+  slug: 'test-monster',
+};
+
 const emptyPage = {
   data: [],
   metadata: {
@@ -128,7 +173,7 @@ describe('listMonsters', () => {
 
 describe('getMonster', () => {
   it('url-encodes the slug in the path', async () => {
-    const calls = stubFetch({ slug: 'a b' });
+    const calls = stubFetch(MONSTER);
 
     await getMonster('a b');
 
@@ -138,7 +183,7 @@ describe('getMonster', () => {
   });
 
   it('asks for the edition only when one is given', async () => {
-    const calls = stubFetch({ slug: 'goblin-warrior' });
+    const calls = stubFetch(MONSTER);
 
     await getMonster('goblin');
     await getMonster('goblin-warrior', '2024');

@@ -58,7 +58,13 @@ export function Form<TOutput extends FieldValues, TInput extends FieldValues>({
         className={className}
         id={id}
         noValidate
-        onSubmit={methods.handleSubmit((values) => onSubmit(values, methods))}
+        /* eslint-disable-next-line @typescript-eslint/strict-void-return --
+           react-hook-form's handleSubmit returns the async handler a form
+           takes; react drops its promise, which onSubmit, returning nothing,
+           gives no reason to reject */
+        onSubmit={methods.handleSubmit((values) => {
+          onSubmit(values, methods);
+        })}
       >
         {children(methods)}
       </form>

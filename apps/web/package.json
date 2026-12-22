@@ -28,6 +28,7 @@
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@fontsource/major-mono-display": "^5.3.1",
     "@goodnight-dev/http": "^0.1.0",
+    "@goodnight-dev/predicate": "^0.10.0",
     "@goodnight-dev/react-hooks": "^0.24.2",
     "@goodnight-dev/string": "^0.7.0",
     "@hookform/resolvers": "^7.0.22",

@@ -14,14 +14,15 @@ export function classNames(...args: unknown[]): string {
     .flatMap((argument) => {
       if (!argument) return [];
       if (typeof argument === 'string') return argument;
-      if (Array.isArray(argument))
-        return classNames(...(argument as unknown[]));
-      if (typeof argument === 'object') {
-        return Object.entries(argument)
-          .filter(([, value]) => value)
-          .map(([key]) => key);
+      if (Array.isArray(argument)) {
+        const items: unknown[] = argument;
+        return classNames(...items);
       }
-      return [];
+      return typeof argument === 'object'
+        ? Object.entries(argument)
+            .filter(([, value]) => value)
+            .map(([key]) => key)
+        : [];
     })
     .join(' ');
 }

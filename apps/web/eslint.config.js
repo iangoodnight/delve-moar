@@ -257,6 +257,24 @@ export default tseslint.config(
       // an awaited return keeps the awaiting function in the stack trace
       '@typescript-eslint/return-await': ['error', 'always'],
     },
+  },
+  {
+    // a type is proven, by a guard, a typed variable, or a schema, rather than
+    // claimed with a cast; `as const` claims nothing. the tests follow in the
+    // second part of #708
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}', '**/__tests__/**'],
+    rules: {
+      '@typescript-eslint/consistent-type-assertions': [
+        'error',
+        { assertionStyle: 'never' },
+      ],
+      // a cast an override keeps is checked for what it widens
+      '@typescript-eslint/no-unsafe-type-assertion': 'error',
+      // a callback typed to return nothing returns nothing, so a promise or a
+      // value is never dropped where a void is expected
+      '@typescript-eslint/strict-void-return': 'error',
+    },
   }, // REACT
   {
     extends: [
