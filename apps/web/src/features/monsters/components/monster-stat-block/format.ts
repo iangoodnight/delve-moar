@@ -20,7 +20,7 @@ const POINTS_PER_MODIFIER = 2;
 // a proficiency's name is its kind, then its label
 const KIND_AND_LABEL = 2;
 
-export function formatArmorClass(entries: ArmorClassEntry[]): string {
+export function formatArmorClass(entries: readonly ArmorClassEntry[]): string {
   return entries
     .map((entry) => {
       const valueString = String(entry.value);
@@ -44,11 +44,13 @@ export function formatProficiency(p: Proficiency): string {
   return `${label} ${formatSignedNumber(p.value)}`;
 }
 
-export function formatProficiencyList(profs: Proficiency[]): string {
+export function formatProficiencyList(profs: readonly Proficiency[]): string {
   return profs.map((prof) => formatProficiency(prof)).join(', ');
 }
 
-export function formatReferenceList(references: SrdReference[]): string {
+export function formatReferenceList(
+  references: readonly SrdReference[],
+): string {
   return references.map((r) => r.name).join(', ');
 }
 
@@ -83,7 +85,7 @@ export function formatXp(xp: number): string {
 }
 
 export function partitionProficiencies(
-  profs: Proficiency[],
+  profs: readonly Proficiency[],
 ): PartitionedProficiencies {
   const saves: Proficiency[] = [];
   const skills: Proficiency[] = [];

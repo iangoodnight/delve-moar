@@ -14,9 +14,9 @@ export type Monster = MonsterDetailResponse;
 export type MonsterDetailResponse = components['schemas']['MonsterDetail'];
 
 interface UseMonsterOptions {
-  edition: Edition;
-  queryConfig?: QueryConfig<typeof getMonsterQueryOptions>;
-  slug: string;
+  readonly edition: Edition;
+  readonly queryConfig?: QueryConfig<typeof getMonsterQueryOptions>;
+  readonly slug: string;
 }
 
 export function getMonsterQueryOptions(slug: string, edition: Edition) {

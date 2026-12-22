@@ -14,9 +14,9 @@ export type Spell = SpellDetailResponse;
 export type SpellDetailResponse = components['schemas']['SpellDetail'];
 
 interface UseSpellOptions {
-  edition: Edition;
-  queryConfig?: QueryConfig<typeof getSpellQueryOptions>;
-  slug: string;
+  readonly edition: Edition;
+  readonly queryConfig?: QueryConfig<typeof getSpellQueryOptions>;
+  readonly slug: string;
 }
 
 export function getSpellQueryOptions(slug: string, edition: Edition) {

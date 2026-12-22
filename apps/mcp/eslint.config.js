@@ -63,6 +63,24 @@ const SAFE_PROMISE_CALLS = [
   { from: 'package', name: 'close', package: '@modelcontextprotocol/sdk' },
 ];
 
+// types a parameter may take as they are, though they are not readonly all the
+// way down: the platform's (an error's options, a fetch request and response,
+// a URL, the HTTP server), and what a library hands over or takes back
+// (express's request and response, the SDK's server, a zod schema, the
+// breadcrumb sentry's hook scrubs in place)
+const READONLY_ALLOWED = [
+  { from: 'lib', name: 'ErrorOptions' },
+  {
+    from: 'package',
+    name: ['Request', 'Response', 'Server', 'URL'],
+    package: 'node',
+  },
+  { from: 'package', name: ['Request', 'Response'], package: 'express' },
+  { from: 'package', name: 'McpServer', package: '@modelcontextprotocol/sdk' },
+  { from: 'package', name: 'Breadcrumb', package: '@sentry/core' },
+  { from: 'package', name: 'ZodType', package: 'zod' },
+];
+
 // every rule of @vitest/eslint-plugin that is not deprecated, at error, read
 // from the plugin, so a rule an update adds is on from that update. the tests
 // block turns off by name the ones that do not fit, each with its reason
@@ -136,6 +154,13 @@ export default tseslint.config(
       // the outer, or a type and a value of the same name, hides the other
       // a cast an override keeps is checked for what it widens
       '@typescript-eslint/no-unsafe-type-assertion': 'error',
+      // a function cannot change what its caller passed it: a parameter's type
+      // is readonly all the way down, but for the types named in
+      // READONLY_ALLOWED. an inferred type is left to what infers it
+      '@typescript-eslint/prefer-readonly-parameter-types': [
+        'error',
+        { allow: READONLY_ALLOWED, ignoreInferredTypes: true },
+      ],
       // a function that returns a promise is async, so it rejects rather than
       // throwing before it returns
       '@typescript-eslint/promise-function-async': 'error',

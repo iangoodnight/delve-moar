@@ -64,8 +64,11 @@ done
 echo "✓ API is healthy."
 
 # ── 3. Generate TypeScript types for apps/web ─────────────────────────────
+# --immutable writes every property and array readonly, so the apps read an
+# API body and copy it but never change it in place
 echo "→ Generating TypeScript types → packages/api-types/src/index.ts"
 pnpm dlx openapi-typescript "${SERVER_URL}/openapi.json" \
+  --immutable \
   --output "${REPO_ROOT}/packages/api-types/src/index.ts"
 echo "✓ TypeScript types generated."
 

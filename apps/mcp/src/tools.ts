@@ -18,8 +18,14 @@ const MAX_PAGE_SIZE = 100;
 const MAX_SPELL_LEVEL = 9;
 
 interface PagedResult {
-  data: unknown[];
-  metadata: { resultset: { count: number; limit: number; offset: number } };
+  readonly data: readonly unknown[];
+  readonly metadata: {
+    readonly resultset: {
+      readonly count: number;
+      readonly limit: number;
+      readonly offset: number;
+    };
+  };
 }
 
 function jsonResult(value: unknown) {

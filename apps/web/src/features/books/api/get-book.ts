@@ -10,8 +10,8 @@ import { BOOKS_QUERY_KEY } from './get-books';
 export type Book = components['schemas']['BookDetail'];
 
 interface UseBookOptions {
-  bookId: string;
-  queryConfig?: QueryConfig<typeof getBookQueryOptions>;
+  readonly bookId: string;
+  readonly queryConfig?: QueryConfig<typeof getBookQueryOptions>;
 }
 
 export function getBookQueryOptions(bookId: string) {

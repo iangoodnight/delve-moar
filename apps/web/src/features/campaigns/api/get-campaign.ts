@@ -13,8 +13,8 @@ export type Campaign = components['schemas']['CampaignDetail'];
 export type CampaignVersion = WithEtag<Campaign>;
 
 interface UseCampaignOptions {
-  campaignId: string;
-  queryConfig?: QueryConfig<typeof getCampaignQueryOptions>;
+  readonly campaignId: string;
+  readonly queryConfig?: QueryConfig<typeof getCampaignQueryOptions>;
 }
 
 // the campaign's books and roster nest under this key, so invalidating it

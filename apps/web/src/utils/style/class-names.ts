@@ -9,7 +9,7 @@
  * classNames('btn', ['btn-primary', 'active'], { disabled: isDisabled })
  * // and 'btn btn-primary active' if isDisabled is false.
  * */
-export function classNames(...args: unknown[]): string {
+export function classNames(...args: readonly unknown[]): string {
   return args
     .flatMap((argument) => {
       if (!argument) return [];

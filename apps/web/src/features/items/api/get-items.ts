@@ -8,10 +8,10 @@ import { apiClient } from '@/lib/api-client';
 // `| undefined` on each optional field is required for
 // `exactOptionalPropertyTypes: true`
 export interface ItemFilters {
-  category?: string | undefined;
-  edition: Edition;
-  rarity?: string | undefined;
-  search?: string | undefined;
+  readonly category?: string | undefined;
+  readonly edition: Edition;
+  readonly rarity?: string | undefined;
+  readonly search?: string | undefined;
 }
 
 export type ItemListResponse =

@@ -2,7 +2,7 @@
 
 The API serves the OpenAPI 3.1 document FastAPI builds from the routes and
 the Pydantic schemas, without translating it to another version (ADR 0020).
-This module only documents what the routes leave out of it.
+This module only documents what the routes and FastAPI leave out of it.
 """
 
 from typing import Any
@@ -38,4 +38,31 @@ def document_401_challenge(schema: dict[str, Any]) -> dict[str, Any]:
                 response.setdefault("headers", {})["WWW-Authenticate"] = dict(
                     _WWW_AUTHENTICATE_HEADER
                 )
+    return schema
+
+
+def document_validation_context(schema: dict[str, Any]) -> dict[str, Any]:
+    """Document that a validation error's ``ctx`` holds values.
+
+    FastAPI describes ``ctx`` as ``{"type": "object"}``, an object with any
+    keys, and generators read that as an object with none. Pydantic fills
+    it with the failed rule's values, such as a ``min_length`` or the
+    ``error`` a validator raised, so the schema names the values as
+    additional properties.
+
+    Args:
+        schema: An OpenAPI schema dict, modified in place.
+
+    Returns:
+        The same dict, with ``additionalProperties`` on ``ctx`` when the
+        schema has a ``ValidationError`` with one.
+    """
+    validation_error = (
+        schema.get("components", {})
+        .get("schemas", {})
+        .get("ValidationError", {})
+    )
+    context = validation_error.get("properties", {}).get("ctx")
+    if context is not None:
+        context["additionalProperties"] = True
     return schema

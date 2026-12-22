@@ -12,7 +12,7 @@ import pytest
 
 from app.main import app
 from app.merge_patch import MERGE_PATCH
-from app.openapi import document_401_challenge
+from app.openapi import document_401_challenge, document_validation_context
 
 
 def _objects(node: Any) -> Iterator[dict[str, Any]]:
@@ -105,6 +105,34 @@ class TestDocument401Challenge:
         ]
         assert responses
         assert all("WWW-Authenticate" in r["headers"] for r in responses)
+
+
+class TestDocumentValidationContext:
+    """A validation error's ``ctx`` is documented as holding values."""
+
+    def test_served_schema_names_context_values(self) -> None:
+        """Generators type ``ctx`` as a map of values, not an empty object."""
+        error = app.openapi()["components"]["schemas"]["ValidationError"]
+        assert error["properties"]["ctx"]["additionalProperties"] is True
+
+    def test_leaves_schema_without_validation_error(self) -> None:
+        schema: dict[str, Any] = {"components": {"schemas": {}}}
+        assert document_validation_context(schema) == {
+            "components": {"schemas": {}}
+        }
+
+    def test_is_idempotent(self) -> None:
+        schema: dict[str, Any] = {
+            "components": {
+                "schemas": {
+                    "ValidationError": {
+                        "properties": {"ctx": {"type": "object"}}
+                    }
+                }
+            }
+        }
+        first = document_validation_context(schema)
+        assert document_validation_context(first) == first
 
 
 def test_every_201_documents_location() -> None:

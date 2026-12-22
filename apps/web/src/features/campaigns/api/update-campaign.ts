@@ -34,7 +34,7 @@ interface UpdateCampaignArgs {
 export class CampaignEditConflictError extends ApiError {
   readonly latest: CampaignVersion;
 
-  constructor(cause: ApiError, latest: CampaignVersion) {
+  constructor(cause: Readonly<ApiError>, latest: CampaignVersion) {
     super(cause);
     this.name = 'CampaignEditConflictError';
     this.latest = latest;

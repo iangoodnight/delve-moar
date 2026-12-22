@@ -22,14 +22,14 @@ export class ApiError extends Error {
   readonly userMessage: string;
 
   constructor(
-    init: {
+    init: Readonly<{
       developerMessage: string;
       envelope: ErrorResponse | HTTPValidationError | null;
       errorCode: string;
       moreInfo: string;
       status: number;
       userMessage: string;
-    },
+    }>,
     options?: ErrorOptions,
   ) {
     super(init.userMessage || init.developerMessage, options);
