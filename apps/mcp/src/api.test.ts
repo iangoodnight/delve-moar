@@ -19,14 +19,14 @@ function requireDefined<T>(value: T | undefined): T {
   return value;
 }
 
-function stubFetch(payload: unknown, ok = true, status = 200) {
+function stubFetch(payload: unknown, isOk = true, status = 200) {
   const calls: FetchCall[] = [];
   const fetchMock = vi.fn(
     (input: Request | string | URL, init?: RequestInit) => {
       calls.push({ init, url: urlOf(input) });
       return Promise.resolve({
         json: () => Promise.resolve(payload),
-        ok,
+        ok: isOk,
         status,
         statusText: 'Status',
       } as unknown as Response);
@@ -45,6 +45,7 @@ function urlOf(input: Request | string | URL): string {
 const emptyPage = {
   data: [],
   metadata: {
+    // eslint-disable-next-line unicorn/no-null -- the api sends null for a page that is not there
     links: { next: null, prev: null },
     resultset: { count: 0, limit: 20, offset: 0 },
   },

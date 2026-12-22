@@ -32,8 +32,15 @@ markdown conventions in
   sibling `__tests__/`.
 - Values and functions `camelCase`; types, interfaces, and components
   `PascalCase`; module-scope config constants `UPPER_SNAKE_CASE`.
-- Booleans read as predicates: `is`/`has`/`should`/`can`
-  (`isDarkMode`, `hasBinding`).
+- Booleans read as predicates: `is`/`has`/`should`/`can` and the like
+  (`isDarkMode`, `hasBinding`, `doesRowFollowRow`), functions that
+  return one too. A function that does something and reports whether
+  it went through starts with `try` (`tryClaimReload`)
+  (`unicorn/consistent-boolean-name`).
+- A value is named for what it is, not for an action: the mutation
+  `useCreateBook()` returns is `bookCreation`, and the schema for
+  deleting an account is `accountDeletionSchema`
+  (`unicorn/no-non-function-verb-prefix`).
 - Names are spelled out (`previous`, `options`, `request`, `index`),
   as `unicorn/name-replacements` asks. `args`, `params`, `props`, and
   `ref` stay short: our libraries give those names.

@@ -7,8 +7,9 @@ export function joinMarkdownBlocks(blocks: readonly string[]): string {
     .map((block, index) => {
       const previous = blocks[index - 1];
       if (previous === undefined) return block;
-      const rowFollowsRow = TABLE_ROW.test(previous) && TABLE_ROW.test(block);
-      return (rowFollowsRow ? '\n' : '\n\n') + block;
+      const doesRowFollowRow =
+        TABLE_ROW.test(previous) && TABLE_ROW.test(block);
+      return (doesRowFollowRow ? '\n' : '\n\n') + block;
     })
     .join('');
 }

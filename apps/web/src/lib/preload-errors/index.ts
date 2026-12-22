@@ -1,6 +1,6 @@
 export {
-  claimReload,
   isPreloadError,
   reloadPage,
   trackPreloadErrors,
+  tryClaimReload,
 } from './preload-errors';

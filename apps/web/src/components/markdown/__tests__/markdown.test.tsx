@@ -6,6 +6,10 @@ import { axe } from 'vitest-axe';
 import { joinMarkdownBlocks } from '../join-markdown-blocks';
 import { Markdown } from '../markdown';
 
+function levels() {
+  return screen.getAllByRole('heading').map((heading) => heading.tagName);
+}
+
 function renderMarkdown(source: string) {
   return render(
     <Theme>
@@ -109,9 +113,6 @@ describe('Markdown', () => {
   });
 
   describe('headings', () => {
-    const levels = () =>
-      screen.getAllByRole('heading').map((heading) => heading.tagName);
-
     it('renders a heading as an h3, one level under the section h2', () => {
       renderMarkdown('##### Animated Object Statistics');
       expect(

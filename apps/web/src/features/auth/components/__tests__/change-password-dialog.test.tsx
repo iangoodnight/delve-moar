@@ -17,12 +17,11 @@ async function fill(
   container: HTMLElement,
   user: ReturnType<typeof userEvent.setup>,
   current: string,
-  next: string,
   confirm: string,
 ) {
   const dialog = within(container);
   await user.type(dialog.getByLabelText('Current password'), current);
-  await user.type(dialog.getByLabelText('New password'), next);
+  await user.type(dialog.getByLabelText('New password'), 'newpassword1');
   await user.type(dialog.getByLabelText('Confirm new password'), confirm);
 }
 
@@ -54,7 +53,7 @@ describe('ChangePasswordDialog', () => {
     renderDialog();
 
     const container = await openDialog(user);
-    await fill(container, user, 'oldpassword', 'newpassword1', 'newpassword1');
+    await fill(container, user, 'oldpassword', 'newpassword1');
     await user.click(
       within(container).getByRole('button', { name: 'Change password' }),
     );
@@ -86,7 +85,7 @@ describe('ChangePasswordDialog', () => {
     renderDialog();
 
     const container = await openDialog(user);
-    await fill(container, user, 'wrong', 'newpassword1', 'newpassword1');
+    await fill(container, user, 'wrong', 'newpassword1');
     await user.click(
       within(container).getByRole('button', { name: 'Change password' }),
     );
@@ -103,7 +102,7 @@ describe('ChangePasswordDialog', () => {
     renderDialog();
 
     const container = await openDialog(user);
-    await fill(container, user, 'oldpassword', 'newpassword1', 'different1');
+    await fill(container, user, 'oldpassword', 'different1');
     await user.click(
       within(container).getByRole('button', { name: 'Change password' }),
     );

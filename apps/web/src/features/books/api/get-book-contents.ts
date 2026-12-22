@@ -13,10 +13,7 @@ export type BookItem = components['schemas']['ItemSummary'];
 export type BookMonster = components['schemas']['MonsterSummary'];
 
 export type BookSpell = components['schemas']['SpellSummary'];
-type ItemPage = components['schemas']['PaginatedResultset_ItemSummary_'];
 type MonsterPage = components['schemas']['PaginatedResultset_MonsterSummary_'];
-
-type SpellPage = components['schemas']['PaginatedResultset_SpellSummary_'];
 
 const LIMIT = 20;
 
@@ -24,6 +21,7 @@ export function getBookItemsInfiniteQueryOptions(
   bookId: string,
   filters: BookContentFilters,
 ) {
+  type ItemPage = components['schemas']['PaginatedResultset_ItemSummary_'];
   return infiniteQueryOptions({
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
@@ -54,6 +52,7 @@ export function getBookSpellsInfiniteQueryOptions(
   bookId: string,
   filters: BookContentFilters,
 ) {
+  type SpellPage = components['schemas']['PaginatedResultset_SpellSummary_'];
   return infiniteQueryOptions({
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>

@@ -3,16 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { MonsterListResponse } from '../get-monsters';
 import { getMonstersInfiniteQueryOptions } from '../get-monsters';
 
-function makePage(
-  count: number,
-  offset: number,
-  limit: number,
-): MonsterListResponse {
+function makePage(count: number, offset: number): MonsterListResponse {
   return {
     data: [],
     metadata: {
       links: { next: null, prev: null },
-      resultset: { count, limit, offset },
+      resultset: { count, limit: 20, offset },
     },
   };
 }
@@ -38,7 +34,7 @@ describe('getMonstersInfiniteQueryOptions', () => {
 
   it('returns the next offset when more records exist', () => {
     const options = getMonstersInfiniteQueryOptions({ edition: '2014' });
-    const lastPage = makePage(100, 0, 20);
+    const lastPage = makePage(100, 0);
     // TanStack Query passes (lastPage, allPages, lastPageParam, allPageParams);
     // our implementation only reads lastPage so the rest are placeholders.
     const next = options.getNextPageParam(lastPage, [lastPage], 0, [0]);
@@ -47,7 +43,7 @@ describe('getMonstersInfiniteQueryOptions', () => {
 
   it('returns undefined when the resultset is exhausted', () => {
     const options = getMonstersInfiniteQueryOptions({ edition: '2014' });
-    const lastPage = makePage(20, 0, 20);
+    const lastPage = makePage(20, 0);
     const next = options.getNextPageParam(lastPage, [lastPage], 0, [0]);
     expect(next).toBeUndefined();
   });
@@ -55,7 +51,7 @@ describe('getMonstersInfiniteQueryOptions', () => {
   it('returns undefined when the count equals offset+limit exactly', () => {
     // Boundary case — exactly one full page, no more records to fetch.
     const options = getMonstersInfiniteQueryOptions({ edition: '2014' });
-    const lastPage = makePage(40, 20, 20);
+    const lastPage = makePage(40, 20);
     const next = options.getNextPageParam(lastPage, [lastPage], 20, [0, 20]);
     expect(next).toBeUndefined();
   });

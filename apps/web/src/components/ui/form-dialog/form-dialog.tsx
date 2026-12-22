@@ -20,7 +20,7 @@ interface FormDialogProps<
   readonly defaultValues?: DefaultValues<TInput> | undefined;
   readonly description: ReactNode;
   // fires on every open and close, including close() after a submit
-  readonly onOpenChange?: ((open: boolean) => void) | undefined;
+  readonly onOpenChange?: ((isOpen: boolean) => void) | undefined;
   // wire the mutation here and call close() in its onSuccess; field-bound
   // errors stay inline via methods.setError, so the dialog holds open on them.
   readonly onSubmit: (
@@ -56,9 +56,9 @@ export function FormDialog<
   triggerTooltip,
 }: Readonly<FormDialogProps<TOutput, TInput>>) {
   const [open, setOpen] = useState(false);
-  const handleOpenChange = (next: boolean) => {
-    setOpen(next);
-    onOpenChange?.(next);
+  const handleOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+    onOpenChange?.(isOpen);
   };
   const close = () => {
     handleOpenChange(false);

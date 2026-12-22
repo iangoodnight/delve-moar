@@ -33,8 +33,7 @@ interface MyInvitesProps {
 
 // invites waiting on the reader, above their campaigns; quiet when none are
 export function MyInvites({ fallbackRef }: Readonly<MyInvitesProps>) {
-  const { data, error, isError } = useMyInvites();
-  const invites = data ?? [];
+  const { data: invites = [], error, isError } = useMyInvites();
   const focus = useRemovalFocus(
     invites.map(({ id }) => id),
     fallbackRef,

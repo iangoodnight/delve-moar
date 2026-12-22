@@ -18,7 +18,12 @@ describe('monitoring (DSN set)', () => {
     }));
     init = vi.fn();
     captureException = vi.fn(() => 'event-id');
-    vi.doMock('@sentry/react', () => ({ captureException, init }));
+    vi.doMock('@sentry/react', () => ({
+      captureException,
+      init,
+      // as the sdk reports once init has run
+      isInitialized: () => init.mock.calls.length > 0,
+    }));
     ({ captureError, initMonitoring } = await import('../monitoring'));
   });
 

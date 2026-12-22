@@ -16,7 +16,7 @@ import {
 
 import { clearCache } from './api.js';
 import { createApp } from './app.js';
-import { initMonitoring } from './monitoring.js';
+import { tryInitMonitoring } from './monitoring.js';
 
 const envelopes = vi.hoisted((): string[] => []);
 
@@ -66,7 +66,11 @@ const upstream = createServer((request, response) => {
   response.writeHead(status, { 'Content-Type': type }).end(body);
 });
 const app = createServer(createApp());
-let appUrl: string;
+
+function appUrl(): string {
+  const { port } = app.address() as AddressInfo;
+  return `http://127.0.0.1:${String(port)}`;
+}
 
 async function listen(server: Server): Promise<string> {
   server.listen(0, '127.0.0.1');
@@ -77,8 +81,8 @@ async function listen(server: Server): Promise<string> {
 
 beforeAll(async () => {
   vi.stubEnv('DELVEMOAR_API_URL', await listen(upstream));
-  appUrl = await listen(app);
-  await initMonitoring({
+  await listen(app);
+  await tryInitMonitoring({
     SENTRY_DSN: 'https://public@example.test/1',
     SENTRY_ENVIRONMENT: 'test',
   });
@@ -100,7 +104,7 @@ async function callTool(
   name: string,
   args: Record<string, unknown>,
 ): Promise<string> {
-  const response = await fetch(`${appUrl}/mcp?probe=${secrets.param}`, {
+  const response = await fetch(`${appUrl()}/mcp?probe=${secrets.param}`, {
     body: JSON.stringify({
       id: 1,
       jsonrpc: '2.0',
@@ -165,7 +169,7 @@ describe('error tracking with a DSN', () => {
       expect(event.exception?.values?.[0]?.value).toBe(
         'API 503: Upstream is down.',
       );
-      expect(event.request?.url).toBe(`${appUrl}/mcp`);
+      expect(event.request?.url).toBe(`${appUrl()}/mcp`);
     });
 
     it("carries none of the caller's data", () => {

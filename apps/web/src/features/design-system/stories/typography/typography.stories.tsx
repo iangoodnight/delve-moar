@@ -31,7 +31,7 @@ export const Wordmark = meta.story({
   render: () => (
     <BookPage eyebrow="Identity" folio="i">
       <Column align="center" gap="5" py="6">
-        <BrandMark asLink={false} />
+        <BrandMark />
         <Text
           align="center"
           as="div"

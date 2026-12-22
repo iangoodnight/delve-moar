@@ -18,7 +18,7 @@ const newPassword = z
     `Use at most ${String(PASSWORD_MAX_LENGTH)} characters.`,
   );
 
-function passwordsMatch(data: {
+function isPasswordConfirmed(data: {
   readonly confirmPassword: string;
   readonly password: string;
 }): boolean {
@@ -44,7 +44,7 @@ export const signupSchema = z
     password: newPassword,
     username: usernameSchema,
   })
-  .refine(passwordsMatch, PASSWORD_MISMATCH);
+  .refine(isPasswordConfirmed, PASSWORD_MISMATCH);
 export type SignupValues = z.infer<typeof signupSchema>;
 
 export const forgotPasswordSchema = z.object({
@@ -57,7 +57,7 @@ export const resetPasswordSchema = z
     confirmPassword: z.string(),
     password: newPassword,
   })
-  .refine(passwordsMatch, PASSWORD_MISMATCH);
+  .refine(isPasswordConfirmed, PASSWORD_MISMATCH);
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 
 // Changing the password re-authenticates with the current one (present-only;
@@ -84,7 +84,7 @@ export type ChangeEmailValues = z.infer<typeof changeEmailSchema>;
 // Deleting the account re-authenticates with the current password. It only
 // needs to be present; the server verifies it (no length rules here, since
 // older passwords may predate the current minimum).
-export const deleteAccountSchema = z.object({
+export const accountDeletionSchema = z.object({
   password: z.string().min(1, 'Enter your password.'),
 });
-export type DeleteAccountValues = z.infer<typeof deleteAccountSchema>;
+export type DeleteAccountValues = z.infer<typeof accountDeletionSchema>;

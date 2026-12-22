@@ -6,8 +6,6 @@ import { AppProvider } from '../provider';
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
-type ChangeListener = (event: Pick<MediaQueryListEvent, 'matches'>) => void;
-
 // Probe component: useQueryClient() throws if no QueryClientProvider is in
 // the tree, so successfully rendering the span proves the context is wired.
 function QueryClientProbe() {
@@ -25,8 +23,9 @@ function rootTheme() {
 
 // a matchMedia whose dark-scheme answer the test controls; the returned
 // setter flips it and notifies subscribers the way a system change would.
-function stubColorScheme(prefersDark: boolean) {
-  let dark = prefersDark;
+function stubColorScheme(isDarkPreferred: boolean) {
+  type ChangeListener = (event: Pick<MediaQueryListEvent, 'matches'>) => void;
+  let isDark = isDarkPreferred;
   const listeners = new Set<ChangeListener>();
   vi.stubGlobal('matchMedia', (query: string) => {
     return {
@@ -36,7 +35,7 @@ function stubColorScheme(prefersDark: boolean) {
       addListener: () => undefined,
       dispatchEvent: () => false,
       get matches() {
-        return query === DARK_QUERY && dark;
+        return query === DARK_QUERY && isDark;
       },
       media: query,
       onchange: null,
@@ -46,10 +45,10 @@ function stubColorScheme(prefersDark: boolean) {
       removeListener: () => undefined,
     };
   });
-  return (nextDark: boolean) => {
-    dark = nextDark;
+  return (isDarkNow: boolean) => {
+    isDark = isDarkNow;
     for (const listener of listeners) {
-      listener({ matches: nextDark });
+      listener({ matches: isDarkNow });
     }
   };
 }

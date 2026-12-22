@@ -20,15 +20,18 @@ export class ApiError extends Error {
   readonly status: number;
   readonly userMessage: string;
 
-  constructor(init: {
-    developerMessage: string;
-    envelope: ErrorResponse | HTTPValidationError | null;
-    errorCode: string;
-    moreInfo: string;
-    status: number;
-    userMessage: string;
-  }) {
-    super(init.userMessage || init.developerMessage);
+  constructor(
+    init: {
+      developerMessage: string;
+      envelope: ErrorResponse | HTTPValidationError | null;
+      errorCode: string;
+      moreInfo: string;
+      status: number;
+      userMessage: string;
+    },
+    options?: ErrorOptions,
+  ) {
+    super(init.userMessage || init.developerMessage, options);
     this.name = 'ApiError';
     this.status = init.status;
     this.errorCode = init.errorCode;

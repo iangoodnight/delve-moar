@@ -2,7 +2,6 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
 import { MemoryRouter } from 'react-router-dom';
-import type { Mock } from 'vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
@@ -13,7 +12,9 @@ import { AccountDangerZone } from '../account-danger-zone';
 
 const mock = new MockAdapter(apiClient);
 
-let createObjectURL: Mock<(object: Blob | MediaSource) => string>;
+const createObjectURL = vi.fn<(object: Blob | MediaSource) => string>(
+  () => 'blob:mock',
+);
 
 async function openDeleteDialog(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Delete account' }));
@@ -32,9 +33,7 @@ function renderDangerZone() {
 describe('AccountDangerZone', () => {
   beforeEach(() => {
     // jsdom implements neither of these; the export handler needs both.
-    createObjectURL = vi.fn<(object: Blob | MediaSource) => string>(
-      () => 'blob:mock',
-    );
+    createObjectURL.mockClear();
     URL.createObjectURL = createObjectURL;
     URL.revokeObjectURL = vi.fn<(url: string) => void>(() => undefined);
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(

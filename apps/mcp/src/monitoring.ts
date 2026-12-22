@@ -5,11 +5,12 @@ import { ApiError } from './api.js';
 // the caller's own mistake (unknown slug, bad filter), not a server failure
 const CALLER_ERROR_STATUSES = new Set([400, 404, 422]);
 
-let sentry: typeof SentrySdk | undefined;
+// the sdk, once tryInitMonitoring has loaded it; without a dsn it never is
+const loaded: { sdk?: typeof SentrySdk } = {};
 
 export function captureError(error: unknown, tool?: string): void {
-  if (sentry === undefined || isCallerError(error)) return;
-  sentry.captureException(
+  if (loaded.sdk === undefined || isCallerError(error)) return;
+  loaded.sdk.captureException(
     error,
     tool === undefined ? undefined : { tags: { tool } },
   );
@@ -17,10 +18,10 @@ export function captureError(error: unknown, tool?: string): void {
 
 // without a DSN the SDK is never even loaded, so stdio, self-hosted, and local
 // runs send nothing
-export async function initMonitoring(
+export async function tryInitMonitoring(
   variables: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
-  if (sentry !== undefined) return true;
+  if (loaded.sdk !== undefined) return true;
   const dsn = variables['SENTRY_DSN']?.trim();
   if (!dsn) return false;
   const environment = variables['SENTRY_ENVIRONMENT']?.trim();
@@ -46,16 +47,19 @@ export async function initMonitoring(
     // crash on an unhandled rejection like Node does without a DSN
     integrations: [sdk.onUnhandledRejectionIntegration({ mode: 'strict' })],
   });
-  sentry = sdk;
+  loaded.sdk = sdk;
   return true;
 }
 
 // upstream URLs carry slugs, and a slug is a tool argument
+/* eslint-disable unicorn/no-null -- sentry drops a breadcrumb only when this
+   returns null */
 function dropHttpBreadcrumbs(
   breadcrumb: SentrySdk.Breadcrumb,
 ): SentrySdk.Breadcrumb | null {
   return breadcrumb.category === 'http' ? null : breadcrumb;
 }
+/* eslint-enable unicorn/no-null -- the breadcrumb filter above ends here */
 
 function isCallerError(error: unknown): boolean {
   return error instanceof ApiError && CALLER_ERROR_STATUSES.has(error.status);

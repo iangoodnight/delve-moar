@@ -14,7 +14,7 @@ const schema = z.object({ name: z.string().min(1, 'Enter a name.') });
 
 interface RenderOptions {
   readonly defaultValues?: { name: string };
-  readonly onOpenChange?: (open: boolean) => void;
+  readonly onOpenChange?: (isOpen: boolean) => void;
   readonly onSubmit?: (
     values: { name: string },
     methods: unknown,

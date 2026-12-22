@@ -4,6 +4,13 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { QueryConfig } from '../react-query';
 import { queryConfig } from '../react-query';
 
+function factory(slug: string) {
+  return queryOptions({
+    queryFn: () => Promise.resolve({ slug }),
+    queryKey: ['x', slug] as const,
+  });
+}
+
 describe('queryConfig', () => {
   it('exposes the expected query defaults', () => {
     expect(queryConfig.queries).toEqual({
@@ -16,12 +23,6 @@ describe('queryConfig', () => {
 
 describe('QueryConfig', () => {
   it('accepts a queryOptions factory and preserves passthrough keys', () => {
-    const factory = (slug: string) =>
-      queryOptions({
-        queryFn: () => Promise.resolve({ slug }),
-        queryKey: ['x', slug] as const,
-      });
-
     type Config = QueryConfig<typeof factory>;
 
     expectTypeOf(factory).toBeFunction();

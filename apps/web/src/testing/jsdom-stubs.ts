@@ -58,7 +58,7 @@ Object.defineProperty(globalThis, 'ResizeObserver', {
 // would, so breakpoint layouts render as they do there; nothing else matches
 const WIDTH_QUERY = /^\((?<bound>max|min)-width:\s*(?<px>\d+)px\)$/u;
 
-function matchesWidthQuery(query: string): boolean {
+function doesMatchWidthQuery(query: string): boolean {
   const { bound, px } = WIDTH_QUERY.exec(query.trim())?.groups ?? {};
   if (bound === undefined || px === undefined) {
     return false;
@@ -76,7 +76,7 @@ function stubMatchMedia(query: string): MediaQueryList {
        listener API: deprecated, but the MediaQueryList type requires it */
     addListener: () => undefined,
     dispatchEvent: () => false,
-    matches: matchesWidthQuery(query),
+    matches: doesMatchWidthQuery(query),
     media: query,
     onchange: null,
     removeEventListener: () => undefined,

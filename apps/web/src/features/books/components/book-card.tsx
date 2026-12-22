@@ -34,7 +34,7 @@ export function BookCard({
   deleteRef,
   onDeleteConfirm,
 }: Readonly<BookCardProps>) {
-  const deleteLabel = `Delete ${book.name}`;
+  const deletionLabel = `Delete ${book.name}`;
   const editLabel = `Edit ${book.name}`;
   const queryClient = useQueryClient();
   const hover = useHoverPrefetch(() => {
@@ -68,13 +68,13 @@ export function BookCard({
               <DeleteBookDialog
                 bookId={book.id}
                 bookName={book.name}
-                tooltip={deleteLabel}
+                tooltip={deletionLabel}
                 {...(onDeleteConfirm !== undefined && {
                   onConfirm: onDeleteConfirm,
                 })}
               >
                 <IconButton
-                  aria-label={deleteLabel}
+                  aria-label={deletionLabel}
                   color="red"
                   radius="large"
                   ref={deleteRef}

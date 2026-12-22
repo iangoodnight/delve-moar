@@ -8,9 +8,8 @@ import { H1, Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
 import { useVerifyEmail } from '@/lib/auth';
 
-type VerificationPhase = 'invalid' | 'verified' | 'verifying';
-
 export function VerifyEmailPanel() {
+  type VerificationPhase = 'invalid' | 'verified' | 'verifying';
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const { mutateAsync } = useVerifyEmail();
@@ -20,7 +19,7 @@ export function VerifyEmailPanel() {
   const [phase, setPhase] = useState<VerificationPhase>('verifying');
 
   useEffect(() => {
-    if (hasSubmitted.current || token === null) {
+    if (token === null || hasSubmitted.current) {
       return;
     }
     hasSubmitted.current = true;

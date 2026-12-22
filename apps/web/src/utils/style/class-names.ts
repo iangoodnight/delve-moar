@@ -13,7 +13,7 @@ export function classNames(...args: unknown[]): string {
   return args
     .flatMap((argument) => {
       if (!argument) return [];
-      if (typeof argument === 'string') return [argument];
+      if (typeof argument === 'string') return argument;
       if (Array.isArray(argument))
         return classNames(...(argument as unknown[]));
       if (typeof argument === 'object') {

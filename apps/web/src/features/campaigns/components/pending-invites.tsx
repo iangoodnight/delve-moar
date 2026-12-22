@@ -27,10 +27,11 @@ export function PendingInvites({
   campaignId,
   fallbackRef,
 }: Readonly<PendingInvitesProps>) {
-  const { data, error, isError } = useQuery(
-    getCampaignInvitesQueryOptions(campaignId),
-  );
-  const invites = data ?? [];
+  const {
+    data: invites = [],
+    error,
+    isError,
+  } = useQuery(getCampaignInvitesQueryOptions(campaignId));
   const focus = useRemovalFocus(
     invites.map(({ id }) => id),
     fallbackRef,

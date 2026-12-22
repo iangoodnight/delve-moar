@@ -100,8 +100,6 @@ const SONNER_RESTRICTED = { group: ['sonner'], message: SONNER_IMPORT_MESSAGE };
 // src/constants/breakpoints.ts
 const BREAKPOINTS = ['initial', 'xs', 'sm', 'md', 'lg', 'xl'];
 
-// unicorn rules our code still breaks. once a rule's findings are fixed, take
-// it off this list to turn it on
 // what eslint-plugin-regexp's full set only warns about, as errors, so a rule
 // an update adds fails the run like the rest
 const REGEXP_WARNINGS_AS_ERRORS = Object.fromEntries(
@@ -109,27 +107,6 @@ const REGEXP_WARNINGS_AS_ERRORS = Object.fromEntries(
     .filter(([, level]) => level === 'warn')
     .map(([rule]) => [rule, 'error']),
 );
-
-const UNICORN_STILL_TO_FIX = [
-  'consistent-boolean-name',
-  'consistent-function-scoping',
-  'custom-error-definition',
-  'import-style',
-  'no-array-callback-reference',
-  'no-array-reduce',
-  'no-for-each',
-  'no-non-function-verb-prefix',
-  'no-top-level-assignment-in-function',
-  'no-unnecessary-array-flat-map',
-  'no-unnecessary-default-arguments',
-  'no-unnecessary-parameters',
-  'prefer-array-from-map',
-  'prefer-default-parameters',
-  'prefer-options-parameter',
-  'prefer-simple-condition-first',
-  'prefer-smaller-scope',
-  'try-complexity',
-];
 
 export default tseslint.config(
   // IGNORED PATHS
@@ -327,12 +304,18 @@ export default tseslint.config(
   }, // UNICORN
   {
     // every rule unicorn has for javascript and typescript, so a new one
-    // arrives with each upgrade. the next two blocks name the ones that are off
+    // arrives with each upgrade. the next block names the ones that are off
     extends: [unicorn.configs.all],
     files: ['**/*.{js,ts,tsx}'],
     rules: {
       // only names in mixed case, like `Github`: `url` and `api` stay lowercase
       'unicorn/comment-content': ['error', { checkUniformCase: false }],
+      // a ref that holds a boolean keeps a boolean's name (`hasSubmitted`), and
+      // `try` names an action that reports whether it went through
+      'unicorn/consistent-boolean-name': [
+        'error',
+        { prefixes: { try: true }, wrappers: { RefObject: 'current' } },
+      ],
       // names our libraries give: react's props and ref, storybook's args, and
       // params, as react router's useParams and the url api's URLSearchParams
       // have them
@@ -394,13 +377,7 @@ export default tseslint.config(
       'unicorn/prefer-uint8array-hex': 'off',
     },
   },
-  {
-    files: ['**/*.{js,ts,tsx}'],
-    name: 'unicorn rules still to fix',
-    rules: Object.fromEntries(
-      UNICORN_STILL_TO_FIX.map((rule) => [`unicorn/${rule}`, 'off']),
-    ),
-  }, // REGEXP
+  // REGEXP
   {
     // every rule eslint-plugin-regexp has, so a new one arrives with each
     // upgrade

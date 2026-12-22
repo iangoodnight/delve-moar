@@ -26,11 +26,11 @@ export function DeleteBookDialog({
   tooltip,
 }: Readonly<DeleteBookDialogProps>) {
   const [open, setOpen] = useState(false);
-  const deleteBook = useDeleteBook();
+  const bookDeletion = useDeleteBook();
 
   return (
     <ConfirmDestructive
-      confirmLoading={deleteBook.isPending}
+      confirmLoading={bookDeletion.isPending}
       confirmText={
         <>
           <TrashIcon aria-hidden="true" weight="bold" /> Delete book
@@ -45,7 +45,7 @@ export function DeleteBookDialog({
       }
       onConfirm={() => {
         onConfirm?.();
-        deleteBook.mutate(bookId, {
+        bookDeletion.mutate(bookId, {
           onSuccess: () => {
             setOpen(false);
             notify.info(

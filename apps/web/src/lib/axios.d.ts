@@ -12,6 +12,8 @@ declare module 'axios' {
     get<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>;
     head<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>;
     options<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>;
+    /* eslint-disable unicorn/prefer-options-parameter -- these restate axios's
+       own patch, post, and put, whose optional data argument we don't choose */
     patch<T = unknown, D = unknown>(
       url: string,
       data?: D,
@@ -27,6 +29,8 @@ declare module 'axios' {
       data?: D,
       config?: AxiosRequestConfig<D>,
     ): Promise<T>;
+    /* eslint-enable unicorn/prefer-options-parameter -- the restated methods
+       with an optional data argument end here */
     request<T = unknown, D = unknown>(
       config: AxiosRequestConfig<D>,
     ): Promise<T>;

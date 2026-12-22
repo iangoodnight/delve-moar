@@ -520,11 +520,9 @@ anything.
 
 Both apps run every rule of
 [unicorn](https://github.com/sindresorhus/eslint-plugin-unicorn) that
-their `eslint.config.js` does not name. It names two kinds: the rules
-we leave off, each with its reason, and the rules our code still
-breaks, in `UNICORN_STILL_TO_FIX`. To turn one of those on, fix what
-it reports and take it off the list
-([#678](https://github.com/iangoodnight/delvemoar/issues/678)).
+their `eslint.config.js` does not turn off by name, and each rule it
+turns off has its reason beside it. A rule that a unicorn update adds
+is on from that update.
 
 They also run every rule of
 [eslint-plugin-regexp](https://github.com/ota-meshi/eslint-plugin-regexp),

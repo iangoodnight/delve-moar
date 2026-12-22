@@ -8,14 +8,14 @@ import {
   signupFieldForError,
 } from '../error-mapping';
 
-function apiError(errorCode: string, userMessage = 'A message.'): ApiError {
+function apiError(errorCode: string): ApiError {
   return new ApiError({
     developerMessage: 'dev',
     envelope: null,
     errorCode,
     moreInfo: '',
     status: 400,
-    userMessage,
+    userMessage: 'A message.',
   });
 }
 

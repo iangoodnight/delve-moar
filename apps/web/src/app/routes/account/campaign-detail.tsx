@@ -22,8 +22,8 @@ interface OwnerCampaignBooksProps {
 }
 
 export default function AccountCampaignDetail() {
-  const { campaignId } = useParams<{ campaignId: string }>();
-  const safeId = campaignId ?? '';
+  const { campaignId = '' } = useParams<{ campaignId: string }>();
+  const safeId = campaignId;
   const user = useUser();
 
   const {

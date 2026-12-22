@@ -22,7 +22,7 @@ export function SpellDetailSkeleton() {
       <Section size="1">
         <Column gap="2">
           <Skeleton height="4.32rem" width="26rem" />
-          {Array.from({ length: DESC_PARAGRAPH_COUNT }).map((_, index) => (
+          {Array.from({ length: DESC_PARAGRAPH_COUNT }, (_, index) => (
             <Skeleton
               key={index}
               height="5.1rem"

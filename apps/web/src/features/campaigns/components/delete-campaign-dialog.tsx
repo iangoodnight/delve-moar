@@ -24,11 +24,11 @@ export function DeleteCampaignDialog({
 }: Readonly<DeleteCampaignDialogProps>) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const deleteCampaign = useDeleteCampaign();
+  const campaignDeletion = useDeleteCampaign();
 
   return (
     <ConfirmDestructive
-      confirmLoading={deleteCampaign.isPending}
+      confirmLoading={campaignDeletion.isPending}
       confirmText={
         <>
           <TrashIcon aria-hidden="true" weight="bold" /> Delete campaign
@@ -43,7 +43,7 @@ export function DeleteCampaignDialog({
         </Text>
       }
       onConfirm={() => {
-        deleteCampaign.mutate(campaignId, {
+        campaignDeletion.mutate(campaignId, {
           onSuccess: () => {
             setOpen(false);
             notify.info(`Campaign "${campaignName}" deleted.`);

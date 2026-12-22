@@ -203,18 +203,18 @@ describe('apiClient', () => {
   });
 });
 
-describe('getApiErrorMessage', () => {
-  function apiError(userMessage: string): ApiError {
-    return new ApiError({
-      developerMessage: 'dev',
-      envelope: null,
-      errorCode: 'X',
-      moreInfo: '',
-      status: 400,
-      userMessage,
-    });
-  }
+function apiError(userMessage: string): ApiError {
+  return new ApiError({
+    developerMessage: 'dev',
+    envelope: null,
+    errorCode: 'X',
+    moreInfo: '',
+    status: 400,
+    userMessage,
+  });
+}
 
+describe('getApiErrorMessage', () => {
   it("returns the ApiError's userMessage", () => {
     expect(getApiErrorMessage(apiError('Bad credentials.'))).toBe(
       'Bad credentials.',

@@ -1,19 +1,20 @@
 import { once } from 'node:events';
-import type { Server } from 'node:http';
-import { request } from 'node:http';
+import { createServer, request } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createApp } from './app.js';
 
-let server: Server;
-let baseUrl: string;
+const server = createServer(createApp());
+
+function baseUrl(): string {
+  const { port } = server.address() as AddressInfo;
+  return `http://127.0.0.1:${String(port)}`;
+}
 
 beforeAll(async () => {
-  server = createApp().listen(0, '127.0.0.1');
+  server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  const { port } = server.address() as AddressInfo;
-  baseUrl = `http://127.0.0.1:${String(port)}`;
 });
 
 afterAll(() => {
@@ -34,7 +35,7 @@ const toolsList = JSON.stringify({
 function postMcpStatus(host: string): Promise<number | undefined> {
   return new Promise((resolve, reject) => {
     const clientRequest = request(
-      `${baseUrl}/mcp`,
+      `${baseUrl()}/mcp`,
       { headers: { ...mcpHeaders, Host: host }, method: 'POST' },
       (response) => {
         response.resume();
@@ -48,14 +49,14 @@ function postMcpStatus(host: string): Promise<number | undefined> {
 
 describe('createApp', () => {
   it('answers the health check', async () => {
-    const response = await fetch(`${baseUrl}/health`);
+    const response = await fetch(`${baseUrl()}/health`);
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ status: 'ok' });
   });
 
   it('serves the tools over the Streamable HTTP transport', async () => {
-    const response = await fetch(`${baseUrl}/mcp`, {
+    const response = await fetch(`${baseUrl()}/mcp`, {
       body: toolsList,
       headers: mcpHeaders,
       method: 'POST',

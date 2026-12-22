@@ -8,9 +8,8 @@ import { H1, Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
 import { useConfirmEmailChange } from '@/lib/auth';
 
-type ConfirmPhase = 'confirmed' | 'confirming' | 'invalid';
-
 export function EmailChangeConfirmPanel() {
+  type ConfirmPhase = 'confirmed' | 'confirming' | 'invalid';
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const { mutateAsync } = useConfirmEmailChange();
@@ -20,7 +19,7 @@ export function EmailChangeConfirmPanel() {
   const [phase, setPhase] = useState<ConfirmPhase>('confirming');
 
   useEffect(() => {
-    if (hasSubmitted.current || token === null) {
+    if (token === null || hasSubmitted.current) {
       return;
     }
     hasSubmitted.current = true;

@@ -48,8 +48,8 @@ function AddToBookMenu({
 }: Readonly<AddToBookControlProps>) {
   const { data, isLoading } = useQuery(getOwnedBooksQueryOptions());
   const books = data?.data ?? [];
-  const addMutation = useAddContentToBook();
-  const removeMutation = useRemoveContentFromBook();
+  const contentAddition = useAddContentToBook();
+  const contentRemoval = useRemoveContentFromBook();
 
   const [checkedIds, setCheckedIds] = useState(
     () => new Set((memberships ?? []).map((membership) => membership.id)),
@@ -57,15 +57,15 @@ function AddToBookMenu({
   const count = checkedIds.size;
   const isSaved = count > 0;
 
-  const toggle = (bookId: string, nextChecked: boolean) => {
-    setCheckedIds((previous) => withMembership(previous, bookId, nextChecked));
-    const mutation = nextChecked ? addMutation : removeMutation;
+  const toggle = (bookId: string, isChecked: boolean) => {
+    setCheckedIds((previous) => withMembership(previous, bookId, isChecked));
+    const mutation = isChecked ? contentAddition : contentRemoval;
     mutation.mutate(
       { bookId, contentId, contentType },
       {
         onError: () => {
           setCheckedIds((previous) =>
-            withMembership(previous, bookId, !nextChecked),
+            withMembership(previous, bookId, !isChecked),
           );
         },
       },
@@ -153,10 +153,10 @@ function SignInToSavePrompt() {
 function withMembership(
   ids: ReadonlySet<string>,
   bookId: string,
-  present: boolean,
+  isPresent: boolean,
 ): Set<string> {
   const next = new Set(ids);
-  if (present) {
+  if (isPresent) {
     next.add(bookId);
   } else {
     next.delete(bookId);

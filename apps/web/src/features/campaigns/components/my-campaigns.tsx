@@ -48,7 +48,7 @@ export function MyCampaigns() {
 
       {isLoading && (
         <Grid aria-busy="true" columns={GRID_COLUMNS} gap="4">
-          {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
+          {Array.from({ length: SKELETON_COUNT }, (_, index) => (
             <CampaignCardSkeleton key={index} />
           ))}
         </Grid>

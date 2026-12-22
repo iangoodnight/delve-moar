@@ -13,6 +13,7 @@ import tseslint from 'typescript-eslint';
 // Trimmed, node-flavored cousin of apps/web/eslint.config.js: same type-checked
 // strictness and house rules, without the React/browser/boundaries layers the
 // web app needs.
+
 // what eslint-plugin-regexp's full set only warns about, as errors, so a rule
 // an update adds fails the run like the rest
 const REGEXP_WARNINGS_AS_ERRORS = Object.fromEntries(
@@ -20,17 +21,6 @@ const REGEXP_WARNINGS_AS_ERRORS = Object.fromEntries(
     .filter(([, level]) => level === 'warn')
     .map(([rule]) => [rule, 'error']),
 );
-
-// unicorn rules our code still breaks. once a rule's findings are fixed, take
-// it off this list to turn it on
-const UNICORN_STILL_TO_FIX = [
-  'consistent-boolean-name',
-  'custom-error-definition',
-  'no-null',
-  'no-top-level-assignment-in-function',
-  'prefer-smaller-scope',
-  'try-complexity',
-];
 
 export default tseslint.config(
   { ignores: ['dist/**', 'coverage/**'] },
@@ -132,18 +122,22 @@ export default tseslint.config(
   },
   {
     // every rule unicorn has for javascript and typescript, so a new one
-    // arrives with each upgrade. the next two blocks name the ones that are off
+    // arrives with each upgrade. the next block names the ones that are off
     extends: [unicorn.configs.all],
     files: ['**/*.{js,ts}'],
     rules: {
       // only names in mixed case, like `Github`: `url` and `api` stay lowercase
       'unicorn/comment-content': ['error', { checkUniformCase: false }],
+      // `try` names an action that reports whether it went through
+      'unicorn/consistent-boolean-name': ['error', { prefixes: { try: true } }],
       // the mcp sdk hands a tool its input as args, and the api's list routes
       // take params, as the url api's URLSearchParams has them
       'unicorn/name-replacements': [
         'error',
         { replacements: { args: false, params: false } },
       ],
+      // json.stringify and other library calls take null as an argument
+      'unicorn/no-null': ['error', { checkArguments: false }],
       // separators from four digits (1_000), and hexadecimal in fours, the
       // groups a code point is written in (0xd800 for U+D800)
       'unicorn/numeric-separators-style': [
@@ -180,13 +174,6 @@ export default tseslint.config(
       'unicorn/prefer-uint8array-base64': 'off',
       'unicorn/prefer-uint8array-hex': 'off',
     },
-  },
-  {
-    files: ['**/*.{js,ts}'],
-    name: 'unicorn rules still to fix',
-    rules: Object.fromEntries(
-      UNICORN_STILL_TO_FIX.map((rule) => [`unicorn/${rule}`, 'off']),
-    ),
   },
   {
     // every rule eslint-plugin-regexp has, so a new one arrives with each

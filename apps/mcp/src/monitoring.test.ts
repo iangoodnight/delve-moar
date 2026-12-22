@@ -1,8 +1,5 @@
 import type { Breadcrumb, NodeOptions } from '@sentry/node';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import type * as ApiModule from './api.js';
-import type * as MonitoringModule from './monitoring.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const sdk = vi.hoisted(() => ({
   captureException: vi.fn(),
@@ -28,16 +25,14 @@ const environment = {
   SENTRY_ENVIRONMENT: 'production',
 };
 
-let monitoring: typeof MonitoringModule;
-let ApiError: typeof ApiModule.ApiError;
-
 // fresh module state per test; ApiError from the same graph as the seam, so
 // instanceof holds
-beforeEach(async () => {
+async function load() {
   vi.resetModules();
-  monitoring = await import('./monitoring.js');
-  ({ ApiError } = await import('./api.js'));
-});
+  const monitoring = await import('./monitoring.js');
+  const { ApiError } = await import('./api.js');
+  return { ApiError, monitoring };
+}
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -51,19 +46,24 @@ function initOptions(): NodeOptions {
 
 describe('monitoring without a DSN', () => {
   it('never loads or starts the SDK', async () => {
-    expect(await monitoring.initMonitoring({})).toBe(false);
+    const { monitoring } = await load();
+    expect(await monitoring.tryInitMonitoring({})).toBe(false);
 
     expect(sdk.loaded).not.toHaveBeenCalled();
     expect(sdk.init).not.toHaveBeenCalled();
   });
 
   it('treats a blank DSN as unset', async () => {
-    expect(await monitoring.initMonitoring({ SENTRY_DSN: '  ' })).toBe(false);
+    const { monitoring } = await load();
+    expect(await monitoring.tryInitMonitoring({ SENTRY_DSN: '  ' })).toBe(
+      false,
+    );
 
     expect(sdk.init).not.toHaveBeenCalled();
   });
 
-  it('captures nothing', () => {
+  it('captures nothing', async () => {
+    const { monitoring } = await load();
     monitoring.captureError(new Error('boom'), 'get_monster');
 
     expect(sdk.captureException).not.toHaveBeenCalled();
@@ -72,8 +72,9 @@ describe('monitoring without a DSN', () => {
 
 describe('monitoring with a DSN', () => {
   it('starts the SDK once, tagged with the environment', async () => {
-    expect(await monitoring.initMonitoring(environment)).toBe(true);
-    expect(await monitoring.initMonitoring(environment)).toBe(true);
+    const { monitoring } = await load();
+    expect(await monitoring.tryInitMonitoring(environment)).toBe(true);
+    expect(await monitoring.tryInitMonitoring(environment)).toBe(true);
 
     expect(sdk.loaded).toHaveBeenCalledTimes(1);
     expect(sdk.init).toHaveBeenCalledTimes(1);
@@ -84,13 +85,15 @@ describe('monitoring with a DSN', () => {
   });
 
   it('leaves the environment to the SDK default when unset', async () => {
-    await monitoring.initMonitoring({ SENTRY_DSN: environment.SENTRY_DSN });
+    const { monitoring } = await load();
+    await monitoring.tryInitMonitoring({ SENTRY_DSN: environment.SENTRY_DSN });
 
     expect(initOptions()).not.toHaveProperty('environment');
   });
 
   it('turns off every kind of request and caller data', async () => {
-    await monitoring.initMonitoring(environment);
+    const { monitoring } = await load();
+    await monitoring.tryInitMonitoring(environment);
 
     const options = initOptions();
     expect(options.dataCollection).toEqual({
@@ -107,7 +110,8 @@ describe('monitoring with a DSN', () => {
   });
 
   it('keeps the crash on an unhandled rejection', async () => {
-    await monitoring.initMonitoring(environment);
+    const { monitoring } = await load();
+    await monitoring.tryInitMonitoring(environment);
 
     expect(sdk.onUnhandledRejectionIntegration).toHaveBeenCalledWith({
       mode: 'strict',
@@ -119,7 +123,8 @@ describe('monitoring with a DSN', () => {
   });
 
   it('drops outgoing HTTP breadcrumbs and keeps the rest', async () => {
-    await monitoring.initMonitoring(environment);
+    const { monitoring } = await load();
+    await monitoring.tryInitMonitoring(environment);
     const { beforeBreadcrumb } = initOptions();
     const http: Breadcrumb = {
       category: 'http',
@@ -132,8 +137,9 @@ describe('monitoring with a DSN', () => {
   });
 
   it('reports a tool failure tagged with the tool', async () => {
-    await monitoring.initMonitoring(environment);
-    const error = new ApiError(503, 'API 503: Service Unavailable');
+    const { ApiError, monitoring } = await load();
+    await monitoring.tryInitMonitoring(environment);
+    const error = new ApiError('API 503: Service Unavailable', { status: 503 });
 
     monitoring.captureError(error, 'get_monster');
 
@@ -143,7 +149,8 @@ describe('monitoring with a DSN', () => {
   });
 
   it('reports an error outside a tool without a tag', async () => {
-    await monitoring.initMonitoring(environment);
+    const { monitoring } = await load();
+    await monitoring.tryInitMonitoring(environment);
     const error = new Error('boom');
 
     monitoring.captureError(error);
@@ -152,11 +159,12 @@ describe('monitoring with a DSN', () => {
   });
 
   it("skips the caller's own mistakes", async () => {
-    await monitoring.initMonitoring(environment);
+    const { ApiError, monitoring } = await load();
+    await monitoring.tryInitMonitoring(environment);
 
     for (const status of [400, 404, 422]) {
       monitoring.captureError(
-        new ApiError(status, `API ${String(status)}`),
+        new ApiError(`API ${String(status)}`, { status }),
         'get_monster',
       );
     }
