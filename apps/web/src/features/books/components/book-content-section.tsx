@@ -46,6 +46,16 @@ interface ListState {
   readonly rows: readonly BookContentRowData[];
 }
 
+interface ListStatusProps {
+  readonly emptyLabel: string;
+  readonly errorMessage: string | undefined;
+  readonly hasActiveQuery: boolean;
+  readonly isEmpty: boolean;
+  readonly isError: boolean;
+  readonly isLoading: boolean;
+  readonly lowerTitle: string;
+}
+
 interface SearchControl {
   // the debounced query is non-empty, so an empty result means "no matches".
   readonly hasActiveQuery: boolean;
@@ -60,6 +70,11 @@ interface SortControl {
   readonly onColumnChange: (value: string) => void;
   readonly onDirectionToggle: () => void;
   readonly options: readonly BookSortOption[];
+}
+
+interface SortControlsProps {
+  readonly lowerTitle: string;
+  readonly sort: SortControl;
 }
 
 export function BookContentSection({
@@ -90,7 +105,6 @@ export function BookContentSection({
     fallbackRef,
   );
   const lowerTitle = title.toLowerCase();
-  const isAscending = sort.direction === 'asc';
 
   return (
     <Column gap="3">
@@ -110,66 +124,19 @@ export function BookContentSection({
             value={search.value}
           />
         </Box>
-        <Row flexBasis={{ initial: '100%', sm: 'auto' }} flexShrink="0" gap="2">
-          <Box
-            flexGrow={{ initial: '1', sm: '0' }}
-            width={{ initial: 'auto', sm: '14rem' }}
-          >
-            <Select.Root
-              onValueChange={sort.onColumnChange}
-              value={sort.column}
-            >
-              <Select.Trigger
-                aria-label={`Sort ${lowerTitle} by`}
-                className={styles['sort-trigger']}
-              />
-              <Select.Content>
-                {sort.options.map((option) => (
-                  <Select.Item key={option.value} value={option.value}>
-                    {option.label}
-                  </Select.Item>
-                ))}
-              </Select.Content>
-            </Select.Root>
-          </Box>
-          <IconButton
-            aria-label={`Sort direction: ${isAscending ? 'ascending' : 'descending'}`}
-            onClick={sort.onDirectionToggle}
-            variant="surface"
-          >
-            {isAscending ? (
-              <SortAscendingIcon aria-hidden="true" />
-            ) : (
-              <SortDescendingIcon aria-hidden="true" />
-            )}
-          </IconButton>
-        </Row>
+        <SortControls lowerTitle={lowerTitle} sort={sort} />
       </Row>
 
       <Column aria-busy={isLoading} gap="3">
-        {isLoading && (
-          <Row justify="center" py="4">
-            <Spinner size="3" />
-          </Row>
-        )}
-
-        {isError && (
-          <Callout.Root color="red" role="alert">
-            <Callout.Text>
-              Could not load {lowerTitle}. {errorMessage}
-            </Callout.Text>
-          </Callout.Root>
-        )}
-
-        {!isLoading && !isError && rows.length === 0 && (
-          <Callout.Root color="gray">
-            <Callout.Text>
-              {search.hasActiveQuery
-                ? `No ${lowerTitle} match your search.`
-                : emptyLabel}
-            </Callout.Text>
-          </Callout.Root>
-        )}
+        <ListStatus
+          emptyLabel={emptyLabel}
+          errorMessage={errorMessage}
+          hasActiveQuery={search.hasActiveQuery}
+          isEmpty={rows.length === 0}
+          isError={isError}
+          isLoading={isLoading}
+          lowerTitle={lowerTitle}
+        />
 
         {rows.length > 0 && (
           <Column gap="2">
@@ -238,5 +205,80 @@ export function BookContentSection({
         />
       )}
     </Column>
+  );
+}
+
+// what the list shows in place of rows: a spinner, the error, or why it is empty
+function ListStatus({
+  emptyLabel,
+  errorMessage,
+  hasActiveQuery,
+  isEmpty,
+  isError,
+  isLoading,
+  lowerTitle,
+}: Readonly<ListStatusProps>) {
+  return (
+    <>
+      {isLoading && (
+        <Row justify="center" py="4">
+          <Spinner size="3" />
+        </Row>
+      )}
+      {isError && (
+        <Callout.Root color="red" role="alert">
+          <Callout.Text>
+            Could not load {lowerTitle}. {errorMessage}
+          </Callout.Text>
+        </Callout.Root>
+      )}
+      {!isLoading && !isError && isEmpty && (
+        <Callout.Root color="gray">
+          <Callout.Text>
+            {hasActiveQuery
+              ? `No ${lowerTitle} match your search.`
+              : emptyLabel}
+          </Callout.Text>
+        </Callout.Root>
+      )}
+    </>
+  );
+}
+
+// the sort column and the direction toggle
+function SortControls({ lowerTitle, sort }: Readonly<SortControlsProps>) {
+  const isAscending = sort.direction === 'asc';
+  return (
+    <Row flexBasis={{ initial: '100%', sm: 'auto' }} flexShrink="0" gap="2">
+      <Box
+        flexGrow={{ initial: '1', sm: '0' }}
+        width={{ initial: 'auto', sm: '14rem' }}
+      >
+        <Select.Root onValueChange={sort.onColumnChange} value={sort.column}>
+          <Select.Trigger
+            aria-label={`Sort ${lowerTitle} by`}
+            className={styles['sort-trigger']}
+          />
+          <Select.Content>
+            {sort.options.map((option) => (
+              <Select.Item key={option.value} value={option.value}>
+                {option.label}
+              </Select.Item>
+            ))}
+          </Select.Content>
+        </Select.Root>
+      </Box>
+      <IconButton
+        aria-label={`Sort direction: ${isAscending ? 'ascending' : 'descending'}`}
+        onClick={sort.onDirectionToggle}
+        variant="surface"
+      >
+        {isAscending ? (
+          <SortAscendingIcon aria-hidden="true" />
+        ) : (
+          <SortDescendingIcon aria-hidden="true" />
+        )}
+      </IconButton>
+    </Row>
   );
 }

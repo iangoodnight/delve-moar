@@ -122,6 +122,15 @@ function buildStats(content: SrdItemContent): readonly ItemStatProps[] {
   if (content.weight !== undefined && content.weight !== null) {
     stats.push({ label: 'Weight', value: formatWeight(content.weight) });
   }
+  stats.push(...buildWeaponStats(content), ...buildArmorStats(content));
+  if (content.requiresAttunement) {
+    stats.push({ label: 'Attunement', value: content.requiresAttunement });
+  }
+  return stats;
+}
+
+function buildWeaponStats(content: SrdItemContent): readonly ItemStatProps[] {
+  const stats: ItemStatProps[] = [];
   if (content.weaponCategory) {
     stats.push({
       label: 'Weapon Type',
@@ -150,10 +159,6 @@ function buildStats(content: SrdItemContent): readonly ItemStatProps[] {
   }
   if (content.mastery) {
     stats.push({ label: 'Mastery', value: content.mastery.name });
-  }
-  stats.push(...buildArmorStats(content));
-  if (content.requiresAttunement) {
-    stats.push({ label: 'Attunement', value: content.requiresAttunement });
   }
   return stats;
 }

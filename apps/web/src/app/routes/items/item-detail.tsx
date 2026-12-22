@@ -2,8 +2,8 @@ import { useParams, useSearchParams } from 'react-router-dom';
 
 import { Head } from '@/components/seo/head';
 import { SrdAttribution } from '@/components/srd';
-import { Callout } from '@/components/ui/callout';
 import { Box, Column } from '@/components/ui/layout';
+import { LoadError } from '@/components/ui/load-error';
 import { ContentBackLink } from '@/components/ui/navigation';
 import { paths } from '@/config/paths';
 import {
@@ -17,7 +17,6 @@ import {
   ItemDetailBlock,
   ItemDetailSkeleton,
 } from '@/features/items/components';
-import { ApiError } from '@/lib/api-client';
 
 export default function ItemDetail() {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -33,8 +32,6 @@ export default function ItemDetail() {
     isLoading,
   } = useItem({ edition, slug: safeSlug });
 
-  const isNotFound = error instanceof ApiError && error.status === 404;
-
   return (
     <Column aria-busy={isLoading} mb="8">
       <Head
@@ -46,15 +43,12 @@ export default function ItemDetail() {
         title={item?.name ?? `Item ${safeSlug}`}
       />
       {isLoading && <ItemDetailSkeleton />}
-      {isError && isNotFound && (
-        <Callout.Root color="amber" role="alert">
-          <Callout.Text>Item not found.</Callout.Text>
-        </Callout.Root>
-      )}
-      {isError && !isNotFound && (
-        <Callout.Root color="red" role="alert">
-          <Callout.Text>Could not load item. {error.message}</Callout.Text>
-        </Callout.Root>
+      {isError && (
+        <LoadError
+          error={error}
+          failed="Could not load item."
+          notFound="Item not found."
+        />
       )}
       {item && (
         <>

@@ -306,7 +306,7 @@ reports.
 | the rest of unicorn                | `unicorn` (`all`, minus named exceptions)      |
 | the `u` flag on every pattern      | `require-unicode-regexp`                       |
 | regular expressions                | `regexp` (`all`, minus named exceptions)       |
-| cyclomatic complexity <= 15        | `complexity`                                   |
+| cyclomatic complexity <= 10        | `complexity`                                   |
 | a disable comment says why         | `eslint-comments/require-description`          |
 | no disable that suppresses nothing | `reportUnusedDisableDirectives`                |
 | no focused or skipped tests        | `vitest/no-focused-tests`, `no-disabled-tests` |

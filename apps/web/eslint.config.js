@@ -277,8 +277,10 @@ export default tseslint.config(
   {
     files: ['**/*.{ts,tsx}'],
     rules: {
-      // cyclomatic cap; bump if a legitimately branchy function outgrows it.
-      complexity: ['error', 15],
+      // a function with more than ten paths through it does too much to read at
+      // once. one that must, for speed, breaks the rule at its site with the
+      // measurement in the reason
+      complexity: ['error', 10],
       'no-restricted-syntax': [
         'error',
         {

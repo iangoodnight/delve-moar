@@ -16,6 +16,17 @@ import { ManageCampaignBooks } from './manage-campaign-books';
 
 const HEADING_ID = 'campaign-books-heading';
 
+interface BookListProps {
+  readonly books: readonly CampaignBook[];
+}
+
+interface BooksHeaderProps {
+  readonly books: readonly CampaignBook[];
+  readonly campaignId: string;
+  readonly isReady: boolean;
+  readonly manage: ManageOptions | undefined;
+}
+
 interface CampaignBooksProps {
   readonly campaignId: string;
   // the owner's books to offer; omitted for a player, who can't manage them
@@ -44,21 +55,12 @@ export function CampaignBooks({
   return (
     <Column aria-labelledby={HEADING_ID} asChild gap="3">
       <section>
-        <Row align="center" gap="3" justify="between" wrap="wrap">
-          <H2 id={HEADING_ID}>Books</H2>
-          {manage !== undefined && isReady && (
-            <ManageCampaignBooks
-              campaignId={campaignId}
-              enabledBooks={books}
-              ownedBooks={manage.ownedBooks}
-            />
-          )}
-        </Row>
-        <Text color="gray" size="2">
-          {manage === undefined
-            ? 'Your DM shares these books with everyone in this campaign.'
-            : 'Players in this campaign can read everything in these books.'}
-        </Text>
+        <BooksHeader
+          books={books}
+          campaignId={campaignId}
+          isReady={isReady}
+          manage={manage}
+        />
 
         {isLoading && (
           <Column aria-busy="true" gap="2">
@@ -77,33 +79,65 @@ export function CampaignBooks({
 
         {isReady && books.length === 0 && <NoBooks manage={manage} />}
 
-        {books.length > 0 && (
-          <ul className={listStyles['list']}>
-            {books.map((book) => (
-              <li key={book.id} className={listStyles['row']}>
-                {/* a player's copy of the book page is read-only */}
-                <RouterLink
-                  to={paths.accountBookDetail.getHref(book.id)}
-                  weight="medium"
-                >
-                  {book.name}
-                </RouterLink>
-                {book.description !== null && book.description !== '' && (
-                  <Text
-                    as="p"
-                    className={styles['description']}
-                    color="gray"
-                    size="2"
-                  >
-                    {book.description}
-                  </Text>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        <BookList books={books} />
       </section>
     </Column>
+  );
+}
+
+// the shared books, each linking to its page, which a player can only read
+function BookList({ books }: Readonly<BookListProps>) {
+  return books.length === 0 ? null : (
+    <ul className={listStyles['list']}>
+      {books.map((book) => (
+        <li key={book.id} className={listStyles['row']}>
+          <RouterLink
+            to={paths.accountBookDetail.getHref(book.id)}
+            weight="medium"
+          >
+            {book.name}
+          </RouterLink>
+          {book.description !== null && book.description !== '' && (
+            <Text
+              as="p"
+              className={styles['description']}
+              color="gray"
+              size="2"
+            >
+              {book.description}
+            </Text>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// the heading, the owner's way to manage the books, and who can read them
+function BooksHeader({
+  books,
+  campaignId,
+  isReady,
+  manage,
+}: Readonly<BooksHeaderProps>) {
+  return (
+    <>
+      <Row align="center" gap="3" justify="between" wrap="wrap">
+        <H2 id={HEADING_ID}>Books</H2>
+        {manage !== undefined && isReady && (
+          <ManageCampaignBooks
+            campaignId={campaignId}
+            enabledBooks={books}
+            ownedBooks={manage.ownedBooks}
+          />
+        )}
+      </Row>
+      <Text color="gray" size="2">
+        {manage === undefined
+          ? 'Your DM shares these books with everyone in this campaign.'
+          : 'Players in this campaign can read everything in these books.'}
+      </Text>
+    </>
   );
 }
 
