@@ -26,6 +26,12 @@ interface CampaignPlayersProps {
   readonly canManage?: boolean;
 }
 
+interface PlayersStatusProps {
+  readonly error: Error | null;
+  readonly isEmpty: boolean;
+  readonly isLoading: boolean;
+}
+
 export function CampaignPlayers({
   campaignId,
   canManage = false,
@@ -33,10 +39,8 @@ export function CampaignPlayers({
   const {
     data: members = [],
     error,
-    isError,
     isLoading,
   } = useQuery(getCampaignMembersQueryOptions(campaignId));
-  const isReady = !isLoading && !isError;
   // takes focus when a removal leaves no row in either list to move to
   const heading = useRef<HTMLHeadingElement>(null);
   const focus = useRemovalFocus(
@@ -53,24 +57,11 @@ export function CampaignPlayers({
 
         {canManage && <InvitePlayerForm campaignId={campaignId} />}
 
-        {isLoading && (
-          <Column aria-busy="true" gap="2">
-            <Skeleton height="2rem" width="30%" />
-            <Skeleton height="2rem" width="25%" />
-          </Column>
-        )}
-
-        {isError && (
-          <Callout.Root color="red" role="alert">
-            <Callout.Text>
-              Could not load this campaign&apos;s players. {error.message}
-            </Callout.Text>
-          </Callout.Root>
-        )}
-
-        {isReady && members.length === 0 && (
-          <Text size="2">No players have joined yet.</Text>
-        )}
+        <PlayersStatus
+          error={error}
+          isEmpty={members.length === 0}
+          isLoading={isLoading}
+        />
 
         {members.length > 0 && (
           <ul className={listStyles['list']}>
@@ -104,5 +95,34 @@ export function CampaignPlayers({
         )}
       </section>
     </Column>
+  );
+}
+
+// what shows in place of players: skeleton rows, the error, or that no one
+// has joined yet
+function PlayersStatus({
+  error,
+  isEmpty,
+  isLoading,
+}: Readonly<PlayersStatusProps>) {
+  return (
+    <>
+      {isLoading && (
+        <Column aria-busy="true" gap="2">
+          <Skeleton height="2rem" width="30%" />
+          <Skeleton height="2rem" width="25%" />
+        </Column>
+      )}
+      {error !== null && (
+        <Callout.Root color="red" role="alert">
+          <Callout.Text>
+            Could not load this campaign&apos;s players. {error.message}
+          </Callout.Text>
+        </Callout.Root>
+      )}
+      {!isLoading && error === null && isEmpty && (
+        <Text size="2">No players have joined yet.</Text>
+      )}
+    </>
   );
 }

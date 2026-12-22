@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 
 import { Head } from '@/components/seo/head';
-import { Callout } from '@/components/ui/callout';
 import { Box, Column, Row } from '@/components/ui/layout';
+import { LoadError } from '@/components/ui/load-error';
 import { Spinner } from '@/components/ui/loading';
 import { RouterLink } from '@/components/ui/navigation';
 import { paths } from '@/config/paths';
@@ -14,7 +14,6 @@ import {
   CampaignPlayers,
 } from '@/features/campaigns';
 import { useCampaign } from '@/features/campaigns/api';
-import { ApiError } from '@/lib/api-client';
 import { useUser } from '@/lib/auth';
 
 interface OwnerCampaignBooksProps {
@@ -32,7 +31,6 @@ export default function AccountCampaignDetail() {
     isError,
     isLoading,
   } = useCampaign({ campaignId: safeId });
-  const isNotFound = error instanceof ApiError && error.status === 404;
 
   return (
     <Column aria-busy={isLoading} gap="6" mb="8">
@@ -44,17 +42,12 @@ export default function AccountCampaignDetail() {
         </Row>
       )}
 
-      {isError && isNotFound && (
-        <Callout.Root color="amber" role="alert">
-          <Callout.Text>Campaign not found.</Callout.Text>
-        </Callout.Root>
-      )}
-      {isError && !isNotFound && (
-        <Callout.Root color="red" role="alert">
-          <Callout.Text>
-            Could not load this campaign. {error.message}
-          </Callout.Text>
-        </Callout.Root>
+      {isError && (
+        <LoadError
+          error={error}
+          failed="Could not load this campaign."
+          notFound="Campaign not found."
+        />
       )}
 
       {campaign && (
