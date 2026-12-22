@@ -17,66 +17,44 @@ interface RouteModule {
   HydrateFallback?: ComponentType;
 }
 
-function convert(queryClient: QueryClientType) {
-  return ({
-    clientAction,
-    clientLoader,
-    default: Component,
-    HydrateFallback,
-    ...rest
-  }: RouteModule) => ({
-    ...rest,
-    ...(clientLoader && { loader: clientLoader(queryClient) }),
-    ...(clientAction && { action: clientAction(queryClient) }),
-    ...(HydrateFallback && { HydrateFallback }),
-    Component,
-  });
-}
-
 function createAppRouter(queryClient: QueryClientType) {
+  const load = lazyRoute(queryClient);
   return createBrowserRouter([
     {
       children: [
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: () => import('./routes/home-page').then(convert(queryClient)),
+          lazy: load(() => import('./routes/home-page')),
           path: paths.home.path,
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: () => import('./routes/items/items').then(convert(queryClient)),
+          lazy: load(() => import('./routes/items/items')),
           path: paths.items.path,
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: () =>
-            import('./routes/items/item-detail').then(convert(queryClient)),
+          lazy: load(() => import('./routes/items/item-detail')),
           path: paths.itemDetail.path,
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: () =>
-            import('./routes/monsters/monsters').then(convert(queryClient)),
+          lazy: load(() => import('./routes/monsters/monsters')),
           path: paths.monsters.path,
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: () =>
-            import('./routes/monsters/monster-detail').then(
-              convert(queryClient),
-            ),
+          lazy: load(() => import('./routes/monsters/monster-detail')),
           path: paths.monsterDetail.path,
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: () =>
-            import('./routes/spells/spells').then(convert(queryClient)),
+          lazy: load(() => import('./routes/spells/spells')),
           path: paths.spells.path,
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: () =>
-            import('./routes/spells/spell-detail').then(convert(queryClient)),
+          lazy: load(() => import('./routes/spells/spell-detail')),
           path: paths.spellDetail.path,
         },
         {
@@ -84,98 +62,73 @@ function createAppRouter(queryClient: QueryClientType) {
           children: [
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: () =>
-                import('./routes/auth/login').then(convert(queryClient)),
+              lazy: load(() => import('./routes/auth/login')),
               path: paths.login.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: () =>
-                import('./routes/auth/signup').then(convert(queryClient)),
+              lazy: load(() => import('./routes/auth/signup')),
               path: paths.signup.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: () =>
-                import('./routes/auth/forgot-password').then(
-                  convert(queryClient),
-                ),
+              lazy: load(() => import('./routes/auth/forgot-password')),
               path: paths.forgotPassword.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: () =>
-                import('./routes/auth/reset-password').then(
-                  convert(queryClient),
-                ),
+              lazy: load(() => import('./routes/auth/reset-password')),
               path: paths.resetPassword.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: () =>
-                import('./routes/auth/verify-email').then(convert(queryClient)),
+              lazy: load(() => import('./routes/auth/verify-email')),
               path: paths.verifyEmail.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: () =>
-                import('./routes/auth/confirm-email-change').then(
-                  convert(queryClient),
-                ),
+              lazy: load(() => import('./routes/auth/confirm-email-change')),
               path: paths.confirmEmailChange.path,
             },
           ],
           HydrateFallback: DefaultHydrateFallback,
-          lazy: () =>
-            import('./routes/auth/auth-layout').then(convert(queryClient)),
+          lazy: load(() => import('./routes/auth/auth-layout')),
         },
         {
           // Account hub: protected section with a persistent side nav.
           children: [
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: () =>
-                import('./routes/account/profile').then(convert(queryClient)),
+              lazy: load(() => import('./routes/account/profile')),
               path: paths.account.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: () =>
-                import('./routes/account/books').then(convert(queryClient)),
+              lazy: load(() => import('./routes/account/books')),
               path: paths.accountBooks.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: () =>
-                import('./routes/account/book-detail').then(
-                  convert(queryClient),
-                ),
+              lazy: load(() => import('./routes/account/book-detail')),
               path: paths.accountBookDetail.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: () =>
-                import('./routes/account/campaigns').then(convert(queryClient)),
+              lazy: load(() => import('./routes/account/campaigns')),
               path: paths.accountCampaigns.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: () =>
-                import('./routes/account/campaign-detail').then(
-                  convert(queryClient),
-                ),
+              lazy: load(() => import('./routes/account/campaign-detail')),
               path: paths.accountCampaignDetail.path,
             },
           ],
           HydrateFallback: DefaultHydrateFallback,
-          lazy: () =>
-            import('./routes/account/account-layout').then(
-              convert(queryClient),
-            ),
+          lazy: load(() => import('./routes/account/account-layout')),
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: () => import('./routes/not-found').then(convert(queryClient)),
+          lazy: load(() => import('./routes/not-found')),
           path: '*',
         },
       ],
@@ -188,6 +141,27 @@ function createAppRouter(queryClient: QueryClientType) {
 
 function DefaultHydrateFallback() {
   return <h1>Loading...</h1>;
+}
+
+// a route's lazy loader: it imports the module, then hands react router the
+// route object it expects, with the loaders bound to the query client
+function lazyRoute(queryClient: QueryClientType) {
+  return (load: () => Promise<RouteModule>) => async () => {
+    const {
+      clientAction,
+      clientLoader,
+      default: Component,
+      HydrateFallback,
+      ...rest
+    } = await load();
+    return {
+      ...rest,
+      ...(clientLoader && { loader: clientLoader(queryClient) }),
+      ...(clientAction && { action: clientAction(queryClient) }),
+      ...(HydrateFallback && { HydrateFallback }),
+      Component,
+    };
+  };
 }
 
 export const AppRouter = () => {

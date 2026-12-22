@@ -23,8 +23,7 @@ describe('analytics (domain set)', () => {
 
   afterEach(() => {
     document.head.querySelector('script[data-domain]')?.remove();
-    Reflect.deleteProperty(globalThis, 'plausible');
-    Reflect.deleteProperty(globalThis, 'doNotTrack');
+    vi.unstubAllGlobals();
     vi.resetModules();
     vi.clearAllMocks();
   });
@@ -43,7 +42,7 @@ describe('analytics (domain set)', () => {
   });
 
   it('does not inject the script when Do Not Track is set', () => {
-    globalThis.doNotTrack = '1';
+    vi.stubGlobal('doNotTrack', '1');
 
     initAnalytics();
 
@@ -52,7 +51,7 @@ describe('analytics (domain set)', () => {
 
   it('trackEvent forwards custom events to Plausible', () => {
     const plausible = vi.fn();
-    globalThis.plausible = plausible;
+    vi.stubGlobal('plausible', plausible);
 
     trackEvent('signup', { plan: 'free' });
 

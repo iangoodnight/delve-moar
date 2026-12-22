@@ -28,10 +28,7 @@ const UNICORN_STILL_TO_FIX = [
   'custom-error-definition',
   'no-null',
   'no-top-level-assignment-in-function',
-  'prefer-await',
   'prefer-smaller-scope',
-  'prefer-top-level-await',
-  'prefer-url-href',
   'try-complexity',
 ];
 

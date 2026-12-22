@@ -95,9 +95,12 @@ describe('useEnableCampaignBook', () => {
     mock.onPut(VAMPIRE_URL).reply(403, errorBody(403, 'FORBIDDEN'));
     const { queryClient, result } = renderBooksHooks();
 
-    await result.current.enable
-      .mutateAsync({ book: VAMPIRE_BOOK, campaignId: CAMPAIGN_ID })
-      .catch(() => undefined);
+    await expect(
+      result.current.enable.mutateAsync({
+        book: VAMPIRE_BOOK,
+        campaignId: CAMPAIGN_ID,
+      }),
+    ).rejects.toThrow();
 
     expect(bookNames(queryClient)).toEqual(['Curse of Strahd prep']);
   });

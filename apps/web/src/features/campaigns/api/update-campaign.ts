@@ -96,13 +96,13 @@ async function updateCampaign(
     if (!writtenFieldsUnchanged(data, base.body, latest.body)) {
       throw new CampaignEditConflict(error, latest);
     }
-    return patchCampaign(campaignId, { data, etag: latest.etag }).catch(
-      (retryError: unknown) => {
-        throw isPreconditionFailed(retryError)
-          ? new CampaignEditConflict(retryError, latest)
-          : retryError;
-      },
-    );
+    try {
+      return await patchCampaign(campaignId, { data, etag: latest.etag });
+    } catch (retryError) {
+      throw isPreconditionFailed(retryError)
+        ? new CampaignEditConflict(retryError, latest)
+        : retryError;
+    }
   }
 }
 

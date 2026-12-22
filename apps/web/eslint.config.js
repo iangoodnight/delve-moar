@@ -117,25 +117,17 @@ const UNICORN_STILL_TO_FIX = [
   'import-style',
   'no-array-callback-reference',
   'no-array-reduce',
-  'no-document-cookie',
   'no-for-each',
-  'no-global-object-property-assignment',
   'no-non-function-verb-prefix',
   'no-top-level-assignment-in-function',
-  'no-top-level-side-effects',
   'no-unnecessary-array-flat-map',
   'no-unnecessary-default-arguments',
   'no-unnecessary-parameters',
   'prefer-array-from-map',
-  'prefer-await',
   'prefer-default-parameters',
-  'prefer-object-define-properties',
   'prefer-options-parameter',
-  'prefer-query-selector',
-  'prefer-scoped-selector',
   'prefer-simple-condition-first',
   'prefer-smaller-scope',
-  'prefer-then-catch',
   'try-complexity',
 ];
 
@@ -379,6 +371,9 @@ export default tseslint.config(
       'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
       // a feature's index.ts is its public entry (web-style-guide.md)
       'unicorn/no-barrel-files': 'off',
+      // the cookie store api it asks for needs safari 18.4 and firefox 140,
+      // newer than the browsers we build for, and the csrf cookie is read here
+      'unicorn/no-document-cookie': 'off',
       // `className` is react's name, and `newPassword` says what it holds
       'unicorn/no-keyword-prefix': 'off',
       // comments wrap by hand, at 80 columns

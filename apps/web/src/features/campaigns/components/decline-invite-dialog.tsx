@@ -42,13 +42,13 @@ export function DeclineInviteDialog({
       onConfirm={() => {
         onConfirm?.();
         // the row goes once the invites refetch, so act on the promise
-        void declineInvite.mutateAsync(invite).then(
-          () => {
+        void declineInvite
+          .mutateAsync(invite)
+          .then(() => {
             setOpen(false);
             notify.info(`Declined the invite to "${invite.campaignName}".`);
-          },
-          () => undefined,
-        );
+          })
+          .catch(() => undefined);
       }}
       onOpenChange={setOpen}
       open={open}

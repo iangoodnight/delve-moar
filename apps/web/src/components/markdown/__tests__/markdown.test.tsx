@@ -28,8 +28,8 @@ describe('Markdown', () => {
 
   it('renders ordered and unordered lists', () => {
     const { container } = renderMarkdown('- one\n- two\n\n1. first\n2. second');
-    expect(container.querySelectorAll('ul li')).toHaveLength(2);
-    expect(container.querySelectorAll('ol li')).toHaveLength(2);
+    expect(container.querySelectorAll(':scope ul li')).toHaveLength(2);
+    expect(container.querySelectorAll(':scope ol li')).toHaveLength(2);
   });
 
   it('renders links that open safely in a new tab', () => {

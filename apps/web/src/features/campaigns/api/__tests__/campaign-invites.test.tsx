@@ -64,9 +64,12 @@ describe('useInvitePlayer', () => {
     mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_INVITED'));
     const { queryClient, result } = renderInviteHooks();
 
-    await result.current.invite
-      .mutateAsync({ campaignId: CAMPAIGN_ID, handle: 'quill' })
-      .catch(() => undefined);
+    await expect(
+      result.current.invite.mutateAsync({
+        campaignId: CAMPAIGN_ID,
+        handle: 'quill',
+      }),
+    ).rejects.toThrow();
 
     const [mutation] = queryClient.getMutationCache().getAll();
     expect(mutation?.meta).toEqual({ suppressErrorToast: true });

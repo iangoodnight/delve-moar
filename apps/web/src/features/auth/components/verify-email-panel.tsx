@@ -28,14 +28,13 @@ export function VerifyEmailPanel() {
     // observer: under StrictMode the firing observer gets detached on the
     // mount/unmount/remount and stays stuck on "pending", but the mutateAsync
     // promise still settles, so this stays correct in dev and prod alike.
-    void mutateAsync({ token }).then(
-      () => {
+    void mutateAsync({ token })
+      .then(() => {
         setPhase('verified');
-      },
-      () => {
+      })
+      .catch(() => {
         setPhase('invalid');
-      },
-    );
+      });
   }, [token, mutateAsync]);
 
   if (token === null) {
