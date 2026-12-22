@@ -1,4 +1,5 @@
 import { HttpStatus } from '@goodnight-dev/http';
+import { isRecord } from '@goodnight-dev/predicate';
 import { Theme } from '@radix-ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
@@ -99,7 +100,8 @@ function renderMyBooks() {
 }
 
 function scopeOf(params: unknown): string | undefined {
-  return (params as { scope?: string } | undefined)?.scope;
+  const scope = isRecord(params) ? params['scope'] : undefined;
+  return typeof scope === 'string' ? scope : undefined;
 }
 
 // your own books as the server holds them: deleting one takes it out. each

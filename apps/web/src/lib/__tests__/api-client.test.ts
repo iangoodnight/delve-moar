@@ -1,6 +1,6 @@
 import { HttpStatus } from '@goodnight-dev/http';
 import MockAdapter from 'axios-mock-adapter';
-import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
+import { afterEach, assert, describe, expect, expectTypeOf, it } from 'vitest';
 
 import {
   apiClient,
@@ -83,12 +83,11 @@ describe('apiClient', () => {
       caught = error;
     }
 
-    expect(caught).toBeInstanceOf(ApiError);
-    const wrapped = caught as ApiError;
-    expect(wrapped.status).toBe(HttpStatus.UNPROCESSABLE_CONTENT);
-    expect(wrapped.errorCode).toBe('validation_error');
-    expect(wrapped.developerMessage).toContain('query.namespace');
-    expect(wrapped.developerMessage).toContain('field required');
+    assert.instanceOf(caught, ApiError);
+    expect(caught.status).toBe(HttpStatus.UNPROCESSABLE_CONTENT);
+    expect(caught.errorCode).toBe('validation_error');
+    expect(caught.developerMessage).toContain('query.namespace');
+    expect(caught.developerMessage).toContain('field required');
   });
 
   it('wraps network errors as ApiError with status 0 and errorCode "unknown_error"', async () => {
@@ -101,10 +100,9 @@ describe('apiClient', () => {
       caught = error;
     }
 
-    expect(caught).toBeInstanceOf(ApiError);
-    const wrapped = caught as ApiError;
-    expect(wrapped.status).toBe(0);
-    expect(wrapped.errorCode).toBe('unknown_error');
+    assert.instanceOf(caught, ApiError);
+    expect(caught.status).toBe(0);
+    expect(caught.errorCode).toBe('unknown_error');
   });
 
   it('sets withCredentials so session cookies ride along on API calls', () => {

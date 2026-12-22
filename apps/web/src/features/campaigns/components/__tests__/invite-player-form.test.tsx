@@ -1,4 +1,5 @@
 import { HttpStatus } from '@goodnight-dev/http';
+import { isRecord } from '@goodnight-dev/predicate';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -7,6 +8,7 @@ import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
 import { renderRouted } from '@/testing/render-routed';
+import { sentJson } from '@/testing/setup';
 
 import {
   CAMPAIGN_ID,
@@ -21,10 +23,8 @@ const FIELD = 'Invite a player by username';
 const mock = new MockAdapter(apiClient);
 
 function postedHandle(): unknown {
-  const body = JSON.parse(String(mock.history.post[0]?.data)) as {
-    handle?: unknown;
-  };
-  return body.handle;
+  const body = sentJson(mock.history.post[0]);
+  return isRecord(body) ? body['handle'] : undefined;
 }
 
 function renderForm() {

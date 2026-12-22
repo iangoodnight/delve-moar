@@ -3,7 +3,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { apiClient } from '@/lib/api-client';
-import { requireQueryFunction } from '@/testing/setup';
+import { createTestQueryClient, requireQueryFunction } from '@/testing/setup';
 
 import { getMonsterQueryOptions } from '../get-monster';
 
@@ -74,7 +74,7 @@ describe('getMonsterQueryOptions', () => {
       .reply(HttpStatus.OK, minimalResponse);
     const options = getMonsterQueryOptions('test-monster', '2014');
     const monster = await requireQueryFunction(options.queryFn)({
-      client: undefined as never,
+      client: createTestQueryClient(),
       meta: undefined,
       queryKey: options.queryKey,
       signal: new AbortController().signal,
@@ -90,7 +90,7 @@ describe('getMonsterQueryOptions', () => {
       .reply(HttpStatus.OK, minimalResponse);
     const options = getMonsterQueryOptions('test-monster', '2024');
     await requireQueryFunction(options.queryFn)({
-      client: undefined as never,
+      client: createTestQueryClient(),
       meta: undefined,
       queryKey: options.queryKey,
       signal: new AbortController().signal,

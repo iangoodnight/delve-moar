@@ -218,6 +218,12 @@ export default tseslint.config(
     rules: {
       // types come in through `import type`, a statement of its own that
       // verbatimModuleSyntax erases whole, and the fix writes that form too
+      // a type is proven, by a guard, a typed variable, or a schema, rather
+      // than claimed with a cast; `as const` claims nothing
+      '@typescript-eslint/consistent-type-assertions': [
+        'error',
+        { assertionStyle: 'never' },
+      ],
       '@typescript-eslint/consistent-type-imports': [
         'error',
         { fixStyle: 'separate-type-imports', prefer: 'type-imports' },
@@ -240,8 +246,6 @@ export default tseslint.config(
         'error',
         { checksVoidReturn: { attributes: false } },
       ],
-      // a name declared again in an inner scope, even one declared later in
-      // the outer, or a type and a value of the same name, hides the other
       '@typescript-eslint/no-shadow': [
         'error',
         { hoist: 'all', ignoreTypeValueShadow: false },
@@ -251,26 +255,15 @@ export default tseslint.config(
         'error',
         { checkTypePredicates: true },
       ],
+      // a name declared again in an inner scope, even one declared later in
+      // the outer, or a type and a value of the same name, hides the other
+      // a cast an override keeps is checked for what it widens
+      '@typescript-eslint/no-unsafe-type-assertion': 'error',
       // a function that returns a promise is async, so it rejects rather than
       // throwing before it returns
       '@typescript-eslint/promise-function-async': 'error',
       // an awaited return keeps the awaiting function in the stack trace
       '@typescript-eslint/return-await': ['error', 'always'],
-    },
-  },
-  {
-    // a type is proven, by a guard, a typed variable, or a schema, rather than
-    // claimed with a cast; `as const` claims nothing. the tests follow in the
-    // second part of #708
-    files: ['**/*.{ts,tsx}'],
-    ignores: ['**/*.test.{ts,tsx}', '**/__tests__/**'],
-    rules: {
-      '@typescript-eslint/consistent-type-assertions': [
-        'error',
-        { assertionStyle: 'never' },
-      ],
-      // a cast an override keeps is checked for what it widens
-      '@typescript-eslint/no-unsafe-type-assertion': 'error',
       // a callback typed to return nothing returns nothing, so a promise or a
       // value is never dropped where a void is expected
       '@typescript-eslint/strict-void-return': 'error',

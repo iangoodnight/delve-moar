@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  assert,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 // the global test setup imports the seam against the real env (no domain).
 // reset the registry and re-import the seam with a mocked env so it resolves to
@@ -39,7 +47,8 @@ describe('analytics (domain set)', () => {
 
     const scripts = document.head.querySelectorAll('script[data-domain]');
     expect(scripts).toHaveLength(1);
-    const script = scripts[0] as HTMLScriptElement;
+    const [script] = scripts;
+    assert.instanceOf(script, HTMLScriptElement);
     expect(script.dataset['domain']).toBe('delvemoar.com');
     expect(script.src).toBe('https://plausible.io/js/script.js');
     expect(script.defer).toBe(true);

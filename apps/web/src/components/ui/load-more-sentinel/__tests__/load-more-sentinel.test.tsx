@@ -3,52 +3,77 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LoadMoreSentinel } from '../load-more-sentinel';
 
+// an empty rect, all a stub entry needs for the bounds it does not measure
+const EMPTY_RECT: DOMRectReadOnly = {
+  bottom: 0,
+  height: 0,
+  left: 0,
+  right: 0,
+  toJSON: () => ({}),
+  top: 0,
+  width: 0,
+  x: 0,
+  y: 0,
+};
+
 // an IntersectionObserver the test drives. like the real one, it reports the
 // current state when it starts observing and again when the reader scrolls;
 // a page landing moves the sentinel without a report, since a real observer
 // only notices on its next pass, after the landing render's effects have run.
 function stubIntersectionObserver() {
   let isIntersecting = false;
-  const callbacks = new Set<IntersectionObserverCallback>();
-  function report(callback: IntersectionObserverCallback) {
-    callback(
-      [{ isIntersecting } as IntersectionObserverEntry],
-      {} as IntersectionObserver,
+  const observers = new Set<StubObserver>();
+  class StubObserver implements IntersectionObserver {
+    readonly callback: IntersectionObserverCallback;
+    readonly root = null;
+    readonly rootMargin = '';
+    readonly scrollMargin = '';
+    readonly thresholds: readonly number[] = [];
+
+    constructor(callback: IntersectionObserverCallback) {
+      this.callback = callback;
+    }
+
+    disconnect() {
+      observers.delete(this);
+    }
+
+    observe() {
+      observers.add(this);
+      report(this);
+    }
+
+    takeRecords(): IntersectionObserverEntry[] {
+      return [];
+    }
+
+    unobserve() {
+      observers.delete(this);
+    }
+  }
+  function report(observer: StubObserver) {
+    observer.callback(
+      [
+        {
+          boundingClientRect: EMPTY_RECT,
+          intersectionRatio: isIntersecting ? 1 : 0,
+          intersectionRect: EMPTY_RECT,
+          isIntersecting,
+          rootBounds: null,
+          target: document.body,
+          time: 0,
+        },
+      ],
+      observer,
     );
   }
   function scrollTo(isInView: boolean) {
     isIntersecting = isInView;
     act(() => {
-      callbacks.forEach(report);
+      observers.forEach(report);
     });
   }
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      readonly callback: IntersectionObserverCallback;
-
-      constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback;
-      }
-
-      disconnect() {
-        callbacks.delete(this.callback);
-      }
-
-      observe() {
-        callbacks.add(this.callback);
-        report(this.callback);
-      }
-
-      takeRecords() {
-        return [];
-      }
-
-      unobserve() {
-        callbacks.delete(this.callback);
-      }
-    },
-  );
+  vi.stubGlobal('IntersectionObserver', StubObserver);
   return {
     pushOut: () => {
       isIntersecting = false;

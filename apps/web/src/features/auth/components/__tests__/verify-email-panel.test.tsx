@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
-import { renderWithProvider } from '@/testing/setup';
+import { renderWithProvider, sentJson } from '@/testing/setup';
 
 import { VerifyEmailPanel } from '../verify-email-panel';
 
@@ -43,7 +43,7 @@ describe('VerifyEmailPanel', () => {
     await expect(
       screen.findByText('Your email is verified.'),
     ).resolves.toBeInTheDocument();
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
+    expect(sentJson(mock.history.post[0])).toStrictEqual({
       token: 'verify-token',
     });
   });

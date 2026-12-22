@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
-import { renderWithProvider } from '@/testing/setup';
+import { renderWithProvider, sentJson } from '@/testing/setup';
 
 import { SignupForm } from '../signup-form';
 
@@ -68,7 +68,7 @@ describe('SignupForm', () => {
     await waitFor(() => {
       expect(mock.history.post).toHaveLength(1);
     });
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
+    expect(sentJson(mock.history.post[0])).toStrictEqual({
       email: 'mara@example.com',
       password: 'correct horse',
       username: 'mara',

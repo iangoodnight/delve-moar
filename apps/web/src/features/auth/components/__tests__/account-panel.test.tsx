@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
-import { renderWithProvider } from '@/testing/setup';
+import { renderWithProvider, sentJson } from '@/testing/setup';
 
 import { AccountPanel } from '../account-panel';
 
@@ -166,7 +166,7 @@ describe('AccountPanel — preferences', () => {
     await waitFor(() => {
       expect(mock.history.patch).toHaveLength(1);
     });
-    expect(JSON.parse(mock.history.patch[0]?.data as string)).toStrictEqual({
+    expect(sentJson(mock.history.patch[0])).toStrictEqual({
       preferredEdition: '2024',
     });
     expect(mock.history.patch[0]?.headers?.['Content-Type']).toBe(

@@ -1,19 +1,69 @@
 import { render } from '@testing-library/react';
-import type { Navigation } from 'react-router-dom';
+import type { Location, Navigation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NavProgress } from '../nav-progress';
 
 // each test sets the navigation it renders under, from beforeEach on
-vi.mock(import('react-router-dom'), () => ({
+vi.mock(import('react-router-dom'), async (importOriginal) => ({
+  ...(await importOriginal()),
   useNavigation: vi.fn<() => Navigation>(),
 }));
 
-const { useNavigation } = await import('react-router-dom');
+const { NavigationType, useNavigation } = await import('react-router-dom');
 const mockedUseNavigation = vi.mocked(useNavigation);
 
+// where a navigation in flight is headed
+const ROOT: Location = {
+  hash: '',
+  key: 'default',
+  pathname: '/',
+  search: '',
+  state: null,
+};
+
+// each navigation state whole, as react router reports it
+const NAVIGATIONS: Readonly<Record<Navigation['state'], Navigation>> = {
+  idle: {
+    formAction: undefined,
+    formData: undefined,
+    formEncType: undefined,
+    formMethod: undefined,
+    historyAction: undefined,
+    json: undefined,
+    location: undefined,
+    matches: undefined,
+    state: 'idle',
+    text: undefined,
+  },
+  loading: {
+    formAction: undefined,
+    formData: undefined,
+    formEncType: undefined,
+    formMethod: undefined,
+    historyAction: NavigationType.Push,
+    json: undefined,
+    location: ROOT,
+    matches: [],
+    state: 'loading',
+    text: undefined,
+  },
+  submitting: {
+    formAction: '/',
+    formData: undefined,
+    formEncType: 'application/x-www-form-urlencoded',
+    formMethod: 'POST',
+    historyAction: NavigationType.Push,
+    json: undefined,
+    location: ROOT,
+    matches: [],
+    state: 'submitting',
+    text: undefined,
+  },
+};
+
 function nav(state: Navigation['state']): Navigation {
-  return { state } as Navigation;
+  return NAVIGATIONS[state];
 }
 
 beforeEach(() => {

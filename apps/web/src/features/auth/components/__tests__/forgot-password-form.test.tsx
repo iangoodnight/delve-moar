@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
-import { renderWithProvider } from '@/testing/setup';
+import { renderWithProvider, sentJson } from '@/testing/setup';
 
 import { ForgotPasswordForm } from '../forgot-password-form';
 
@@ -46,7 +46,7 @@ describe('ForgotPasswordForm', () => {
     await user.click(screen.getByRole('button', { name: 'Send reset link' }));
 
     await expect(screen.findByText(message)).resolves.toBeInTheDocument();
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
+    expect(sentJson(mock.history.post[0])).toStrictEqual({
       identifier: 'mara@example.com',
     });
   });

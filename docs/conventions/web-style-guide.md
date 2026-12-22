@@ -320,6 +320,10 @@ introduce:
   - An `it` title starts lowercase; a `describe` title names its
     subject as the code spells it (`MonsterCard`).
   - A `.only` fails the commit instead of being stripped from it.
+  - A test proves its types too: `assert.instanceOf(caught, ApiError)`
+    narrows a caught error, `sentJson` in `testing/setup` reads the
+    body a request sent, and a stand-in is a whole value (a navigation
+    state, an observer entry, a `Response`), never a cast.
 
 ## Storybook
 

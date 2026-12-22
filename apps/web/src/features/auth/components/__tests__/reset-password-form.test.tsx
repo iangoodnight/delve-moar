@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
-import { renderWithProvider } from '@/testing/setup';
+import { renderWithProvider, sentJson } from '@/testing/setup';
 
 import { ResetPasswordForm } from '../reset-password-form';
 
@@ -50,7 +50,7 @@ describe('ResetPasswordForm', () => {
     await expect(
       screen.findByText(/your password has been reset/iu),
     ).resolves.toBeInTheDocument();
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
+    expect(sentJson(mock.history.post[0])).toStrictEqual({
       password: 'brand new pw',
       token: 'reset-token',
     });

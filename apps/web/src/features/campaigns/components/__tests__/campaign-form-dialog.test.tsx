@@ -7,6 +7,7 @@ import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
 import { renderRouted } from '@/testing/render-routed';
+import { sentJson } from '@/testing/setup';
 
 import {
   CAMPAIGN_ID,
@@ -30,7 +31,7 @@ async function open(user: ReturnType<typeof userEvent.setup>) {
 }
 
 function patchBody(index: number): unknown {
-  return JSON.parse(mock.history.patch[index]?.data as string);
+  return sentJson(mock.history.patch[index]);
 }
 
 function renderDialog(campaign?: CampaignVersion) {
@@ -64,7 +65,7 @@ describe('CampaignFormDialog (create)', () => {
     await expect(
       screen.findByText('Campaign page'),
     ).resolves.toBeInTheDocument();
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
+    expect(sentJson(mock.history.post[0])).toStrictEqual({
       description: 'Barovia.',
       name: 'Curse of Strahd',
     });
@@ -82,7 +83,7 @@ describe('CampaignFormDialog (create)', () => {
     await waitFor(() => {
       expect(mock.history.post).toHaveLength(1);
     });
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
+    expect(sentJson(mock.history.post[0])).toStrictEqual({
       description: null,
       name: 'Curse of Strahd',
     });

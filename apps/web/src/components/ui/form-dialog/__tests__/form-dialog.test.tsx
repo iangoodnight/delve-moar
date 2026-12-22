@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { z } from 'zod';
 
@@ -78,11 +78,9 @@ describe('FormDialog', () => {
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledTimes(1);
     });
-    const [values, , close] = onSubmit.mock.calls[0] as [
-      { name: string },
-      unknown,
-      () => void,
-    ];
+    const call = onSubmit.mock.calls[0];
+    assert.isDefined(call);
+    const [values, , close] = call;
     expect(values).toStrictEqual({ name: 'Ada' });
     expect(close).toBeTypeOf('function');
   });

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
-import { renderWithProvider } from '@/testing/setup';
+import { renderWithProvider, sentJson } from '@/testing/setup';
 
 import type { BookSummary } from '../../api/get-books';
 import { BookFormDialog } from '../book-form-dialog';
@@ -78,7 +78,7 @@ describe('BookFormDialog', () => {
     await waitFor(() => {
       expect(mock.history.post).toHaveLength(1);
     });
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
+    expect(sentJson(mock.history.post[0])).toStrictEqual({
       description: 'Barovia.',
       name: 'Curse of Strahd prep',
     });
@@ -108,7 +108,7 @@ describe('BookFormDialog', () => {
     await waitFor(() => {
       expect(mock.history.patch).toHaveLength(1);
     });
-    expect(JSON.parse(mock.history.patch[0]?.data as string)).toMatchObject({
+    expect(sentJson(mock.history.patch[0])).toMatchObject({
       name: 'Renamed',
     });
     expect(mock.history.patch[0]?.headers?.['Content-Type']).toBe(
