@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { delay, http } from 'msw';
 import { expect, userEvent, within } from 'storybook/test';
 
@@ -49,7 +50,7 @@ export const UsernameTaken = meta.story({
             developerMessage: "Username 'mara' is already taken.",
             errorCode: 'USERNAME_TAKEN',
             moreInfo: '',
-            status: 409,
+            status: HttpStatus.CONFLICT,
             userMessage: 'That username is taken.',
           }),
         ),

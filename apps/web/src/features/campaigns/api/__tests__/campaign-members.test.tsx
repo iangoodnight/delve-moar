@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
@@ -51,7 +52,9 @@ afterEach(() => {
 
 describe('useRemovePlayer', () => {
   it('removes the player by handle and refreshes the roster and the player count', async () => {
-    mock.onDelete(`/v1/campaigns/${CAMPAIGN_ID}/members/sable`).reply(204);
+    mock
+      .onDelete(`/v1/campaigns/${CAMPAIGN_ID}/members/sable`)
+      .reply(HttpStatus.NO_CONTENT);
     const { queryClient, result } = renderMemberHooks();
 
     await result.current.remove.mutateAsync({
@@ -68,7 +71,9 @@ describe('useRemovePlayer', () => {
 
 describe('useLeaveCampaign', () => {
   it('leaves by handle and refreshes the campaign list', async () => {
-    mock.onDelete(`/v1/campaigns/${CAMPAIGN_ID}/members/theo`).reply(204);
+    mock
+      .onDelete(`/v1/campaigns/${CAMPAIGN_ID}/members/theo`)
+      .reply(HttpStatus.NO_CONTENT);
     const { queryClient, result } = renderMemberHooks();
 
     await result.current.leave.mutateAsync({
@@ -81,7 +86,9 @@ describe('useLeaveCampaign', () => {
   });
 
   it('marks the campaign stale without refetching what the reader can no longer see', async () => {
-    mock.onDelete(`/v1/campaigns/${CAMPAIGN_ID}/members/theo`).reply(204);
+    mock
+      .onDelete(`/v1/campaigns/${CAMPAIGN_ID}/members/theo`)
+      .reply(HttpStatus.NO_CONTENT);
     const { queryClient, result } = renderMemberHooks();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
 

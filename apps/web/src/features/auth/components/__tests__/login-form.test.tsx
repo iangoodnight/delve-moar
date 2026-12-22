@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -56,7 +57,7 @@ describe('LoginForm', () => {
 
   it('posts the credentials to the API', async () => {
     const user = userEvent.setup();
-    mock.onPost('/v1/auth/login').reply(200, USER);
+    mock.onPost('/v1/auth/login').reply(HttpStatus.OK, USER);
     renderLoginForm();
 
     await user.type(screen.getByLabelText('Username or email'), 'mara');
@@ -74,11 +75,11 @@ describe('LoginForm', () => {
 
   it('shows a form-level error when the API rejects the credentials', async () => {
     const user = userEvent.setup();
-    mock.onPost('/v1/auth/login').reply(401, {
+    mock.onPost('/v1/auth/login').reply(HttpStatus.UNAUTHORIZED, {
       developerMessage: 'Identifier or password is incorrect.',
       errorCode: 'INVALID_CREDENTIALS',
       moreInfo: '',
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       userMessage: 'Invalid username/email or password.',
     });
     renderLoginForm();

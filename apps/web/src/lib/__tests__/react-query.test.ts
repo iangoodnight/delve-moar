@@ -4,6 +4,8 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { QueryConfig } from '../react-query';
 import { queryConfig } from '../react-query';
 
+const FIVE_MINUTES_MS = 300_000;
+
 function factory(slug: string) {
   return queryOptions({
     queryFn: () => Promise.resolve({ slug }),
@@ -16,7 +18,7 @@ describe('queryConfig', () => {
     expect(queryConfig.queries).toEqual({
       refetchOnWindowFocus: false,
       retry: 1,
-      staleTime: 5 * 60 * 1_000,
+      staleTime: FIVE_MINUTES_MS,
     });
   });
 });

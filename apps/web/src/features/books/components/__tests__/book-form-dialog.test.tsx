@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -60,7 +61,7 @@ describe('BookFormDialog', () => {
 
   it('creates a book with the entered name and description', async () => {
     const user = userEvent.setup();
-    mock.onPost('/v1/books').reply(201, BOOK);
+    mock.onPost('/v1/books').reply(HttpStatus.CREATED, BOOK);
     renderWithProvider(
       <BookFormDialog>
         <button type="button">New book</button>
@@ -85,7 +86,7 @@ describe('BookFormDialog', () => {
     const user = userEvent.setup();
     mock
       .onPatch(`/v1/books/${BOOK.id}`)
-      .reply(200, { ...BOOK, name: 'Renamed' });
+      .reply(HttpStatus.OK, { ...BOOK, name: 'Renamed' });
     renderWithProvider(
       <BookFormDialog book={BOOK}>
         <button type="button">Edit</button>

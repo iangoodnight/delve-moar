@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -40,8 +41,9 @@ describe('MobileMenu', () => {
   it('links to Campaigns and says how many invites are waiting there', async () => {
     const user = userEvent.setup();
     document.cookie = 'dm_csrf=token';
-    mock.onGet('/v1/auth/me').reply(200, USER);
-    renderMobileMenu(2);
+    mock.onGet('/v1/auth/me').reply(HttpStatus.OK, USER);
+    const pendingInvites = 2;
+    renderMobileMenu(pendingInvites);
 
     await user.click(
       await screen.findByRole('button', {
@@ -84,7 +86,7 @@ describe('MobileMenu', () => {
   it('shows account actions when authenticated', async () => {
     const user = userEvent.setup();
     document.cookie = 'dm_csrf=token';
-    mock.onGet('/v1/auth/me').reply(200, USER);
+    mock.onGet('/v1/auth/me').reply(HttpStatus.OK, USER);
     renderMobileMenu();
 
     await user.click(screen.getByRole('button', { name: 'Open menu' }));

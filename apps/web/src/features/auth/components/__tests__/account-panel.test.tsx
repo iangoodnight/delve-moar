@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -32,7 +33,7 @@ function makeUser(
 
 function renderAccountPanel(user = makeUser()) {
   document.cookie = 'dm_csrf=token';
-  mock.onGet('/v1/auth/me').reply(200, user);
+  mock.onGet('/v1/auth/me').reply(HttpStatus.OK, user);
   return renderWithProvider(
     <MemoryRouter>
       <AccountPanel />
@@ -55,7 +56,8 @@ describe('AccountPanel', () => {
     expect(screen.getByText('mara')).toBeInTheDocument();
     expect(screen.getByText('mara@example.com')).toBeInTheDocument();
     // "Verified" is both the row label and the status badge.
-    expect(screen.getAllByText('Verified')).toHaveLength(2);
+    const labelAndBadge = 2;
+    expect(screen.getAllByText('Verified')).toHaveLength(labelAndBadge);
   });
 
   it('offers change password and change email controls under Administration', async () => {
@@ -86,7 +88,7 @@ describe('AccountPanel', () => {
 
   it('shows an Unverified badge and resend button for an unverified email', async () => {
     const user = userEvent.setup();
-    mock.onPost('/v1/auth/resend-verification').reply(204);
+    mock.onPost('/v1/auth/resend-verification').reply(HttpStatus.NO_CONTENT);
     renderAccountPanel(makeUser({ emailVerified: false }));
 
     expect(await screen.findByText('Unverified')).toBeInTheDocument();
@@ -155,7 +157,7 @@ describe('AccountPanel — preferences', () => {
     const user = userEvent.setup();
     mock
       .onPatch('/v1/account/preferences')
-      .reply(200, { preferredEdition: '2024' });
+      .reply(HttpStatus.OK, { preferredEdition: '2024' });
     renderAccountPanel();
     await screen.findByText('mara');
 

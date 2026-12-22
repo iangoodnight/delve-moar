@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { Theme } from '@radix-ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -95,7 +96,7 @@ function renderContents(book: Book = BOOK) {
 function serveMonsters(monsters: BookMonster[]) {
   mock
     .onGet(`/v1/books/${BOOK_ID}/monsters`)
-    .reply(() => [200, page([...monsters])]);
+    .reply(() => [HttpStatus.OK, page([...monsters])]);
   mock
     .onDelete(new RegExp(`/v1/books/${BOOK_ID}/monsters/.+`, 'u'))
     .reply(({ url }) => {
@@ -103,14 +104,16 @@ function serveMonsters(monsters: BookMonster[]) {
       if (index !== -1) {
         monsters.splice(index, 1);
       }
-      return [204];
+      return [HttpStatus.NO_CONTENT];
     });
 }
 
 beforeEach(() => {
-  mock.onGet(`/v1/books/${BOOK_ID}/monsters`).reply(200, page([GOBLIN]));
+  mock
+    .onGet(`/v1/books/${BOOK_ID}/monsters`)
+    .reply(HttpStatus.OK, page([GOBLIN]));
   mock.onGet(`/v1/books/${BOOK_ID}/spells`).reply(
-    200,
+    HttpStatus.OK,
     page([
       {
         edition: null,
@@ -122,7 +125,7 @@ beforeEach(() => {
       },
     ]),
   );
-  mock.onGet(`/v1/books/${BOOK_ID}/items`).reply(200, page([]));
+  mock.onGet(`/v1/books/${BOOK_ID}/items`).reply(HttpStatus.OK, page([]));
 });
 
 afterEach(() => {
@@ -249,7 +252,7 @@ describe('BookContents — editions', () => {
   it('badges, links, and keys each entry of a book that mixes editions', async () => {
     mock.resetHandlers();
     mock.onGet(`/v1/books/${BOOK_ID}/monsters`).reply(
-      200,
+      HttpStatus.OK,
       page([
         {
           challengeRating: '10',
@@ -269,8 +272,8 @@ describe('BookContents — editions', () => {
         },
       ]),
     );
-    mock.onGet(`/v1/books/${BOOK_ID}/spells`).reply(200, page([]));
-    mock.onGet(`/v1/books/${BOOK_ID}/items`).reply(200, page([]));
+    mock.onGet(`/v1/books/${BOOK_ID}/spells`).reply(HttpStatus.OK, page([]));
+    mock.onGet(`/v1/books/${BOOK_ID}/items`).reply(HttpStatus.OK, page([]));
     // both entries share a slug, so react logs a duplicate key unless the
     // rows are keyed by id
     const consoleError = vi.spyOn(console, 'error');

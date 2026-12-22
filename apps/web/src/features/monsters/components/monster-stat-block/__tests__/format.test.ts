@@ -14,31 +14,46 @@ import {
 } from '../format';
 
 describe('formatModifier', () => {
-  it('produces signed modifiers per the 5e formula floor((score - 10) / 2)', () => {
-    expect(formatModifier(10)).toBe('+0');
-    expect(formatModifier(11)).toBe('+0');
-    expect(formatModifier(16)).toBe('+3');
-    expect(formatModifier(27)).toBe('+8');
-    expect(formatModifier(8)).toBe('-1');
-    expect(formatModifier(1)).toBe('-5');
-  });
+  it.each([
+    { modifier: '+0', score: 10 },
+    { modifier: '+0', score: 11 },
+    { modifier: '+3', score: 16 },
+    { modifier: '+8', score: 27 },
+    { modifier: '-1', score: 8 },
+    { modifier: '-5', score: 1 },
+  ])(
+    'gives a score of $score $modifier, per the 5e formula floor((score - 10) / 2)',
+    ({ modifier, score }) => {
+      expect(formatModifier(score)).toBe(modifier);
+    },
+  );
 });
 
 describe('formatSignedNumber', () => {
-  it('renders zero and positives with a leading +', () => {
-    expect(formatSignedNumber(0)).toBe('+0');
-    expect(formatSignedNumber(6)).toBe('+6');
-    expect(formatSignedNumber(-2)).toBe('-2');
-  });
+  it.each([
+    { text: '+0', value: 0 },
+    { text: '+6', value: 6 },
+    { text: '-2', value: -2 },
+  ])(
+    'renders $value as $text, zero and positives with a leading +',
+    ({ text, value }) => {
+      expect(formatSignedNumber(value)).toBe(text);
+    },
+  );
 });
 
 describe('formatXp', () => {
-  it('groups thousands with commas (en-US)', () => {
-    expect(formatXp(0)).toBe('0');
-    expect(formatXp(450)).toBe('450');
-    expect(formatXp(18_000)).toBe('18,000');
-    expect(formatXp(155_000)).toBe('155,000');
-  });
+  it.each([
+    { text: '0', xp: 0 },
+    { text: '450', xp: 450 },
+    { text: '18,000', xp: 18_000 },
+    { text: '155,000', xp: 155_000 },
+  ])(
+    'renders $xp as $text, thousands grouped with commas (en-US)',
+    ({ text, xp }) => {
+      expect(formatXp(xp)).toBe(text);
+    },
+  );
 });
 
 describe('formatArmorClass', () => {

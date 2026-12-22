@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -33,12 +34,12 @@ afterEach(() => {
 
 describe('MyInvites', () => {
   it('lists the invites waiting on the reader: the campaign, its DM, and when each lapses', async () => {
-    mock.onGet(MY_INVITES_URL).reply(200, MY_INVITES);
+    mock.onGet(MY_INVITES_URL).reply(HttpStatus.OK, MY_INVITES);
     renderMyInvites();
 
     const section = await screen.findByRole('region', { name: 'Invites' });
     const rows = within(section).getAllByRole('listitem');
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(MY_INVITES.length);
     expect(rows[0]).toHaveTextContent(
       /^Tomb of Annihilation\s*theo invited you\. Expires .*2026\./u,
     );
@@ -46,7 +47,7 @@ describe('MyInvites', () => {
   });
 
   it('shows nothing when no invites are waiting', async () => {
-    mock.onGet(MY_INVITES_URL).reply(200, []);
+    mock.onGet(MY_INVITES_URL).reply(HttpStatus.OK, []);
     renderMyInvites();
 
     await waitFor(() => {
@@ -59,11 +60,13 @@ describe('MyInvites', () => {
 
   it('accepts an invite and opens the campaign', async () => {
     const user = userEvent.setup();
-    mock.onGet(MY_INVITES_URL).reply(200, MY_INVITES);
-    mock.onPost(`/v1/campaigns/${TOMB_INVITE.campaignId}/members`).reply(201, {
-      joinedAt: '2026-07-04T12:00:00Z',
-      user: { username: 'mara' },
-    });
+    mock.onGet(MY_INVITES_URL).reply(HttpStatus.OK, MY_INVITES);
+    mock
+      .onPost(`/v1/campaigns/${TOMB_INVITE.campaignId}/members`)
+      .reply(HttpStatus.CREATED, {
+        joinedAt: '2026-07-04T12:00:00Z',
+        user: { username: 'mara' },
+      });
     renderMyInvites();
 
     await user.click(await screen.findByRole('button', { name: ACCEPT_TOMB }));
@@ -78,10 +81,12 @@ describe('MyInvites', () => {
     const user = userEvent.setup();
     mock
       .onGet(MY_INVITES_URL)
-      .replyOnce(200, MY_INVITES)
+      .replyOnce(HttpStatus.OK, MY_INVITES)
       .onGet(MY_INVITES_URL)
-      .reply(200, MY_INVITES.slice(1));
-    mock.onDelete(`/v1/campaign-invites/${TOMB_INVITE.id}`).reply(204);
+      .reply(HttpStatus.OK, MY_INVITES.slice(1));
+    mock
+      .onDelete(`/v1/campaign-invites/${TOMB_INVITE.id}`)
+      .reply(HttpStatus.NO_CONTENT);
     renderMyInvites();
 
     await user.click(await screen.findByRole('button', { name: DECLINE_TOMB }));
@@ -100,7 +105,7 @@ describe('MyInvites', () => {
 
   it('keeps the invite when the reader cancels', async () => {
     const user = userEvent.setup();
-    mock.onGet(MY_INVITES_URL).reply(200, MY_INVITES);
+    mock.onGet(MY_INVITES_URL).reply(HttpStatus.OK, MY_INVITES);
     renderMyInvites();
 
     await user.click(await screen.findByRole('button', { name: DECLINE_TOMB }));
@@ -113,7 +118,12 @@ describe('MyInvites', () => {
   });
 
   it('shows an error state when the request fails', async () => {
-    mock.onGet(MY_INVITES_URL).reply(500, errorBody(500, 'INTERNAL'));
+    mock
+      .onGet(MY_INVITES_URL)
+      .reply(
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        errorBody(HttpStatus.INTERNAL_SERVER_ERROR, 'INTERNAL'),
+      );
     renderMyInvites();
 
     expect(
@@ -122,7 +132,7 @@ describe('MyInvites', () => {
   });
 
   it('has no accessibility violations', async () => {
-    mock.onGet(MY_INVITES_URL).reply(200, MY_INVITES);
+    mock.onGet(MY_INVITES_URL).reply(HttpStatus.OK, MY_INVITES);
     const { container } = renderMyInvites();
 
     await screen.findByRole('region', { name: 'Invites' });

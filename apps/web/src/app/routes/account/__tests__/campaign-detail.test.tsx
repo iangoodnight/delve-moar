@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor, within } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -49,17 +50,17 @@ const mock = new MockAdapter(apiClient);
 
 // the DM's page also asks for their own books and the pending invites
 function mockOwnedCampaign() {
-  mock.onGet(DETAIL_URL).reply(200, OWNED, { ETag: '"v1"' });
-  mock.onGet(`${DETAIL_URL}/books`).reply(200, EMPTY_PAGE);
-  mock.onGet(MEMBERS_URL).reply(200, []);
-  mock.onGet(INVITES_URL).reply(200, []);
-  mock.onGet('/v1/books').reply(200, EMPTY_PAGE);
+  mock.onGet(DETAIL_URL).reply(HttpStatus.OK, OWNED, { ETag: '"v1"' });
+  mock.onGet(`${DETAIL_URL}/books`).reply(HttpStatus.OK, EMPTY_PAGE);
+  mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, []);
+  mock.onGet(INVITES_URL).reply(HttpStatus.OK, []);
+  mock.onGet('/v1/books').reply(HttpStatus.OK, EMPTY_PAGE);
 }
 
 function mockPlayedCampaign() {
-  mock.onGet(DETAIL_URL).reply(200, PLAYED, { ETag: '"v1"' });
-  mock.onGet(`${DETAIL_URL}/books`).reply(200, EMPTY_PAGE);
-  mock.onGet(MEMBERS_URL).reply(200, []);
+  mock.onGet(DETAIL_URL).reply(HttpStatus.OK, PLAYED, { ETag: '"v1"' });
+  mock.onGet(`${DETAIL_URL}/books`).reply(HttpStatus.OK, EMPTY_PAGE);
+  mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, []);
 }
 
 function renderDetail() {
@@ -71,7 +72,7 @@ function renderDetail() {
 
 function signIn() {
   document.cookie = 'dm_csrf=token';
-  mock.onGet('/v1/auth/me').reply(200, USER);
+  mock.onGet('/v1/auth/me').reply(HttpStatus.OK, USER);
 }
 
 afterEach(() => {
@@ -111,7 +112,7 @@ describe('AccountCampaignDetail', () => {
     mockOwnedCampaign();
     mock
       .onGet(MEMBERS_URL)
-      .reply(200, [
+      .reply(HttpStatus.OK, [
         { joinedAt: '2026-07-02T12:00:00Z', user: { username: 'sable' } },
       ]);
     renderDetail();
@@ -148,11 +149,11 @@ describe('AccountCampaignDetail', () => {
   });
 
   it('says so when the campaign does not exist or is not shared', async () => {
-    mock.onGet(DETAIL_URL).reply(404, {
+    mock.onGet(DETAIL_URL).reply(HttpStatus.NOT_FOUND, {
       developerMessage: 'campaign not found',
       errorCode: 'NOT_FOUND',
       moreInfo: '',
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       userMessage: 'Not found.',
     });
     renderDetail();

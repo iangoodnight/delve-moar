@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import type { SpellListResponse } from '../get-spells';
 import { getSpellsInfiniteQueryOptions } from '../get-spells';
 
+const PAGE_SIZE = 20;
+
 function makePage(count: number, offset: number): SpellListResponse {
   return {
     data: [],
     metadata: {
       links: { next: null, prev: null },
-      resultset: { count, limit: 20, offset },
+      resultset: { count, limit: PAGE_SIZE, offset },
     },
   };
 }
@@ -34,22 +36,25 @@ describe('getSpellsInfiniteQueryOptions', () => {
 
   it('returns the next offset when more records exist', () => {
     const options = getSpellsInfiniteQueryOptions({ edition: '2014' });
-    const lastPage = makePage(100, 0);
+    const lastPage = makePage(PAGE_SIZE + 1, 0);
     const next = options.getNextPageParam(lastPage, [lastPage], 0, [0]);
-    expect(next).toBe(20);
+    expect(next).toBe(PAGE_SIZE);
   });
 
   it('returns undefined when the resultset is exhausted', () => {
     const options = getSpellsInfiniteQueryOptions({ edition: '2014' });
-    const lastPage = makePage(20, 0);
+    const lastPage = makePage(PAGE_SIZE, 0);
     const next = options.getNextPageParam(lastPage, [lastPage], 0, [0]);
     expect(next).toBeUndefined();
   });
 
   it('returns undefined when count equals offset+limit exactly', () => {
     const options = getSpellsInfiniteQueryOptions({ edition: '2014' });
-    const lastPage = makePage(40, 20);
-    const next = options.getNextPageParam(lastPage, [lastPage], 20, [0, 20]);
+    const lastPage = makePage(PAGE_SIZE + PAGE_SIZE, PAGE_SIZE);
+    const next = options.getNextPageParam(lastPage, [lastPage], PAGE_SIZE, [
+      0,
+      PAGE_SIZE,
+    ]);
     expect(next).toBeUndefined();
   });
 });

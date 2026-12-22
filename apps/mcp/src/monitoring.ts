@@ -1,9 +1,14 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import type * as SentrySdk from '@sentry/node';
 
 import { ApiError } from './api.js';
 
 // the caller's own mistake (unknown slug, bad filter), not a server failure
-const CALLER_ERROR_STATUSES = new Set([400, 404, 422]);
+const CALLER_ERROR_STATUSES = new Set<number>([
+  HttpStatus.BAD_REQUEST,
+  HttpStatus.NOT_FOUND,
+  HttpStatus.UNPROCESSABLE_CONTENT,
+]);
 
 // the sdk, once tryInitMonitoring has loaded it; without a dsn it never is
 const loaded: { sdk?: typeof SentrySdk } = {};

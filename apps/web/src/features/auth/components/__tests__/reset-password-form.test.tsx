@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -36,7 +37,7 @@ describe('ResetPasswordForm', () => {
 
   it('submits the token and new password, then confirms success', async () => {
     const user = userEvent.setup();
-    mock.onPost('/v1/auth/password-reset/confirm').reply(204);
+    mock.onPost('/v1/auth/password-reset/confirm').reply(HttpStatus.NO_CONTENT);
     renderResetPasswordForm();
 
     await user.type(screen.getByLabelText('New password'), 'brand new pw');
@@ -57,14 +58,16 @@ describe('ResetPasswordForm', () => {
 
   it('shows an error when the token is rejected', async () => {
     const user = userEvent.setup();
-    mock.onPost('/v1/auth/password-reset/confirm').reply(400, {
-      developerMessage: 'Token is invalid.',
-      errorCode: 'INVALID_TOKEN',
-      moreInfo: '',
-      status: 400,
-      userMessage:
-        'This link is invalid or has expired. Please request a new one.',
-    });
+    mock
+      .onPost('/v1/auth/password-reset/confirm')
+      .reply(HttpStatus.BAD_REQUEST, {
+        developerMessage: 'Token is invalid.',
+        errorCode: 'INVALID_TOKEN',
+        moreInfo: '',
+        status: HttpStatus.BAD_REQUEST,
+        userMessage:
+          'This link is invalid or has expired. Please request a new one.',
+      });
     renderResetPasswordForm();
 
     await user.type(screen.getByLabelText('New password'), 'brand new pw');

@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
@@ -68,8 +69,8 @@ afterEach(() => {
 describe('AppRoot', () => {
   it('counts the invites waiting on a signed-in reader in the account menu', async () => {
     document.cookie = 'dm_csrf=token';
-    mock.onGet('/v1/auth/me').reply(200, USER);
-    mock.onGet('/v1/campaign-invites').reply(200, [INVITE]);
+    mock.onGet('/v1/auth/me').reply(HttpStatus.OK, USER);
+    mock.onGet('/v1/campaign-invites').reply(HttpStatus.OK, [INVITE]);
     renderRoot();
 
     expect(

@@ -45,8 +45,9 @@ createRoot(rootElement).render(
 
 // import axe last, so we don't get false positives before the app renders
 if (import.meta.env.DEV) {
+  const axeDelayMs = 1_000;
   const { default: axe } = await import('@axe-core/react');
   const { default: React } = await import('react');
   const { default: ReactDOM } = await import('react-dom');
-  await axe(React, ReactDOM, 1_000);
+  await axe(React, ReactDOM, axeDelayMs);
 }

@@ -37,8 +37,7 @@ describe('useSpellFilters — URL parsing', () => {
     const { result } = renderHook(() => useSpellFilters(), {
       wrapper: makeWrapper('/spells?level_min=1&level_max=5'),
     });
-    expect(result.current.filters.levelMin).toBe(1);
-    expect(result.current.filters.levelMax).toBe(5);
+    expect(result.current.filters).toMatchObject({ levelMax: 5, levelMin: 1 });
   });
 
   it('treats absent params as undefined', () => {
@@ -93,14 +92,15 @@ describe('useSpellFilters — setters', () => {
   });
 
   it('setLevelMin writes and clears the level_min param', () => {
+    const levelMin = 2;
     const { result } = renderHook(() => useSpellFilters(), {
       wrapper: makeWrapper('/spells'),
     });
 
     act(() => {
-      result.current.setLevelMin(2);
+      result.current.setLevelMin(levelMin);
     });
-    expect(result.current.filters.levelMin).toBe(2);
+    expect(result.current.filters.levelMin).toBe(levelMin);
 
     act(() => {
       result.current.setLevelMin(undefined);
@@ -109,14 +109,15 @@ describe('useSpellFilters — setters', () => {
   });
 
   it('setLevelMax writes and clears the level_max param', () => {
+    const levelMax = 7;
     const { result } = renderHook(() => useSpellFilters(), {
       wrapper: makeWrapper('/spells'),
     });
 
     act(() => {
-      result.current.setLevelMax(7);
+      result.current.setLevelMax(levelMax);
     });
-    expect(result.current.filters.levelMax).toBe(7);
+    expect(result.current.filters.levelMax).toBe(levelMax);
 
     act(() => {
       result.current.setLevelMax(undefined);
@@ -125,39 +126,45 @@ describe('useSpellFilters — setters', () => {
   });
 
   it('setLevelMin bumps level_max up when the new min would exceed it', () => {
+    const levelMin = 5;
     const { result } = renderHook(() => useSpellFilters(), {
       wrapper: makeWrapper('/spells?level_min=1&level_max=3'),
     });
 
     act(() => {
-      result.current.setLevelMin(5);
+      result.current.setLevelMin(levelMin);
     });
-    expect(result.current.filters.levelMin).toBe(5);
-    expect(result.current.filters.levelMax).toBe(5);
+    expect(result.current.filters).toMatchObject({
+      levelMax: levelMin,
+      levelMin,
+    });
   });
 
   it('setLevelMax bumps level_min down when the new max would be below it', () => {
+    const levelMax = 2;
     const { result } = renderHook(() => useSpellFilters(), {
       wrapper: makeWrapper('/spells?level_min=4&level_max=7'),
     });
 
     act(() => {
-      result.current.setLevelMax(2);
+      result.current.setLevelMax(levelMax);
     });
-    expect(result.current.filters.levelMax).toBe(2);
-    expect(result.current.filters.levelMin).toBe(2);
+    expect(result.current.filters).toMatchObject({
+      levelMax,
+      levelMin: levelMax,
+    });
   });
 
   it('setLevelMin leaves level_max alone when the new min is at or below it', () => {
+    const levelMin = 3;
     const { result } = renderHook(() => useSpellFilters(), {
       wrapper: makeWrapper('/spells?level_min=1&level_max=5'),
     });
 
     act(() => {
-      result.current.setLevelMin(3);
+      result.current.setLevelMin(levelMin);
     });
-    expect(result.current.filters.levelMin).toBe(3);
-    expect(result.current.filters.levelMax).toBe(5);
+    expect(result.current.filters).toMatchObject({ levelMax: 5, levelMin });
   });
 });
 

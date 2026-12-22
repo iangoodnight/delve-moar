@@ -6,6 +6,9 @@ import { axe } from 'vitest-axe';
 import { joinMarkdownBlocks } from '../join-markdown-blocks';
 import { Markdown } from '../markdown';
 
+// a header row over two body rows
+const HEADER_AND_TWO_ROWS = 3;
+
 function levels() {
   return screen.getAllByRole('heading').map((heading) => heading.tagName);
 }
@@ -32,8 +35,16 @@ describe('Markdown', () => {
 
   it('renders ordered and unordered lists', () => {
     const { container } = renderMarkdown('- one\n- two\n\n1. first\n2. second');
-    expect(container.querySelectorAll(':scope ul li')).toHaveLength(2);
-    expect(container.querySelectorAll(':scope ol li')).toHaveLength(2);
+    expect(
+      [...container.querySelectorAll(':scope ul li')].map(
+        (item) => item.textContent,
+      ),
+    ).toEqual(['one', 'two']);
+    expect(
+      [...container.querySelectorAll(':scope ol li')].map(
+        (item) => item.textContent,
+      ),
+    ).toEqual(['first', 'second']);
   });
 
   it('renders links that open safely in a new tab', () => {
@@ -57,7 +68,7 @@ describe('Markdown', () => {
     const table = screen.getByRole('table');
     const headers = within(table).getAllByRole('columnheader');
     expect(headers.map((header) => header.textContent)).toEqual(['Size', 'HP']);
-    expect(within(table).getAllByRole('row')).toHaveLength(3);
+    expect(within(table).getAllByRole('row')).toHaveLength(HEADER_AND_TWO_ROWS);
     expect(
       within(table).getByRole('cell', { name: 'Tiny' }),
     ).toBeInTheDocument();
@@ -85,7 +96,7 @@ describe('Markdown', () => {
       ]),
     );
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(
-      3,
+      HEADER_AND_TWO_ROWS,
     );
     expect(screen.getByText('Roll a d4.').tagName).toBe('P');
     expect(screen.getByText('The effect lasts 1 minute.').tagName).toBe('P');

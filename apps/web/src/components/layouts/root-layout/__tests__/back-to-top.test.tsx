@@ -9,6 +9,10 @@ import { BackToTop } from '../back-to-top';
 
 const TARGET_ID = 'page';
 const SCREEN_HEIGHT = 800;
+// the button shows from two screens down
+const SCREENS_TO_SHOW = 2;
+const SHOW_AT = SCREEN_HEIGHT * SCREENS_TO_SHOW;
+const WELL_DOWN = SHOW_AT + SCREEN_HEIGHT;
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 // a window SCREEN_HEIGHT tall, scrolled to y, whose scrollTo the test reads
@@ -60,13 +64,13 @@ describe('BackToTop', () => {
       screen.queryByRole('button', { name: 'Back to top' }),
     ).not.toBeInTheDocument();
 
-    scrollWindowTo(SCREEN_HEIGHT * 2 - 1);
+    scrollWindowTo(SHOW_AT - 1);
 
     expect(
       screen.queryByRole('button', { name: 'Back to top' }),
     ).not.toBeInTheDocument();
 
-    scrollWindowTo(SCREEN_HEIGHT * 2);
+    scrollWindowTo(SHOW_AT);
 
     expect(
       screen.getByRole('button', { name: 'Back to top' }),
@@ -75,7 +79,7 @@ describe('BackToTop', () => {
 
   it('returns to the top and moves focus to the page', async () => {
     const user = userEvent.setup();
-    const { scrollTo } = renderScrolledTo(SCREEN_HEIGHT * 3);
+    const { scrollTo } = renderScrolledTo(WELL_DOWN);
 
     await user.click(screen.getByRole('button', { name: 'Back to top' }));
 
@@ -86,7 +90,7 @@ describe('BackToTop', () => {
   it('jumps without scrolling smoothly when the reader prefers less motion', async () => {
     stubPrefersReducedMotion();
     const user = userEvent.setup();
-    const { scrollTo } = renderScrolledTo(SCREEN_HEIGHT * 3);
+    const { scrollTo } = renderScrolledTo(WELL_DOWN);
 
     await user.click(screen.getByRole('button', { name: 'Back to top' }));
 
@@ -94,7 +98,7 @@ describe('BackToTop', () => {
   });
 
   it('hides once the reader is back near the top', () => {
-    renderScrolledTo(SCREEN_HEIGHT * 3);
+    renderScrolledTo(WELL_DOWN);
 
     scrollWindowTo(0);
 
@@ -104,7 +108,7 @@ describe('BackToTop', () => {
   });
 
   it('has no axe violations', async () => {
-    const { container } = renderScrolledTo(SCREEN_HEIGHT * 3);
+    const { container } = renderScrolledTo(WELL_DOWN);
 
     expect(await axe(container)).toHaveNoViolations();
   });

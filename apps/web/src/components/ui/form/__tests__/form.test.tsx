@@ -9,8 +9,10 @@ import { renderWithProvider } from '@/testing/setup';
 import { Form } from '../form';
 import { FormTextField } from '../form-text-field';
 
+const MIN_USERNAME_LENGTH = 3;
+
 const schema = z.object({
-  username: z.string().min(3, 'At least 3 characters'),
+  username: z.string().min(MIN_USERNAME_LENGTH, 'At least 3 characters'),
 });
 
 interface TestFormProps {

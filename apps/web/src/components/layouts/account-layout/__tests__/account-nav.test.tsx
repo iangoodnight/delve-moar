@@ -20,7 +20,8 @@ function renderNav(path = '/account', pendingInvites = 0) {
 
 describe('AccountNav', () => {
   it('counts the invites waiting on the reader on Campaigns', () => {
-    renderNav('/account', 2);
+    const pendingInvites = 2;
+    renderNav('/account', pendingInvites);
 
     expect(
       screen.getByRole('link', { name: 'Campaigns (2 pending invites)' }),

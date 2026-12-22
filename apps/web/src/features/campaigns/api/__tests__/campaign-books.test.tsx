@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
@@ -41,7 +42,7 @@ function deferredReply() {
   const handler = () =>
     new Promise<[number]>((resolve) => {
       reply.resolve = () => {
-        resolve([204]);
+        resolve([HttpStatus.NO_CONTENT]);
       };
     });
   return { handler, reply };
@@ -92,7 +93,12 @@ describe('useEnableCampaignBook', () => {
   });
 
   it('rolls the list back when the server refuses', async () => {
-    mock.onPut(VAMPIRE_URL).reply(403, errorBody(403, 'FORBIDDEN'));
+    mock
+      .onPut(VAMPIRE_URL)
+      .reply(
+        HttpStatus.FORBIDDEN,
+        errorBody(HttpStatus.FORBIDDEN, 'FORBIDDEN'),
+      );
     const { queryClient, result } = renderBooksHooks();
 
     await expect(
@@ -106,7 +112,7 @@ describe('useEnableCampaignBook', () => {
   });
 
   it('reconciles the books and the detail, whose book count moved, but not the roster', async () => {
-    mock.onPut(VAMPIRE_URL).reply(204);
+    mock.onPut(VAMPIRE_URL).reply(HttpStatus.NO_CONTENT);
     const { queryClient, result } = renderBooksHooks();
     queryClient.setQueryData(MEMBERS_KEY, []);
 
@@ -147,7 +153,8 @@ describe('useEnableCampaignBook', () => {
     second.reply.resolve();
     await disabling;
     // one reconcile: the detail and its books
-    expect(invalidate).toHaveBeenCalledTimes(2);
+    const detailAndBooks = 2;
+    expect(invalidate).toHaveBeenCalledTimes(detailAndBooks);
     expect(bookNames(queryClient)).toEqual(['Vampire spawn and friends']);
   });
 });

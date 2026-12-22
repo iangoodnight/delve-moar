@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { delay, http, HttpResponse } from 'msw';
 import { expect, userEvent, within } from 'storybook/test';
 
@@ -22,7 +23,7 @@ export const Submitted = meta.story({
         http.post(apiUrl('/v1/auth/password-reset'), () =>
           HttpResponse.json(
             { message: 'If that account exists, a reset link is on its way.' },
-            { status: 202 },
+            { status: HttpStatus.ACCEPTED },
           ),
         ),
       ],

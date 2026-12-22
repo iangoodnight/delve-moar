@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
 import type { ReactNode } from 'react';
@@ -30,7 +31,7 @@ function signIn(preferredEdition: '2014' | '2024' | null) {
   document.cookie = 'dm_csrf=token';
   mock
     .onGet('/v1/auth/me')
-    .reply(200, { ...USER, preferences: { preferredEdition } });
+    .reply(HttpStatus.OK, { ...USER, preferences: { preferredEdition } });
 }
 
 function useBoth() {
@@ -89,7 +90,7 @@ describe('useRememberEdition', () => {
     signIn(null);
     mock
       .onPatch('/v1/account/preferences')
-      .reply(200, { preferredEdition: '2024' });
+      .reply(HttpStatus.OK, { preferredEdition: '2024' });
     const { result } = renderHook(() => useBoth(), { wrapper });
     await waitFor(() => {
       expect(mock.history.get).toHaveLength(1);

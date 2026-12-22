@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import MockAdapter from 'axios-mock-adapter';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -38,7 +39,7 @@ describe('getItemQueryOptions', () => {
   });
 
   it('fetches the item from the API and returns the typed response', async () => {
-    mock.onGet('/v1/items/iron-spike').reply(200, minimalResponse);
+    mock.onGet('/v1/items/iron-spike').reply(HttpStatus.OK, minimalResponse);
     const options = getItemQueryOptions('iron-spike', '2014');
     if (!options.queryFn) throw new Error('queryFn must be defined');
     const item = await options.queryFn({
@@ -53,7 +54,7 @@ describe('getItemQueryOptions', () => {
     expect(item.rarity).toBeNull();
   });
   it('asks the API for the requested edition', async () => {
-    mock.onGet('/v1/items/iron-spike').reply(200, minimalResponse);
+    mock.onGet('/v1/items/iron-spike').reply(HttpStatus.OK, minimalResponse);
     const options = getItemQueryOptions('iron-spike', '2024');
     if (!options.queryFn) throw new Error('queryFn must be defined');
     await options.queryFn({

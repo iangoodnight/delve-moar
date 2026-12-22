@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import type { Breadcrumb, NodeOptions } from '@sentry/node';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -139,7 +140,9 @@ describe('monitoring with a DSN', () => {
   it('reports a tool failure tagged with the tool', async () => {
     const { ApiError, monitoring } = await load();
     await monitoring.tryInitMonitoring(environment);
-    const error = new ApiError('API 503: Service Unavailable', { status: 503 });
+    const error = new ApiError('API 503: Service Unavailable', {
+      status: HttpStatus.SERVICE_UNAVAILABLE,
+    });
 
     monitoring.captureError(error, 'get_monster');
 
@@ -162,7 +165,11 @@ describe('monitoring with a DSN', () => {
     const { ApiError, monitoring } = await load();
     await monitoring.tryInitMonitoring(environment);
 
-    for (const status of [400, 404, 422]) {
+    for (const status of [
+      HttpStatus.BAD_REQUEST,
+      HttpStatus.NOT_FOUND,
+      HttpStatus.UNPROCESSABLE_CONTENT,
+    ]) {
       monitoring.captureError(
         new ApiError(`API ${String(status)}`, { status }),
         'get_monster',

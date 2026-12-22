@@ -86,9 +86,11 @@ export const States = meta.story({
   ),
 });
 
+const MIN_USERNAME_LENGTH = 3;
+
 const accountSchema = z.object({
   email: z.email('Enter a valid email address.'),
-  username: z.string().min(3, 'At least 3 characters.'),
+  username: z.string().min(MIN_USERNAME_LENGTH, 'At least 3 characters.'),
 });
 
 // Live form: submit empty to see validation drive the field states.

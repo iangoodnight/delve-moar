@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { Theme } from '@radix-ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
@@ -23,7 +24,7 @@ const EMPTY_RESPONSE = {
 const mock = new MockAdapter(apiClient);
 
 beforeEach(() => {
-  mock.onGet('/v1/items').reply(200, EMPTY_RESPONSE);
+  mock.onGet('/v1/items').reply(HttpStatus.OK, EMPTY_RESPONSE);
 });
 
 afterEach(() => {

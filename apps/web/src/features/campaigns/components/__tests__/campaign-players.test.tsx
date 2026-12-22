@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -38,7 +39,7 @@ function serveInvites(invites: CampaignInvite[], delay = 0): CampaignInvite[] {
     () =>
       new Promise((resolve) => {
         setTimeout(() => {
-          resolve([200, [...invites]]);
+          resolve([HttpStatus.OK, [...invites]]);
         }, delay);
       }),
   );
@@ -47,7 +48,7 @@ function serveInvites(invites: CampaignInvite[], delay = 0): CampaignInvite[] {
     if (index !== -1) {
       invites.splice(index, 1);
     }
-    return [204];
+    return [HttpStatus.NO_CONTENT];
   });
   return invites;
 }
@@ -55,7 +56,7 @@ function serveInvites(invites: CampaignInvite[], delay = 0): CampaignInvite[] {
 // the campaign's players as the server holds them: removing one takes them
 // out. each response is a copy, as over the wire
 function serveMembers(members: CampaignMember[]) {
-  mock.onGet(MEMBERS_URL).reply(() => [200, [...members]]);
+  mock.onGet(MEMBERS_URL).reply(() => [HttpStatus.OK, [...members]]);
   mock.onDelete(new RegExp(`${MEMBERS_URL}/.+`, 'u')).reply(({ url }) => {
     const index = members.findIndex(
       ({ user }) => url?.endsWith(`/${user.username}`) === true,
@@ -63,7 +64,7 @@ function serveMembers(members: CampaignMember[]) {
     if (index !== -1) {
       members.splice(index, 1);
     }
-    return [204];
+    return [HttpStatus.NO_CONTENT];
   });
 }
 
@@ -73,18 +74,18 @@ afterEach(() => {
 
 describe('CampaignPlayers', () => {
   it('lists each player with the day they joined', async () => {
-    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, MEMBERS);
     renderPlayers();
 
     const section = await screen.findByRole('region', { name: 'Players' });
     const rows = await within(section).findAllByRole('listitem');
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(MEMBERS.length);
     expect(rows[0]).toHaveTextContent(/^sable\s*Joined .*2026$/u);
     expect(rows[1]).toHaveTextContent(/^theo\s*Joined .*2026$/u);
   });
 
   it('says so when no one has joined yet', async () => {
-    mock.onGet(MEMBERS_URL).reply(200, []);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, []);
     renderPlayers();
 
     expect(
@@ -94,7 +95,12 @@ describe('CampaignPlayers', () => {
   });
 
   it('shows an error state when the request fails', async () => {
-    mock.onGet(MEMBERS_URL).reply(500, errorBody(500, 'INTERNAL'));
+    mock
+      .onGet(MEMBERS_URL)
+      .reply(
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        errorBody(HttpStatus.INTERNAL_SERVER_ERROR, 'INTERNAL'),
+      );
     renderPlayers();
 
     expect(
@@ -103,7 +109,7 @@ describe('CampaignPlayers', () => {
   });
 
   it('gives players no invite or remove controls, and no invite list', async () => {
-    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, MEMBERS);
     renderPlayers();
 
     await screen.findByText('sable');
@@ -115,8 +121,8 @@ describe('CampaignPlayers', () => {
   });
 
   it('gives the DM an invite field and the pending invites', async () => {
-    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
-    mock.onGet(INVITES_URL).reply(200, CAMPAIGN_INVITES);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, MEMBERS);
+    mock.onGet(INVITES_URL).reply(HttpStatus.OK, CAMPAIGN_INVITES);
     renderPlayers({ canManage: true });
 
     expect(
@@ -131,11 +137,11 @@ describe('CampaignPlayers', () => {
     const user = userEvent.setup();
     mock
       .onGet(MEMBERS_URL)
-      .replyOnce(200, MEMBERS)
+      .replyOnce(HttpStatus.OK, MEMBERS)
       .onGet(MEMBERS_URL)
-      .reply(200, MEMBERS.slice(1));
-    mock.onGet(INVITES_URL).reply(200, []);
-    mock.onDelete(`${MEMBERS_URL}/sable`).reply(204);
+      .reply(HttpStatus.OK, MEMBERS.slice(1));
+    mock.onGet(INVITES_URL).reply(HttpStatus.OK, []);
+    mock.onDelete(`${MEMBERS_URL}/sable`).reply(HttpStatus.NO_CONTENT);
     renderPlayers({ canManage: true });
 
     await user.click(
@@ -156,9 +162,14 @@ describe('CampaignPlayers', () => {
 
   it("clears the invite field's refusal once that invite is revoked", async () => {
     const user = userEvent.setup();
-    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, MEMBERS);
     serveInvites([...CAMPAIGN_INVITES]);
-    mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_INVITED'));
+    mock
+      .onPost(INVITES_URL)
+      .reply(
+        HttpStatus.CONFLICT,
+        errorBody(HttpStatus.CONFLICT, 'ALREADY_INVITED'),
+      );
     renderPlayers({ canManage: true });
 
     await user.type(await screen.findByLabelText(FIELD), 'quill');
@@ -185,8 +196,13 @@ describe('CampaignPlayers', () => {
   it("clears the invite field's refusal once that player is removed", async () => {
     const user = userEvent.setup();
     serveMembers([...MEMBERS]);
-    mock.onGet(INVITES_URL).reply(200, []);
-    mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_MEMBER'));
+    mock.onGet(INVITES_URL).reply(HttpStatus.OK, []);
+    mock
+      .onPost(INVITES_URL)
+      .reply(
+        HttpStatus.CONFLICT,
+        errorBody(HttpStatus.CONFLICT, 'ALREADY_MEMBER'),
+      );
     renderPlayers({ canManage: true });
 
     await user.type(await screen.findByLabelText(FIELD), 'sable');
@@ -209,9 +225,14 @@ describe('CampaignPlayers', () => {
 
   it('keeps a refusal that the lists have no bearing on', async () => {
     const user = userEvent.setup();
-    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, MEMBERS);
     serveInvites([...CAMPAIGN_INVITES]);
-    mock.onPost(INVITES_URL).reply(404, errorBody(404, 'RESOURCE_NOT_FOUND'));
+    mock
+      .onPost(INVITES_URL)
+      .reply(
+        HttpStatus.NOT_FOUND,
+        errorBody(HttpStatus.NOT_FOUND, 'RESOURCE_NOT_FOUND'),
+      );
     renderPlayers({ canManage: true });
 
     await user.type(await screen.findByLabelText(FIELD), 'nobody');
@@ -241,9 +262,14 @@ describe('CampaignPlayers', () => {
 
   it('brings the invites up to date when a refusal names one not shown yet', async () => {
     const user = userEvent.setup();
-    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, MEMBERS);
     const invites = serveInvites([]);
-    mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_INVITED'));
+    mock
+      .onPost(INVITES_URL)
+      .reply(
+        HttpStatus.CONFLICT,
+        errorBody(HttpStatus.CONFLICT, 'ALREADY_INVITED'),
+      );
     const { queryClient } = renderPlayers({ canManage: true });
     const field = await screen.findByLabelText(FIELD);
     // as in the app, the lists stay fresh for minutes, so nothing but the
@@ -267,10 +293,16 @@ describe('CampaignPlayers', () => {
 
   it('keeps a newer refusal for someone the page does not show yet', async () => {
     const user = userEvent.setup();
-    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, MEMBERS);
     // a refetch slower than a render, as over a network
-    const invites = serveInvites([...CAMPAIGN_INVITES], 50);
-    mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_INVITED'));
+    const refetchDelayMs = 50;
+    const invites = serveInvites([...CAMPAIGN_INVITES], refetchDelayMs);
+    mock
+      .onPost(INVITES_URL)
+      .reply(
+        HttpStatus.CONFLICT,
+        errorBody(HttpStatus.CONFLICT, 'ALREADY_INVITED'),
+      );
     const { queryClient } = renderPlayers({ canManage: true });
     const field = await screen.findByLabelText(FIELD);
     queryClient.setDefaultOptions({
@@ -303,9 +335,14 @@ describe('CampaignPlayers', () => {
 
   it('keeps an error the DM made on the field since the refusal', async () => {
     const user = userEvent.setup();
-    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, MEMBERS);
     serveInvites([...CAMPAIGN_INVITES]);
-    mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_INVITED'));
+    mock
+      .onPost(INVITES_URL)
+      .reply(
+        HttpStatus.CONFLICT,
+        errorBody(HttpStatus.CONFLICT, 'ALREADY_INVITED'),
+      );
     renderPlayers({ canManage: true });
     const invalid =
       'Use lowercase letters, numbers, hyphen, and underscore only.';
@@ -336,7 +373,7 @@ describe('CampaignPlayers', () => {
   it("moves focus to the next player's Remove button once one is removed", async () => {
     const user = userEvent.setup();
     serveMembers([...MEMBERS]);
-    mock.onGet(INVITES_URL).reply(200, []);
+    mock.onGet(INVITES_URL).reply(HttpStatus.OK, []);
     renderPlayers({ canManage: true });
 
     await user.click(
@@ -354,7 +391,7 @@ describe('CampaignPlayers', () => {
   it('moves focus to the Players heading once the last player is removed', async () => {
     const user = userEvent.setup();
     serveMembers(MEMBERS.slice(0, 1));
-    mock.onGet(INVITES_URL).reply(200, []);
+    mock.onGet(INVITES_URL).reply(HttpStatus.OK, []);
     renderPlayers({ canManage: true });
 
     await user.click(
@@ -372,7 +409,7 @@ describe('CampaignPlayers', () => {
 
   it("moves focus to the next invite's Revoke button once one is revoked", async () => {
     const user = userEvent.setup();
-    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, MEMBERS);
     serveInvites([...CAMPAIGN_INVITES]);
     renderPlayers({ canManage: true });
 
@@ -392,7 +429,7 @@ describe('CampaignPlayers', () => {
 
   it('moves focus to the Players heading once the last invite is revoked', async () => {
     const user = userEvent.setup();
-    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, MEMBERS);
     serveInvites([QUILL_INVITE]);
     renderPlayers({ canManage: true });
 
@@ -412,7 +449,7 @@ describe('CampaignPlayers', () => {
   });
 
   it('has no accessibility violations', async () => {
-    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, MEMBERS);
     const { container } = renderPlayers();
 
     await screen.findByText('sable');
@@ -420,8 +457,8 @@ describe('CampaignPlayers', () => {
   });
 
   it('has no accessibility violations with the DM controls', async () => {
-    mock.onGet(MEMBERS_URL).reply(200, MEMBERS);
-    mock.onGet(INVITES_URL).reply(200, CAMPAIGN_INVITES);
+    mock.onGet(MEMBERS_URL).reply(HttpStatus.OK, MEMBERS);
+    mock.onGet(INVITES_URL).reply(HttpStatus.OK, CAMPAIGN_INVITES);
     const { container } = renderPlayers({ canManage: true });
 
     await screen.findByRole('list', { name: 'Invited' });

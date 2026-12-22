@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { Theme } from '@radix-ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
@@ -81,7 +82,7 @@ describe('MonsterGrid', () => {
   });
 
   it('renders monster cards when data resolves', async () => {
-    mock.onGet('/v1/monsters').reply(200, SINGLE_PAGE_RESPONSE);
+    mock.onGet('/v1/monsters').reply(HttpStatus.OK, SINGLE_PAGE_RESPONSE);
 
     renderGrid();
 
@@ -89,7 +90,7 @@ describe('MonsterGrid', () => {
   });
 
   it('renders an empty state when the results array is empty', async () => {
-    mock.onGet('/v1/monsters').reply(200, EMPTY_RESPONSE);
+    mock.onGet('/v1/monsters').reply(HttpStatus.OK, EMPTY_RESPONSE);
 
     renderGrid();
 
@@ -97,11 +98,11 @@ describe('MonsterGrid', () => {
   });
 
   it('renders an error state when the API call fails', async () => {
-    mock.onGet('/v1/monsters').reply(500, {
+    mock.onGet('/v1/monsters').reply(HttpStatus.INTERNAL_SERVER_ERROR, {
       developerMessage: 'Database is down',
       errorCode: 'internal_error',
       moreInfo: '',
-      status: 500,
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
       userMessage: 'Something went wrong on our end.',
     });
 

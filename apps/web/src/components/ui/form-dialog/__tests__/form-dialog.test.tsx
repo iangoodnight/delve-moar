@@ -172,7 +172,7 @@ describe('FormDialog', () => {
     await waitFor(() => {
       expect(onOpenChange).toHaveBeenLastCalledWith(false);
     });
-    expect(onOpenChange).toHaveBeenCalledTimes(2);
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
   });
 
   it('opens from a tooltip-wrapped trigger', async () => {

@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -37,7 +38,7 @@ afterEach(() => {
 
 describe('CampaignBooks (player)', () => {
   it('links each shared book to its page, without the menu', async () => {
-    mock.onGet(BOOKS_URL).reply(200, page([STRAHD_BOOK]));
+    mock.onGet(BOOKS_URL).reply(HttpStatus.OK, page([STRAHD_BOOK]));
     renderAsPlayer();
 
     expect(
@@ -49,7 +50,7 @@ describe('CampaignBooks (player)', () => {
   });
 
   it('says so when the DM has shared nothing yet', async () => {
-    mock.onGet(BOOKS_URL).reply(200, page([]));
+    mock.onGet(BOOKS_URL).reply(HttpStatus.OK, page([]));
     renderAsPlayer();
 
     expect(
@@ -58,7 +59,12 @@ describe('CampaignBooks (player)', () => {
   });
 
   it('shows an error state when the request fails', async () => {
-    mock.onGet(BOOKS_URL).reply(500, errorBody(500, 'INTERNAL'));
+    mock
+      .onGet(BOOKS_URL)
+      .reply(
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        errorBody(HttpStatus.INTERNAL_SERVER_ERROR, 'INTERNAL'),
+      );
     renderAsPlayer();
 
     expect(
@@ -69,7 +75,7 @@ describe('CampaignBooks (player)', () => {
 
 describe('CampaignBooks (owner)', () => {
   it("links each enabled book to the owner's book page", async () => {
-    mock.onGet(BOOKS_URL).reply(200, page([STRAHD_BOOK]));
+    mock.onGet(BOOKS_URL).reply(HttpStatus.OK, page([STRAHD_BOOK]));
     renderAsOwner([STRAHD_BOOK, VAMPIRE_BOOK]);
 
     expect(
@@ -82,10 +88,10 @@ describe('CampaignBooks (owner)', () => {
     // the reconcile after the toggle sees the server's new list
     mock
       .onGet(BOOKS_URL)
-      .replyOnce(200, page([STRAHD_BOOK]))
+      .replyOnce(HttpStatus.OK, page([STRAHD_BOOK]))
       .onGet(BOOKS_URL)
-      .reply(200, page([STRAHD_BOOK, VAMPIRE_BOOK]));
-    mock.onPut(`${BOOKS_URL}/${VAMPIRE_BOOK.id}`).reply(204);
+      .reply(HttpStatus.OK, page([STRAHD_BOOK, VAMPIRE_BOOK]));
+    mock.onPut(`${BOOKS_URL}/${VAMPIRE_BOOK.id}`).reply(HttpStatus.NO_CONTENT);
     renderAsOwner([STRAHD_BOOK, VAMPIRE_BOOK]);
 
     await user.click(
@@ -112,8 +118,10 @@ describe('CampaignBooks (owner)', () => {
 
   it('turns a book off from the menu', async () => {
     const user = userEvent.setup();
-    mock.onGet(BOOKS_URL).reply(200, page([STRAHD_BOOK]));
-    mock.onDelete(`${BOOKS_URL}/${STRAHD_BOOK.id}`).reply(204);
+    mock.onGet(BOOKS_URL).reply(HttpStatus.OK, page([STRAHD_BOOK]));
+    mock
+      .onDelete(`${BOOKS_URL}/${STRAHD_BOOK.id}`)
+      .reply(HttpStatus.NO_CONTENT);
     renderAsOwner([STRAHD_BOOK]);
 
     await user.click(
@@ -131,7 +139,7 @@ describe('CampaignBooks (owner)', () => {
   });
 
   it('points an owner with no books at My books', async () => {
-    mock.onGet(BOOKS_URL).reply(200, page([]));
+    mock.onGet(BOOKS_URL).reply(HttpStatus.OK, page([]));
     renderAsOwner([]);
 
     expect(
@@ -140,7 +148,7 @@ describe('CampaignBooks (owner)', () => {
   });
 
   it('nudges an owner with books toward the menu when none are on', async () => {
-    mock.onGet(BOOKS_URL).reply(200, page([]));
+    mock.onGet(BOOKS_URL).reply(HttpStatus.OK, page([]));
     renderAsOwner([STRAHD_BOOK]);
 
     expect(
@@ -150,7 +158,7 @@ describe('CampaignBooks (owner)', () => {
 
   it('shows a loading entry while the owner books load', async () => {
     const user = userEvent.setup();
-    mock.onGet(BOOKS_URL).reply(200, page([]));
+    mock.onGet(BOOKS_URL).reply(HttpStatus.OK, page([]));
     renderAsOwner(undefined);
 
     await user.click(
@@ -162,7 +170,9 @@ describe('CampaignBooks (owner)', () => {
   });
 
   it('has no accessibility violations', async () => {
-    mock.onGet(BOOKS_URL).reply(200, page([STRAHD_BOOK, VAMPIRE_BOOK]));
+    mock
+      .onGet(BOOKS_URL)
+      .reply(HttpStatus.OK, page([STRAHD_BOOK, VAMPIRE_BOOK]));
     const { container } = renderAsOwner([STRAHD_BOOK, VAMPIRE_BOOK]);
 
     await screen.findByRole('link', { name: 'Curse of Strahd prep' });

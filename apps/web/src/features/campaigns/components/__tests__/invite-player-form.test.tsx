@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -37,7 +38,7 @@ afterEach(() => {
 describe('InvitePlayerForm', () => {
   it('invites a player by username, then clears the field for the next', async () => {
     const user = userEvent.setup();
-    mock.onPost(INVITES_URL).reply(201, QUILL_INVITE);
+    mock.onPost(INVITES_URL).reply(HttpStatus.CREATED, QUILL_INVITE);
     renderForm();
 
     await user.type(screen.getByLabelText(FIELD), 'quill');
@@ -50,7 +51,7 @@ describe('InvitePlayerForm', () => {
 
   it('takes a username the way people tend to write it', async () => {
     const user = userEvent.setup();
-    mock.onPost(INVITES_URL).reply(201, QUILL_INVITE);
+    mock.onPost(INVITES_URL).reply(HttpStatus.CREATED, QUILL_INVITE);
     renderForm();
 
     await user.type(screen.getByLabelText(FIELD), ' @Quill ');
@@ -78,16 +79,28 @@ describe('InvitePlayerForm', () => {
   });
 
   it.each([
-    [404, 'RESOURCE_NOT_FOUND', 'No one has the username quill.'],
     [
-      400,
+      HttpStatus.NOT_FOUND,
+      'RESOURCE_NOT_FOUND',
+      'No one has the username quill.',
+    ],
+    [
+      HttpStatus.BAD_REQUEST,
       'CANNOT_INVITE_SELF',
       "That's your own username. Invite your players by theirs.",
     ],
-    [409, 'ALREADY_MEMBER', 'quill is already a player in this campaign.'],
-    [409, 'ALREADY_INVITED', 'quill already has an invite waiting.'],
     [
-      429,
+      HttpStatus.CONFLICT,
+      'ALREADY_MEMBER',
+      'quill is already a player in this campaign.',
+    ],
+    [
+      HttpStatus.CONFLICT,
+      'ALREADY_INVITED',
+      'quill already has an invite waiting.',
+    ],
+    [
+      HttpStatus.TOO_MANY_REQUESTS,
       'RATE_LIMITED',
       'Too many invites at once. Wait a moment and try again.',
     ],

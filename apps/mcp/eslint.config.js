@@ -22,6 +22,9 @@ const REGEXP_WARNINGS_AS_ERRORS = Object.fromEntries(
     .map(([rule]) => [rule, 'error']),
 );
 
+// one set of options for the TypeScript rule and the core rule it extends
+const MAGIC_NUMBER_OPTIONS = { enforceConst: true, ignore: [-1, 0, 1] };
+
 export default tseslint.config(
   { ignores: ['dist/**', 'coverage/**'] },
   {
@@ -102,10 +105,14 @@ export default tseslint.config(
   {
     files: ['**/*.ts'],
     rules: {
+      // a number with a name says what it is and changes in one place:
+      // HttpStatus names a status code, and a const the rest, in tests too.
+      // -1, 0 and 1 read as themselves
+      '@typescript-eslint/no-magic-numbers': ['error', MAGIC_NUMBER_OPTIONS],
       // a function with more than ten paths through it does too much to read at
       // once. one that must, for speed, breaks the rule at its site with the
       // measurement in the reason
-      complexity: ['error', 10],
+      complexity: ['error', { max: 10 }],
       // an await in a loop runs the steps one at a time. when the order is the
       // point, @goodnight-dev/async's forEachInSequence or mapInSequence says
       // so; otherwise Promise.all runs them together
@@ -126,6 +133,12 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    // the config file, the one JavaScript file here, holds its numbers to the
+    // same rule
+    files: ['**/*.js'],
+    rules: { 'no-magic-numbers': ['error', MAGIC_NUMBER_OPTIONS] },
   },
   {
     // every rule unicorn has for javascript and typescript, so a new one

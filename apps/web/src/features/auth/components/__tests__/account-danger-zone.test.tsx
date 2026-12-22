@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -49,7 +50,7 @@ describe('AccountDangerZone', () => {
 
   it('downloads the export when Export my data is clicked', async () => {
     const user = userEvent.setup();
-    mock.onGet('/v1/account/export').reply(200, {
+    mock.onGet('/v1/account/export').reply(HttpStatus.OK, {
       account: {},
       books: [],
       exportedAt: '2026-01-01T00:00:00Z',
@@ -70,7 +71,7 @@ describe('AccountDangerZone', () => {
 
   it('deletes the account with the confirmed password', async () => {
     const user = userEvent.setup();
-    mock.onDelete('/v1/account').reply(204);
+    mock.onDelete('/v1/account').reply(HttpStatus.NO_CONTENT);
     renderDangerZone();
 
     const dialog = await openDeleteDialog(user);
@@ -90,11 +91,11 @@ describe('AccountDangerZone', () => {
 
   it('shows an inline error and stays open on a wrong password', async () => {
     const user = userEvent.setup();
-    mock.onDelete('/v1/account').reply(403, {
+    mock.onDelete('/v1/account').reply(HttpStatus.FORBIDDEN, {
       developerMessage: 'Re-authentication password is incorrect.',
       errorCode: 'INVALID_PASSWORD',
       moreInfo: '',
-      status: 403,
+      status: HttpStatus.FORBIDDEN,
       userMessage: 'That password is incorrect.',
     });
     renderDangerZone();

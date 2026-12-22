@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
@@ -58,7 +59,7 @@ describe('AuthProvider', () => {
 
   it('hydrates the user from /me when the cookie is present', async () => {
     document.cookie = 'dm_csrf=token';
-    mock.onGet('/v1/auth/me').reply(200, USER);
+    mock.onGet('/v1/auth/me').reply(HttpStatus.OK, USER);
 
     renderWithAuth(<Probe />);
 
@@ -70,11 +71,11 @@ describe('AuthProvider', () => {
 
   it('is anonymous when /me returns 401', async () => {
     document.cookie = 'dm_csrf=token';
-    mock.onGet('/v1/auth/me').reply(401, {
+    mock.onGet('/v1/auth/me').reply(HttpStatus.UNAUTHORIZED, {
       developerMessage: 'No active session.',
       errorCode: 'UNAUTHENTICATED',
       moreInfo: '',
-      status: 401,
+      status: HttpStatus.UNAUTHORIZED,
       userMessage: 'Please sign in.',
     });
 

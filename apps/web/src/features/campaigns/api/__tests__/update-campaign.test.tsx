@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
@@ -17,6 +18,9 @@ import {
   CampaignEditConflictError,
   useUpdateCampaign,
 } from '../update-campaign';
+
+// the PATCH that met a stale ETag, then its retry
+const PATCH_AND_RETRY = 2;
 
 const URL = `/v1/campaigns/${CAMPAIGN_ID}`;
 const BASE = { body: OWNED_CAMPAIGN, etag: '"v1"' };
@@ -45,7 +49,7 @@ afterEach(() => {
 
 describe('useUpdateCampaign', () => {
   it('sends a merge patch conditioned on the base ETag and caches the reply', async () => {
-    mock.onPatch(URL).reply(200, RENAMED, { ETag: '"v2"' });
+    mock.onPatch(URL).reply(HttpStatus.OK, RENAMED, { ETag: '"v2"' });
     const { queryClient, result } = renderUpdate();
 
     await result.current.mutateAsync({
@@ -63,7 +67,7 @@ describe('useUpdateCampaign', () => {
   });
 
   it('sends the write unconditionally when the base has no ETag', async () => {
-    mock.onPatch(URL).reply(200, RENAMED, { ETag: '"v2"' });
+    mock.onPatch(URL).reply(HttpStatus.OK, RENAMED, { ETag: '"v2"' });
     const { result } = renderUpdate();
 
     await result.current.mutateAsync({
@@ -78,12 +82,19 @@ describe('useUpdateCampaign', () => {
   it('retries against the latest ETag when only a count moved', async () => {
     mock
       .onPatch(URL)
-      .replyOnce(412, errorBody(412, 'PRECONDITION_FAILED'))
+      .replyOnce(
+        HttpStatus.PRECONDITION_FAILED,
+        errorBody(HttpStatus.PRECONDITION_FAILED, 'PRECONDITION_FAILED'),
+      )
       .onPatch(URL)
-      .replyOnce(200, RENAMED, { ETag: '"v3"' });
+      .replyOnce(HttpStatus.OK, RENAMED, { ETag: '"v3"' });
     mock
       .onGet(URL)
-      .reply(200, { ...OWNED_CAMPAIGN, memberCount: 1 }, { ETag: '"v2"' });
+      .reply(
+        HttpStatus.OK,
+        { ...OWNED_CAMPAIGN, memberCount: 1 },
+        { ETag: '"v2"' },
+      );
     const { result } = renderUpdate();
 
     const version = await result.current.mutateAsync({
@@ -93,7 +104,7 @@ describe('useUpdateCampaign', () => {
     });
 
     expect(version.etag).toBe('"v3"');
-    expect(mock.history.patch).toHaveLength(2);
+    expect(mock.history.patch).toHaveLength(PATCH_AND_RETRY);
     expect(mock.history.patch[1]?.headers?.['If-Match']).toBe('"v2"');
   });
 
@@ -101,10 +112,17 @@ describe('useUpdateCampaign', () => {
     const theirs = { ...OWNED_CAMPAIGN, description: 'Changed elsewhere.' };
     mock
       .onPatch(URL)
-      .replyOnce(412, errorBody(412, 'PRECONDITION_FAILED'))
+      .replyOnce(
+        HttpStatus.PRECONDITION_FAILED,
+        errorBody(HttpStatus.PRECONDITION_FAILED, 'PRECONDITION_FAILED'),
+      )
       .onPatch(URL)
-      .replyOnce(200, { ...theirs, name: RENAMED.name }, { ETag: '"v3"' });
-    mock.onGet(URL).reply(200, theirs, { ETag: '"v2"' });
+      .replyOnce(
+        HttpStatus.OK,
+        { ...theirs, name: RENAMED.name },
+        { ETag: '"v3"' },
+      );
+    mock.onGet(URL).reply(HttpStatus.OK, theirs, { ETag: '"v2"' });
     const { result } = renderUpdate();
 
     const version = await result.current.mutateAsync({
@@ -123,8 +141,13 @@ describe('useUpdateCampaign', () => {
 
   it('reports a conflict, with the latest version, when a written field changed', async () => {
     const theirs = { ...OWNED_CAMPAIGN, name: 'Renamed in another tab' };
-    mock.onPatch(URL).reply(412, errorBody(412, 'PRECONDITION_FAILED'));
-    mock.onGet(URL).reply(200, theirs, { ETag: '"v2"' });
+    mock
+      .onPatch(URL)
+      .reply(
+        HttpStatus.PRECONDITION_FAILED,
+        errorBody(HttpStatus.PRECONDITION_FAILED, 'PRECONDITION_FAILED'),
+      );
+    mock.onGet(URL).reply(HttpStatus.OK, theirs, { ETag: '"v2"' });
     const { result } = renderUpdate();
 
     const update = result.current.mutateAsync({
@@ -146,10 +169,19 @@ describe('useUpdateCampaign', () => {
   });
 
   it('reports a conflict when the retry is refused as well', async () => {
-    mock.onPatch(URL).reply(412, errorBody(412, 'PRECONDITION_FAILED'));
+    mock
+      .onPatch(URL)
+      .reply(
+        HttpStatus.PRECONDITION_FAILED,
+        errorBody(HttpStatus.PRECONDITION_FAILED, 'PRECONDITION_FAILED'),
+      );
     mock
       .onGet(URL)
-      .reply(200, { ...OWNED_CAMPAIGN, bookCount: 2 }, { ETag: '"v2"' });
+      .reply(
+        HttpStatus.OK,
+        { ...OWNED_CAMPAIGN, bookCount: 2 },
+        { ETag: '"v2"' },
+      );
     const { result } = renderUpdate();
 
     await expect(
@@ -159,11 +191,16 @@ describe('useUpdateCampaign', () => {
         data: CHANGES,
       }),
     ).rejects.toBeInstanceOf(CampaignEditConflictError);
-    expect(mock.history.patch).toHaveLength(2);
+    expect(mock.history.patch).toHaveLength(PATCH_AND_RETRY);
   });
 
   it('passes any other failure through without reloading', async () => {
-    mock.onPatch(URL).reply(500, errorBody(500, 'INTERNAL'));
+    mock
+      .onPatch(URL)
+      .reply(
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        errorBody(HttpStatus.INTERNAL_SERVER_ERROR, 'INTERNAL'),
+      );
     const { result } = renderUpdate();
 
     const update = result.current.mutateAsync({

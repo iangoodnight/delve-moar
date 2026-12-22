@@ -1,3 +1,5 @@
+import { HttpStatus } from '@goodnight-dev/http';
+
 import preview from '#.storybook/preview';
 import { ApiError } from '@/lib/api-client';
 
@@ -32,7 +34,7 @@ export const NotFound = meta.story({
       envelope: null,
       errorCode: 'RESOURCE_NOT_FOUND',
       moreInfo: '',
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       userMessage: 'Not found.',
     }),
   },

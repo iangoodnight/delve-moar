@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
 import { StrictMode } from 'react';
@@ -36,7 +37,7 @@ describe('VerifyEmailPanel', () => {
   });
 
   it('verifies the token on mount and confirms success', async () => {
-    mock.onPost('/v1/auth/verify-email').reply(204);
+    mock.onPost('/v1/auth/verify-email').reply(HttpStatus.NO_CONTENT);
     renderVerifyEmailPanel();
 
     expect(
@@ -48,7 +49,7 @@ describe('VerifyEmailPanel', () => {
   });
 
   it('reaches success under StrictMode and fires a single request', async () => {
-    mock.onPost('/v1/auth/verify-email').reply(204);
+    mock.onPost('/v1/auth/verify-email').reply(HttpStatus.NO_CONTENT);
     renderWithProvider(
       <StrictMode>
         <MemoryRouter initialEntries={['/verify-email?token=verify-token']}>
@@ -66,11 +67,11 @@ describe('VerifyEmailPanel', () => {
   });
 
   it('shows an error when the token is invalid', async () => {
-    mock.onPost('/v1/auth/verify-email').reply(400, {
+    mock.onPost('/v1/auth/verify-email').reply(HttpStatus.BAD_REQUEST, {
       developerMessage: 'Token is invalid.',
       errorCode: 'INVALID_TOKEN',
       moreInfo: '',
-      status: 400,
+      status: HttpStatus.BAD_REQUEST,
       userMessage: 'This link is invalid or has expired.',
     });
     renderVerifyEmailPanel();
@@ -83,7 +84,7 @@ describe('VerifyEmailPanel', () => {
   });
 
   it('has no accessibility violations', async () => {
-    mock.onPost('/v1/auth/verify-email').reply(204);
+    mock.onPost('/v1/auth/verify-email').reply(HttpStatus.NO_CONTENT);
     const { container } = renderVerifyEmailPanel();
     await screen.findByText('Your email is verified.');
     expect(await axe(container)).toHaveNoViolations();

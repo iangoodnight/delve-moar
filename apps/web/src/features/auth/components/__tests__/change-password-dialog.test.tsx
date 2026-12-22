@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -49,7 +50,7 @@ describe('ChangePasswordDialog', () => {
 
   it('submits the current and new password and closes on success', async () => {
     const user = userEvent.setup();
-    mock.onPut('/v1/account/password').reply(204);
+    mock.onPut('/v1/account/password').reply(HttpStatus.NO_CONTENT);
     renderDialog();
 
     const container = await openDialog(user);
@@ -75,11 +76,11 @@ describe('ChangePasswordDialog', () => {
 
   it('shows an inline error on a wrong current password and stays open', async () => {
     const user = userEvent.setup();
-    mock.onPut('/v1/account/password').reply(403, {
+    mock.onPut('/v1/account/password').reply(HttpStatus.FORBIDDEN, {
       developerMessage: 'Re-authentication password is incorrect.',
       errorCode: 'INVALID_PASSWORD',
       moreInfo: '',
-      status: 403,
+      status: HttpStatus.FORBIDDEN,
       userMessage: 'That password is incorrect.',
     });
     renderDialog();
@@ -98,7 +99,7 @@ describe('ChangePasswordDialog', () => {
 
   it('rejects mismatched new passwords without a request', async () => {
     const user = userEvent.setup();
-    mock.onPut('/v1/account/password').reply(204);
+    mock.onPut('/v1/account/password').reply(HttpStatus.NO_CONTENT);
     renderDialog();
 
     const container = await openDialog(user);

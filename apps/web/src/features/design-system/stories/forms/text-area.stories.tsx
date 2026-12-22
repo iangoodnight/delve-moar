@@ -77,8 +77,12 @@ export const States = meta.story({
   ),
 });
 
+const MAX_DESCRIPTION_LENGTH = 2_000;
+
 const bookSchema = z.object({
-  description: z.string().max(2_000, 'Use at most 2000 characters.'),
+  description: z
+    .string()
+    .max(MAX_DESCRIPTION_LENGTH, 'Use at most 2000 characters.'),
 });
 
 // Live form: edits flow through react-hook-form via FormTextArea.

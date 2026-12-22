@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
@@ -45,7 +46,7 @@ afterEach(() => {
 
 describe('useInvitePlayer', () => {
   it('invites by handle and refreshes the pending invites, not the roster', async () => {
-    mock.onPost(INVITES_URL).reply(201, QUILL_INVITE);
+    mock.onPost(INVITES_URL).reply(HttpStatus.CREATED, QUILL_INVITE);
     const { queryClient, result } = renderInviteHooks();
 
     await result.current.invite.mutateAsync({
@@ -61,7 +62,12 @@ describe('useInvitePlayer', () => {
   });
 
   it('leaves its refusals to the form instead of the global toast', async () => {
-    mock.onPost(INVITES_URL).reply(409, errorBody(409, 'ALREADY_INVITED'));
+    mock
+      .onPost(INVITES_URL)
+      .reply(
+        HttpStatus.CONFLICT,
+        errorBody(HttpStatus.CONFLICT, 'ALREADY_INVITED'),
+      );
     const { queryClient, result } = renderInviteHooks();
 
     await expect(
@@ -79,7 +85,9 @@ describe('useInvitePlayer', () => {
 
 describe('useRevokeInvite', () => {
   it('deletes the invite and refreshes the pending invites', async () => {
-    mock.onDelete(`/v1/campaign-invites/${QUILL_INVITE.id}`).reply(204);
+    mock
+      .onDelete(`/v1/campaign-invites/${QUILL_INVITE.id}`)
+      .reply(HttpStatus.NO_CONTENT);
     const { queryClient, result } = renderInviteHooks();
 
     await result.current.revoke.mutateAsync({

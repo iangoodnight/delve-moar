@@ -41,7 +41,6 @@ describe('notify', () => {
     notify.dismiss('saved-toast');
     notify.dismiss();
 
-    expect(dismiss).toHaveBeenNthCalledWith(1, 'saved-toast');
-    expect(dismiss).toHaveBeenNthCalledWith(2, undefined);
+    expect(dismiss.mock.calls).toEqual([['saved-toast'], [undefined]]);
   });
 });

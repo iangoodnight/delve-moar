@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -27,7 +28,7 @@ afterEach(() => {
 describe('DeleteBookDialog', () => {
   it('confirms and deletes the book', async () => {
     const user = userEvent.setup();
-    mock.onDelete(`/v1/books/${BOOK_ID}`).reply(204);
+    mock.onDelete(`/v1/books/${BOOK_ID}`).reply(HttpStatus.NO_CONTENT);
     renderDialog();
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));
@@ -41,7 +42,7 @@ describe('DeleteBookDialog', () => {
 
   it('does not delete when cancelled', async () => {
     const user = userEvent.setup();
-    mock.onDelete(`/v1/books/${BOOK_ID}`).reply(204);
+    mock.onDelete(`/v1/books/${BOOK_ID}`).reply(HttpStatus.NO_CONTENT);
     renderDialog();
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));

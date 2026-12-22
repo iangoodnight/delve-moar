@@ -12,6 +12,11 @@ import {
 } from './api.js';
 import { captureError } from './monitoring.js';
 
+const JSON_INDENT = 2;
+// the API's own cap
+const MAX_PAGE_SIZE = 100;
+const MAX_SPELL_LEVEL = 9;
+
 interface PagedResult {
   data: unknown[];
   metadata: { resultset: { count: number; limit: number; offset: number } };
@@ -19,7 +24,9 @@ interface PagedResult {
 
 function jsonResult(value: unknown) {
   return {
-    content: [{ text: JSON.stringify(value, null, 2), type: 'text' as const }],
+    content: [
+      { text: JSON.stringify(value, null, JSON_INDENT), type: 'text' as const },
+    ],
   };
 }
 
@@ -54,7 +61,7 @@ const limit = z
   .number()
   .int()
   .min(1)
-  .max(100)
+  .max(MAX_PAGE_SIZE)
   .optional()
   .describe('Page size, 1-100 (default 20).');
 const offset = z
@@ -145,14 +152,14 @@ export function registerTools(server: McpServer): void {
           .number()
           .int()
           .min(0)
-          .max(9)
+          .max(MAX_SPELL_LEVEL)
           .optional()
           .describe('Inclusive maximum spell level, 0-9.'),
         levelMin: z
           .number()
           .int()
           .min(0)
-          .max(9)
+          .max(MAX_SPELL_LEVEL)
           .optional()
           .describe('Inclusive minimum spell level, 0-9 (0 is a cantrip).'),
         limit,

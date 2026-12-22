@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -51,7 +52,7 @@ describe('SignupForm', () => {
 
   it('posts username, email, and password (not confirmPassword)', async () => {
     const user = userEvent.setup();
-    mock.onPost('/v1/auth/signup').reply(201, {
+    mock.onPost('/v1/auth/signup').reply(HttpStatus.CREATED, {
       createdAt: '2026-01-01T00:00:00Z',
       email: 'mara@example.com',
       emailVerified: false,
@@ -76,11 +77,11 @@ describe('SignupForm', () => {
 
   it('attaches a taken-username error to the username field', async () => {
     const user = userEvent.setup();
-    mock.onPost('/v1/auth/signup').reply(409, {
+    mock.onPost('/v1/auth/signup').reply(HttpStatus.CONFLICT, {
       developerMessage: "Username 'mara' is already taken.",
       errorCode: 'USERNAME_TAKEN',
       moreInfo: '',
-      status: 409,
+      status: HttpStatus.CONFLICT,
       userMessage: 'That username is taken.',
     });
     renderSignupForm();

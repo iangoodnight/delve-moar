@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -14,6 +15,9 @@ import {
 } from '../../__tests__/campaign-fixtures';
 import type { CampaignVersion } from '../../api';
 import { CampaignFormDialog } from '../campaign-form-dialog';
+
+// the PATCH that met a stale ETag, then its retry
+const PATCH_AND_RETRY = 2;
 
 const URL = `/v1/campaigns/${CAMPAIGN_ID}`;
 const VERSION: CampaignVersion = { body: OWNED_CAMPAIGN, etag: '"v1"' };
@@ -49,7 +53,7 @@ afterEach(() => {
 describe('CampaignFormDialog (create)', () => {
   it('creates the campaign and opens its page', async () => {
     const user = userEvent.setup();
-    mock.onPost('/v1/campaigns').reply(201, OWNED_CAMPAIGN);
+    mock.onPost('/v1/campaigns').reply(HttpStatus.CREATED, OWNED_CAMPAIGN);
     renderDialog();
 
     const dialog = await open(user);
@@ -66,7 +70,7 @@ describe('CampaignFormDialog (create)', () => {
 
   it('sends a blank description as null', async () => {
     const user = userEvent.setup();
-    mock.onPost('/v1/campaigns').reply(201, OWNED_CAMPAIGN);
+    mock.onPost('/v1/campaigns').reply(HttpStatus.CREATED, OWNED_CAMPAIGN);
     renderDialog();
 
     const dialog = await open(user);
@@ -117,7 +121,11 @@ describe('CampaignFormDialog (edit)', () => {
     const user = userEvent.setup();
     mock
       .onPatch(URL)
-      .reply(200, { ...OWNED_CAMPAIGN, name: 'Renamed' }, { ETag: '"v2"' });
+      .reply(
+        HttpStatus.OK,
+        { ...OWNED_CAMPAIGN, name: 'Renamed' },
+        { ETag: '"v2"' },
+      );
     renderDialog(VERSION);
 
     const dialog = await open(user);
@@ -142,7 +150,11 @@ describe('CampaignFormDialog (edit)', () => {
     const user = userEvent.setup();
     mock
       .onPatch(URL)
-      .reply(200, { ...OWNED_CAMPAIGN, name: 'Renamed' }, { ETag: '"v2"' });
+      .reply(
+        HttpStatus.OK,
+        { ...OWNED_CAMPAIGN, name: 'Renamed' },
+        { ETag: '"v2"' },
+      );
     renderDialog(VERSION);
 
     await rename(user, 'Renamed');
@@ -157,7 +169,11 @@ describe('CampaignFormDialog (edit)', () => {
     const user = userEvent.setup();
     mock
       .onPatch(URL)
-      .reply(200, { ...OWNED_CAMPAIGN, description: null }, { ETag: '"v2"' });
+      .reply(
+        HttpStatus.OK,
+        { ...OWNED_CAMPAIGN, description: null },
+        { ETag: '"v2"' },
+      );
     renderDialog(VERSION);
 
     const dialog = await open(user);
@@ -191,10 +207,13 @@ describe('CampaignFormDialog (edit)', () => {
     };
     mock
       .onPatch(URL)
-      .replyOnce(412, errorBody(412, 'PRECONDITION_FAILED'))
+      .replyOnce(
+        HttpStatus.PRECONDITION_FAILED,
+        errorBody(HttpStatus.PRECONDITION_FAILED, 'PRECONDITION_FAILED'),
+      )
       .onPatch(URL)
-      .replyOnce(200, { ...theirs, name: 'Mine' }, { ETag: '"v3"' });
-    mock.onGet(URL).reply(200, theirs, { ETag: '"v2"' });
+      .replyOnce(HttpStatus.OK, { ...theirs, name: 'Mine' }, { ETag: '"v3"' });
+    mock.onGet(URL).reply(HttpStatus.OK, theirs, { ETag: '"v2"' });
     renderDialog(VERSION);
 
     await rename(user, 'Mine');
@@ -202,7 +221,7 @@ describe('CampaignFormDialog (edit)', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
-    expect(mock.history.patch).toHaveLength(2);
+    expect(mock.history.patch).toHaveLength(PATCH_AND_RETRY);
     expect(mock.history.patch[1]?.headers?.['If-Match']).toBe('"v2"');
     expect(patchBody(1)).toEqual({ name: 'Mine' });
   });
@@ -216,10 +235,13 @@ describe('CampaignFormDialog (edit)', () => {
     };
     mock
       .onPatch(URL)
-      .replyOnce(412, errorBody(412, 'PRECONDITION_FAILED'))
+      .replyOnce(
+        HttpStatus.PRECONDITION_FAILED,
+        errorBody(HttpStatus.PRECONDITION_FAILED, 'PRECONDITION_FAILED'),
+      )
       .onPatch(URL)
-      .replyOnce(200, { ...theirs, name: 'Mine' }, { ETag: '"v3"' });
-    mock.onGet(URL).reply(200, theirs, { ETag: '"v2"' });
+      .replyOnce(HttpStatus.OK, { ...theirs, name: 'Mine' }, { ETag: '"v3"' });
+    mock.onGet(URL).reply(HttpStatus.OK, theirs, { ETag: '"v2"' });
     renderDialog(VERSION);
 
     const dialog = await rename(user, 'Mine');
@@ -244,10 +266,19 @@ describe('CampaignFormDialog (edit)', () => {
 
   it('clears the conflict notice when the dialog is reopened', async () => {
     const user = userEvent.setup();
-    mock.onPatch(URL).reply(412, errorBody(412, 'PRECONDITION_FAILED'));
+    mock
+      .onPatch(URL)
+      .reply(
+        HttpStatus.PRECONDITION_FAILED,
+        errorBody(HttpStatus.PRECONDITION_FAILED, 'PRECONDITION_FAILED'),
+      );
     mock
       .onGet(URL)
-      .reply(200, { ...OWNED_CAMPAIGN, name: 'Theirs' }, { ETag: '"v2"' });
+      .reply(
+        HttpStatus.OK,
+        { ...OWNED_CAMPAIGN, name: 'Theirs' },
+        { ETag: '"v2"' },
+      );
     renderDialog(VERSION);
 
     const first = await rename(user, 'Mine');
@@ -265,10 +296,19 @@ describe('CampaignFormDialog (edit)', () => {
 
   it('has no accessibility violations with the conflict notice showing', async () => {
     const user = userEvent.setup();
-    mock.onPatch(URL).reply(412, errorBody(412, 'PRECONDITION_FAILED'));
+    mock
+      .onPatch(URL)
+      .reply(
+        HttpStatus.PRECONDITION_FAILED,
+        errorBody(HttpStatus.PRECONDITION_FAILED, 'PRECONDITION_FAILED'),
+      );
     mock
       .onGet(URL)
-      .reply(200, { ...OWNED_CAMPAIGN, name: 'Theirs' }, { ETag: '"v2"' });
+      .reply(
+        HttpStatus.OK,
+        { ...OWNED_CAMPAIGN, name: 'Theirs' },
+        { ETag: '"v2"' },
+      );
     renderDialog(VERSION);
 
     const dialog = await rename(user, 'Mine');
