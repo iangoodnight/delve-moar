@@ -14,12 +14,12 @@ read 3.1, or once it was replaced.
 Two things changed:
 
 - The CLI left the repository on 2026-12-14
-  ([#621](https://github.com/iangoodnight/delve-moar/issues/621)), and
+  ([#621](https://github.com/iangoodnight/delvemoar/issues/621)), and
   its generator with it. The generators that remain,
   `openapi-typescript` for the TypeScript types and Kubb for the Zod
   schemas, both read 3.1.
 - The conversion hid nullability
-  ([#585](https://github.com/iangoodnight/delve-moar/issues/585)). In
+  ([#585](https://github.com/iangoodnight/delvemoar/issues/585)). In
   3.1 a nullable reference is `anyOf: [{$ref}, {type: "null"}]`. The
   conversion wrote it as the `$ref` with `nullable: true` beside it,
   and OpenAPI 3.0 ignores keywords next to a `$ref`, so the generated
@@ -38,7 +38,7 @@ each union branch, so 3.1's `anyOf` would have cost the generated Zod
 schemas the limits (`maxLength`, `minimum`, `maximum`) on their
 nullable fields. Kubb 5 keeps them, and the same change moved the
 codegen to Kubb 5
-([#398](https://github.com/iangoodnight/delve-moar/issues/398)).
+([#398](https://github.com/iangoodnight/delvemoar/issues/398)).
 
 ## Decision
 
@@ -111,11 +111,11 @@ it to another version.**
   3.0.3 downgrade
 - ADR [0001](0001-openapi-as-source-of-truth.md): the OpenAPI document
   as the source of truth for the generated types
-- [#585](https://github.com/iangoodnight/delve-moar/issues/585): the
+- [#585](https://github.com/iangoodnight/delvemoar/issues/585): the
   nullable fields the generated types missed
-- [#621](https://github.com/iangoodnight/delve-moar/issues/621): the
+- [#621](https://github.com/iangoodnight/delvemoar/issues/621): the
   CLI, and its 3.0-only generator, left the repository
-- [#398](https://github.com/iangoodnight/delve-moar/issues/398): the
+- [#398](https://github.com/iangoodnight/delvemoar/issues/398): the
   upgrade to Kubb 5
 - Code: `apps/api/app/openapi.py`, and the override at the bottom of
   `apps/api/app/main.py`

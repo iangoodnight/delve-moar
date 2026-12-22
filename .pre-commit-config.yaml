@@ -145,13 +145,13 @@ repos:
       - id: test-web
         name: vitest (web)
         language: system
-        entry: pnpm --filter @delve-moar/web test
+        entry: pnpm --filter @delvemoar/web test
         pass_filenames: false
         stages: [pre-push]
 
       - id: test-mcp
         name: vitest (mcp)
         language: system
-        entry: pnpm --filter @delve-moar/mcp test
+        entry: pnpm --filter @delvemoar/mcp test
         pass_filenames: false
         stages: [pre-push]

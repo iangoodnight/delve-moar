@@ -1,5 +1,5 @@
 {
-  "name": "@delve-moar/web",
+  "name": "@delvemoar/web",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -22,7 +22,7 @@
     "test:ui": "vitest --project unit --ui"
   },
   "dependencies": {
-    "@delve-moar/api-types": "workspace:*",
+    "@delvemoar/api-types": "workspace:*",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource/atkinson-hyperlegible": "^5.3.1",

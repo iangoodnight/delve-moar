@@ -114,15 +114,15 @@ We change how PRs merge and how both branches are protected:
 
 - A change to CI's jobs updates the rulesets in the same change. The
   end-to-end jobs planned in
-  [#558](https://github.com/iangoodnight/delve-moar/issues/558) and
-  [#559](https://github.com/iangoodnight/delve-moar/issues/559) are
+  [#558](https://github.com/iangoodnight/delvemoar/issues/558) and
+  [#559](https://github.com/iangoodnight/delvemoar/issues/559) are
   next.
 - The only way around the rules in an emergency is to switch a ruleset
   off, and back on afterwards.
 
 ## Links
 
-- [#561](https://github.com/iangoodnight/delve-moar/issues/561) — the
+- [#561](https://github.com/iangoodnight/delvemoar/issues/561) — the
   issue this ADR was written under
 - ADR [0009](0009-branch-model.md) — the branch model this ADR carries
   forward and supersedes

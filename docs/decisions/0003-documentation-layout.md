@@ -78,5 +78,5 @@ How a piece of work moves from an issue to a pull request is in
   to pull request
 - [`docs/README.md`](../README.md#planning-vs-docs-vs-readme), the
   same split, for readers of the docs
-- [#661](https://github.com/iangoodnight/delve-moar/issues/661), the
+- [#661](https://github.com/iangoodnight/delvemoar/issues/661), the
   amendment that narrowed this ADR to the documentation layout

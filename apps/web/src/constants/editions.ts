@@ -1,6 +1,6 @@
 // SRD editions the API serves (see ADR 0016). Shared across features
 // (monsters, spells, items, books) and the account settings.
-import type { components } from '@delve-moar/api-types';
+import type { components } from '@delvemoar/api-types';
 
 export type Edition = NonNullable<
   components['schemas']['MonsterSummary']['edition']

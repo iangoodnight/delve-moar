@@ -66,7 +66,7 @@ instance: the cloud plan's retention for the hosted deployment, or the
 operator's configuration for a self-hosted one. The project-wide
 data-retention policy (sessions, analytics, and user content together)
 is tracked in
-[#363](https://github.com/iangoodnight/delve-moar/issues/363).
+[#363](https://github.com/iangoodnight/delvemoar/issues/363).
 
 ## Self-hosting
 

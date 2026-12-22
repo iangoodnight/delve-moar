@@ -1,5 +1,5 @@
 [project]
-name = "delve-moar-api"
+name = "delvemoar-api"
 version = "0.0.1"
 description = "TTRPG utility API — homebrew-first GM tools"
 requires-python = ">=3.12"

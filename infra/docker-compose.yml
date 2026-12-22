@@ -74,7 +74,7 @@ services:
   web:
     build:
       # Repo root, not apps/web: the web app is a pnpm workspace member and
-      # needs the root lockfile + packages/ to install @delve-moar/api-types.
+      # needs the root lockfile + packages/ to install @delvemoar/api-types.
       context: ..
       dockerfile: apps/web/Dockerfile
     restart: unless-stopped
@@ -107,7 +107,7 @@ services:
     init: true
     environment:
       # Server to server, so this one does use the compose service name.
-      DELVE_MOAR_API_URL: http://api:8000
+      DELVEMOAR_API_URL: http://api:8000
       PORT: "8080"
     ports:
       - "${MCP_PORT:-8080}:8080"

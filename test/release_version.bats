@@ -192,13 +192,13 @@ MD
 }
 
 @test "refuses a changeset that bumps another package" {
-  add_changeset web-only '"@delve-moar/web": patch' '### Fixed
+  add_changeset web-only '"@delvemoar/web": patch' '### Fixed
 
 - Web: a fix. (#50)'
 
   run node "${SCRIPT}" --date 2026-12-21
   [ "${status}" -eq 1 ]
-  [[ "${output}" == *"may bump only delvemoar, not @delve-moar/web"* ]]
+  [[ "${output}" == *"may bump only delvemoar, not @delvemoar/web"* ]]
   untouched
 }
 

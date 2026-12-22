@@ -8,10 +8,10 @@
 Homebrew is the product's thesis, and none of it has shipped yet. The
 Phase 1b headline for v0.1.7 is homebrew spells end to end, with a
 spellbook each player keeps
-([#178](https://github.com/iangoodnight/delve-moar/issues/178)).
+([#178](https://github.com/iangoodnight/delvemoar/issues/178)).
 Homebrew monsters
-([#177](https://github.com/iangoodnight/delve-moar/issues/177)) and
-items ([#179](https://github.com/iangoodnight/delve-moar/issues/179))
+([#177](https://github.com/iangoodnight/delvemoar/issues/177)) and
+items ([#179](https://github.com/iangoodnight/delvemoar/issues/179))
 follow its pattern, so the rules chosen here hold for all three.
 Several questions have been open since Phase 1a, and the work since
 then has changed some of their premises:
@@ -20,7 +20,7 @@ then has changed some of their premises:
   homebrew entry either override an SRD entry by slug or fork one (a
   copy with a `parent_id` and a diff). The three issues now start from
   a blank form, and the quick-create follow-up
-  ([#364](https://github.com/iangoodnight/delve-moar/issues/364))
+  ([#364](https://github.com/iangoodnight/delvemoar/issues/364))
   offers a structural template rather than a copy of an existing
   entry.
 - **Edition.** ADR 0016 made `edition` the public axis for SRD content
@@ -241,7 +241,7 @@ fields the SRD shape has today:
 - **Filter columns:** `level` and `school`, as today, plus
   `concentration`, `ritual`, and the classes, derived from the content
   on every write, so the lists can filter on them
-  ([#624](https://github.com/iangoodnight/delve-moar/issues/624) adds
+  ([#624](https://github.com/iangoodnight/delvemoar/issues/624) adds
   `class`).
 
 The OpenAPI document fixes the exact field names when #178 adds the
@@ -302,7 +302,7 @@ catalog lists only when a client asks for it.
   is deprecated through the
   [deprecation process](../api-stability.md#deprecation-process). (The
   CLI's `--namespace` flag leaves with the CLI,
-  [#621](https://github.com/iangoodnight/delve-moar/issues/621).)
+  [#621](https://github.com/iangoodnight/delvemoar/issues/621).)
   Homebrew lives at its id route, and an internal user id has no place
   in a URL. Until the parameter is removed, a homebrew namespace keeps
   answering 404, as it always has, so the parameter never becomes a
@@ -322,7 +322,7 @@ Homebrew descriptions are Markdown and render through the web's
 `<Markdown>` component, under one profile for SRD and user text. The
 review for #177 found the component safe for user text, and the
 profile widens its formatting while narrowing its links
-([#623](https://github.com/iangoodnight/delve-moar/issues/623)):
+([#623](https://github.com/iangoodnight/delvemoar/issues/623)):
 
 - **What renders:** paragraphs, emphasis, strong text, strikethrough,
   inline code and fenced code blocks, lists, block quotes, tables,
@@ -407,7 +407,7 @@ entries in one list, and a 9 KB record.
   with it. The [data-retention policy](../data-retention.md) says so
   when homebrew ships.
 - **Export.** The account export (`GET /v1/account/export`,
-  [#280](https://github.com/iangoodnight/delve-moar/issues/280))
+  [#280](https://github.com/iangoodnight/delvemoar/issues/280))
   includes the owner's homebrew in full, in the shape the write routes
   take, rather than by id: it is the user's own work, and an id means
   nothing once the account is gone. It covers only homebrew the user
@@ -572,29 +572,29 @@ entries in one list, and a 9 KB record.
 
 ## Links
 
-- [#178](https://github.com/iangoodnight/delve-moar/issues/178):
+- [#178](https://github.com/iangoodnight/delvemoar/issues/178):
   homebrew spells and the player's spellbook, the first work this ADR
   governs;
-  [#177](https://github.com/iangoodnight/delve-moar/issues/177) and
-  [#179](https://github.com/iangoodnight/delve-moar/issues/179) follow
+  [#177](https://github.com/iangoodnight/delvemoar/issues/177) and
+  [#179](https://github.com/iangoodnight/delvemoar/issues/179) follow
   it
-- [#622](https://github.com/iangoodnight/delve-moar/issues/622): the
+- [#622](https://github.com/iangoodnight/delvemoar/issues/622): the
   amendment for spells first, references, spell values, and the
   Markdown profile
-- [#623](https://github.com/iangoodnight/delve-moar/issues/623): the
+- [#623](https://github.com/iangoodnight/delvemoar/issues/623): the
   Markdown profile;
-  [#624](https://github.com/iangoodnight/delve-moar/issues/624): the
+  [#624](https://github.com/iangoodnight/delvemoar/issues/624): the
   class filter
-- [#364](https://github.com/iangoodnight/delve-moar/issues/364):
+- [#364](https://github.com/iangoodnight/delvemoar/issues/364):
   quick-create from a template
-- [#153](https://github.com/iangoodnight/delve-moar/issues/153): Phase
+- [#153](https://github.com/iangoodnight/delvemoar/issues/153): Phase
   1b scope
-- [#249](https://github.com/iangoodnight/delve-moar/issues/249):
+- [#249](https://github.com/iangoodnight/delvemoar/issues/249):
   campaign members read shared books in the web, the path players use
   to reach shared homebrew
-- [#280](https://github.com/iangoodnight/delve-moar/issues/280):
+- [#280](https://github.com/iangoodnight/delvemoar/issues/280):
   account export and deletion
-- [#362](https://github.com/iangoodnight/delve-moar/issues/362): link
+- [#362](https://github.com/iangoodnight/delvemoar/issues/362): link
   sharing
 - ADR [0007](0007-web-typography-system.md): the H5 and H6 styles the
   Markdown profile uses

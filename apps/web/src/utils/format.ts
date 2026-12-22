@@ -1,4 +1,4 @@
-// Shared, delve-moar-specific string formatters. Kept pure and feature-agnostic
+// Shared, delvemoar-specific string formatters. Kept pure and feature-agnostic
 // so any feature can render SRD values consistently. General-purpose string
 // helpers (capitalize, etc.) come from @goodnight-dev/string; the item taxonomy
 // labels live in src/constants; these are the domain transforms.

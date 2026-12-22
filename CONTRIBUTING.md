@@ -157,7 +157,7 @@ to date with its base, and every review thread is resolved.
 The decision is recorded in
 [ADR 0021](docs/decisions/0021-one-branch-signed-tags.md). Automating
 the release steps is tracked in
-[#102](https://github.com/iangoodnight/delve-moar/issues/102).
+[#102](https://github.com/iangoodnight/delvemoar/issues/102).
 
 ## Branching
 
@@ -419,7 +419,7 @@ GitHub Release. Publishing the GitHub Release deploys production.
 `pnpm release:version` writes the version and the changelog; opening
 the release PR and tagging are still by hand, and automating them is
 tracked in
-[#102](https://github.com/iangoodnight/delve-moar/issues/102).
+[#102](https://github.com/iangoodnight/delvemoar/issues/102).
 
 Per-app versions (`apps/api/pyproject.toml`, `apps/web/package.json`)
 are not bumped by this ritual; they move with the app's own release
@@ -524,7 +524,7 @@ their `eslint.config.js` does not name. It names two kinds: the rules
 we leave off, each with its reason, and the rules our code still
 breaks, in `UNICORN_STILL_TO_FIX`. To turn one of those on, fix what
 it reports and take it off the list
-([#678](https://github.com/iangoodnight/delve-moar/issues/678)).
+([#678](https://github.com/iangoodnight/delvemoar/issues/678)).
 
 They also run every rule of
 [eslint-plugin-regexp](https://github.com/ota-meshi/eslint-plugin-regexp),

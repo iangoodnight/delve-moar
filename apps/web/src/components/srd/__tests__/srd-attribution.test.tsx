@@ -1,4 +1,4 @@
-import type { components } from '@delve-moar/api-types';
+import type { components } from '@delvemoar/api-types';
 import { Theme } from '@radix-ui/themes';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';

@@ -31,7 +31,7 @@
 #   VERCEL_PROJECT_ID     the web project
 #   GITHUB_REPOSITORY_ID  this repository's numeric GitHub id (deploy only; set
 #                         on Actions runners; locally:
-#                         gh api repos/iangoodnight/delve-moar --jq .id)
+#                         gh api repos/iangoodnight/delvemoar --jq .id)
 #
 # The release, staging, and preview workflows run it. Run by hand, a preview
 # deploy is safe: previews sit behind Vercel's deployment protection. See

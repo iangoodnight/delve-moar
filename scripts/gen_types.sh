@@ -73,7 +73,7 @@ echo "✓ TypeScript types generated."
 # Kubb config reads ${OPENAPI_URL} directly and writes Zod schemas under
 # packages/api-types/src/zod/. See packages/api-types/kubb.config.ts.
 echo "→ Generating Zod schemas → packages/api-types/src/zod/"
-OPENAPI_URL="${SERVER_URL}/openapi.json" pnpm --filter @delve-moar/api-types gen:zod
+OPENAPI_URL="${SERVER_URL}/openapi.json" pnpm --filter @delvemoar/api-types gen:zod
 echo "✓ Zod schemas generated."
 
 # ── 3b. Normalize Kubb output ────────────────────────────────────────────

@@ -5,7 +5,7 @@ of production that deploys from `main`. Staging exists to rehearse
 schema migrations and exercise the auth flows against a
 production-like target before anything reaches prod (ADR
 [0015](../decisions/0015-staging-environment.md),
-[#169](https://github.com/iangoodnight/delve-moar/issues/169)).
+[#169](https://github.com/iangoodnight/delvemoar/issues/169)).
 
 The workflow and the staging Fly config ship in the repo; everything
 below is one-time operator setup that cannot live in the repo

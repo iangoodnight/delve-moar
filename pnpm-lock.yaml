@@ -215,7 +215,7 @@ importers:
 
   apps/mcp:
     dependencies:
-      '@delve-moar/api-types':
+      '@delvemoar/api-types':
         specifier: workspace:*
         version: link:../../packages/api-types
       '@modelcontextprotocol/sdk':
@@ -279,7 +279,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@delve-moar/api-types':
+      '@delvemoar/api-types':
         specifier: workspace:*
         version: link:../../packages/api-types
       '@fontsource-variable/jetbrains-mono':

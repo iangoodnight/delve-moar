@@ -407,7 +407,7 @@ wheels = [
 ]
 
 [[package]]
-name = "delve-moar-api"
+name = "delvemoar-api"
 version = "0.0.1"
 source = { virtual = "." }
 dependencies = [

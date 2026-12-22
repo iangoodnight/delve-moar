@@ -1,4 +1,4 @@
-import type { components } from '@delve-moar/api-types';
+import type { components } from '@delvemoar/api-types';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   hashKey,

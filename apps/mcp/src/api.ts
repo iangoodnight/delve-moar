@@ -1,4 +1,4 @@
-import type { components } from '@delve-moar/api-types';
+import type { components } from '@delvemoar/api-types';
 
 export type Edition = NonNullable<
   components['schemas']['MonsterSummary']['edition']
@@ -128,7 +128,7 @@ export function listSpells(params: SpellListParams): Promise<SpellList> {
 }
 
 function baseUrl(): string {
-  return process.env['DELVE_MOAR_API_URL'] ?? DEFAULT_BASE_URL;
+  return process.env['DELVEMOAR_API_URL'] ?? DEFAULT_BASE_URL;
 }
 
 function buildUrl(path: string, query: Record<string, QueryValue>): string {

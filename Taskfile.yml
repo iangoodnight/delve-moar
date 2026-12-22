@@ -24,7 +24,7 @@ tasks:
     # The .env SENTRY_DSN is the API's; local MCP runs never report.
     dotenv: ["{{.ROOT_DIR}}/.env"]
     cmd: >-
-      DELVE_MOAR_API_URL="http://localhost:${API_PORT:-8000}"
+      DELVEMOAR_API_URL="http://localhost:${API_PORT:-8000}"
       PORT="${MCP_PORT:-8080}"
       SENTRY_DSN=""
       pnpm dev

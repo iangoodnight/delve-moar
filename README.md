@@ -1,7 +1,7 @@
-# delve-moar
+# delvemoar
 
-[![CI](https://github.com/iangoodnight/delve-moar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/iangoodnight/delve-moar/actions/workflows/ci.yml)
-[![Deploy](https://github.com/iangoodnight/delve-moar/actions/workflows/deploy.yml/badge.svg)](https://github.com/iangoodnight/delve-moar/actions/workflows/deploy.yml)
+[![CI](https://github.com/iangoodnight/delvemoar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/iangoodnight/delvemoar/actions/workflows/ci.yml)
+[![Deploy](https://github.com/iangoodnight/delvemoar/actions/workflows/deploy.yml/badge.svg)](https://github.com/iangoodnight/delvemoar/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A homebrew-first TTRPG utility suite for game masters: catalog,
@@ -35,8 +35,8 @@ produces the web's TypeScript types, which the MCP server uses too.
 > [`CONTRIBUTING.md`](CONTRIBUTING.md#local-setup).
 
 ```sh
-git clone git@github.com:iangoodnight/delve-moar.git
-cd delve-moar
+git clone git@github.com:iangoodnight/delvemoar.git
+cd delvemoar
 cp .env.example .env
 brew bundle         # required tools (macOS); not Docker or Node, see above
 task setup:dev      # git hooks, pnpm install, uv sync
@@ -79,7 +79,7 @@ A full list: `task --list`.
 ## Project structure
 
 ```
-delve-moar/
+delvemoar/
 ├── .changeset/       # Changelog entries for the next release
 ├── apps/
 │   ├── api/          # FastAPI (Python, uv)

@@ -6,7 +6,7 @@ import { registerTools } from './tools.js';
 // concurrent requests; stdio builds one and keeps it.
 export function createServer(): McpServer {
   const server = new McpServer({
-    name: 'delve-moar-mcp',
+    name: 'delvemoar-mcp',
     version: '0.1.0',
   });
   registerTools(server);

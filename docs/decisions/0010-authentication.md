@@ -7,7 +7,7 @@
 
 Phase 1a shipped a fully public, read-only SRD catalog with no concept
 of a user. Phase 1b
-([#153](https://github.com/iangoodnight/delve-moar/issues/153))
+([#153](https://github.com/iangoodnight/delvemoar/issues/153))
 introduces user-owned homebrew content, which means the app needs
 identity for the first time: a way to sign up, sign in, and attach
 created content to an account.
@@ -105,8 +105,8 @@ primitives.**
 
 ## Links
 
-- [#153](https://github.com/iangoodnight/delve-moar/issues/153) —
-  Phase 1b scope, which this ADR is the first prerequisite of
+- [#153](https://github.com/iangoodnight/delvemoar/issues/153) — Phase
+  1b scope, which this ADR is the first prerequisite of
 - ADR [0011](0011-campaign-model.md) — the campaign model, whose
   authorization rule consumes the `user_id` this ADR establishes
 - ADR [0012](0012-visibility-and-sharing.md) — the sharing model that

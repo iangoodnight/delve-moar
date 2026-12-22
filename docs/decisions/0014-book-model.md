@@ -151,9 +151,9 @@ they are a member of a campaign that enables a book containing it.
 
 ## Links
 
-- [#234](https://github.com/iangoodnight/delve-moar/issues/234): book
+- [#234](https://github.com/iangoodnight/delvemoar/issues/234): book
   model and CRUD (the work this ADR governs)
-- [#153](https://github.com/iangoodnight/delve-moar/issues/153): Phase
+- [#153](https://github.com/iangoodnight/delvemoar/issues/153): Phase
   1b scope
 - ADR [0011](0011-campaign-model.md): the campaign model this revises.
   Direct content-to-campaign attachment becomes content-to-book plus
@@ -162,13 +162,13 @@ they are a member of a campaign that enables a book containing it.
   Enabling a book in a campaign extends campaign-based sharing.
 - ADR [0010](0010-authentication.md): identity for owner and member
   resolution, and the `username` author projection that followed it
-- [#172](https://github.com/iangoodnight/delve-moar/issues/172): the
+- [#172](https://github.com/iangoodnight/delvemoar/issues/172): the
   authorization policy module that gains the books hop
-- [#176](https://github.com/iangoodnight/delve-moar/issues/176):
+- [#176](https://github.com/iangoodnight/delvemoar/issues/176):
   campaigns enable books
-- [#177](https://github.com/iangoodnight/delve-moar/issues/177),
-  [#178](https://github.com/iangoodnight/delve-moar/issues/178),
-  [#179](https://github.com/iangoodnight/delve-moar/issues/179):
+- [#177](https://github.com/iangoodnight/delvemoar/issues/177),
+  [#178](https://github.com/iangoodnight/delvemoar/issues/178),
+  [#179](https://github.com/iangoodnight/delvemoar/issues/179):
   homebrew CRUD lands content into books
 - ADR [0019](0019-homebrew-content-model.md): homebrew content. It
   does not place new homebrew in the default book this ADR allowed

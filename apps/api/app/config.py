@@ -12,7 +12,7 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 # Resolve paths relative to this file so settings work regardless of the
 # current working directory (seed scripts, test runners, container, etc.).
 _API_ROOT = Path(__file__).parent.parent  # apps/api/
-_PROJECT_ROOT = _API_ROOT.parent.parent  # repo root (dungeon-master/)
+_PROJECT_ROOT = _API_ROOT.parent.parent  # repo root
 
 # Search order: project-root .env first, then an api-local override if present.
 # pydantic-settings applies files left-to-right; later values win, so the

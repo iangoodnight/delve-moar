@@ -6,7 +6,7 @@
 #
 # Built from the REPO ROOT (see the web service's build.context in
 # infra/docker-compose.yml), not apps/web: the web app is a pnpm workspace
-# member, so installing @delve-moar/api-types needs the root lockfile,
+# member, so installing @delvemoar/api-types needs the root lockfile,
 # pnpm-workspace.yaml, and packages/.
 #
 # This is intentionally a dev image. A production/static build (nginx-served,
@@ -33,7 +33,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
 
 # ---------------------------------------------------------------------------
-# Source. @delve-moar/api-types is consumed as TypeScript source (its exports
+# Source. @delvemoar/api-types is consumed as TypeScript source (its exports
 # point at ./src, no build step), so copying packages/ is enough. In compose
 # dev mode apps/web/src is volume-mounted over this COPY for hot-reload.
 # ---------------------------------------------------------------------------

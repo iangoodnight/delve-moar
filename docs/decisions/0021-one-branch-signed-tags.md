@@ -151,11 +151,11 @@ for back-merges; and the recovery path through `release/*`.
 
 ## Links
 
-- [#604](https://github.com/iangoodnight/delve-moar/issues/604) — the
+- [#604](https://github.com/iangoodnight/delvemoar/issues/604) — the
   issue this ADR was written under
-- [#514](https://github.com/iangoodnight/delve-moar/issues/514) — the
+- [#514](https://github.com/iangoodnight/delvemoar/issues/514) — the
   web deploys from the release, after the API
-- [#631](https://github.com/iangoodnight/delve-moar/issues/631) — a
+- [#631](https://github.com/iangoodnight/delvemoar/issues/631) — a
   running deploy finishes before the next one starts
 - ADR [0018](0018-merge-commits-and-rulesets.md) — the two-branch
   model this ADR supersedes; its merge commits and its ruleset's rules

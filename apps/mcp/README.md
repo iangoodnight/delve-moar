@@ -1,4 +1,4 @@
-# @delve-moar/mcp
+# @delvemoar/mcp
 
 A read-only [Model Context Protocol](https://modelcontextprotocol.io)
 server over the DelveMoar SRD catalog. It lets an assistant look up
@@ -21,7 +21,7 @@ it is from.
 
 ## Configuration
 
-- `DELVE_MOAR_API_URL`: API base URL. Defaults to
+- `DELVEMOAR_API_URL`: API base URL. Defaults to
   `https://api.delvemoar.com`. The local stack points it at your own
   API: `http://api:8000` inside compose, and
   `http://localhost:$API_PORT` for `task dev:mcp`.
@@ -53,7 +53,7 @@ With the local stack (see
   running `task dev:api`. It is `pnpm dev` with the local env filled
   in.
 
-Standalone, build first (`pnpm --filter @delve-moar/mcp build`), then:
+Standalone, build first (`pnpm --filter @delvemoar/mcp build`), then:
 
 - stdio (local assistants, e.g. `claude mcp add`):
   `node dist/stdio.js`
@@ -73,7 +73,7 @@ curl -s localhost:8080/mcp \
 Or with the MCP Inspector over stdio:
 
 ```bash
-pnpm --filter @delve-moar/mcp build
+pnpm --filter @delvemoar/mcp build
 npx @modelcontextprotocol/inspector node apps/mcp/dist/stdio.js
 ```
 

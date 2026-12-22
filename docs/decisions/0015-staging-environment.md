@@ -19,7 +19,7 @@ first time in the run-up to `0.2.0`. Rehearsing those migrations, and
 exercising the auth flows (cookies, email verification, password
 reset) against a production-like target, before any of it touches
 prod, is the driver
-([#169](https://github.com/iangoodnight/delve-moar/issues/169)).
+([#169](https://github.com/iangoodnight/delvemoar/issues/169)).
 
 The production stack is already parameterized enough that a parallel
 staging stack is mostly configuration, not new architecture:
@@ -100,7 +100,7 @@ stack, deployed from `dev`.**
   a long-lived branch.
 - **Local migration rehearsal only.** The
   [postgres-backup-restore runbook](../runbooks/postgres-backup-restore.md)
-  ([#166](https://github.com/iangoodnight/delve-moar/issues/166))
+  ([#166](https://github.com/iangoodnight/delvemoar/issues/166))
   already restores a prod dump locally for `alembic upgrade head`
   drills. Genuinely useful and kept as the lighter drill, but it is
   not a production-like URL for exercising auth end to end (real
@@ -150,7 +150,7 @@ stack, deployed from `dev`.**
 
 ## Links
 
-- [#169](https://github.com/iangoodnight/delve-moar/issues/169), the
+- [#169](https://github.com/iangoodnight/delvemoar/issues/169), the
   staging environment issue this ADR decides
 - ADR [0009](0009-branch-model.md), the branch model that deferred
   this to "a separate decision, separate issue" and rejected a third

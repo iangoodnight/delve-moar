@@ -51,7 +51,7 @@ flowchart LR
 3. **Generate TypeScript types.** `pnpm dlx openapi-typescript` reads
    the server's `/openapi.json` and writes
    `packages/api-types/src/index.ts`. The web app imports from
-   `@delve-moar/api-types`, which is a workspace package.
+   `@delvemoar/api-types`, which is a workspace package.
 4. **Generate the Zod schemas.** Kubb (configured in
    `packages/api-types/kubb.config.ts`) reads the same document, from
    the URL the script passes in `OPENAPI_URL`, and writes the schemas
@@ -90,8 +90,8 @@ Forgetting is harmless locally, because CI catches it.
 
 ## Using the Zod schemas
 
-The schemas import `zod`, which `@delve-moar/api-types` declares as a
-peer dependency: an app that imports `@delve-moar/api-types/zod` lists
+The schemas import `zod`, which `@delvemoar/api-types` declares as a
+peer dependency: an app that imports `@delvemoar/api-types/zod` lists
 `zod` 4 in its own dependencies, as the web app and the MCP server do.
 
 The generated files import each other with `.ts` extensions, which
@@ -123,7 +123,7 @@ def _openapi() -> dict[str, Any]:
 app.openapi = _openapi  # type: ignore[method-assign]
 ```
 
-Until [#585](https://github.com/iangoodnight/delve-moar/issues/585),
+Until [#585](https://github.com/iangoodnight/delvemoar/issues/585),
 the API converted the document to 3.0.3 for the Go CLI's generator
 ([ADR 0005](../decisions/0005-openapi-30-downgrade.md), superseded by
 0020).
