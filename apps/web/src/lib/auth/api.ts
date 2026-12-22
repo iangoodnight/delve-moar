@@ -66,10 +66,9 @@ export function exportAccount(): Promise<AccountExport> {
 // queryFn keeps it reactive: it is re-evaluated on every (re)fetch rather
 // than frozen at a render, unlike a render-time `enabled` gate.
 export function getCurrentUser(): Promise<User | null> {
-  if (!hasSessionCookie()) {
-    return Promise.resolve(null);
-  }
-  return apiClient.get<User>('/v1/auth/me');
+  return hasSessionCookie()
+    ? apiClient.get<User>('/v1/auth/me')
+    : Promise.resolve(null);
 }
 
 export function getCurrentUserQueryOptions() {

@@ -182,10 +182,9 @@ function formatDamage(damage: NonNullable<SrdItemContent['damage']>): string {
 }
 
 function formatRange(range: NonNullable<SrdItemContent['range']>): string {
-  if (range.long !== null && range.long !== undefined) {
-    return `${String(range.normal)}/${String(range.long)} ft.`;
-  }
-  return `${String(range.normal)} ft.`;
+  return range.long === null || range.long === undefined
+    ? `${String(range.normal)} ft.`
+    : `${String(range.normal)}/${String(range.long)} ft.`;
 }
 
 function formatWeight(weight: number): string {

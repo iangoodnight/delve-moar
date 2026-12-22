@@ -8,7 +8,7 @@ import {
 
 // what vite's preload helper dispatches before it throws the same error
 function firePreloadError(error: Error) {
-  window.dispatchEvent(
+  dispatchEvent(
     Object.assign(new Event('vite:preloadError', { cancelable: true }), {
       payload: error,
     }),
@@ -66,7 +66,7 @@ describe('claimReload', () => {
 
   it('never reloads where the browser blocks site storage', () => {
     // reading the property itself throws then
-    vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+    vi.spyOn(globalThis, 'sessionStorage', 'get').mockImplementation(() => {
       throw new DOMException('Access is denied', 'SecurityError');
     });
 

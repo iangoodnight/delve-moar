@@ -1,6 +1,9 @@
+// remark-parse's types add the micromark and mdast extension lists to
+// unified's Data, which the plugin below fills in
+/// <reference types="remark-parse" />
+
 import { gfmTableFromMarkdown } from 'mdast-util-gfm-table';
 import { gfmTable } from 'micromark-extension-gfm-table';
-import type {} from 'remark-parse';
 import type { Processor } from 'unified';
 
 // remark-gfm with only its table syntax: strikethrough, autolinks,

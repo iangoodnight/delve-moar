@@ -123,7 +123,7 @@ describe('AccountPanel', () => {
 describe('AccountPanel — preferences', () => {
   afterEach(() => {
     mock.reset();
-    window.localStorage.clear();
+    localStorage.clear();
     document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
   });
 
@@ -141,7 +141,7 @@ describe('AccountPanel — preferences', () => {
   });
 
   it('shows the edition the lists open on before one is saved', async () => {
-    window.localStorage.setItem('delve-moar:edition', JSON.stringify('2024'));
+    localStorage.setItem('delve-moar:edition', JSON.stringify('2024'));
     renderAccountPanel();
     await screen.findByText('mara');
 

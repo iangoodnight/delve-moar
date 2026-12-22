@@ -249,7 +249,7 @@ describe('CampaignPlayers', () => {
     // as in the app, the lists stay fresh for minutes, so nothing but the
     // refusal refetches them
     queryClient.setDefaultOptions({
-      queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
+      queries: { retry: false, staleTime: Infinity },
     });
     // another tab invites quill after this page loaded its invites
     invites.push(QUILL_INVITE);
@@ -274,7 +274,7 @@ describe('CampaignPlayers', () => {
     const { queryClient } = renderPlayers({ canManage: true });
     const field = await screen.findByLabelText(FIELD);
     queryClient.setDefaultOptions({
-      queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
+      queries: { retry: false, staleTime: Infinity },
     });
 
     await user.type(field, 'quill');

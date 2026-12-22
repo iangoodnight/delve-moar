@@ -76,8 +76,8 @@ describe('apiClient', () => {
     let caught: unknown;
     try {
       await apiClient.get('/v1/items/bad');
-    } catch (err) {
-      caught = err;
+    } catch (error) {
+      caught = error;
     }
 
     expect(caught).toBeInstanceOf(ApiError);
@@ -94,8 +94,8 @@ describe('apiClient', () => {
     let caught: unknown;
     try {
       await apiClient.get('/v1/items/x');
-    } catch (err) {
-      caught = err;
+    } catch (error) {
+      caught = error;
     }
 
     expect(caught).toBeInstanceOf(ApiError);

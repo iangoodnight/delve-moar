@@ -43,7 +43,7 @@ function wrapper({ children }: { readonly children: ReactNode }) {
 
 afterEach(() => {
   mock.reset();
-  window.localStorage.clear();
+  localStorage.clear();
   document.cookie = 'dm_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
 });
 
@@ -54,19 +54,19 @@ describe('usePreferredEdition', () => {
   });
 
   it('uses the edition this browser remembered', () => {
-    window.localStorage.setItem(EDITION_STORAGE_KEY, JSON.stringify('2024'));
+    localStorage.setItem(EDITION_STORAGE_KEY, JSON.stringify('2024'));
     const { result } = renderHook(() => usePreferredEdition(), { wrapper });
     expect(result.current).toBe('2024');
   });
 
   it('ignores a stored value that is not an edition', () => {
-    window.localStorage.setItem(EDITION_STORAGE_KEY, JSON.stringify('1e'));
+    localStorage.setItem(EDITION_STORAGE_KEY, JSON.stringify('1e'));
     const { result } = renderHook(() => usePreferredEdition(), { wrapper });
     expect(result.current).toBe('2014');
   });
 
   it("prefers the signed-in account's choice over this browser's", async () => {
-    window.localStorage.setItem(EDITION_STORAGE_KEY, JSON.stringify('2014'));
+    localStorage.setItem(EDITION_STORAGE_KEY, JSON.stringify('2014'));
     signIn('2024');
     const { result } = renderHook(() => usePreferredEdition(), { wrapper });
     await waitFor(() => {
@@ -82,7 +82,7 @@ describe('useRememberEdition', () => {
       result.current.remember('2024');
     });
     expect(result.current.edition).toBe('2024');
-    expect(window.localStorage.getItem(EDITION_STORAGE_KEY)).toBe('"2024"');
+    expect(localStorage.getItem(EDITION_STORAGE_KEY)).toBe('"2024"');
   });
 
   it('saves a signed-in choice on the account, not in the browser', async () => {
@@ -105,7 +105,7 @@ describe('useRememberEdition', () => {
     expect(JSON.parse(mock.history.patch[0]?.data as string)).toEqual({
       preferredEdition: '2024',
     });
-    expect(window.localStorage.getItem(EDITION_STORAGE_KEY)).toBeNull();
+    expect(localStorage.getItem(EDITION_STORAGE_KEY)).toBeNull();
   });
 
   it('skips the request when the account already has that edition', async () => {
@@ -126,7 +126,7 @@ describe('getPreferredEdition', () => {
     const queryClient = createTestQueryClient();
     expect(getPreferredEdition(queryClient)).toBe('2014');
 
-    window.localStorage.setItem(EDITION_STORAGE_KEY, JSON.stringify('2024'));
+    localStorage.setItem(EDITION_STORAGE_KEY, JSON.stringify('2024'));
     expect(getPreferredEdition(queryClient)).toBe('2024');
 
     queryClient.setQueryData(USER_QUERY_KEY, {

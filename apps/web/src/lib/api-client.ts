@@ -44,10 +44,9 @@ const FALLBACK_ERROR_MESSAGE = 'Something went wrong. Please try again.';
 // A human-facing message for any thrown error. ApiError already carries a
 // user-facing message from the API; everything else falls back to a generic.
 export function getApiErrorMessage(error: unknown): string {
-  if (error instanceof ApiError && error.userMessage !== '') {
-    return error.userMessage;
-  }
-  return FALLBACK_ERROR_MESSAGE;
+  return error instanceof ApiError && error.userMessage !== ''
+    ? error.userMessage
+    : FALLBACK_ERROR_MESSAGE;
 }
 
 // Error codes that forms surface inline, so the global error toast skips them

@@ -30,9 +30,7 @@ export function LoadMoreSentinel({
 
   // gone while a page loads, so each landing mounts a fresh one that measures
   // where the new rows left it; a stale "in view" from before can't refetch
-  if (isLoading) {
-    return null;
-  }
-
-  return <div aria-hidden="true" className={styles['sentinel']} ref={ref} />;
+  return isLoading ? null : (
+    <div aria-hidden="true" className={styles['sentinel']} ref={ref} />
+  );
 }

@@ -25,18 +25,16 @@ export function changeEmailFieldForError(
 export function changePasswordFieldForError(
   error: unknown,
 ): 'currentPassword' | null {
-  if (error instanceof ApiError && error.errorCode === 'INVALID_PASSWORD') {
-    return 'currentPassword';
-  }
-  return null;
+  return error instanceof ApiError && error.errorCode === 'INVALID_PASSWORD'
+    ? 'currentPassword'
+    : null;
 }
 
 // A wrong re-auth password on account deletion maps to the password field.
 export function deleteAccountFieldForError(error: unknown): 'password' | null {
-  if (error instanceof ApiError && error.errorCode === 'INVALID_PASSWORD') {
-    return 'password';
-  }
-  return null;
+  return error instanceof ApiError && error.errorCode === 'INVALID_PASSWORD'
+    ? 'password'
+    : null;
 }
 
 // Signup is allowed to disclose which field collided (the form has to tell the

@@ -6,15 +6,15 @@ import { env } from '@/config/env';
 // collects no PII; what is and is not collected lives in docs/analytics.md.
 
 declare global {
-  interface Window {
-    // legacy DNT signal some older browsers expose on window
-    doNotTrack?: string | null;
-    // injected by the Plausible script once loaded; absent until then
-    plausible?: (
-      event: string,
-      options?: { props?: Record<string, boolean | number | string> },
-    ) => void;
-  }
+  // legacy DNT signal some older browsers expose on window
+  var doNotTrack: string | null | undefined;
+  // injected by the Plausible script once loaded; absent until then
+  var plausible:
+    | ((
+        event: string,
+        options?: { props?: Record<string, boolean | number | string> },
+      ) => void)
+    | undefined;
 }
 
 // respect an explicit Do Not Track signal from the browser
@@ -22,17 +22,18 @@ function doNotTrackEnabled(): boolean {
   return (
     navigator.doNotTrack === '1' ||
     navigator.doNotTrack === 'yes' ||
-    window.doNotTrack === '1'
+    globalThis.doNotTrack === '1'
   );
 }
 
 let initialized = false;
 
 export function initAnalytics(): void {
-  if (initialized || env.ANALYTICS_DOMAIN === undefined) {
-    return;
-  }
-  if (doNotTrackEnabled()) {
+  if (
+    initialized ||
+    env.ANALYTICS_DOMAIN === undefined ||
+    doNotTrackEnabled()
+  ) {
     return;
   }
   // Plausible's script auto-tracks pageviews and hooks the History API, so SPA
@@ -41,7 +42,7 @@ export function initAnalytics(): void {
   script.defer = true;
   script.dataset['domain'] = env.ANALYTICS_DOMAIN;
   script.src = env.ANALYTICS_SRC;
-  document.head.appendChild(script);
+  document.head.append(script);
   initialized = true;
 }
 
@@ -51,5 +52,5 @@ export function trackEvent(
   name: string,
   props?: Record<string, boolean | number | string>,
 ): void {
-  window.plausible?.(name, props ? { props } : undefined);
+  globalThis.plausible?.(name, props ? { props } : undefined);
 }

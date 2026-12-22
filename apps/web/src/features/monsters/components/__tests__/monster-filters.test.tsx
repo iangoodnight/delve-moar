@@ -110,7 +110,7 @@ describe('MonsterFilters', () => {
 
 describe('MonsterFilters — edition', () => {
   afterEach(() => {
-    window.localStorage.clear();
+    localStorage.clear();
   });
 
   it('switches the edition in the URL and remembers it', async () => {
@@ -120,7 +120,7 @@ describe('MonsterFilters — edition', () => {
     await user.click(screen.getByRole('radio', { name: '2024' }));
 
     expect(searchParamsNode()).toHaveTextContent('edition=2024');
-    expect(window.localStorage.getItem('delve-moar:edition')).toBe('"2024"');
+    expect(localStorage.getItem('delve-moar:edition')).toBe('"2024"');
   });
 
   it('reflects an edition from the URL', () => {

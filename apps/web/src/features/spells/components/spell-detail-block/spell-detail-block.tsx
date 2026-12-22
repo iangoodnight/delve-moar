@@ -110,10 +110,9 @@ export function SpellDetailBlock({
 
 function formatComponents(spell: Readonly<Spell>): string {
   const parts = [...spell.content.components];
-  if (spell.content.material) {
-    return `${parts.join(', ')} (${spell.content.material})`;
-  }
-  return parts.join(', ');
+  return spell.content.material
+    ? `${parts.join(', ')} (${spell.content.material})`
+    : parts.join(', ');
 }
 
 function SpellDetailRow({

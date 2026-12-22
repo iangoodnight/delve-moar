@@ -8,6 +8,8 @@ import { classNames } from '@/utils/style/class-names';
 
 import styles from './field-wrapper.module.css';
 
+const NO_BREAK_SPACE = '\u{A0}';
+
 interface FieldRenderProps {
   readonly describedBy: string | undefined;
   readonly id: string;
@@ -66,17 +68,17 @@ export function FieldWrapper({
           <Text color="red" role="alert" size="1">
             {error}
           </Text>
-        ) : helpText !== undefined ? (
+        ) : helpText === undefined ? (
+          // Hold exactly one line so swapping in an error never shifts layout.
+          <Text aria-hidden="true" size="1">
+            {NO_BREAK_SPACE}
+          </Text>
+        ) : (
           <Text
             className={classNames('text-muted', styles['help-text'])}
             size="1"
           >
             {helpText}
-          </Text>
-        ) : (
-          // Hold exactly one line so swapping in an error never shifts layout.
-          <Text aria-hidden="true" size="1">
-            {' '}
           </Text>
         )}
       </div>

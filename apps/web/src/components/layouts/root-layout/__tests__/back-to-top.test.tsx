@@ -31,7 +31,7 @@ function renderScrolledTo(y: number) {
 function scrollWindowTo(y: number) {
   vi.stubGlobal('scrollY', y);
   act(() => {
-    window.dispatchEvent(new Event('scroll'));
+    dispatchEvent(new Event('scroll'));
   });
 }
 

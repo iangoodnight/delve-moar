@@ -34,10 +34,11 @@ type BookMembership = components['schemas']['BookMembership'];
 // contentId so the optimistic state resets when the content changes.
 export function AddToBookControl(props: Readonly<AddToBookControlProps>) {
   const { status } = useAuth();
-  if (status !== 'authenticated') {
-    return <SignInToSavePrompt />;
-  }
-  return <AddToBookMenu {...props} />;
+  return status === 'authenticated' ? (
+    <AddToBookMenu {...props} />
+  ) : (
+    <SignInToSavePrompt />
+  );
 }
 
 function AddToBookMenu({

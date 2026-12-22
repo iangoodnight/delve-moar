@@ -28,7 +28,7 @@ export async function initMonitoring(
   const sdk = await import('@sentry/node');
   sdk.init({
     dsn,
-    ...(environment ? { environment } : {}),
+    ...(environment && { environment }),
     beforeBreadcrumb: dropHttpBreadcrumbs,
     // v11 collects all of these by default; the request body holds the tool
     // arguments
