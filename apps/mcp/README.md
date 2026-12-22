@@ -21,7 +21,7 @@ it is from.
 
 ## Configuration
 
-- `DELVE_MOAR_API_URL`: API base URL. Defaults to
+- `DELVEMOAR_API_URL`: API base URL. Defaults to
   `https://api.delvemoar.com`. The local stack points it at your own
   API: `http://api:8000` inside compose, and
   `http://localhost:$API_PORT` for `task dev:mcp`.

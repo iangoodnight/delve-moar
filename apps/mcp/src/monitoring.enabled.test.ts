@@ -76,7 +76,7 @@ async function listen(server: Server): Promise<string> {
 }
 
 beforeAll(async () => {
-  vi.stubEnv('DELVE_MOAR_API_URL', await listen(upstream));
+  vi.stubEnv('DELVEMOAR_API_URL', await listen(upstream));
   appUrl = await listen(app);
   await initMonitoring({
     SENTRY_DSN: 'https://public@example.test/1',

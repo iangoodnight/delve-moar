@@ -6,5 +6,5 @@ const PORT = Number(process.env['PORT'] ?? '8080');
 const tracking = (await initMonitoring()) ? ' (error tracking on)' : '';
 
 createApp().listen(PORT, () => {
-  console.log(`delve-moar-mcp (http) listening on :${String(PORT)}${tracking}`);
+  console.log(`delvemoar-mcp (http) listening on :${String(PORT)}${tracking}`);
 });
