@@ -186,28 +186,31 @@ apiClient.interceptors.response.use(
     response.config.withEtag === true
       ? { body: response.data as unknown, etag: readEtag(response) }
       : response.data,
+  // axios runs this inside its promise chain, so a throw rejects the request
   (error: unknown) => {
     if (axios.isAxiosError(error)) {
-      return Promise.reject(toApiError(error));
+      throw toApiError(error);
     }
-    return Promise.reject(
-      new ApiError({
-        developerMessage:
-          error instanceof Error ? error.message : String(error),
-        envelope: null,
-        errorCode: 'unknown_error',
-        moreInfo: '',
-        status: 0,
-        userMessage: 'Something went wrong. Please try again.',
-      }),
-    );
+    throw new ApiError({
+      // JSON, not String(), so a thrown object shows its fields rather than
+      // [object Object]; wrapped, so undefined still comes out as text
+      developerMessage:
+        error instanceof Error
+          ? error.message
+          : JSON.stringify({ thrown: error }),
+      envelope: null,
+      errorCode: 'unknown_error',
+      moreInfo: '',
+      status: 0,
+      userMessage: 'Something went wrong. Please try again.',
+    });
   },
 );
 
 // for a resource the caller will write back conditionally: send the returned
 // etag as If-Match so the write fails (412) if someone changed it meanwhile
-export function requestWithEtag<T>(
+export async function requestWithEtag<T>(
   config: AxiosRequestConfig,
 ): Promise<WithEtag<T>> {
-  return apiClient.request<WithEtag<T>>({ ...config, withEtag: true });
+  return await apiClient.request<WithEtag<T>>({ ...config, withEtag: true });
 }

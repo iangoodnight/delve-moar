@@ -92,7 +92,7 @@ export function MobileMenu() {
                       onClick={() => {
                         logout.mutate(undefined, {
                           onSuccess: () => {
-                            void navigate(paths.home.getHref());
+                            navigate(paths.home.getHref());
                           },
                         });
                       }}

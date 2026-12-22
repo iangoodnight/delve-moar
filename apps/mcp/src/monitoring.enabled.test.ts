@@ -33,13 +33,14 @@ vi.mock('@sentry/node', async (importOriginal) => {
       actual.init({
         ...options,
         transport: (transportOptions) =>
-          actual.createTransport(transportOptions, (request) => {
+          actual.createTransport(transportOptions, async (request) => {
             envelopes.push(
               typeof request.body === 'string'
                 ? request.body
                 : new TextDecoder().decode(request.body),
             );
-            return Promise.resolve({ statusCode: HttpStatus.OK });
+            await Promise.resolve();
+            return { statusCode: HttpStatus.OK };
           }),
       }),
   };

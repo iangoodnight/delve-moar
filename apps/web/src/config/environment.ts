@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
 function createEnvironment() {
-  const EnvironmentSchema = z.object({
+  const environmentSchema = z.object({
     // empty/unset disables analytics (dev, CI, opted-out self-hosters); when
     // set it is the Plausible data-domain. ANALYTICS_SRC points at the script
     // (cloud default; self-hosters override to their own instance).
@@ -26,7 +26,7 @@ function createEnvironment() {
       .map(([key, value]) => [key.replace('VITE_APP_', ''), String(value)]),
   );
 
-  const parsedEnvironment = EnvironmentSchema.safeParse(environmentVariables);
+  const parsedEnvironment = environmentSchema.safeParse(environmentVariables);
   if (!parsedEnvironment.success) {
     throw new Error(
       `Invalid env provided.\n${z.prettifyError(parsedEnvironment.error)}`,

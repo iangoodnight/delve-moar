@@ -26,7 +26,7 @@ const LIMIT = 20;
 export function getMonstersInfiniteQueryOptions(filters: MonsterFilters) {
   return infiniteQueryOptions({
     initialPageParam: 0,
-    queryFn: ({ pageParam }) => getMonsters(filters, pageParam),
+    queryFn: async ({ pageParam }) => await getMonsters(filters, pageParam),
     queryKey: ['monsters', 'list', filters] as const,
     getNextPageParam: (lastPage) => {
       const { count, limit, offset } = lastPage.metadata.resultset;
@@ -43,16 +43,14 @@ export function prefetchMonsters(
 ): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
-  void queryClient.prefetchInfiniteQuery(
-    getMonstersInfiniteQueryOptions(filters),
-  );
+  queryClient.prefetchInfiniteQuery(getMonstersInfiniteQueryOptions(filters));
 }
 
-function getMonsters(
+async function getMonsters(
   filters: MonsterFilters,
   offset = 0,
 ): Promise<MonsterListResponse> {
-  return apiClient.get<MonsterListResponse>('/v1/monsters', {
+  return await apiClient.get<MonsterListResponse>('/v1/monsters', {
     params: {
       edition: filters.edition,
       ...(filters.search && { search: filters.search }),

@@ -59,8 +59,8 @@ describe('NavProgress', () => {
       'data-phase',
       'completing',
     );
-    const LOADING_DURATION_MS = 350;
-    vi.advanceTimersByTime(LOADING_DURATION_MS);
+    const loadingDurationMs = 350;
+    vi.advanceTimersByTime(loadingDurationMs);
     expect(container.firstElementChild).toHaveAttribute('data-phase', 'idle');
   });
 

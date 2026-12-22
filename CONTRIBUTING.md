@@ -541,6 +541,18 @@ but `-1`, `0` and `1` has a name, tests included (`no-magic-numbers`):
 a status code is an `HttpStatus` name from `@goodnight-dev/http`, and
 the rest are `const`s.
 
+A promise is awaited or handled, and a `void` no longer counts: each
+app's `eslint.config.js` names the calls that are safe to leave, with
+the reason. A function that returns a promise is `async` and returns
+an awaited promise. A function takes three parameters at most, and one
+that needs more takes an options object. Names follow one scheme
+(`naming-convention`): camelCase, PascalCase for types and components,
+UPPER_SNAKE_CASE for module constants, and the spelling of a name from
+outside the code, such as an HTTP header, as it comes. A comment
+spells a name as it is written (`URL`, `TypeScript`), with a name that
+means code in backticks, and a TODO names its issue, as in
+`TODO(#123)`.
+
 ## Issues and labels
 
 - New work: open an issue using one of the templates in

@@ -47,7 +47,7 @@ export function DeleteCampaignDialog({
           onSuccess: () => {
             setOpen(false);
             notify.info(`Campaign "${campaignName}" deleted.`);
-            void navigate(paths.accountCampaigns.getHref(), { replace: true });
+            navigate(paths.accountCampaigns.getHref(), { replace: true });
           },
         });
       }}

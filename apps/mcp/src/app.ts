@@ -47,8 +47,8 @@ async function handleMcp(request: Request, response: Response): Promise<void> {
   const server = createServer();
   const transport = new StreamableHTTPServerTransport();
   response.on('close', () => {
-    void transport.close();
-    void server.close();
+    transport.close();
+    server.close();
   });
   await server.connect(transport);
   await transport.handleRequest(request, response, request.body as unknown);

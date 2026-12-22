@@ -74,7 +74,9 @@ describe('MonsterGrid', () => {
   it('renders the loading grid (aria-busy) on first page load', () => {
     // Resolve never — keeps the query in pending state long enough to assert
     // the skeleton grid is visible.
-    mock.onGet('/v1/monsters').reply(() => new Promise(() => undefined));
+    mock
+      .onGet('/v1/monsters')
+      .reply(async () => await new Promise(() => undefined));
 
     const { container } = renderGrid();
 

@@ -35,8 +35,8 @@ export type VerifyEmailRequest = components['schemas']['VerifyEmailRequest'];
 export const USER_QUERY_KEY = ['auth', 'me'] as const;
 const USER_QUERY_HASH = hashKey(USER_QUERY_KEY);
 
-export function changeEmail(data: ChangeEmailRequest): Promise<User> {
-  return apiClient.put<User>('/v1/account/email', data);
+export async function changeEmail(data: ChangeEmailRequest): Promise<User> {
+  return await apiClient.put<User>('/v1/account/email', data);
 }
 
 export async function changePassword(
@@ -57,18 +57,18 @@ export async function deleteAccount(data: AccountDeleteRequest): Promise<void> {
   await apiClient.delete('/v1/account', { data });
 }
 
-export function exportAccount(): Promise<AccountExport> {
-  return apiClient.get<AccountExport>('/v1/account/export');
+export async function exportAccount(): Promise<AccountExport> {
+  return await apiClient.get<AccountExport>('/v1/account/export');
 }
 
 // Resolves null (no network) when there is no session cookie, so anonymous
 // visitors -- and tests -- never hit /me. Checking the cookie inside the
 // queryFn keeps it reactive: it is re-evaluated on every (re)fetch rather
 // than frozen at a render, unlike a render-time `enabled` gate.
-export function getCurrentUser(): Promise<User | null> {
+export async function getCurrentUser(): Promise<User | null> {
   return hasSessionCookie()
-    ? apiClient.get<User>('/v1/auth/me')
-    : Promise.resolve(null);
+    ? await apiClient.get<User>('/v1/auth/me')
+    : await Promise.resolve(null);
 }
 
 export function getCurrentUserQueryOptions() {
@@ -83,18 +83,18 @@ export function getCurrentUserQueryOptions() {
   });
 }
 
-export function login(data: LoginRequest): Promise<User> {
-  return apiClient.post<User>('/v1/auth/login', data);
+export async function login(data: LoginRequest): Promise<User> {
+  return await apiClient.post<User>('/v1/auth/login', data);
 }
 
 export async function logout(): Promise<void> {
   await apiClient.post('/v1/auth/logout');
 }
 
-export function requestPasswordReset(
+export async function requestPasswordReset(
   data: PasswordResetRequest,
 ): Promise<MessageResponse> {
-  return apiClient.post<MessageResponse>('/v1/auth/password-reset', data);
+  return await apiClient.post<MessageResponse>('/v1/auth/password-reset', data);
 }
 
 export async function resendVerification(): Promise<void> {
@@ -107,17 +107,21 @@ export async function resetPassword(
   await apiClient.post('/v1/auth/password-reset/confirm', data);
 }
 
-export function signup(data: SignupRequest): Promise<User> {
-  return apiClient.post<User>('/v1/auth/signup', data);
+export async function signup(data: SignupRequest): Promise<User> {
+  return await apiClient.post<User>('/v1/auth/signup', data);
 }
 
 // a JSON Merge Patch (RFC 7396): send only what changes; null clears
-export function updatePreferences(
+export async function updatePreferences(
   patch: AccountPreferencesPatch,
 ): Promise<AccountPreferences> {
-  return apiClient.patch<AccountPreferences>('/v1/account/preferences', patch, {
-    headers: { 'Content-Type': 'application/merge-patch+json' },
-  });
+  return await apiClient.patch<AccountPreferences>(
+    '/v1/account/preferences',
+    patch,
+    {
+      headers: { 'Content-Type': 'application/merge-patch+json' },
+    },
+  );
 }
 
 export function useChangeEmail() {
@@ -144,7 +148,7 @@ export function useConfirmEmailChange() {
     mutationFn: confirmEmailChange,
     onSuccess: () => {
       // Email and verification status changed; refetch /me when signed in.
-      void queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
     },
   });
 }
@@ -261,7 +265,7 @@ export function useVerifyEmail() {
     mutationFn: verifyEmail,
     onSuccess: () => {
       // If a session exists, emailVerified just flipped; refetch /me.
-      void queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
     },
   });
 }

@@ -29,7 +29,7 @@ export function getMyInvitesQueryOptions() {
 export function prefetchMyInvites(queryClient: QueryClient): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
-  void queryClient.prefetchQuery(getMyInvitesQueryOptions());
+  queryClient.prefetchQuery(getMyInvitesQueryOptions());
 }
 
 export function useMyInvites({ queryConfig }: UseMyInvitesOptions = {}) {
@@ -40,6 +40,6 @@ export function useMyInvites({ queryConfig }: UseMyInvitesOptions = {}) {
 }
 
 // invites addressed to the reader, newest first
-function getMyInvites(): Promise<MyCampaignInvite[]> {
-  return apiClient.get<MyCampaignInvite[]>('/v1/campaign-invites');
+async function getMyInvites(): Promise<MyCampaignInvite[]> {
+  return await apiClient.get<MyCampaignInvite[]>('/v1/campaign-invites');
 }

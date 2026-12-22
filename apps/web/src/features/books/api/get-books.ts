@@ -36,17 +36,17 @@ export function getSharedBooksQueryOptions() {
 export function prefetchOwnedBooks(queryClient: QueryClient): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
-  void queryClient.prefetchQuery(getOwnedBooksQueryOptions());
+  queryClient.prefetchQuery(getOwnedBooksQueryOptions());
 }
 
-function getOwnedBooks(): Promise<BookListResponse> {
-  return apiClient.get<BookListResponse>('/v1/books', {
+async function getOwnedBooks(): Promise<BookListResponse> {
+  return await apiClient.get<BookListResponse>('/v1/books', {
     params: { limit: LIST_LIMIT, order_by: 'name:asc', scope: 'owned' },
   });
 }
 
-function getSharedBooks(): Promise<BookListResponse> {
-  return apiClient.get<BookListResponse>('/v1/books', {
+async function getSharedBooks(): Promise<BookListResponse> {
+  return await apiClient.get<BookListResponse>('/v1/books', {
     params: { limit: LIST_LIMIT, order_by: 'name:asc', scope: 'shared' },
   });
 }

@@ -26,7 +26,7 @@ function Harness(overrides: Partial<Props>) {
   );
 }
 
-async function open(user: ReturnType<typeof userEvent.setup>) {
+async function openDialog(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Open' }));
   return within(await screen.findByRole('alertdialog'));
 }
@@ -36,7 +36,7 @@ describe('ConfirmDestructive', () => {
     const user = userEvent.setup();
     renderWithProvider(<Harness />);
 
-    const dialog = await open(user);
+    const dialog = await openDialog(user);
 
     expect(dialog.getByText('Delete thing?')).toBeInTheDocument();
     expect(dialog.getByText('This cannot be undone.')).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe('ConfirmDestructive', () => {
     const onConfirm = vi.fn();
     renderWithProvider(<Harness onConfirm={onConfirm} />);
 
-    const dialog = await open(user);
+    const dialog = await openDialog(user);
     await user.click(dialog.getByRole('button', { name: 'Delete' }));
 
     expect(onConfirm).toHaveBeenCalledOnce();
@@ -69,7 +69,7 @@ describe('ConfirmDestructive', () => {
     const onConfirm = vi.fn();
     renderWithProvider(<Harness onConfirm={onConfirm} />);
 
-    const dialog = await open(user);
+    const dialog = await openDialog(user);
     await user.click(dialog.getByRole('button', { name: 'Cancel' }));
 
     expect(onConfirm).not.toHaveBeenCalled();
@@ -95,7 +95,7 @@ describe('ConfirmDestructive', () => {
       </Harness>,
     );
 
-    const dialog = await open(user);
+    const dialog = await openDialog(user);
     await user.click(dialog.getByRole('button', { name: 'Delete' }));
 
     expect(onSubmit).toHaveBeenCalledOnce();

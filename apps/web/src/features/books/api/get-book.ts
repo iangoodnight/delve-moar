@@ -16,7 +16,7 @@ interface UseBookOptions {
 
 export function getBookQueryOptions(bookId: string) {
   return queryOptions({
-    queryFn: () => getBook(bookId),
+    queryFn: async () => await getBook(bookId),
     queryKey: [...BOOKS_QUERY_KEY, 'detail', bookId] as const,
   });
 }
@@ -24,7 +24,7 @@ export function getBookQueryOptions(bookId: string) {
 export function prefetchBook(queryClient: QueryClient, bookId: string): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
-  void queryClient.prefetchQuery(getBookQueryOptions(bookId));
+  queryClient.prefetchQuery(getBookQueryOptions(bookId));
 }
 
 export function useBook({ bookId, queryConfig }: UseBookOptions) {
@@ -34,6 +34,6 @@ export function useBook({ bookId, queryConfig }: UseBookOptions) {
   });
 }
 
-function getBook(bookId: string): Promise<Book> {
-  return apiClient.get<Book>(`/v1/books/${bookId}`);
+async function getBook(bookId: string): Promise<Book> {
+  return await apiClient.get<Book>(`/v1/books/${bookId}`);
 }

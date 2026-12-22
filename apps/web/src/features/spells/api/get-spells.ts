@@ -24,7 +24,7 @@ const LIMIT = 20;
 export function getSpellsInfiniteQueryOptions(filters: SpellFilters) {
   return infiniteQueryOptions({
     initialPageParam: 0,
-    queryFn: ({ pageParam }) => getSpells(filters, pageParam),
+    queryFn: async ({ pageParam }) => await getSpells(filters, pageParam),
     queryKey: ['spells', 'list', filters] as const,
     getNextPageParam: (lastPage) => {
       const { count, limit, offset } = lastPage.metadata.resultset;
@@ -40,16 +40,14 @@ export function prefetchSpells(
 ): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
-  void queryClient.prefetchInfiniteQuery(
-    getSpellsInfiniteQueryOptions(filters),
-  );
+  queryClient.prefetchInfiniteQuery(getSpellsInfiniteQueryOptions(filters));
 }
 
-function getSpells(
+async function getSpells(
   filters: SpellFilters,
   offset = 0,
 ): Promise<SpellListResponse> {
-  return apiClient.get<SpellListResponse>('/v1/spells', {
+  return await apiClient.get<SpellListResponse>('/v1/spells', {
     params: {
       edition: filters.edition,
       ...(filters.search && { search: filters.search }),

@@ -10,7 +10,7 @@ const CALLER_ERROR_STATUSES = new Set<number>([
   HttpStatus.UNPROCESSABLE_CONTENT,
 ]);
 
-// the sdk, once tryInitMonitoring has loaded it; without a dsn it never is
+// the SDK, once tryInitMonitoring has loaded it; without a DSN it never is
 const loaded: { sdk?: typeof SentrySdk } = {};
 
 export function captureError(error: unknown, tool?: string): void {

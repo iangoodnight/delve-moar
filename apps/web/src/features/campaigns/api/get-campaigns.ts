@@ -25,11 +25,11 @@ export function getCampaignsQueryOptions() {
 export function prefetchCampaigns(queryClient: QueryClient): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
-  void queryClient.prefetchQuery(getCampaignsQueryOptions());
+  queryClient.prefetchQuery(getCampaignsQueryOptions());
 }
 
-function getCampaigns(): Promise<CampaignListResponse> {
-  return apiClient.get<CampaignListResponse>('/v1/campaigns', {
+async function getCampaigns(): Promise<CampaignListResponse> {
+  return await apiClient.get<CampaignListResponse>('/v1/campaigns', {
     params: { limit: LIST_LIMIT, order_by: 'name:asc' },
   });
 }

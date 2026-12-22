@@ -15,16 +15,16 @@ export function useAcceptInvite() {
     mutationFn: acceptInvite,
     // spent or lapsed, the invite is gone either way
     onSettled: () => {
-      void queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         queryKey: getMyInvitesQueryOptions().queryKey,
       });
     },
     onSuccess: (_member, { campaignId }) => {
-      void queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         queryKey: getCampaignsQueryOptions().queryKey,
       });
       // anything cached about the campaign predates the membership
-      void queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         queryKey: getCampaignQueryOptions(campaignId).queryKey,
       });
     },
@@ -34,9 +34,11 @@ export function useAcceptInvite() {
 export function useDeclineInvite() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id }: MyCampaignInvite) => deleteInvite(id),
+    mutationFn: async ({ id }: MyCampaignInvite) => {
+      await deleteInvite(id);
+    },
     onSettled: () => {
-      void queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         queryKey: getMyInvitesQueryOptions().queryKey,
       });
     },
@@ -44,11 +46,14 @@ export function useDeclineInvite() {
 }
 
 // accepting an invite is joining the campaign's member collection with it
-function acceptInvite({
+async function acceptInvite({
   campaignId,
   id,
 }: MyCampaignInvite): Promise<CampaignMember> {
-  return apiClient.post<CampaignMember>(`/v1/campaigns/${campaignId}/members`, {
-    inviteId: id,
-  });
+  return await apiClient.post<CampaignMember>(
+    `/v1/campaigns/${campaignId}/members`,
+    {
+      inviteId: id,
+    },
+  );
 }

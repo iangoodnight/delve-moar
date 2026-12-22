@@ -98,7 +98,7 @@ function HydrateFallback() {
   return <p>Loading...</p>;
 }
 
-// a route whose chunk fails to load; vite's preload helper fires the event,
+// a route whose chunk fails to load; Vite's preload helper fires the event,
 // then throws the same error
 function renderFailingRoute({ fromVite }: { fromVite: boolean }) {
   const error = new Error('Failed to fetch dynamically imported module');
@@ -107,7 +107,7 @@ function renderFailingRoute({ fromVite }: { fromVite: boolean }) {
       {
         children: [
           {
-            lazy: () => {
+            lazy: async () => {
               if (fromVite) {
                 dispatchEvent(
                   Object.assign(
@@ -116,7 +116,8 @@ function renderFailingRoute({ fromVite }: { fromVite: boolean }) {
                   ),
                 );
               }
-              return Promise.reject(error);
+              await Promise.resolve();
+              throw error;
             },
             path: 'monsters',
           },

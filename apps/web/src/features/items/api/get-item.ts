@@ -22,7 +22,7 @@ interface UseItemOptions {
 
 export function getItemQueryOptions(slug: string, edition: Edition) {
   return queryOptions({
-    queryFn: () => getItem(slug, edition),
+    queryFn: async () => await getItem(slug, edition),
     queryKey: ['items', 'detail', slug, edition] as const,
   });
 }
@@ -34,7 +34,7 @@ export function prefetchItem(
 ): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
-  void queryClient.prefetchQuery(getItemQueryOptions(slug, edition));
+  queryClient.prefetchQuery(getItemQueryOptions(slug, edition));
 }
 
 export function useItem({ edition, queryConfig, slug }: UseItemOptions) {
@@ -44,10 +44,10 @@ export function useItem({ edition, queryConfig, slug }: UseItemOptions) {
   });
 }
 
-function getItem(slug: string, edition: Edition): Promise<Item> {
+async function getItem(slug: string, edition: Edition): Promise<Item> {
   // book_memberships powers the add-to-book control; the API omits it for
   // anonymous requests.
-  return apiClient.get<Item>(`/v1/items/${slug}`, {
+  return await apiClient.get<Item>(`/v1/items/${slug}`, {
     params: { edition, include: 'book_memberships' },
   });
 }

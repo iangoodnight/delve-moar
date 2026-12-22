@@ -32,9 +32,9 @@ const toolsList = JSON.stringify({
   method: 'tools/list',
 });
 
-// node:http, since fetch overrides a Host header with the URL's host
-function postMcpStatus(host: string): Promise<number | undefined> {
-  return new Promise((resolve, reject) => {
+// `node:http`, since fetch overrides a Host header with the URL's host
+async function postMcpStatus(host: string): Promise<number | undefined> {
+  return await new Promise((resolve, reject) => {
     const clientRequest = request(
       `${baseUrl()}/mcp`,
       { headers: { ...mcpHeaders, Host: host }, method: 'POST' },

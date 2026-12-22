@@ -21,7 +21,7 @@ import {
 export default function ItemDetail() {
   const { slug = '' } = useParams<{ slug: string }>();
   const safeSlug = slug;
-  // a bare detail url is the API default edition, not the viewer's preference
+  // a bare detail URL is the API default edition, not the viewer's preference
   const [searchParams] = useSearchParams();
   const edition = parseEdition(searchParams.get('edition')) ?? DEFAULT_EDITION;
 

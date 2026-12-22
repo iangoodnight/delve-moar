@@ -11,6 +11,8 @@ import { useResetPassword } from '@/lib/auth';
 
 import { resetPasswordSchema } from '../schemas';
 
+import { StatusCallout } from './status-callout';
+
 export function ResetPasswordForm() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
@@ -38,11 +40,9 @@ export function ResetPasswordForm() {
     return (
       <Column gap="4">
         <H1>Password reset</H1>
-        <Callout.Root color="green" role="status">
-          <Callout.Text>
-            Your password has been reset. You can now log in.
-          </Callout.Text>
-        </Callout.Root>
+        <StatusCallout>
+          Your password has been reset. You can now log in.
+        </StatusCallout>
         <Text size="2">
           <RouterLink to={paths.login.getHref()}>Go to log in</RouterLink>
         </Text>

@@ -10,7 +10,7 @@ export type CampaignInvite = components['schemas']['CampaignInviteSummary'];
 // nested under the campaign's detail key, like its books and roster
 export function getCampaignInvitesQueryOptions(campaignId: string) {
   return queryOptions({
-    queryFn: () => getCampaignInvites(campaignId),
+    queryFn: async () => await getCampaignInvites(campaignId),
     queryKey: [
       ...CAMPAIGNS_QUERY_KEY,
       'detail',
@@ -21,6 +21,10 @@ export function getCampaignInvitesQueryOptions(campaignId: string) {
 }
 
 // the owner's view: pending, unexpired invites, sorted by handle
-function getCampaignInvites(campaignId: string): Promise<CampaignInvite[]> {
-  return apiClient.get<CampaignInvite[]>(`/v1/campaigns/${campaignId}/invites`);
+async function getCampaignInvites(
+  campaignId: string,
+): Promise<CampaignInvite[]> {
+  return await apiClient.get<CampaignInvite[]>(
+    `/v1/campaigns/${campaignId}/invites`,
+  );
 }

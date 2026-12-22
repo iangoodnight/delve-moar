@@ -8,6 +8,8 @@ import { H1, Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
 import { useConfirmEmailChange } from '@/lib/auth';
 
+import { StatusCallout } from './status-callout';
+
 export function EmailChangeConfirmPanel() {
   type ConfirmPhase = 'confirmed' | 'confirming' | 'invalid';
   const [searchParams] = useSearchParams();
@@ -55,9 +57,7 @@ export function EmailChangeConfirmPanel() {
       {phase === 'confirming' && <Text>Confirming your new email...</Text>}
       {phase === 'confirmed' && (
         <>
-          <Callout.Root color="green" role="status">
-            <Callout.Text>Your email address has been updated.</Callout.Text>
-          </Callout.Root>
+          <StatusCallout>Your email address has been updated.</StatusCallout>
           <Text size="2">
             <RouterLink to={paths.account.getHref()}>
               Go to your account

@@ -8,7 +8,10 @@ const FIVE_MINUTES_MS = 300_000;
 
 function factory(slug: string) {
   return queryOptions({
-    queryFn: () => Promise.resolve({ slug }),
+    queryFn: async () => {
+      await Promise.resolve();
+      return { slug };
+    },
     queryKey: ['x', slug] as const,
   });
 }

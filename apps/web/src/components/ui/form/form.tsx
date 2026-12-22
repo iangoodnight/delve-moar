@@ -20,7 +20,7 @@ interface FormProps<TOutput extends FieldValues, TInput extends FieldValues> {
   // Render-prop exposing the RHF methods. Fields subscribe to their own state
   // via context, so reactive form state is never read here.
   readonly children: (methods: FormMethods<TOutput, TInput>) => ReactNode;
-  // a css module's class reads as possibly undefined
+  // a CSS module's class reads as possibly undefined
   readonly className?: string | undefined;
   // read once, when the form mounts
   readonly defaultValues?: DefaultValues<TInput> | undefined;

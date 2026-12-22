@@ -23,7 +23,7 @@ const LIMIT = 20;
 export function getItemsInfiniteQueryOptions(filters: ItemFilters) {
   return infiniteQueryOptions({
     initialPageParam: 0,
-    queryFn: ({ pageParam }) => getItems(filters, pageParam),
+    queryFn: async ({ pageParam }) => await getItems(filters, pageParam),
     queryKey: ['items', 'list', filters] as const,
     getNextPageParam: (lastPage) => {
       const { count, limit, offset } = lastPage.metadata.resultset;
@@ -39,11 +39,14 @@ export function prefetchItems(
 ): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
-  void queryClient.prefetchInfiniteQuery(getItemsInfiniteQueryOptions(filters));
+  queryClient.prefetchInfiniteQuery(getItemsInfiniteQueryOptions(filters));
 }
 
-function getItems(filters: ItemFilters, offset = 0): Promise<ItemListResponse> {
-  return apiClient.get<ItemListResponse>('/v1/items', {
+async function getItems(
+  filters: ItemFilters,
+  offset = 0,
+): Promise<ItemListResponse> {
+  return await apiClient.get<ItemListResponse>('/v1/items', {
     params: {
       edition: filters.edition,
       ...(filters.search && { search: filters.search }),

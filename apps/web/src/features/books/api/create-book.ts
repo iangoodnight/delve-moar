@@ -13,11 +13,11 @@ export function useCreateBook() {
   return useMutation({
     mutationFn: createBook,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
     },
   });
 }
 
-function createBook(data: BookCreate): Promise<Book> {
-  return apiClient.post<Book>('/v1/books', data);
+async function createBook(data: BookCreate): Promise<Book> {
+  return await apiClient.post<Book>('/v1/books', data);
 }

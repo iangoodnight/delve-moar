@@ -13,7 +13,7 @@ interface UpdateBookArgs {
   data: BookUpdate;
 }
 
-// the api takes PATCH bodies as JSON Merge Patch; plain json is deprecated
+// the API takes PATCH bodies as JSON Merge Patch; plain JSON is deprecated
 const MERGE_PATCH = 'application/merge-patch+json';
 
 export function useUpdateBook() {
@@ -25,13 +25,13 @@ export function useUpdateBook() {
         [...BOOKS_QUERY_KEY, 'detail', book.id] as const,
         book,
       );
-      void queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
     },
   });
 }
 
-function updateBook({ bookId, data }: UpdateBookArgs): Promise<Book> {
-  return apiClient.patch<Book>(`/v1/books/${bookId}`, data, {
+async function updateBook({ bookId, data }: UpdateBookArgs): Promise<Book> {
+  return await apiClient.patch<Book>(`/v1/books/${bookId}`, data, {
     headers: { 'Content-Type': MERGE_PATCH },
   });
 }

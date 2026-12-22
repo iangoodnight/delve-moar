@@ -8,13 +8,15 @@ import { defineConfig } from 'vite';
 // builds on Vercel). Local and CI builds skip it, so they never fail on a
 // missing token, and source maps are only emitted when they will be uploaded
 // and deleted by the plugin (never served).
-const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
+const sentryAuthToken = process.env['SENTRY_AUTH_TOKEN'];
+const sentryOrg = process.env['SENTRY_ORG'];
+const sentryProject = process.env['SENTRY_PROJECT'];
 const sentryPlugins = sentryAuthToken
   ? [
       sentryVitePlugin({
         authToken: sentryAuthToken,
-        org: process.env.SENTRY_ORG,
-        project: process.env.SENTRY_PROJECT,
+        ...(sentryOrg && { org: sentryOrg }),
+        ...(sentryProject && { project: sentryProject }),
       }),
     ]
   : [];
@@ -41,7 +43,7 @@ export default defineConfig({
     // usePolling lets Vite's watcher see edits across a Docker bind mount
     // (macOS doesn't forward native FS events). Inert unless the compose web
     // service sets VITE_USE_POLLING, so local dev and CI are untouched.
-    ...(process.env.VITE_USE_POLLING === 'true' && {
+    ...(process.env['VITE_USE_POLLING'] === 'true' && {
       watch: { usePolling: true },
     }),
   },

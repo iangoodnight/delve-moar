@@ -70,7 +70,9 @@ function renderGrid() {
 
 describe('SpellGrid', () => {
   it('renders the loading grid (aria-busy) on first page load', () => {
-    mock.onGet('/v1/spells').reply(() => new Promise(() => undefined));
+    mock
+      .onGet('/v1/spells')
+      .reply(async () => await new Promise(() => undefined));
 
     const { container } = renderGrid();
 

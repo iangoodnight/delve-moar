@@ -45,7 +45,7 @@ export function SignupForm() {
                 }
               },
               onSuccess: () => {
-                void navigate(paths.account.getHref(), { replace: true });
+                navigate(paths.account.getHref(), { replace: true });
               },
             },
           );

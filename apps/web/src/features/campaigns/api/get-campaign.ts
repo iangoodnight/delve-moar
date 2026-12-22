@@ -21,7 +21,7 @@ interface UseCampaignOptions {
 // covers them too
 export function getCampaignQueryOptions(campaignId: string) {
   return queryOptions({
-    queryFn: () => getCampaign(campaignId),
+    queryFn: async () => await getCampaign(campaignId),
     queryKey: [...CAMPAIGNS_QUERY_KEY, 'detail', campaignId] as const,
   });
 }
@@ -32,7 +32,7 @@ export function prefetchCampaign(
 ): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
-  void queryClient.prefetchQuery(getCampaignQueryOptions(campaignId));
+  queryClient.prefetchQuery(getCampaignQueryOptions(campaignId));
 }
 
 export function useCampaign({ campaignId, queryConfig }: UseCampaignOptions) {
@@ -42,8 +42,8 @@ export function useCampaign({ campaignId, queryConfig }: UseCampaignOptions) {
   });
 }
 
-function getCampaign(campaignId: string): Promise<CampaignVersion> {
-  return requestWithEtag<Campaign>({
+async function getCampaign(campaignId: string): Promise<CampaignVersion> {
+  return await requestWithEtag<Campaign>({
     method: 'get',
     url: `/v1/campaigns/${campaignId}`,
   });

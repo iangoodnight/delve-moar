@@ -13,13 +13,13 @@ export function useCreateCampaign() {
   return useMutation({
     mutationFn: createCampaign,
     onSuccess: () => {
-      void queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         queryKey: [...CAMPAIGNS_QUERY_KEY, 'list'],
       });
     },
   });
 }
 
-function createCampaign(data: CampaignCreate): Promise<Campaign> {
-  return apiClient.post<Campaign>('/v1/campaigns', data);
+async function createCampaign(data: CampaignCreate): Promise<Campaign> {
+  return await apiClient.post<Campaign>('/v1/campaigns', data);
 }

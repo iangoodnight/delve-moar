@@ -20,7 +20,9 @@ export const Verifying = meta.story({
   parameters: {
     msw: {
       handlers: [
-        http.post(apiUrl('/v1/auth/verify-email'), () => delay('infinite')),
+        http.post(apiUrl('/v1/auth/verify-email'), async () => {
+          await delay('infinite');
+        }),
       ],
     },
   },

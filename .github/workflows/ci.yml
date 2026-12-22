@@ -332,6 +332,9 @@ jobs:
             exit 1
           }
 
+      - name: Type-check the generated types
+        run: pnpm --filter @delvemoar/api-types typecheck
+
   # ── pre-commit ─────────────────────────────────────────────────────────────
   pre-commit:
     name: pre-commit hooks

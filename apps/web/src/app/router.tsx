@@ -24,37 +24,39 @@ function createAppRouter(queryClient: QueryClientType) {
       children: [
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: load(() => import('./routes/home-page')),
+          lazy: load(async () => await import('./routes/home-page')),
           path: paths.home.path,
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: load(() => import('./routes/items/items')),
+          lazy: load(async () => await import('./routes/items/items')),
           path: paths.items.path,
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: load(() => import('./routes/items/item-detail')),
+          lazy: load(async () => await import('./routes/items/item-detail')),
           path: paths.itemDetail.path,
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: load(() => import('./routes/monsters/monsters')),
+          lazy: load(async () => await import('./routes/monsters/monsters')),
           path: paths.monsters.path,
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: load(() => import('./routes/monsters/monster-detail')),
+          lazy: load(
+            async () => await import('./routes/monsters/monster-detail'),
+          ),
           path: paths.monsterDetail.path,
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: load(() => import('./routes/spells/spells')),
+          lazy: load(async () => await import('./routes/spells/spells')),
           path: paths.spells.path,
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: load(() => import('./routes/spells/spell-detail')),
+          lazy: load(async () => await import('./routes/spells/spell-detail')),
           path: paths.spellDetail.path,
         },
         {
@@ -62,73 +64,89 @@ function createAppRouter(queryClient: QueryClientType) {
           children: [
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: load(() => import('./routes/auth/login')),
+              lazy: load(async () => await import('./routes/auth/login')),
               path: paths.login.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: load(() => import('./routes/auth/signup')),
+              lazy: load(async () => await import('./routes/auth/signup')),
               path: paths.signup.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: load(() => import('./routes/auth/forgot-password')),
+              lazy: load(
+                async () => await import('./routes/auth/forgot-password'),
+              ),
               path: paths.forgotPassword.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: load(() => import('./routes/auth/reset-password')),
+              lazy: load(
+                async () => await import('./routes/auth/reset-password'),
+              ),
               path: paths.resetPassword.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: load(() => import('./routes/auth/verify-email')),
+              lazy: load(
+                async () => await import('./routes/auth/verify-email'),
+              ),
               path: paths.verifyEmail.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: load(() => import('./routes/auth/confirm-email-change')),
+              lazy: load(
+                async () => await import('./routes/auth/confirm-email-change'),
+              ),
               path: paths.confirmEmailChange.path,
             },
           ],
           HydrateFallback: DefaultHydrateFallback,
-          lazy: load(() => import('./routes/auth/auth-layout')),
+          lazy: load(async () => await import('./routes/auth/auth-layout')),
         },
         {
           // Account hub: protected section with a persistent side nav.
           children: [
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: load(() => import('./routes/account/profile')),
+              lazy: load(async () => await import('./routes/account/profile')),
               path: paths.account.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: load(() => import('./routes/account/books')),
+              lazy: load(async () => await import('./routes/account/books')),
               path: paths.accountBooks.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: load(() => import('./routes/account/book-detail')),
+              lazy: load(
+                async () => await import('./routes/account/book-detail'),
+              ),
               path: paths.accountBookDetail.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: load(() => import('./routes/account/campaigns')),
+              lazy: load(
+                async () => await import('./routes/account/campaigns'),
+              ),
               path: paths.accountCampaigns.path,
             },
             {
               HydrateFallback: DefaultHydrateFallback,
-              lazy: load(() => import('./routes/account/campaign-detail')),
+              lazy: load(
+                async () => await import('./routes/account/campaign-detail'),
+              ),
               path: paths.accountCampaignDetail.path,
             },
           ],
           HydrateFallback: DefaultHydrateFallback,
-          lazy: load(() => import('./routes/account/account-layout')),
+          lazy: load(
+            async () => await import('./routes/account/account-layout'),
+          ),
         },
         {
           HydrateFallback: DefaultHydrateFallback,
-          lazy: load(() => import('./routes/not-found')),
+          lazy: load(async () => await import('./routes/not-found')),
           path: '*',
         },
       ],
@@ -150,16 +168,16 @@ function lazyRoute(queryClient: QueryClientType) {
     const {
       clientAction,
       clientLoader,
-      default: Component,
-      HydrateFallback,
+      default: component,
+      HydrateFallback: hydrateFallback,
       ...rest
     } = await load();
     return {
       ...rest,
       ...(clientLoader && { loader: clientLoader(queryClient) }),
       ...(clientAction && { action: clientAction(queryClient) }),
-      ...(HydrateFallback && { HydrateFallback }),
-      Component,
+      ...(hydrateFallback && { HydrateFallback: hydrateFallback }),
+      Component: component,
     };
   };
 }
