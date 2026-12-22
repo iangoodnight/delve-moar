@@ -33,13 +33,14 @@ export const ITEM_CATEGORIES: ItemCategoryOption[] = [
 export function getItemCategoryLabel(
   category: string | null | undefined,
 ): string {
-  if (!category) return 'Uncategorized';
-  return ITEM_CATEGORIES.find((c) => c.value === category)?.label ?? category;
+  return category
+    ? (ITEM_CATEGORIES.find((c) => c.value === category)?.label ?? category)
+    : 'Uncategorized';
 }
 
 export function isRarityCapable(category: string | undefined): boolean {
-  if (!category) return true;
-  return (
-    ITEM_CATEGORIES.find((c) => c.value === category)?.rarityCapable ?? false
-  );
+  return category
+    ? (ITEM_CATEGORIES.find((c) => c.value === category)?.rarityCapable ??
+        false)
+    : true;
 }

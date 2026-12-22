@@ -96,10 +96,9 @@ function withBook(
   list: CampaignBookListResponse,
   book: CampaignBook,
 ): CampaignBookListResponse {
-  if (list.data.some(({ id }) => id === book.id)) {
-    return list;
-  }
-  return { ...list, data: [...list.data, book].toSorted(byName) };
+  return list.data.some(({ id }) => id === book.id)
+    ? list
+    : { ...list, data: [...list.data, book].toSorted(byName) };
 }
 
 function withoutBook(

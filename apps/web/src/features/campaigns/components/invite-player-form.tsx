@@ -153,18 +153,24 @@ function refusalMessage(error: unknown, handle: string): string {
     return getApiErrorMessage(error);
   }
   switch (error.errorCode) {
-    case 'ALREADY_INVITED':
+    case 'ALREADY_INVITED': {
       return `${handle} already has an invite waiting.`;
-    case 'ALREADY_MEMBER':
+    }
+    case 'ALREADY_MEMBER': {
       return `${handle} is already a player in this campaign.`;
-    case 'CANNOT_INVITE_SELF':
+    }
+    case 'CANNOT_INVITE_SELF': {
       return "That's your own username. Invite your players by theirs.";
-    case 'RATE_LIMITED':
+    }
+    case 'RATE_LIMITED': {
       return 'Too many invites at once. Wait a moment and try again.';
-    case 'RESOURCE_NOT_FOUND':
+    }
+    case 'RESOURCE_NOT_FOUND': {
       return `No one has the username ${handle}.`;
-    default:
+    }
+    default: {
       return getApiErrorMessage(error);
+    }
   }
 }
 

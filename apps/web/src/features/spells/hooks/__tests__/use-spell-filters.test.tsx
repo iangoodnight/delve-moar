@@ -163,7 +163,7 @@ describe('useSpellFilters — setters', () => {
 
 describe('useSpellFilters — edition', () => {
   afterEach(() => {
-    window.localStorage.clear();
+    localStorage.clear();
   });
 
   it('reads the edition from the URL', () => {
@@ -174,7 +174,7 @@ describe('useSpellFilters — edition', () => {
   });
 
   it("falls back to the viewer's remembered edition", () => {
-    window.localStorage.setItem('delve-moar:edition', JSON.stringify('2024'));
+    localStorage.setItem('delve-moar:edition', JSON.stringify('2024'));
     const { result } = renderHook(() => useSpellFilters(), {
       wrapper: makeWrapper('/spells?edition=bogus'),
     });

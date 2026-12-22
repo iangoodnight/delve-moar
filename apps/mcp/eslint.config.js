@@ -25,7 +25,6 @@ const REGEXP_WARNINGS_AS_ERRORS = Object.fromEntries(
 // it off this list to turn it on
 const UNICORN_STILL_TO_FIX = [
   'consistent-boolean-name',
-  'consistent-conditional-object-spread',
   'custom-error-definition',
   'name-replacements',
   'no-null',

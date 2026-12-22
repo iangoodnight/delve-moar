@@ -79,9 +79,7 @@ function matchesWidthQuery(query: string): boolean {
   if (bound === undefined || px === undefined) {
     return false;
   }
-  return bound === 'min'
-    ? globalThis.innerWidth >= Number(px)
-    : globalThis.innerWidth <= Number(px);
+  return bound === 'min' ? innerWidth >= Number(px) : innerWidth <= Number(px);
 }
 
 // jsdom does not implement matchMedia. sonner's <Toaster theme="system" />

@@ -59,15 +59,15 @@ export function useSpellFilters() {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          if (levelMin !== undefined) {
+          if (levelMin === undefined) {
+            next.delete('level_min');
+          } else {
             next.set('level_min', String(levelMin));
             // Keep level_max >= level_min: bump the other bound if it would invert.
             const currentMax = readNumber(prev.get('level_max'));
             if (currentMax !== undefined && currentMax < levelMin) {
               next.set('level_max', String(levelMin));
             }
-          } else {
-            next.delete('level_min');
           }
           return next;
         },
@@ -82,15 +82,15 @@ export function useSpellFilters() {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          if (levelMax !== undefined) {
+          if (levelMax === undefined) {
+            next.delete('level_max');
+          } else {
             next.set('level_max', String(levelMax));
             // Keep level_min <= level_max: bump the other bound if it would invert.
             const currentMin = readNumber(prev.get('level_min'));
             if (currentMin !== undefined && currentMin > levelMax) {
               next.set('level_min', String(levelMax));
             }
-          } else {
-            next.delete('level_max');
           }
           return next;
         },

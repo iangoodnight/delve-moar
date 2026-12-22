@@ -44,7 +44,7 @@ export function useRememberEdition(): (edition: Edition) => void {
 
 function readStoredEdition(): unknown {
   try {
-    const raw = window.localStorage.getItem(EDITION_STORAGE_KEY);
+    const raw = localStorage.getItem(EDITION_STORAGE_KEY);
     return raw === null ? null : JSON.parse(raw);
   } catch {
     return null;

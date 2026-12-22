@@ -33,7 +33,7 @@ export function formatModifier(score: number): string {
 
 export function formatProficiency(p: Proficiency): string {
   // "Skill: Perception" -> "Perception"; "Saving Throw: DEX" -> "DEX".
-  const label = p.proficiency.name.split(': ')[1] ?? p.proficiency.name;
+  const label = p.proficiency.name.split(': ', 2)[1] ?? p.proficiency.name;
   return `${label} ${formatSignedNumber(p.value)}`;
 }
 

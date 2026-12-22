@@ -176,7 +176,7 @@ describe('useMonsterFilters — setters', () => {
 
 describe('useMonsterFilters — edition', () => {
   afterEach(() => {
-    window.localStorage.clear();
+    localStorage.clear();
   });
 
   it('reads the edition from the URL', () => {
@@ -187,7 +187,7 @@ describe('useMonsterFilters — edition', () => {
   });
 
   it("falls back to the viewer's remembered edition", () => {
-    window.localStorage.setItem('delve-moar:edition', JSON.stringify('2024'));
+    localStorage.setItem('delve-moar:edition', JSON.stringify('2024'));
     const { result } = renderHook(() => useMonsterFilters(), {
       wrapper: makeWrapper('/monsters?edition=bogus'),
     });

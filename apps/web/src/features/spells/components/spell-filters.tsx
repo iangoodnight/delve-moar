@@ -122,9 +122,9 @@ export function SpellFilters() {
                 setLevelMin(value === ALL_VALUE ? undefined : Number(value));
               }}
               value={
-                filters.levelMin !== undefined
-                  ? String(filters.levelMin)
-                  : ALL_VALUE
+                filters.levelMin === undefined
+                  ? ALL_VALUE
+                  : String(filters.levelMin)
               }
             >
               <Select.Trigger id="spell-level-min" placeholder="Any" />
@@ -149,9 +149,9 @@ export function SpellFilters() {
                 setLevelMax(value === ALL_VALUE ? undefined : Number(value));
               }}
               value={
-                filters.levelMax !== undefined
-                  ? String(filters.levelMax)
-                  : ALL_VALUE
+                filters.levelMax === undefined
+                  ? ALL_VALUE
+                  : String(filters.levelMax)
               }
             >
               <Select.Trigger id="spell-level-max" placeholder="Any" />

@@ -50,15 +50,15 @@ export function useMonsterFilters() {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          if (crMin !== undefined) {
+          if (crMin === undefined) {
+            next.delete('cr_min');
+          } else {
             next.set('cr_min', String(crMin));
             // Keep cr_max >= cr_min: bump the other bound if it would invert.
             const currentMax = readNumber(prev.get('cr_max'));
             if (currentMax !== undefined && currentMax < crMin) {
               next.set('cr_max', String(crMin));
             }
-          } else {
-            next.delete('cr_min');
           }
           return next;
         },
@@ -73,15 +73,15 @@ export function useMonsterFilters() {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          if (crMax !== undefined) {
+          if (crMax === undefined) {
+            next.delete('cr_max');
+          } else {
             next.set('cr_max', String(crMax));
             // Keep cr_min <= cr_max: bump the other bound if it would invert.
             const currentMin = readNumber(prev.get('cr_min'));
             if (currentMin !== undefined && currentMin > crMax) {
               next.set('cr_min', String(crMax));
             }
-          } else {
-            next.delete('cr_max');
           }
           return next;
         },
@@ -122,10 +122,10 @@ function withParam(
   value: string | undefined,
 ): URLSearchParams {
   const next = new URLSearchParams(prev);
-  if (value !== undefined && value !== '') {
-    next.set(key, value);
-  } else {
+  if (value === undefined || value === '') {
     next.delete(key);
+  } else {
+    next.set(key, value);
   }
   return next;
 }

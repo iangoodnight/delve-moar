@@ -69,10 +69,14 @@ export function SearchField({
   useEffect(() => {
     if (!focusOnSlash) return;
     const onGlobalKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+      if (
+        event.key !== '/' ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        isTypingTarget(document.activeElement)
+      )
         return;
-      }
-      if (isTypingTarget(document.activeElement)) return;
       event.preventDefault();
       innerRef.current?.focus();
     };

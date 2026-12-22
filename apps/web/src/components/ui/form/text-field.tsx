@@ -40,7 +40,7 @@ export function TextField({
           id={fieldId}
           ref={ref}
           {...props}
-          {...(resolvedType !== undefined ? { type: resolvedType } : {})}
+          {...(resolvedType === undefined ? {} : { type: resolvedType })}
         >
           {isPassword && (
             <RadixTextField.Slot side="right">

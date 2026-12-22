@@ -30,6 +30,7 @@ export const ITEM_RARITIES: ItemRarityOption[] = [
 export function getRarityOption(
   rarity: string | null | undefined,
 ): ItemRarityOption | undefined {
-  if (!rarity) return undefined;
-  return ITEM_RARITIES.find((r) => r.value === rarity.toLowerCase());
+  return rarity
+    ? ITEM_RARITIES.find((r) => r.value === rarity.toLowerCase())
+    : undefined;
 }

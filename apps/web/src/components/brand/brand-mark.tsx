@@ -56,7 +56,7 @@ function LinkedBrand({ children }: { readonly children: ReactNode }) {
       aria-current={isActive ? 'page' : undefined}
       className={styles['brand-mark']}
       data-active={isActive ? 'true' : undefined}
-      data-discover={!isActive ? 'true' : undefined}
+      data-discover={isActive ? undefined : 'true'}
       to={paths.home.path}
     >
       {children}

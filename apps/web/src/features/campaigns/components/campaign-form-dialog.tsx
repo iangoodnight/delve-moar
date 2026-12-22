@@ -50,10 +50,12 @@ export function CampaignFormDialog({
           : 'Name your campaign. Next, turn on the books its players should see.'
       }
       onOpenChange={(open) => {
-        if (open) {
-          setBase(campaign);
-          updateCampaign.reset();
+        if (!open) {
+          return;
         }
+
+        setBase(campaign);
+        updateCampaign.reset();
       }}
       onSubmit={(values, methods, close) => {
         if (isEdit) {

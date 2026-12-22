@@ -8,7 +8,7 @@ import { AppRouter } from '../router';
 // the dynamic import to resolve and the component to mount.
 describe('AppRouter', () => {
   it('renders the home page at /', async () => {
-    window.history.pushState({}, '', '/');
+    history.pushState({}, '', '/');
     render(
       <AppProvider>
         <AppRouter />
@@ -21,7 +21,7 @@ describe('AppRouter', () => {
   });
 
   it('renders the not-found page for an unknown path', async () => {
-    window.history.pushState({}, '', '/this/does/not/exist');
+    history.pushState({}, '', '/this/does/not/exist');
     render(
       <AppProvider>
         <AppRouter />
@@ -39,7 +39,7 @@ describe('AppRouter', () => {
     ['/reset-password', /invalid reset link/iu],
     ['/verify-email', /invalid verification link/iu],
   ])('renders the auth page at %s', async (path, heading) => {
-    window.history.pushState({}, '', path);
+    history.pushState({}, '', path);
     render(
       <AppProvider>
         <AppRouter />
@@ -51,7 +51,7 @@ describe('AppRouter', () => {
   });
 
   it('redirects an anonymous visitor from /account to login', async () => {
-    window.history.pushState({}, '', '/account');
+    history.pushState({}, '', '/account');
     render(
       <AppProvider>
         <AppRouter />

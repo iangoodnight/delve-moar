@@ -108,7 +108,7 @@ function renderFailingRoute({ fromVite }: { fromVite: boolean }) {
           {
             lazy: () => {
               if (fromVite) {
-                window.dispatchEvent(
+                dispatchEvent(
                   Object.assign(
                     new Event('vite:preloadError', { cancelable: true }),
                     { payload: error },

@@ -14,7 +14,7 @@ export function claimReload(
 ): boolean {
   try {
     // reading sessionStorage throws where the browser blocks site storage
-    const store = storage ?? window.sessionStorage;
+    const store = storage ?? globalThis.sessionStorage;
     const elapsed = now - Number(store.getItem(RELOAD_KEY));
     // a clock set back since the last reload doesn't hold this one up
     if (elapsed >= 0 && elapsed < RELOAD_WINDOW_MS) return false;
@@ -32,12 +32,14 @@ export function isPreloadError(error: unknown): boolean {
 }
 
 export function reloadPage(): void {
-  window.location.reload();
+  location.reload();
 }
 
 // the helper fires the event before it throws, so register this before the
 // first lazy import
-export function trackPreloadErrors(target: Window = window): void {
+export function trackPreloadErrors(
+  target: Pick<Window, 'addEventListener'> = globalThis,
+): void {
   target.addEventListener('vite:preloadError', (event) => {
     preloadErrors.add(event.payload);
   });
