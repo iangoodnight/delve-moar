@@ -124,7 +124,7 @@ describe('MonsterDetail route', () => {
     // the skeleton container is visible.
     mock
       .onGet(`/v1/monsters/${adultRedDragonMonster.slug}`)
-      .reply(() => new Promise(() => undefined));
+      .reply(async () => await new Promise(() => undefined));
 
     const { container } = renderDetail();
 

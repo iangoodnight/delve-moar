@@ -46,7 +46,7 @@ function createWrapper() {
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
   }
-  return { queryClient, Wrapper };
+  return { queryClient, wrapper: Wrapper };
 }
 
 describe('lib/auth api hooks', () => {
@@ -56,8 +56,8 @@ describe('lib/auth api hooks', () => {
 
   it('useLogin posts the identifier/password and caches the user', async () => {
     mock.onPost('/v1/auth/login').reply(HttpStatus.OK, USER);
-    const { queryClient, Wrapper } = createWrapper();
-    const { result } = renderHook(() => useLogin(), { wrapper: Wrapper });
+    const { queryClient, wrapper } = createWrapper();
+    const { result } = renderHook(() => useLogin(), { wrapper });
 
     result.current.mutate({ identifier: 'mara', password: 'correct horse' });
 
@@ -73,8 +73,8 @@ describe('lib/auth api hooks', () => {
 
   it('useSignup posts the account and caches the new user', async () => {
     mock.onPost('/v1/auth/signup').reply(HttpStatus.CREATED, USER);
-    const { queryClient, Wrapper } = createWrapper();
-    const { result } = renderHook(() => useSignup(), { wrapper: Wrapper });
+    const { queryClient, wrapper } = createWrapper();
+    const { result } = renderHook(() => useSignup(), { wrapper });
 
     result.current.mutate({
       email: 'mara@example.com',
@@ -90,9 +90,9 @@ describe('lib/auth api hooks', () => {
 
   it('useLogout posts logout and drops the cached user', async () => {
     mock.onPost('/v1/auth/logout').reply(HttpStatus.NO_CONTENT);
-    const { queryClient, Wrapper } = createWrapper();
+    const { queryClient, wrapper } = createWrapper();
     queryClient.setQueryData(USER_QUERY_KEY, USER);
-    const { result } = renderHook(() => useLogout(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useLogout(), { wrapper });
 
     result.current.mutate();
 
@@ -104,8 +104,8 @@ describe('lib/auth api hooks', () => {
 
   it('useVerifyEmail posts the token', async () => {
     mock.onPost('/v1/auth/verify-email').reply(HttpStatus.NO_CONTENT);
-    const { Wrapper } = createWrapper();
-    const { result } = renderHook(() => useVerifyEmail(), { wrapper: Wrapper });
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useVerifyEmail(), { wrapper });
 
     result.current.mutate({ token: 'verify-token' });
 
@@ -121,9 +121,9 @@ describe('lib/auth api hooks', () => {
     mock.onPost('/v1/auth/password-reset').reply(HttpStatus.ACCEPTED, {
       message: 'If that account exists, a reset link is on its way.',
     });
-    const { Wrapper } = createWrapper();
+    const { wrapper } = createWrapper();
     const { result } = renderHook(() => useRequestPasswordReset(), {
-      wrapper: Wrapper,
+      wrapper,
     });
 
     result.current.mutate({ identifier: 'mara@example.com' });
@@ -136,10 +136,10 @@ describe('lib/auth api hooks', () => {
 
   it('useResetPassword posts the token/password and clears the cached user', async () => {
     mock.onPost('/v1/auth/password-reset/confirm').reply(HttpStatus.NO_CONTENT);
-    const { queryClient, Wrapper } = createWrapper();
+    const { queryClient, wrapper } = createWrapper();
     queryClient.setQueryData(USER_QUERY_KEY, USER);
     const { result } = renderHook(() => useResetPassword(), {
-      wrapper: Wrapper,
+      wrapper,
     });
 
     result.current.mutate({ password: 'new password', token: 'reset-token' });
@@ -165,9 +165,9 @@ describe('a change of account', () => {
 
   it('signing in drops what an earlier account cached', async () => {
     mock.onPost('/v1/auth/login').reply(HttpStatus.OK, USER);
-    const { queryClient, Wrapper } = createWrapper();
+    const { queryClient, wrapper } = createWrapper();
     queryClient.setQueryData(ACCOUNT_DATA_KEY, { role: 'owner' });
-    const { result } = renderHook(() => useLogin(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useLogin(), { wrapper });
 
     result.current.mutate({ identifier: 'mara', password: 'correct horse' });
 
@@ -180,9 +180,9 @@ describe('a change of account', () => {
 
   it('signing up drops what an earlier account cached', async () => {
     mock.onPost('/v1/auth/signup').reply(HttpStatus.CREATED, USER);
-    const { queryClient, Wrapper } = createWrapper();
+    const { queryClient, wrapper } = createWrapper();
     queryClient.setQueryData(ACCOUNT_DATA_KEY, { role: 'owner' });
-    const { result } = renderHook(() => useSignup(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useSignup(), { wrapper });
 
     result.current.mutate({
       email: 'mara@example.com',
@@ -200,10 +200,10 @@ describe('a change of account', () => {
   // header refetch /me while the cookies are still being cleared
   it('signing out drops what the account cached, keeping the identity', async () => {
     mock.onPost('/v1/auth/logout').reply(HttpStatus.NO_CONTENT);
-    const { queryClient, Wrapper } = createWrapper();
+    const { queryClient, wrapper } = createWrapper();
     queryClient.setQueryData(USER_QUERY_KEY, USER);
     queryClient.setQueryData(ACCOUNT_DATA_KEY, { role: 'owner' });
-    const { result } = renderHook(() => useLogout(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useLogout(), { wrapper });
 
     result.current.mutate();
 
@@ -216,11 +216,11 @@ describe('a change of account', () => {
 
   it('a password reset drops what the account cached', async () => {
     mock.onPost('/v1/auth/password-reset/confirm').reply(HttpStatus.NO_CONTENT);
-    const { queryClient, Wrapper } = createWrapper();
+    const { queryClient, wrapper } = createWrapper();
     queryClient.setQueryData(USER_QUERY_KEY, USER);
     queryClient.setQueryData(ACCOUNT_DATA_KEY, { role: 'owner' });
     const { result } = renderHook(() => useResetPassword(), {
-      wrapper: Wrapper,
+      wrapper,
     });
 
     result.current.mutate({ password: 'new password', token: 'reset-token' });
@@ -233,11 +233,11 @@ describe('a change of account', () => {
 
   it('deleting the account drops what it cached', async () => {
     mock.onDelete('/v1/account').reply(HttpStatus.NO_CONTENT);
-    const { queryClient, Wrapper } = createWrapper();
+    const { queryClient, wrapper } = createWrapper();
     queryClient.setQueryData(USER_QUERY_KEY, USER);
     queryClient.setQueryData(ACCOUNT_DATA_KEY, { role: 'owner' });
     const { result } = renderHook(() => useDeleteAccount(), {
-      wrapper: Wrapper,
+      wrapper,
     });
 
     result.current.mutate({ password: 'correct horse' });
@@ -258,10 +258,10 @@ describe('useUpdatePreferences', () => {
     mock
       .onPatch('/v1/account/preferences')
       .reply(HttpStatus.OK, { preferredEdition: '2024' });
-    const { queryClient, Wrapper } = createWrapper();
+    const { queryClient, wrapper } = createWrapper();
     queryClient.setQueryData(USER_QUERY_KEY, USER);
     const { result } = renderHook(() => useUpdatePreferences(), {
-      wrapper: Wrapper,
+      wrapper,
     });
 
     result.current.mutate({ preferredEdition: '2024' });
@@ -287,10 +287,10 @@ describe('useUpdatePreferences', () => {
     mock
       .onPatch('/v1/account/preferences')
       .reply(HttpStatus.INTERNAL_SERVER_ERROR);
-    const { queryClient, Wrapper } = createWrapper();
+    const { queryClient, wrapper } = createWrapper();
     queryClient.setQueryData(USER_QUERY_KEY, USER);
     const { result } = renderHook(() => useUpdatePreferences(), {
-      wrapper: Wrapper,
+      wrapper,
     });
 
     result.current.mutate({ preferredEdition: '2024' });

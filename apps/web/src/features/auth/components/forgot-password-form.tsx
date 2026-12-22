@@ -1,7 +1,6 @@
 import { PaperPlaneTiltIcon } from '@phosphor-icons/react';
 
 import { FormButton } from '@/components/ui/button';
-import { Callout } from '@/components/ui/callout';
 import { Form, FormTextField } from '@/components/ui/form';
 import { Column } from '@/components/ui/layout';
 import { RouterLink } from '@/components/ui/navigation';
@@ -10,6 +9,8 @@ import { paths } from '@/config/paths';
 import { useRequestPasswordReset } from '@/lib/auth';
 
 import { forgotPasswordSchema } from '../schemas';
+
+import { StatusCallout } from './status-callout';
 
 export function ForgotPasswordForm() {
   const requestReset = useRequestPasswordReset();
@@ -20,9 +21,7 @@ export function ForgotPasswordForm() {
     return (
       <Column gap="4">
         <H1>Check your email</H1>
-        <Callout.Root color="green" role="status">
-          <Callout.Text>{requestReset.data.message}</Callout.Text>
-        </Callout.Root>
+        <StatusCallout>{requestReset.data.message}</StatusCallout>
         <Text size="2">
           <RouterLink to={paths.login.getHref()}>Back to log in</RouterLink>
         </Text>

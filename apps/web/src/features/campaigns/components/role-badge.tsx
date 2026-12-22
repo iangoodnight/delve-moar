@@ -6,7 +6,7 @@ interface RoleBadgeProps {
   readonly role: CampaignSummary['role'];
 }
 
-// owner and member are the api's words; at the table it's the DM and players
+// owner and member are the API's words; at the table it's the DM and players
 export function RoleBadge({ role }: Readonly<RoleBadgeProps>) {
   return role === 'owner' ? (
     <Badge variant="soft">DM</Badge>

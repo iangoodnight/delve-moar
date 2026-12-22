@@ -50,8 +50,8 @@ function invalidateAfterMembership(
   queryClient: ReturnType<typeof useQueryClient>,
   contentType: ContentType,
 ) {
-  void queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
-  void queryClient.invalidateQueries({ queryKey: [PATH_SEGMENT[contentType]] });
+  queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
+  queryClient.invalidateQueries({ queryKey: [PATH_SEGMENT[contentType]] });
 }
 
 function membershipUrl({

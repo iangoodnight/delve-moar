@@ -12,7 +12,7 @@ const FIVE_SECONDS_LATER = 105_000;
 const TEN_SECONDS_LATER = 110_000;
 const CLOCK_SET_BACK = 50_000;
 
-// what vite's preload helper dispatches before it throws the same error
+// what Vite's preload helper dispatches before it throws the same error
 function firePreloadError(error: Error) {
   dispatchEvent(
     Object.assign(new Event('vite:preloadError', { cancelable: true }), {

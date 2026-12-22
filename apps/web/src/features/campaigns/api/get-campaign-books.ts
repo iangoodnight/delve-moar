@@ -15,15 +15,15 @@ const BOOKS_LIMIT = 100;
 // nested under the campaign's detail key, so invalidating that covers this
 export function getCampaignBooksQueryOptions(campaignId: string) {
   return queryOptions({
-    queryFn: () => getCampaignBooks(campaignId),
+    queryFn: async () => await getCampaignBooks(campaignId),
     queryKey: [...CAMPAIGNS_QUERY_KEY, 'detail', campaignId, 'books'] as const,
   });
 }
 
-function getCampaignBooks(
+async function getCampaignBooks(
   campaignId: string,
 ): Promise<CampaignBookListResponse> {
-  return apiClient.get<CampaignBookListResponse>(
+  return await apiClient.get<CampaignBookListResponse>(
     `/v1/campaigns/${campaignId}/books`,
     { params: { limit: BOOKS_LIMIT, order_by: 'name:asc' } },
   );

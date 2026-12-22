@@ -25,6 +25,44 @@ const REGEXP_WARNINGS_AS_ERRORS = Object.fromEntries(
 // one set of options for the TypeScript rule and the core rule it extends
 const MAGIC_NUMBER_OPTIONS = { enforceConst: true, ignore: [-1, 0, 1] };
 
+// names, for naming-convention: camelCase by default and PascalCase for types.
+// a module-level const may also be UPPER_CASE, the shape of a named number, or
+// PascalCase, as HttpStatus is. an object key or a type property may also be
+// UPPER_CASE or snake_case, as a data format names its fields. a name that
+// needs quotes keeps its spelling, and so do the HTTP header names
+const NAMING_CONVENTION = [
+  { format: ['camelCase'], selector: 'default' },
+  { format: ['PascalCase'], selector: 'typeLike' },
+  { format: ['camelCase', 'PascalCase'], selector: 'import' },
+  {
+    format: ['camelCase', 'PascalCase', 'UPPER_CASE'],
+    modifiers: ['const', 'global'],
+    selector: 'variable',
+  },
+  { format: ['camelCase'], leadingUnderscore: 'allow', selector: 'parameter' },
+  {
+    format: ['camelCase', 'snake_case', 'UPPER_CASE'],
+    selector: ['objectLiteralProperty', 'typeProperty'],
+  },
+  {
+    format: [],
+    modifiers: ['requiresQuotes'],
+    selector: ['objectLiteralMethod', 'objectLiteralProperty', 'typeProperty'],
+  },
+  {
+    filter: { match: true, regex: '^(?:Accept|Cookie|Host)$' },
+    format: [],
+    selector: ['objectLiteralProperty', 'typeProperty'],
+  },
+];
+
+// promises safe to leave unhandled, named once here rather than with a bare
+// `void` at each call: a request's server and transport close when its
+// response does, and nothing is left to tell if either fails
+const SAFE_PROMISE_CALLS = [
+  { from: 'package', name: 'close', package: '@modelcontextprotocol/sdk' },
+];
+
 export default tseslint.config(
   { ignores: ['dist/**', 'coverage/**'] },
   {
@@ -57,7 +95,35 @@ export default tseslint.config(
         'error',
         { fixStyle: 'separate-type-imports', prefer: 'type-imports' },
       ],
+      // three parameters at most: a function that needs more takes an options
+      // object, which counts as one
+      '@typescript-eslint/max-params': ['error', { max: 3 }],
+      '@typescript-eslint/naming-convention': ['error', ...NAMING_CONVENTION],
+      // a value of unknown type may be an object that prints as [object Object]
+      '@typescript-eslint/no-base-to-string': ['error', { checkUnknown: true }],
+      // a `void` marks a promise as handled without saying why; the calls that
+      // are safe to leave are named once instead
+      '@typescript-eslint/no-floating-promises': [
+        'error',
+        { allowForKnownSafeCalls: SAFE_PROMISE_CALLS, ignoreVoid: false },
+      ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
+      // a name declared again in an inner scope, even one declared later in
+      // the outer, or a type and a value of the same name, hides the other
+      '@typescript-eslint/no-shadow': [
+        'error',
+        { hoist: 'all', ignoreTypeValueShadow: false },
+      ],
+      // a type guard whose argument's type already settles the answer
+      '@typescript-eslint/no-unnecessary-condition': [
+        'error',
+        { checkTypePredicates: true },
+      ],
+      // a function that returns a promise is async, so it rejects rather than
+      // throwing before it returns
+      '@typescript-eslint/promise-function-async': 'error',
+      // an awaited return keeps the awaiting function in the stack trace
+      '@typescript-eslint/return-await': ['error', 'always'],
     },
   },
   {
@@ -141,17 +207,31 @@ export default tseslint.config(
     rules: { 'no-magic-numbers': ['error', MAGIC_NUMBER_OPTIONS] },
   },
   {
-    // every rule unicorn has for javascript and typescript, so a new one
+    // every rule unicorn has for JavaScript and TypeScript, so a new one
     // arrives with each upgrade. the next block names the ones that are off
     extends: [unicorn.configs.all],
     files: ['**/*.{js,ts}'],
     rules: {
-      // only names in mixed case, like `Github`: `url` and `api` stay lowercase
-      'unicorn/comment-content': ['error', { checkUniformCase: false }],
+      // a name in a comment is spelled as it is written (`URL`, `JavaScript`),
+      // and one that means code goes in backticks, which the rule skips. `git`
+      // keeps its case: in these comments it is the command
+      'unicorn/comment-content': [
+        'error',
+        { replacements: { '\\bgit\\b': false } },
+      ],
       // `try` names an action that reports whether it went through
       'unicorn/consistent-boolean-name': ['error', { prefixes: { try: true } }],
-      // the mcp sdk hands a tool its input as args, and the api's list routes
-      // take params, as the url api's URLSearchParams has them
+      // a work-in-progress marker names the issue that tracks it, as in
+      // `TODO(#123)`: a bare one fails, so nothing left undone goes unrecorded
+      'unicorn/expiring-todo-comments': [
+        'error',
+        {
+          allowWarningComments: false,
+          ignore: [/\b(?:fixme|todo|x{3})\(#\d+\)/iv],
+        },
+      ],
+      // the MCP SDK hands a tool its input as args, and the API's list routes
+      // take params, as the URL API's URLSearchParams has them
       'unicorn/name-replacements': [
         'error',
         { replacements: { args: false, params: false } },
@@ -176,6 +256,10 @@ export default tseslint.config(
     rules: {
       // a multiline object body reads well without a `return`
       'unicorn/consistent-arrow-return-style': 'off',
+      // its order of class members contradicts perfectionist's sort-classes,
+      // which this config runs, so a class with static, private, and public
+      // members could pass only one
+      'unicorn/consistent-class-member-order': 'off',
       // checks nothing without a naming pattern, and we have none
       'unicorn/id-match': 'off',
       // the usual form of a doc comment, which editors continue on enter
@@ -186,7 +270,7 @@ export default tseslint.config(
       'unicorn/no-manually-wrapped-comments': 'off',
       // `new URL(url).pathname` reads well without a variable in between
       'unicorn/no-unreadable-new-expression': 'off',
-      // typescript does not know the apis these ask for under our `lib`, es2023
+      // TypeScript does not know the APIs these ask for under our `lib`, es2023
       'unicorn/prefer-error-is-error': 'off',
       'unicorn/prefer-iterator-concat': 'off',
       'unicorn/prefer-regexp-escape': 'off',

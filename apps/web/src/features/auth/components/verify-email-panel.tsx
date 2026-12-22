@@ -8,6 +8,8 @@ import { H1, Text } from '@/components/ui/typography';
 import { paths } from '@/config/paths';
 import { useVerifyEmail } from '@/lib/auth';
 
+import { StatusCallout } from './status-callout';
+
 export function VerifyEmailPanel() {
   type VerificationPhase = 'invalid' | 'verified' | 'verifying';
   const [searchParams] = useSearchParams();
@@ -56,9 +58,7 @@ export function VerifyEmailPanel() {
       {phase === 'verifying' && <Text>Verifying your email...</Text>}
       {phase === 'verified' && (
         <>
-          <Callout.Root color="green" role="status">
-            <Callout.Text>Your email is verified.</Callout.Text>
-          </Callout.Root>
+          <StatusCallout>Your email is verified.</StatusCallout>
           <Text size="2">
             <RouterLink to={paths.account.getHref()}>
               Go to your account

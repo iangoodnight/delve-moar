@@ -48,7 +48,9 @@ export const Submitting = meta.story({
   parameters: {
     msw: {
       handlers: [
-        http.post(apiUrl('/v1/auth/password-reset'), () => delay('infinite')),
+        http.post(apiUrl('/v1/auth/password-reset'), async () => {
+          await delay('infinite');
+        }),
       ],
     },
   },

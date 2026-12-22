@@ -21,7 +21,7 @@ interface UseSpellOptions {
 
 export function getSpellQueryOptions(slug: string, edition: Edition) {
   return queryOptions({
-    queryFn: () => getSpell(slug, edition),
+    queryFn: async () => await getSpell(slug, edition),
     queryKey: ['spells', 'detail', slug, edition] as const,
   });
 }
@@ -33,7 +33,7 @@ export function prefetchSpell(
 ): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
-  void queryClient.prefetchQuery(getSpellQueryOptions(slug, edition));
+  queryClient.prefetchQuery(getSpellQueryOptions(slug, edition));
 }
 
 export function useSpell({ edition, queryConfig, slug }: UseSpellOptions) {
@@ -43,10 +43,10 @@ export function useSpell({ edition, queryConfig, slug }: UseSpellOptions) {
   });
 }
 
-function getSpell(slug: string, edition: Edition): Promise<Spell> {
+async function getSpell(slug: string, edition: Edition): Promise<Spell> {
   // book_memberships powers the add-to-book control; the API omits it for
   // anonymous requests.
-  return apiClient.get<Spell>(`/v1/spells/${slug}`, {
+  return await apiClient.get<Spell>(`/v1/spells/${slug}`, {
     params: { edition, include: 'book_memberships' },
   });
 }

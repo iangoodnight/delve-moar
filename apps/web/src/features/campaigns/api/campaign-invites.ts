@@ -28,7 +28,7 @@ export function useInvitePlayer() {
     meta: { suppressErrorToast: true },
     mutationFn: invitePlayer,
     onSuccess: (_invite, { campaignId }) => {
-      void queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         queryKey: getCampaignInvitesQueryOptions(campaignId).queryKey,
       });
     },
@@ -38,20 +38,25 @@ export function useInvitePlayer() {
 export function useRevokeInvite() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ inviteId }: RevokeInviteArgs) => deleteInvite(inviteId),
+    mutationFn: async ({ inviteId }: RevokeInviteArgs) => {
+      await deleteInvite(inviteId);
+    },
     onSuccess: (_data, { campaignId }) => {
-      void queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         queryKey: getCampaignInvitesQueryOptions(campaignId).queryKey,
       });
     },
   });
 }
 
-function invitePlayer({
+async function invitePlayer({
   campaignId,
   handle,
 }: InvitePlayerArgs): Promise<CampaignInvite> {
-  return apiClient.post<CampaignInvite>(`/v1/campaigns/${campaignId}/invites`, {
-    handle,
-  });
+  return await apiClient.post<CampaignInvite>(
+    `/v1/campaigns/${campaignId}/invites`,
+    {
+      handle,
+    },
+  );
 }

@@ -111,6 +111,75 @@ const REGEXP_WARNINGS_AS_ERRORS = Object.fromEntries(
 // one set of options for the TypeScript rule and the core rule it extends
 const MAGIC_NUMBER_OPTIONS = { enforceConst: true, ignore: [-1, 0, 1] };
 
+// names, for naming-convention: camelCase by default and PascalCase for types.
+// a module-level const may also be UPPER_CASE, the shape of a named number, or
+// PascalCase, as HttpStatus is, and a component or a parameter or variable that
+// holds a function may be PascalCase. an object key or a type property may also
+// be UPPER_CASE or snake_case, as a data format names its fields. a name that
+// needs quotes keeps its spelling, and so do the names HTTP and react router
+// fix: header names and a route module's keys
+const NAMING_CONVENTION = [
+  { format: ['camelCase'], selector: 'default' },
+  { format: ['PascalCase'], selector: 'typeLike' },
+  { format: ['camelCase', 'PascalCase'], selector: 'import' },
+  { format: ['camelCase', 'PascalCase'], selector: 'function' },
+  {
+    format: ['camelCase', 'PascalCase', 'UPPER_CASE'],
+    modifiers: ['const', 'global'],
+    selector: 'variable',
+  },
+  {
+    format: ['camelCase', 'PascalCase'],
+    selector: ['parameter', 'variable'],
+    types: ['function'],
+  },
+  { format: ['camelCase'], leadingUnderscore: 'allow', selector: 'parameter' },
+  {
+    format: ['camelCase', 'snake_case', 'UPPER_CASE'],
+    selector: ['objectLiteralProperty', 'typeProperty'],
+  },
+  {
+    format: [],
+    modifiers: ['requiresQuotes'],
+    selector: ['objectLiteralMethod', 'objectLiteralProperty', 'typeProperty'],
+  },
+  {
+    filter: {
+      match: true,
+      regex:
+        '^(?:Accept|Component|Cookie|ErrorBoundary|ETag|Host|HydrateFallback)$',
+    },
+    format: [],
+    selector: ['objectLiteralProperty', 'typeProperty'],
+  },
+];
+
+// promises safe to leave unhandled, named once here rather than with a bare
+// `void` at each call: tanstack query's refetches and prefetches, whose
+// failures land in the query they fill, and react router's navigate, whose
+// promise only says when the navigation settles
+const SAFE_PROMISE_CALLS = [
+  {
+    from: 'package',
+    name: [
+      'fetchNextPage',
+      'invalidateQueries',
+      'prefetchInfiniteQuery',
+      'prefetchQuery',
+    ],
+    package: '@tanstack/query-core',
+  },
+  { from: 'package', name: 'navigate', package: 'react-router' },
+];
+
+// every rule of eslint-plugin-react-hooks that is not deprecated, at error,
+// read from the plugin, so a rule an update adds is on from that update
+const REACT_HOOKS_RULES = Object.fromEntries(
+  Object.entries(reactHooks.rules)
+    .filter(([, rule]) => !rule.meta?.deprecated)
+    .map(([name]) => [`react-hooks/${name}`, 'error']),
+);
+
 export default tseslint.config(
   // IGNORED PATHS
   { ignores: ['dist/**', 'coverage/**', 'storybook-static/**'] }, // LINTER OPTIONS
@@ -121,7 +190,7 @@ export default tseslint.config(
       reportUnusedDisableDirectives: 'error',
       reportUnusedInlineConfigs: 'error',
     },
-  }, // TYPESCRIPT
+  }, // TypeScript
   {
     extends: [
       js.configs.recommended,
@@ -144,12 +213,40 @@ export default tseslint.config(
         'error',
         { fixStyle: 'separate-type-imports', prefer: 'type-imports' },
       ],
+      // three parameters at most: a function that needs more takes an options
+      // object, which counts as one
+      '@typescript-eslint/max-params': ['error', { max: 3 }],
+      '@typescript-eslint/naming-convention': ['error', ...NAMING_CONVENTION],
+      // a value of unknown type may be an object that prints as [object Object]
+      '@typescript-eslint/no-base-to-string': ['error', { checkUnknown: true }],
+      // a `void` marks a promise as handled without saying why; the calls that
+      // are safe to leave are named once instead
+      '@typescript-eslint/no-floating-promises': [
+        'error',
+        { allowForKnownSafeCalls: SAFE_PROMISE_CALLS, ignoreVoid: false },
+      ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
       // allow void-returning async functions in JSX event handler attributes
       '@typescript-eslint/no-misused-promises': [
         'error',
         { checksVoidReturn: { attributes: false } },
       ],
+      // a name declared again in an inner scope, even one declared later in
+      // the outer, or a type and a value of the same name, hides the other
+      '@typescript-eslint/no-shadow': [
+        'error',
+        { hoist: 'all', ignoreTypeValueShadow: false },
+      ],
+      // a type guard whose argument's type already settles the answer
+      '@typescript-eslint/no-unnecessary-condition': [
+        'error',
+        { checkTypePredicates: true },
+      ],
+      // a function that returns a promise is async, so it rejects rather than
+      // throwing before it returns
+      '@typescript-eslint/promise-function-async': 'error',
+      // an awaited return keeps the awaiting function in the stack trace
+      '@typescript-eslint/return-await': ['error', 'always'],
     },
   }, // REACT
   {
@@ -161,12 +258,25 @@ export default tseslint.config(
     files: ['**/*.{ts,tsx}'],
     plugins: { react },
     rules: {
-      // recommended only warns on these three. with the compiler on, a stale
-      // dependency list or a component the compiler has to skip is a bug, so
-      // they fail whatever warning budget a run allows
-      'react-hooks/exhaustive-deps': 'error',
-      'react-hooks/incompatible-library': 'error',
-      'react-hooks/unsupported-syntax': 'error',
+      // with the compiler on, a stale dependency list or a component the
+      // compiler has to skip is a bug, so every hooks rule fails the run
+      ...REACT_HOOKS_RULES,
+      // the checks the strict preset leaves off: a link's text says where it
+      // goes, a control has a label, the page names its language, focusable
+      // content is never hidden from assistive tech, and a native element
+      // stands where it can for an aria role. the label check keeps the
+      // preset's options
+      'jsx-a11y/anchor-ambiguous-text': 'error',
+      'jsx-a11y/control-has-associated-label': 'error',
+      'jsx-a11y/lang': 'error',
+      'jsx-a11y/no-aria-hidden-on-focusable': 'error',
+      'jsx-a11y/prefer-tag-over-role': 'error',
+      // an effect lists what it depends on, an empty list included, so one
+      // that runs after every render says so
+      'react-hooks/exhaustive-deps': [
+        'error',
+        { requireExplicitEffectDeps: true },
+      ],
       // react only warns about a missing key at runtime, once per parent
       // component per test file, so a dropped key can pass every test
       'react/jsx-key': [
@@ -224,7 +334,7 @@ export default tseslint.config(
       ],
       'perfectionist/sort-objects': [
         'error',
-        // typescript reads an infinite query's options in order and types the
+        // TypeScript reads an infinite query's options in order and types the
         // page param getters from queryFn, so they come after it
         {
           customGroups: [
@@ -322,21 +432,35 @@ export default tseslint.config(
     rules: { 'no-magic-numbers': ['error', MAGIC_NUMBER_OPTIONS] },
   }, // UNICORN
   {
-    // every rule unicorn has for javascript and typescript, so a new one
+    // every rule unicorn has for JavaScript and TypeScript, so a new one
     // arrives with each upgrade. the next block names the ones that are off
     extends: [unicorn.configs.all],
     files: ['**/*.{js,ts,tsx}'],
     rules: {
-      // only names in mixed case, like `Github`: `url` and `api` stay lowercase
-      'unicorn/comment-content': ['error', { checkUniformCase: false }],
+      // a name in a comment is spelled as it is written (`URL`, `JavaScript`),
+      // and one that means code goes in backticks, which the rule skips. `git`
+      // keeps its case: in these comments it is the command
+      'unicorn/comment-content': [
+        'error',
+        { replacements: { '\\bgit\\b': false } },
+      ],
       // a ref that holds a boolean keeps a boolean's name (`hasSubmitted`), and
       // `try` names an action that reports whether it went through
       'unicorn/consistent-boolean-name': [
         'error',
         { prefixes: { try: true }, wrappers: { RefObject: 'current' } },
       ],
+      // a work-in-progress marker names the issue that tracks it, as in
+      // `TODO(#123)`: a bare one fails, so nothing left undone goes unrecorded
+      'unicorn/expiring-todo-comments': [
+        'error',
+        {
+          allowWarningComments: false,
+          ignore: [/\b(?:fixme|todo|x{3})\(#\d+\)/iv],
+        },
+      ],
       // names our libraries give: react's props and ref, storybook's args, and
-      // params, as react router's useParams and the url api's URLSearchParams
+      // params, as react router's useParams and the URL API's URLSearchParams
       // have them
       'unicorn/name-replacements': [
         'error',
@@ -365,28 +489,32 @@ export default tseslint.config(
     files: ['**/*.{js,ts,tsx}'],
     name: 'unicorn rules we leave off',
     rules: {
-      // a multiline jsx or object body reads well without a `return`
+      // a multiline JSX or object body reads well without a `return`
       'unicorn/consistent-arrow-return-style': 'off',
+      // its order of class members contradicts perfectionist's sort-classes,
+      // which this config runs, so a class with static, private, and public
+      // members could pass only one
+      'unicorn/consistent-class-member-order': 'off',
       // checks nothing without a naming pattern, and we have none
       'unicorn/id-match': 'off',
       // the usual form of a doc comment, which editors continue on enter
       'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
       // a feature's index.ts is its public entry (web-style-guide.md)
       'unicorn/no-barrel-files': 'off',
-      // the cookie store api it asks for needs safari 18.4 and firefox 140,
-      // newer than the browsers we build for, and the csrf cookie is read here
+      // the cookie store API it asks for needs Safari 18.4 and Firefox 140,
+      // newer than the browsers we build for, and the CSRF cookie is read here
       'unicorn/no-document-cookie': 'off',
       // `className` is react's name, and `newPassword` says what it holds
       'unicorn/no-keyword-prefix': 'off',
       // comments wrap by hand, at 80 columns
       'unicorn/no-manually-wrapped-comments': 'off',
-      // react renders null for nothing, and the api sends it
+      // react renders null for nothing, and the API sends it
       'unicorn/no-null': 'off',
       // `new URL(url).pathname` reads well without a variable in between
       'unicorn/no-unreadable-new-expression': 'off',
       // `using` needs Symbol.dispose, which not every browser has
       'unicorn/prefer-dispose': 'off',
-      // these ask for apis that typescript does not know under our `lib`,
+      // these ask for APIs that TypeScript does not know under our `lib`,
       // es2023, and that not every browser has
       'unicorn/prefer-error-is-error': 'off',
       'unicorn/prefer-iterator-concat': 'off',
@@ -425,10 +553,10 @@ export default tseslint.config(
     },
   },
   {
-    // the browsers we build for (vite's default target: chrome 111, firefox
-    // 114, safari 16.4) cannot run the v flag, which needs chrome 112,
-    // firefox 116, and safari 17. tsconfig.app.json, which checks this code,
-    // keeps es2023 for that reason, and typescript rejects v below es2024
+    // the browsers we build for (Vite's default target: Chrome 111, Firefox
+    // 114, Safari 16.4) cannot run the v flag, which needs Chrome 112,
+    // Firefox 116, and Safari 17. tsconfig.app.json, which checks this code,
+    // keeps es2023 for that reason, and TypeScript rejects v below es2024
     files: ['src/**/*.{ts,tsx}', '.storybook/**/*.{ts,tsx}'],
     ignores: ['.storybook/main.ts'],
     rules: { 'require-unicode-regexp': ['error', { requireFlag: 'u' }] },
@@ -633,7 +761,11 @@ export default tseslint.config(
     rules: {
       // recommended only warns on these
       'storybook/hierarchy-separator': 'error',
+      // a meta object is checked against its type with `satisfies`, and a
+      // story is never written in the old storiesOf form
+      'storybook/meta-satisfies-type': 'error',
       'storybook/no-redundant-story-name': 'error',
+      'storybook/no-stories-of': 'error',
       'storybook/prefer-pascal-case': 'error',
     },
   }, // PRETTIER

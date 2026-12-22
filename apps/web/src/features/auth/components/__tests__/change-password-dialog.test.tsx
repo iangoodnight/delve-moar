@@ -17,8 +17,7 @@ const mock = new MockAdapter(apiClient);
 async function fill(
   container: HTMLElement,
   user: ReturnType<typeof userEvent.setup>,
-  current: string,
-  confirm: string,
+  { confirm, current }: Readonly<{ confirm: string; current: string }>,
 ) {
   const dialog = within(container);
   await user.type(dialog.getByLabelText('Current password'), current);
@@ -30,7 +29,7 @@ async function openDialog(
   user: ReturnType<typeof userEvent.setup>,
 ): Promise<HTMLElement> {
   await user.click(screen.getByRole('button', { name: 'Change password' }));
-  return screen.findByRole('dialog');
+  return await screen.findByRole('dialog');
 }
 
 function renderDialog() {
@@ -54,7 +53,10 @@ describe('ChangePasswordDialog', () => {
     renderDialog();
 
     const container = await openDialog(user);
-    await fill(container, user, 'oldpassword', 'newpassword1');
+    await fill(container, user, {
+      confirm: 'newpassword1',
+      current: 'oldpassword',
+    });
     await user.click(
       within(container).getByRole('button', { name: 'Change password' }),
     );
@@ -86,7 +88,7 @@ describe('ChangePasswordDialog', () => {
     renderDialog();
 
     const container = await openDialog(user);
-    await fill(container, user, 'wrong', 'newpassword1');
+    await fill(container, user, { confirm: 'newpassword1', current: 'wrong' });
     await user.click(
       within(container).getByRole('button', { name: 'Change password' }),
     );
@@ -103,7 +105,10 @@ describe('ChangePasswordDialog', () => {
     renderDialog();
 
     const container = await openDialog(user);
-    await fill(container, user, 'oldpassword', 'different1');
+    await fill(container, user, {
+      confirm: 'different1',
+      current: 'oldpassword',
+    });
     await user.click(
       within(container).getByRole('button', { name: 'Change password' }),
     );

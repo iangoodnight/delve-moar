@@ -56,7 +56,7 @@ export function InvitePlayerForm({
           if (stale !== null) {
             // the refusal knows of an invite or a player this page may not
             // show yet, so bring that list up to date
-            void queryClient.invalidateQueries({
+            queryClient.invalidateQueries({
               queryKey:
                 stale.code === 'ALREADY_INVITED'
                   ? getCampaignInvitesQueryOptions(campaignId).queryKey
@@ -147,7 +147,7 @@ function ClearStaleRefusal({
   return null;
 }
 
-// the api's refusals, in the field's own words
+// the API's refusals, in the field's own words
 function refusalMessage(error: unknown, handle: string): string {
   if (!(error instanceof ApiError)) {
     return getApiErrorMessage(error);

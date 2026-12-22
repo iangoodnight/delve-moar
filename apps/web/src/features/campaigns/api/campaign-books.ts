@@ -81,11 +81,11 @@ function useCampaignBookMutation(
       }
       // the books moved, and with them the detail's book count and etag; the
       // roster, also under the detail's key, didn't
-      void queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         exact: true,
         queryKey: getCampaignQueryOptions(campaignId).queryKey,
       });
-      void queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         queryKey: getCampaignBooksQueryOptions(campaignId).queryKey,
       });
     },

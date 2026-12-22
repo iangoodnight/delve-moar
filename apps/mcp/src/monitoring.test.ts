@@ -26,13 +26,13 @@ const environment = {
   SENTRY_ENVIRONMENT: 'production',
 };
 
-// fresh module state per test; ApiError from the same graph as the seam, so
+// fresh module state per test; `api` from the same graph as the seam, so
 // instanceof holds
 async function load() {
   vi.resetModules();
   const monitoring = await import('./monitoring.js');
-  const { ApiError } = await import('./api.js');
-  return { ApiError, monitoring };
+  const api = await import('./api.js');
+  return { api, monitoring };
 }
 
 afterEach(() => {
@@ -138,9 +138,9 @@ describe('monitoring with a DSN', () => {
   });
 
   it('reports a tool failure tagged with the tool', async () => {
-    const { ApiError, monitoring } = await load();
+    const { api, monitoring } = await load();
     await monitoring.tryInitMonitoring(environment);
-    const error = new ApiError('API 503: Service Unavailable', {
+    const error = new api.ApiError('API 503: Service Unavailable', {
       status: HttpStatus.SERVICE_UNAVAILABLE,
     });
 
@@ -162,7 +162,7 @@ describe('monitoring with a DSN', () => {
   });
 
   it("skips the caller's own mistakes", async () => {
-    const { ApiError, monitoring } = await load();
+    const { api, monitoring } = await load();
     await monitoring.tryInitMonitoring(environment);
 
     for (const status of [
@@ -171,7 +171,7 @@ describe('monitoring with a DSN', () => {
       HttpStatus.UNPROCESSABLE_CONTENT,
     ]) {
       monitoring.captureError(
-        new ApiError(`API ${String(status)}`, { status }),
+        new api.ApiError(`API ${String(status)}`, { status }),
         'get_monster',
       );
     }

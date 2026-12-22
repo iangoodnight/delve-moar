@@ -12,11 +12,11 @@ export function useDeleteCampaign() {
     onSuccess: (_data, campaignId) => {
       // mark the detail stale without refetching it: the page showing it is
       // about to navigate away, and a refetch now would flash a 404
-      void queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         queryKey: getCampaignQueryOptions(campaignId).queryKey,
         refetchType: 'none',
       });
-      void queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         queryKey: [...CAMPAIGNS_QUERY_KEY, 'list'],
       });
     },

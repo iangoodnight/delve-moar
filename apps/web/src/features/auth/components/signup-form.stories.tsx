@@ -71,7 +71,11 @@ export const UsernameTaken = meta.story({
 export const Submitting = meta.story({
   parameters: {
     msw: {
-      handlers: [http.post(apiUrl('/v1/auth/signup'), () => delay('infinite'))],
+      handlers: [
+        http.post(apiUrl('/v1/auth/signup'), async () => {
+          await delay('infinite');
+        }),
+      ],
     },
   },
   play: async ({ canvasElement }) => {

@@ -99,9 +99,7 @@ function AcceptInviteButton({ invite }: Readonly<AcceptInviteButtonProps>) {
           .mutateAsync(invite)
           .then(() => {
             notify.success(`You joined "${invite.campaignName}".`);
-            void navigate(
-              paths.accountCampaignDetail.getHref(invite.campaignId),
-            );
+            navigate(paths.accountCampaignDetail.getHref(invite.campaignId));
           })
           .catch(() => undefined);
       }}

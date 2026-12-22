@@ -67,7 +67,9 @@ export function MonsterGrid() {
       <LoadMoreSentinel
         hasMore={hasNextPage}
         isLoading={isFetchingNextPage}
-        onLoadMore={() => void fetchNextPage()}
+        onLoadMore={() => {
+          fetchNextPage();
+        }}
       />
       {isFetchingNextPage && (
         <Row gap="2" justify="center" py="4">

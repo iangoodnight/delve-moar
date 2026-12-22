@@ -8,14 +8,14 @@ import { AppProvider } from '@/app/provider';
 import { createTestQueryClient } from './setup';
 
 interface RenderRoutedOptions {
-  // stand-ins for the pages the ui can navigate to, keyed by route pattern
+  // stand-ins for the pages the UI can navigate to, keyed by route pattern
   readonly destinations?: Readonly<Record<string, ReactNode>>;
-  // where the ui mounts, and the route pattern that matches it
+  // where the UI mounts, and the route pattern that matches it
   readonly path?: string;
   readonly route?: string;
 }
 
-// renders ui under the app's providers and a router, so a test can assert a
+// renders UI under the app's providers and a router, so a test can assert a
 // navigation by the destination it lands on. the inner client is retry-free,
 // so error states render without waiting out the app's retry.
 export function renderRouted(

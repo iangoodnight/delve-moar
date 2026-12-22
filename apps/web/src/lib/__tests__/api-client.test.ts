@@ -84,11 +84,11 @@ describe('apiClient', () => {
     }
 
     expect(caught).toBeInstanceOf(ApiError);
-    const error = caught as ApiError;
-    expect(error.status).toBe(HttpStatus.UNPROCESSABLE_CONTENT);
-    expect(error.errorCode).toBe('validation_error');
-    expect(error.developerMessage).toContain('query.namespace');
-    expect(error.developerMessage).toContain('field required');
+    const wrapped = caught as ApiError;
+    expect(wrapped.status).toBe(HttpStatus.UNPROCESSABLE_CONTENT);
+    expect(wrapped.errorCode).toBe('validation_error');
+    expect(wrapped.developerMessage).toContain('query.namespace');
+    expect(wrapped.developerMessage).toContain('field required');
   });
 
   it('wraps network errors as ApiError with status 0 and errorCode "unknown_error"', async () => {
@@ -102,9 +102,9 @@ describe('apiClient', () => {
     }
 
     expect(caught).toBeInstanceOf(ApiError);
-    const error = caught as ApiError;
-    expect(error.status).toBe(0);
-    expect(error.errorCode).toBe('unknown_error');
+    const wrapped = caught as ApiError;
+    expect(wrapped.status).toBe(0);
+    expect(wrapped.errorCode).toBe('unknown_error');
   });
 
   it('sets withCredentials so session cookies ride along on API calls', () => {

@@ -39,8 +39,8 @@ function bookNames(queryClient: ReturnType<typeof createTestQueryClient>) {
 // a reply the test resolves by hand, to look at the optimistic state first
 function deferredReply() {
   const reply: { resolve: () => void } = { resolve: () => undefined };
-  const handler = () =>
-    new Promise<[number]>((resolve) => {
+  const handler = async () =>
+    await new Promise<[number]>((resolve) => {
       reply.resolve = () => {
         resolve([HttpStatus.NO_CONTENT]);
       };

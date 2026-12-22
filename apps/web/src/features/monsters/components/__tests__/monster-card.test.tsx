@@ -105,7 +105,7 @@ describe('MonsterCard', () => {
 });
 
 describe('MonsterCard — edition', () => {
-  const GOBLIN_WARRIOR: MonsterSummary = {
+  const goblinWarrior: MonsterSummary = {
     challengeRating: '1/4',
     edition: '2024',
     id: '3f1b7c0e-6d1a-4c55-9b55-2f7a3c7e9a01',
@@ -115,12 +115,12 @@ describe('MonsterCard — edition', () => {
   };
 
   it('badges the edition', () => {
-    renderCard(GOBLIN_WARRIOR);
+    renderCard(goblinWarrior);
     expect(screen.getByText('2024')).toBeInTheDocument();
   });
 
   it('links to the 2024 entry, not the default one', () => {
-    renderCard(GOBLIN_WARRIOR);
+    renderCard(goblinWarrior);
     expect(screen.getByRole('link')).toHaveAttribute(
       'href',
       '/monsters/goblin-warrior?edition=2024',

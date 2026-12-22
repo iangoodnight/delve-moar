@@ -77,26 +77,29 @@ export function clearCache(): void {
   cache.clear();
 }
 
-export function getItem(slug: string, edition?: Edition): Promise<ItemDetail> {
-  return getJson(`/v1/items/${encodeURIComponent(slug)}`, { edition });
+export async function getItem(
+  slug: string,
+  edition?: Edition,
+): Promise<ItemDetail> {
+  return await getJson(`/v1/items/${encodeURIComponent(slug)}`, { edition });
 }
 
-export function getMonster(
+export async function getMonster(
   slug: string,
   edition?: Edition,
 ): Promise<MonsterDetail> {
-  return getJson(`/v1/monsters/${encodeURIComponent(slug)}`, { edition });
+  return await getJson(`/v1/monsters/${encodeURIComponent(slug)}`, { edition });
 }
 
-export function getSpell(
+export async function getSpell(
   slug: string,
   edition?: Edition,
 ): Promise<SpellDetail> {
-  return getJson(`/v1/spells/${encodeURIComponent(slug)}`, { edition });
+  return await getJson(`/v1/spells/${encodeURIComponent(slug)}`, { edition });
 }
 
-export function listItems(params: ItemListParams): Promise<ItemList> {
-  return getJson('/v1/items', {
+export async function listItems(params: ItemListParams): Promise<ItemList> {
+  return await getJson('/v1/items', {
     edition: params.edition,
     item_category: params.category,
     limit: params.limit,
@@ -106,8 +109,10 @@ export function listItems(params: ItemListParams): Promise<ItemList> {
   });
 }
 
-export function listMonsters(params: MonsterListParams): Promise<MonsterList> {
-  return getJson('/v1/monsters', {
+export async function listMonsters(
+  params: MonsterListParams,
+): Promise<MonsterList> {
+  return await getJson('/v1/monsters', {
     cr_max: params.crMax,
     cr_min: params.crMin,
     edition: params.edition,
@@ -118,8 +123,8 @@ export function listMonsters(params: MonsterListParams): Promise<MonsterList> {
   });
 }
 
-export function listSpells(params: SpellListParams): Promise<SpellList> {
-  return getJson('/v1/spells', {
+export async function listSpells(params: SpellListParams): Promise<SpellList> {
+  return await getJson('/v1/spells', {
     edition: params.edition,
     level_max: params.levelMax,
     level_min: params.levelMin,

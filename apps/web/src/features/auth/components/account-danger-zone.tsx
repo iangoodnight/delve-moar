@@ -79,7 +79,7 @@ export function AccountDangerZone() {
                 },
                 onSuccess: () => {
                   setConfirmOpen(false);
-                  void navigate(paths.home.getHref(), { replace: true });
+                  navigate(paths.home.getHref(), { replace: true });
                 },
               },
             );

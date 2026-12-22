@@ -73,6 +73,7 @@ export function BookItemsSection({
       search: debouncedSearch || undefined,
     }),
   );
+  const { fetchNextPage } = query;
   const rows: BookContentRowData[] = (
     query.data?.pages.flatMap((page) => page.data) ?? []
   ).map((item) => {
@@ -103,7 +104,9 @@ export function BookItemsSection({
         isError: query.isError,
         isFetchingNextPage: query.isFetchingNextPage,
         isLoading: query.isLoading,
-        onLoadMore: () => void query.fetchNextPage(),
+        onLoadMore: () => {
+          fetchNextPage();
+        },
         rows,
       }}
       {...(canRemove && {
@@ -155,6 +158,7 @@ export function BookMonstersSection({
       search: debouncedSearch || undefined,
     }),
   );
+  const { fetchNextPage } = query;
   const rows: BookContentRowData[] = (
     query.data?.pages.flatMap((page) => page.data) ?? []
   ).map((monster) => ({
@@ -182,7 +186,9 @@ export function BookMonstersSection({
         isError: query.isError,
         isFetchingNextPage: query.isFetchingNextPage,
         isLoading: query.isLoading,
-        onLoadMore: () => void query.fetchNextPage(),
+        onLoadMore: () => {
+          fetchNextPage();
+        },
         rows,
       }}
       {...(canRemove && {
@@ -234,6 +240,7 @@ export function BookSpellsSection({
       search: debouncedSearch || undefined,
     }),
   );
+  const { fetchNextPage } = query;
   const rows: BookContentRowData[] = (
     query.data?.pages.flatMap((page) => page.data) ?? []
   ).map((spell) => ({
@@ -261,7 +268,9 @@ export function BookSpellsSection({
         isError: query.isError,
         isFetchingNextPage: query.isFetchingNextPage,
         isLoading: query.isLoading,
-        onLoadMore: () => void query.fetchNextPage(),
+        onLoadMore: () => {
+          fetchNextPage();
+        },
         rows,
       }}
       {...(canRemove && {

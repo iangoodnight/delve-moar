@@ -21,7 +21,7 @@ interface UseMonsterOptions {
 
 export function getMonsterQueryOptions(slug: string, edition: Edition) {
   return queryOptions({
-    queryFn: () => getMonster(slug, edition),
+    queryFn: async () => await getMonster(slug, edition),
     queryKey: ['monsters', 'detail', slug, edition] as const,
   });
 }
@@ -33,7 +33,7 @@ export function prefetchMonster(
 ): void {
   // react-query deprecated prefetch* in 5.102 (removed in v6); migrate in #400
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- until #400
-  void queryClient.prefetchQuery(getMonsterQueryOptions(slug, edition));
+  queryClient.prefetchQuery(getMonsterQueryOptions(slug, edition));
 }
 
 export function useMonster({ edition, queryConfig, slug }: UseMonsterOptions) {
@@ -43,10 +43,10 @@ export function useMonster({ edition, queryConfig, slug }: UseMonsterOptions) {
   });
 }
 
-function getMonster(slug: string, edition: Edition): Promise<Monster> {
+async function getMonster(slug: string, edition: Edition): Promise<Monster> {
   // book_memberships powers the add-to-book control; the API omits it for
   // anonymous requests.
-  return apiClient.get<Monster>(`/v1/monsters/${slug}`, {
+  return await apiClient.get<Monster>(`/v1/monsters/${slug}`, {
     params: { edition, include: 'book_memberships' },
   });
 }

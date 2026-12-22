@@ -28,7 +28,7 @@ async function open(
   user: ReturnType<typeof userEvent.setup>,
 ): Promise<HTMLElement> {
   await user.click(screen.getByRole('button', { name: 'Open' }));
-  return screen.findByRole('dialog');
+  return await screen.findByRole('dialog');
 }
 
 function renderDialog({

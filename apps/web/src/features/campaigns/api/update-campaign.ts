@@ -10,7 +10,7 @@ import { CAMPAIGNS_QUERY_KEY } from './get-campaigns';
 
 export type CampaignUpdate = components['schemas']['CampaignUpdate'];
 
-// the api takes PATCH bodies as JSON Merge Patch; plain json is deprecated
+// the API takes PATCH bodies as JSON Merge Patch; plain JSON is deprecated
 const MERGE_PATCH = 'application/merge-patch+json';
 const PRECONDITION_FAILED = 412;
 
@@ -43,14 +43,15 @@ export class CampaignEditConflictError extends ApiError {
 export function useUpdateCampaign() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (args: UpdateCampaignArgs) => updateCampaign(queryClient, args),
+    mutationFn: async (args: UpdateCampaignArgs) =>
+      await updateCampaign(queryClient, args),
     onSuccess: (version) => {
       // the PATCH answers with the new representation and its ETag
       queryClient.setQueryData(
         getCampaignQueryOptions(version.body.id).queryKey,
         version,
       );
-      void queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         queryKey: [...CAMPAIGNS_QUERY_KEY, 'list'],
       });
     },
@@ -73,11 +74,11 @@ function isPreconditionFailed(error: unknown): error is ApiError {
   return error instanceof ApiError && error.status === PRECONDITION_FAILED;
 }
 
-function patchCampaign(
+async function patchCampaign(
   campaignId: string,
   { data, etag }: PatchOptions,
 ): Promise<CampaignVersion> {
-  return requestWithEtag<Campaign>({
+  return await requestWithEtag<Campaign>({
     data,
     headers: {
       'Content-Type': MERGE_PATCH,

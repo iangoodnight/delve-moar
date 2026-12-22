@@ -36,6 +36,9 @@ export const queryConfig = {
 // code is a field-bound one a form already renders inline. lives here so the
 // stories toast what the app toasts
 export const mutationCacheConfig = {
+  /* eslint-disable-next-line @typescript-eslint/max-params -- tanstack query
+     calls onError with these four arguments, and the fourth says whether to
+     toast */
   onError: (error, _variables, _context, mutation) => {
     if (mutation.meta?.suppressErrorToast === true) {
       return;

@@ -62,7 +62,7 @@ function HashProbe() {
   return <div data-testid="hash">{location.hash}</div>;
 }
 
-// typed so a fixture that drifts from the api's response shape fails tsc
+// typed so a fixture that drifts from the API's response shape fails tsc
 function page(data: readonly ContentSummary[]) {
   return {
     data,

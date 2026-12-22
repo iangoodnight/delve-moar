@@ -31,7 +31,12 @@ markdown conventions in
   one exception). Test files mirror the source: `foo.test.ts` in a
   sibling `__tests__/`.
 - Values and functions `camelCase`; types, interfaces, and components
-  `PascalCase`; module-scope config constants `UPPER_SNAKE_CASE`.
+  `PascalCase`; module-scope config constants `UPPER_SNAKE_CASE`
+  (`naming-convention`). An object key or a type property may also be
+  `UPPER_SNAKE_CASE` or `snake_case`, as a data format names its
+  fields, and a name from outside the code keeps its spelling: an HTTP
+  header (`ETag`) or a React Router route key (`HydrateFallback`).
+  Each such name is listed in `eslint.config.js`.
 - Booleans read as predicates: `is`/`has`/`should`/`can` and the like
   (`isDarkMode`, `hasBinding`, `doesRowFollowRow`), functions that
   return one too. A function that does something and reports whether
@@ -84,7 +89,8 @@ markdown conventions in
 
 ### Function signatures
 
-- Two positional args is the sweet spot. Reach for an options object
+- Two positional args is the sweet spot, and three the most
+  (`@typescript-eslint/max-params`). Reach for an options object
   before a third: `f(x, { threshold, includeHidden })`.
 - A single options object counts as one arg; use it when there's no
   obvious primary input.
@@ -109,7 +115,11 @@ place, keep it a short lowercase fragment on one line above the code
 - Delete outdated comments on sight; one that contradicts the code is
   worse than none. Fix the code, not the comment.
 - No commented-out code; git history is the record.
-- `TODO(#123): ...` references an issue. A bare `TODO` isn't allowed.
+- `TODO(#123): ...` references an issue. A bare `TODO` fails the lint
+  (`unicorn/expiring-todo-comments`).
+- A name in a comment is spelled as it is written (`URL`,
+  `TypeScript`, `Vite`), and a name that means code goes in backticks,
+  which the check skips (`unicorn/comment-content`).
 - JSDoc only where it earns its keep: a one-line summary on a widely
   imported `lib/` export or hook, for IDE hover. The type already
   carries the arg and return info; don't restate it.
@@ -162,9 +172,20 @@ introduce:
   `try/catch` for control flow.
 - No silent catches: a swallowed error gets logged or surfaces through
   the `lib/notifications` notify seam. Bare `catch {}` is out.
-- A floating promise is a lint error (`no-floating-promises`); mark a
-  deliberately un-awaited one with `void`
-  (`void queryClient.invalidateQueries(...)`).
+- A floating promise is a lint error (`no-floating-promises`), and a
+  `void` no longer marks one as handled. The calls that are safe to
+  leave are named once in `eslint.config.js`, with the reason:
+  TanStack Query's invalidations, prefetches, and `fetchNextPage`, and
+  React Router's `navigate`. Destructure `fetchNextPage` from a query
+  rather than calling `query.fetchNextPage()`: through the query's
+  union of states, the config cannot tell where the call comes from.
+- A function that returns a promise is `async`
+  (`promise-function-async`) and returns an awaited promise
+  (`return-await`), which keeps it in the stack trace.
+- A test double that answers with a settled promise awaits
+  `Promise.resolve()` first: an `async` function must await something
+  (`require-await`), and unicorn rejects returning
+  `Promise.resolve(value)` from one.
 - No `await` inside a loop (`no-await-in-loop`): independent steps run
   together with `Promise.all`, and steps whose order matters go
   through `@goodnight-dev/async`'s `forEachInSequence` or
@@ -306,7 +327,12 @@ reports.
 | module-level function decls        | `no-restricted-syntax`                         |
 | no `enum`                          | `no-restricted-syntax`                         |
 | no `any`                           | `no-explicit-any` (strict preset)              |
-| floating promises (use `void`)     | `no-floating-promises` (strict)                |
+| no unhandled promise, `void` too   | `no-floating-promises`, safe calls named       |
+| `async` for a promise, awaited     | `promise-function-async`, `return-await`       |
+| three parameters at most           | `@typescript-eslint/max-params`                |
+| one naming scheme                  | `naming-convention`                            |
+| names in comments as written       | `unicorn/comment-content`                      |
+| a TODO names its issue             | `unicorn/expiring-todo-comments`               |
 | accessibility                      | `jsx-a11y` (strict)                            |
 | hooks rules, compiler              | `react-hooks` (every rule an error)            |
 | sorted JSX props, `key` first      | `perfectionist/sort-jsx-props`                 |

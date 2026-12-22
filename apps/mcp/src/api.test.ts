@@ -29,14 +29,15 @@ function stubFetch(
 ) {
   const calls: FetchCall[] = [];
   const fetchMock = vi.fn(
-    (input: Request | string | URL, init?: RequestInit) => {
+    async (input: Request | string | URL, init?: RequestInit) => {
       calls.push({ init, url: urlOf(input) });
-      return Promise.resolve({
-        json: () => Promise.resolve(payload),
+      await Promise.resolve();
+      return {
+        json: async () => await payload,
         ok: isOk,
         status,
         statusText: 'Status',
-      } as unknown as Response);
+      } as unknown as Response;
     },
   );
   vi.stubGlobal('fetch', fetchMock);
@@ -170,7 +171,7 @@ describe('cache', () => {
     await Promise.all(
       Array.from(
         { length: CACHE_MAX_ENTRIES + QUERIES_PAST_THE_CAP },
-        (_, index) => listMonsters({ search: `q${String(index)}` }),
+        async (_, index) => await listMonsters({ search: `q${String(index)}` }),
       ),
     );
 

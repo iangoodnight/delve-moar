@@ -18,7 +18,7 @@ export function useHashTab<T extends string>(
     : fallback;
 
   const setActive = (value: string) => {
-    void navigate(
+    navigate(
       { hash: value, pathname: location.pathname, search: location.search },
       { replace: true },
     );

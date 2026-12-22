@@ -24,8 +24,8 @@ export function getBookItemsInfiniteQueryOptions(
   type ItemPage = components['schemas']['PaginatedResultset_ItemSummary_'];
   return infiniteQueryOptions({
     initialPageParam: 0,
-    queryFn: ({ pageParam }) =>
-      apiClient.get<ItemPage>(`/v1/books/${bookId}/items`, {
+    queryFn: async ({ pageParam }) =>
+      await apiClient.get<ItemPage>(`/v1/books/${bookId}/items`, {
         params: buildParams(filters, pageParam),
       }),
     queryKey: [...BOOKS_QUERY_KEY, 'contents', bookId, 'items', filters],
@@ -39,8 +39,8 @@ export function getBookMonstersInfiniteQueryOptions(
 ) {
   return infiniteQueryOptions({
     initialPageParam: 0,
-    queryFn: ({ pageParam }) =>
-      apiClient.get<MonsterPage>(`/v1/books/${bookId}/monsters`, {
+    queryFn: async ({ pageParam }) =>
+      await apiClient.get<MonsterPage>(`/v1/books/${bookId}/monsters`, {
         params: buildParams(filters, pageParam),
       }),
     queryKey: [...BOOKS_QUERY_KEY, 'contents', bookId, 'monsters', filters],
@@ -55,8 +55,8 @@ export function getBookSpellsInfiniteQueryOptions(
   type SpellPage = components['schemas']['PaginatedResultset_SpellSummary_'];
   return infiniteQueryOptions({
     initialPageParam: 0,
-    queryFn: ({ pageParam }) =>
-      apiClient.get<SpellPage>(`/v1/books/${bookId}/spells`, {
+    queryFn: async ({ pageParam }) =>
+      await apiClient.get<SpellPage>(`/v1/books/${bookId}/spells`, {
         params: buildParams(filters, pageParam),
       }),
     queryKey: [...BOOKS_QUERY_KEY, 'contents', bookId, 'spells', filters],

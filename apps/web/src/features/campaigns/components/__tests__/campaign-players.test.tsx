@@ -36,8 +36,8 @@ function renderPlayers({ canManage = false } = {}) {
 // each response is a copy, as over the wire, and can take `delay` ms to land
 function serveInvites(invites: CampaignInvite[], delay = 0): CampaignInvite[] {
   mock.onGet(INVITES_URL).reply(
-    () =>
-      new Promise((resolve) => {
+    async () =>
+      await new Promise((resolve) => {
         setTimeout(() => {
           resolve([HttpStatus.OK, [...invites]]);
         }, delay);

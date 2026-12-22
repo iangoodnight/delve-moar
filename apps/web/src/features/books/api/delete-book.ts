@@ -9,7 +9,7 @@ export function useDeleteBook() {
   return useMutation({
     mutationFn: deleteBook,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: BOOKS_QUERY_KEY });
     },
   });
 }

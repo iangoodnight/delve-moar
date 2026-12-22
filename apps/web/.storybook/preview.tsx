@@ -60,8 +60,8 @@ export default definePreview({
     },
   ],
   parameters: {
-    // a violation fails the story's test. a story with a known one sets 'todo',
-    // which only warns, and names its issue
+    // a violation fails the story's test. a story with a known one lowers its
+    // test to the setting that only warns, and names its issue
     a11y: { test: 'error' },
     controls: {
       matchers: {

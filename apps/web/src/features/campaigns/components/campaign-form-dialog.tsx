@@ -102,7 +102,7 @@ export function CampaignFormDialog({
               notify.success(
                 `Campaign "${values.name}" created! Turn on a book to share it with your players.`,
               );
-              void navigate(paths.accountCampaignDetail.getHref(created.id));
+              navigate(paths.accountCampaignDetail.getHref(created.id));
             },
           },
         );

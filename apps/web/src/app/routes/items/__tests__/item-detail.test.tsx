@@ -118,7 +118,7 @@ describe('ItemDetail route', () => {
   it('renders the loading skeleton (aria-busy) on first load', () => {
     mock
       .onGet(`/v1/items/${longswordItem.slug}`)
-      .reply(() => new Promise(() => undefined));
+      .reply(async () => await new Promise(() => undefined));
 
     const { container } = renderDetail();
 

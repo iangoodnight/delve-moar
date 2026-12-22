@@ -1,4 +1,4 @@
-// errors from vite's preload helper: a chunk or stylesheet that failed to load,
+// errors from Vite's preload helper: a chunk or stylesheet that failed to load,
 // most often one a newer deploy replaced while this tab was open
 const preloadErrors = new WeakSet<object>();
 

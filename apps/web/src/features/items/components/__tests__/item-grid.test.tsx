@@ -77,7 +77,9 @@ function renderGrid() {
 
 describe('ItemGrid', () => {
   it('renders the loading grid (aria-busy) on first page load', () => {
-    mock.onGet('/v1/items').reply(() => new Promise(() => undefined));
+    mock
+      .onGet('/v1/items')
+      .reply(async () => await new Promise(() => undefined));
 
     const { container } = renderGrid();
 

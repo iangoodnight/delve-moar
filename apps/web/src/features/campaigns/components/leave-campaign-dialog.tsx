@@ -48,7 +48,7 @@ export function LeaveCampaignDialog({
             onSuccess: () => {
               setOpen(false);
               notify.info(`You left "${campaignName}".`);
-              void navigate(paths.accountCampaigns.getHref(), {
+              navigate(paths.accountCampaigns.getHref(), {
                 replace: true,
               });
             },

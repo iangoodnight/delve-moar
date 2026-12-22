@@ -28,7 +28,7 @@ export function LoginForm() {
           // Errors (invalid credentials, network) surface via the global toast.
           loginMutation.mutate(values, {
             onSuccess: () => {
-              void navigate(returnTo, { replace: true });
+              navigate(returnTo, { replace: true });
             },
           });
         }}
