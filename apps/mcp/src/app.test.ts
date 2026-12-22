@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { once } from 'node:events';
 import { createServer, request } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -51,7 +52,7 @@ describe('createApp', () => {
   it('answers the health check', async () => {
     const response = await fetch(`${baseUrl()}/health`);
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(HttpStatus.OK);
     expect(await response.json()).toEqual({ status: 'ok' });
   });
 
@@ -62,11 +63,11 @@ describe('createApp', () => {
       method: 'POST',
     });
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(HttpStatus.OK);
     expect(await response.text()).toContain('search_monsters');
   });
 
   it('rejects a Host outside the allowlist', async () => {
-    expect(await postMcpStatus('attacker.example')).toBe(403);
+    expect(await postMcpStatus('attacker.example')).toBe(HttpStatus.FORBIDDEN);
   });
 });

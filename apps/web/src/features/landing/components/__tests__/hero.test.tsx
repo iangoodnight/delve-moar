@@ -44,6 +44,10 @@ describe('Hero', () => {
     expect(list).toBeInTheDocument();
 
     const items = screen.getAllByRole('listitem');
-    expect(items).toHaveLength(3);
+    expect(items.map((item) => item.textContent)).toEqual([
+      paths.monsters.displayName,
+      paths.items.displayName,
+      paths.spells.displayName,
+    ]);
   });
 });

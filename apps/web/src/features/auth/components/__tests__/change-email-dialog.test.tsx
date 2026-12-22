@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -45,7 +46,7 @@ describe('ChangeEmailDialog', () => {
 
   it('submits the new email and closes on success', async () => {
     const user = userEvent.setup();
-    mock.onPut('/v1/account/email').reply(200, USER);
+    mock.onPut('/v1/account/email').reply(HttpStatus.OK, USER);
     renderDialog();
 
     const dialog = await openDialog(user);
@@ -72,11 +73,11 @@ describe('ChangeEmailDialog', () => {
 
   it('shows an inline error when the address is already taken', async () => {
     const user = userEvent.setup();
-    mock.onPut('/v1/account/email').reply(409, {
+    mock.onPut('/v1/account/email').reply(HttpStatus.CONFLICT, {
       developerMessage: "Email 'taken@example.com' is already registered.",
       errorCode: 'EMAIL_TAKEN',
       moreInfo: '',
-      status: 409,
+      status: HttpStatus.CONFLICT,
       userMessage: 'That email is already registered.',
     });
     renderDialog();

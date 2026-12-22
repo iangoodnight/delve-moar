@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { Theme } from '@radix-ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
@@ -69,7 +70,7 @@ describe('MonsterDetail route', () => {
   it('fetches the monster by slug and renders the stat block', async () => {
     mock
       .onGet(`/v1/monsters/${adultRedDragonMonster.slug}`)
-      .reply(200, API_RESPONSE);
+      .reply(HttpStatus.OK, API_RESPONSE);
 
     renderDetail();
 
@@ -85,7 +86,7 @@ describe('MonsterDetail route', () => {
   it('renders the attribution footer when data resolves', async () => {
     mock
       .onGet(`/v1/monsters/${adultRedDragonMonster.slug}`)
-      .reply(200, API_RESPONSE);
+      .reply(HttpStatus.OK, API_RESPONSE);
 
     renderDetail();
 
@@ -97,7 +98,7 @@ describe('MonsterDetail route', () => {
   it('renders a back link to the monsters list', async () => {
     mock
       .onGet(`/v1/monsters/${adultRedDragonMonster.slug}`)
-      .reply(200, API_RESPONSE);
+      .reply(HttpStatus.OK, API_RESPONSE);
 
     renderDetail();
     await screen.findByRole('heading', { level: 1 });
@@ -110,7 +111,7 @@ describe('MonsterDetail route', () => {
   it('has no accessibility violations once the stat block renders', async () => {
     mock
       .onGet(`/v1/monsters/${adultRedDragonMonster.slug}`)
-      .reply(200, API_RESPONSE);
+      .reply(HttpStatus.OK, API_RESPONSE);
 
     const { container } = renderDetail();
     await screen.findByRole('heading', { level: 1 });
@@ -131,13 +132,15 @@ describe('MonsterDetail route', () => {
   });
 
   it('renders "Monster not found." on 404', async () => {
-    mock.onGet(`/v1/monsters/${adultRedDragonMonster.slug}`).reply(404, {
-      developerMessage: `Monster not found: ${adultRedDragonMonster.slug}`,
-      errorCode: 'monster_not_found',
-      moreInfo: '',
-      status: 404,
-      userMessage: 'That monster could not be found.',
-    });
+    mock
+      .onGet(`/v1/monsters/${adultRedDragonMonster.slug}`)
+      .reply(HttpStatus.NOT_FOUND, {
+        developerMessage: `Monster not found: ${adultRedDragonMonster.slug}`,
+        errorCode: 'monster_not_found',
+        moreInfo: '',
+        status: HttpStatus.NOT_FOUND,
+        userMessage: 'That monster could not be found.',
+      });
 
     renderDetail();
 
@@ -148,13 +151,15 @@ describe('MonsterDetail route', () => {
   });
 
   it('renders a generic error callout on non-404 failures', async () => {
-    mock.onGet(`/v1/monsters/${adultRedDragonMonster.slug}`).reply(500, {
-      developerMessage: 'Database is down',
-      errorCode: 'internal_error',
-      moreInfo: '',
-      status: 500,
-      userMessage: 'Something went wrong on our end.',
-    });
+    mock
+      .onGet(`/v1/monsters/${adultRedDragonMonster.slug}`)
+      .reply(HttpStatus.INTERNAL_SERVER_ERROR, {
+        developerMessage: 'Database is down',
+        errorCode: 'internal_error',
+        moreInfo: '',
+        status: HttpStatus.INTERNAL_SERVER_ERROR,
+        userMessage: 'Something went wrong on our end.',
+      });
 
     renderDetail();
 
@@ -168,7 +173,7 @@ describe('MonsterDetail route — edition', () => {
   it('loads the edition the URL names and links back to that list', async () => {
     mock
       .onGet(`/v1/monsters/${adultRedDragonMonster.slug}`)
-      .reply(200, { ...API_RESPONSE, edition: '2024' });
+      .reply(HttpStatus.OK, { ...API_RESPONSE, edition: '2024' });
 
     renderDetail(`/monsters/${adultRedDragonMonster.slug}?edition=2024`);
     await screen.findByRole('heading', { level: 1 });
@@ -182,7 +187,7 @@ describe('MonsterDetail route — edition', () => {
   it('treats a bare detail url as the default edition', async () => {
     mock
       .onGet(`/v1/monsters/${adultRedDragonMonster.slug}`)
-      .reply(200, API_RESPONSE);
+      .reply(HttpStatus.OK, API_RESPONSE);
 
     renderDetail();
     await screen.findByRole('heading', { level: 1 });

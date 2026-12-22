@@ -7,7 +7,8 @@ import { campaignBooks } from '@/testing/msw/campaigns';
 
 import { CampaignBooks } from './campaign-books';
 
-const ENABLED = DEMO_BOOKS.slice(0, 2);
+const ENABLED_COUNT = 2;
+const ENABLED = DEMO_BOOKS.slice(0, ENABLED_COUNT);
 
 const meta = preview.meta({
   args: { campaignId: DEMO_CAMPAIGN_ID },

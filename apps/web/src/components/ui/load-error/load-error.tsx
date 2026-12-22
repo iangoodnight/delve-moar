@@ -1,3 +1,5 @@
+import { HttpStatus } from '@goodnight-dev/http';
+
 import { Callout } from '@/components/ui/callout';
 import { ApiError } from '@/lib/api-client';
 
@@ -15,7 +17,7 @@ export function LoadError({
   failed,
   notFound,
 }: Readonly<LoadErrorProps>) {
-  return error instanceof ApiError && error.status === 404 ? (
+  return error instanceof ApiError && error.status === HttpStatus.NOT_FOUND ? (
     <Callout.Root color="amber" role="alert">
       <Callout.Text>{notFound}</Callout.Text>
     </Callout.Root>

@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -62,7 +63,7 @@ describe('CampaignOverview', () => {
     const user = userEvent.setup();
     mock
       .onDelete(`/v1/campaigns/${MEMBER_CAMPAIGN.id}/members/mara`)
-      .reply(204);
+      .reply(HttpStatus.NO_CONTENT);
     renderOverview(MEMBER_CAMPAIGN, 'mara');
 
     await user.click(screen.getByRole('button', { name: 'Leave' }));

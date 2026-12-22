@@ -105,12 +105,14 @@ describe('LoadMoreSentinel', () => {
     );
 
     viewport.scrollIn();
+    expect(onLoadMore).toHaveBeenCalledOnce();
+    onLoadMore.mockClear();
     rerender(<LoadMoreSentinel hasMore isLoading onLoadMore={onLoadMore} />);
     rerender(
       <LoadMoreSentinel hasMore isLoading={false} onLoadMore={onLoadMore} />,
     );
 
-    expect(onLoadMore).toHaveBeenCalledTimes(2);
+    expect(onLoadMore).toHaveBeenCalledOnce();
   });
 
   it('waits for a scroll when the new page pushes it out of view', () => {
@@ -128,10 +130,11 @@ describe('LoadMoreSentinel', () => {
     );
 
     expect(onLoadMore).toHaveBeenCalledOnce();
+    onLoadMore.mockClear();
 
     viewport.scrollIn();
 
-    expect(onLoadMore).toHaveBeenCalledTimes(2);
+    expect(onLoadMore).toHaveBeenCalledOnce();
   });
 
   it('hides itself from assistive tech', () => {

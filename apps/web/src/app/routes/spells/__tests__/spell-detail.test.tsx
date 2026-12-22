@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { Theme } from '@radix-ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
@@ -65,7 +66,9 @@ function renderDetail() {
 
 describe('SpellDetail route', () => {
   it('fetches the spell by slug and renders the detail block', async () => {
-    mock.onGet(`/v1/spells/${fireballSpell.slug}`).reply(200, API_RESPONSE);
+    mock
+      .onGet(`/v1/spells/${fireballSpell.slug}`)
+      .reply(HttpStatus.OK, API_RESPONSE);
 
     renderDetail();
 
@@ -75,7 +78,9 @@ describe('SpellDetail route', () => {
   });
 
   it('renders all required stat fields', async () => {
-    mock.onGet(`/v1/spells/${fireballSpell.slug}`).reply(200, API_RESPONSE);
+    mock
+      .onGet(`/v1/spells/${fireballSpell.slug}`)
+      .reply(HttpStatus.OK, API_RESPONSE);
 
     renderDetail();
     await screen.findByRole('heading', { level: 1 });
@@ -87,7 +92,9 @@ describe('SpellDetail route', () => {
   });
 
   it('renders the description paragraphs', async () => {
-    mock.onGet(`/v1/spells/${fireballSpell.slug}`).reply(200, API_RESPONSE);
+    mock
+      .onGet(`/v1/spells/${fireballSpell.slug}`)
+      .reply(HttpStatus.OK, API_RESPONSE);
 
     renderDetail();
     await screen.findByRole('heading', { level: 1 });
@@ -96,7 +103,9 @@ describe('SpellDetail route', () => {
   });
 
   it('renders the At Higher Levels section', async () => {
-    mock.onGet(`/v1/spells/${fireballSpell.slug}`).reply(200, API_RESPONSE);
+    mock
+      .onGet(`/v1/spells/${fireballSpell.slug}`)
+      .reply(HttpStatus.OK, API_RESPONSE);
 
     renderDetail();
     await screen.findByRole('heading', { level: 1 });
@@ -107,7 +116,9 @@ describe('SpellDetail route', () => {
   });
 
   it('renders the attribution footer when data resolves', async () => {
-    mock.onGet(`/v1/spells/${fireballSpell.slug}`).reply(200, API_RESPONSE);
+    mock
+      .onGet(`/v1/spells/${fireballSpell.slug}`)
+      .reply(HttpStatus.OK, API_RESPONSE);
 
     renderDetail();
 
@@ -117,7 +128,9 @@ describe('SpellDetail route', () => {
   });
 
   it('renders a back link to the spells list', async () => {
-    mock.onGet(`/v1/spells/${fireballSpell.slug}`).reply(200, API_RESPONSE);
+    mock
+      .onGet(`/v1/spells/${fireballSpell.slug}`)
+      .reply(HttpStatus.OK, API_RESPONSE);
 
     renderDetail();
     await screen.findByRole('heading', { level: 1 });
@@ -138,11 +151,11 @@ describe('SpellDetail route', () => {
   });
 
   it('renders "Spell not found." on 404', async () => {
-    mock.onGet(`/v1/spells/${fireballSpell.slug}`).reply(404, {
+    mock.onGet(`/v1/spells/${fireballSpell.slug}`).reply(HttpStatus.NOT_FOUND, {
       developerMessage: `Spell not found: ${fireballSpell.slug}`,
       errorCode: 'spell_not_found',
       moreInfo: '',
-      status: 404,
+      status: HttpStatus.NOT_FOUND,
       userMessage: 'That spell could not be found.',
     });
 
@@ -155,13 +168,15 @@ describe('SpellDetail route', () => {
   });
 
   it('renders a generic error callout on non-404 failures', async () => {
-    mock.onGet(`/v1/spells/${fireballSpell.slug}`).reply(500, {
-      developerMessage: 'Database is down',
-      errorCode: 'internal_error',
-      moreInfo: '',
-      status: 500,
-      userMessage: 'Something went wrong on our end.',
-    });
+    mock
+      .onGet(`/v1/spells/${fireballSpell.slug}`)
+      .reply(HttpStatus.INTERNAL_SERVER_ERROR, {
+        developerMessage: 'Database is down',
+        errorCode: 'internal_error',
+        moreInfo: '',
+        status: HttpStatus.INTERNAL_SERVER_ERROR,
+        userMessage: 'Something went wrong on our end.',
+      });
 
     renderDetail();
 
@@ -171,7 +186,9 @@ describe('SpellDetail route', () => {
   });
 
   it('has no accessibility violations once the detail block renders', async () => {
-    mock.onGet(`/v1/spells/${fireballSpell.slug}`).reply(200, API_RESPONSE);
+    mock
+      .onGet(`/v1/spells/${fireballSpell.slug}`)
+      .reply(HttpStatus.OK, API_RESPONSE);
 
     const { container } = renderDetail();
     await screen.findByRole('heading', { level: 1 });

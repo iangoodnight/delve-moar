@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { Theme } from '@radix-ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
@@ -25,7 +26,7 @@ const mock = new MockAdapter(apiClient);
 beforeEach(() => {
   // Default to an empty resultset so the page settles on the empty state
   // (a stable, rendered DOM that axe can inspect without flicker).
-  mock.onGet('/v1/monsters').reply(200, EMPTY_RESPONSE);
+  mock.onGet('/v1/monsters').reply(HttpStatus.OK, EMPTY_RESPONSE);
 });
 
 afterEach(() => {

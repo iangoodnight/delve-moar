@@ -2,6 +2,7 @@ import type { components } from '@delvemoar/api-types';
 import type { QueryClient } from '@tanstack/react-query';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
+import { MS_PER_MINUTE } from '@/constants/time';
 import { apiClient } from '@/lib/api-client';
 import type { QueryConfig } from '@/lib/react-query';
 
@@ -20,7 +21,7 @@ export function getMyInvitesQueryOptions() {
     // nothing else tells an invitee yet, so look again when they come back
     // to the tab, at most once a minute
     refetchOnWindowFocus: true,
-    staleTime: 60 * 1_000,
+    staleTime: MS_PER_MINUTE,
   });
 }
 

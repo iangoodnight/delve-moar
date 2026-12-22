@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -33,7 +34,9 @@ describe('ForgotPasswordForm', () => {
   it('submits the identifier and shows the generic confirmation', async () => {
     const user = userEvent.setup();
     const message = 'If that account exists, a reset link is on its way.';
-    mock.onPost('/v1/auth/password-reset').reply(202, { message });
+    mock
+      .onPost('/v1/auth/password-reset')
+      .reply(HttpStatus.ACCEPTED, { message });
     renderForgotPasswordForm();
 
     await user.type(

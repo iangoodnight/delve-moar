@@ -37,7 +37,8 @@ type SpellDetail = components['schemas']['SpellDetail'];
 type SpellList = components['schemas']['PaginatedResultset_SpellSummary_'];
 
 const DEFAULT_BASE_URL = 'https://api.delvemoar.com';
-const CACHE_TTL_MS = 60 * 60 * 1_000; // SRD content is static; an hour is plenty.
+const MS_PER_HOUR = 3_600_000;
+const CACHE_TTL_MS = MS_PER_HOUR; // SRD content is static; an hour is plenty.
 export const CACHE_MAX_ENTRIES = 2_000; // hard cap so the cache can't grow forever.
 
 interface CacheEntry {

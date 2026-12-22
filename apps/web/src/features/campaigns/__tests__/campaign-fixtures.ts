@@ -1,3 +1,5 @@
+import { HttpStatus } from '@goodnight-dev/http';
+
 import type {
   Campaign,
   CampaignBook,
@@ -112,7 +114,7 @@ export function errorBody(status: number, errorCode: string) {
     moreInfo: '',
     status,
     userMessage:
-      status === 412
+      status === HttpStatus.PRECONDITION_FAILED
         ? 'This was changed since you loaded it. Reload it and try again.'
         : 'Something went wrong.',
   };

@@ -6,6 +6,12 @@ import {
   tryClaimReload,
 } from '../preload-errors';
 
+// clock readings in ms, around the ten-second reload window
+const FIRST_CLAIM = 100_000;
+const FIVE_SECONDS_LATER = 105_000;
+const TEN_SECONDS_LATER = 110_000;
+const CLOCK_SET_BACK = 50_000;
+
 // what vite's preload helper dispatches before it throws the same error
 function firePreloadError(error: Error) {
   dispatchEvent(
@@ -42,16 +48,16 @@ describe('claimReload', () => {
   it('allows one reload, then none until the window passes', () => {
     sessionStorage.clear();
 
-    expect(tryClaimReload(sessionStorage, 100_000)).toBe(true);
-    expect(tryClaimReload(sessionStorage, 105_000)).toBe(false);
-    expect(tryClaimReload(sessionStorage, 110_000)).toBe(true);
+    expect(tryClaimReload(sessionStorage, FIRST_CLAIM)).toBe(true);
+    expect(tryClaimReload(sessionStorage, FIVE_SECONDS_LATER)).toBe(false);
+    expect(tryClaimReload(sessionStorage, TEN_SECONDS_LATER)).toBe(true);
   });
 
   it('allows a reload after the clock was set back', () => {
     sessionStorage.clear();
 
-    expect(tryClaimReload(sessionStorage, 100_000)).toBe(true);
-    expect(tryClaimReload(sessionStorage, 50_000)).toBe(true);
+    expect(tryClaimReload(sessionStorage, FIRST_CLAIM)).toBe(true);
+    expect(tryClaimReload(sessionStorage, CLOCK_SET_BACK)).toBe(true);
   });
 
   it('never reloads without storage', () => {
@@ -61,7 +67,7 @@ describe('claimReload', () => {
       },
     } as unknown as Storage;
 
-    expect(tryClaimReload(broken, 100_000)).toBe(false);
+    expect(tryClaimReload(broken, FIRST_CLAIM)).toBe(false);
   });
 
   it('never reloads where the browser blocks site storage', () => {

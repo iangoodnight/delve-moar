@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { hostHeaderValidation } from '@modelcontextprotocol/sdk/server/middleware/hostHeaderValidation.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { Express, Request, Response } from 'express';
@@ -30,7 +31,9 @@ export function createApp(): Express {
       console.error(error);
       captureError(error);
       if (!response.headersSent) {
-        response.status(500).json({ error: 'internal server error' });
+        response
+          .status(HttpStatus.INTERNAL_SERVER_ERROR)
+          .json({ error: 'internal server error' });
       }
     });
   });

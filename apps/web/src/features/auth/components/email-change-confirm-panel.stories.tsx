@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { http } from 'msw';
 import { expect, within } from 'storybook/test';
 
@@ -40,7 +41,7 @@ export const InvalidToken = meta.story({
               'Email token is invalid, expired, or already used.',
             errorCode: 'INVALID_TOKEN',
             moreInfo: '',
-            status: 400,
+            status: HttpStatus.BAD_REQUEST,
             userMessage: 'This link is invalid or has expired.',
           }),
         ),

@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import MockAdapter from 'axios-mock-adapter';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -67,7 +68,9 @@ describe('getMonsterQueryOptions', () => {
   });
 
   it('fetches the monster from the API and returns the typed response', async () => {
-    mock.onGet('/v1/monsters/test-monster').reply(200, minimalResponse);
+    mock
+      .onGet('/v1/monsters/test-monster')
+      .reply(HttpStatus.OK, minimalResponse);
     const options = getMonsterQueryOptions('test-monster', '2014');
     if (!options.queryFn) throw new Error('queryFn must be defined');
     const monster = await options.queryFn({
@@ -78,10 +81,12 @@ describe('getMonsterQueryOptions', () => {
     });
     expect(monster.slug).toBe('test-monster');
     expect(monster.content.name).toBe('Test Monster');
-    expect(monster.content.armorClass[0]?.value).toBe(12);
+    expect(monster.content.armorClass).toEqual(minimalContent.armorClass);
   });
   it('asks the API for the requested edition', async () => {
-    mock.onGet('/v1/monsters/test-monster').reply(200, minimalResponse);
+    mock
+      .onGet('/v1/monsters/test-monster')
+      .reply(HttpStatus.OK, minimalResponse);
     const options = getMonsterQueryOptions('test-monster', '2024');
     if (!options.queryFn) throw new Error('queryFn must be defined');
     await options.queryFn({

@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -59,7 +60,7 @@ function renderControl() {
 
 function signIn() {
   document.cookie = 'dm_csrf=token';
-  mock.onGet('/v1/auth/me').reply(200, USER);
+  mock.onGet('/v1/auth/me').reply(HttpStatus.OK, USER);
 }
 
 afterEach(() => {
@@ -81,8 +82,10 @@ describe('AddToBookControl', () => {
   it("lists the signed-in user's books and adds on toggle", async () => {
     const user = userEvent.setup();
     signIn();
-    mock.onGet('/v1/books').reply(200, booksList([BOOK]));
-    mock.onPut(`/v1/books/${BOOK.id}/monsters/${CONTENT_ID}`).reply(204);
+    mock.onGet('/v1/books').reply(HttpStatus.OK, booksList([BOOK]));
+    mock
+      .onPut(`/v1/books/${BOOK.id}/monsters/${CONTENT_ID}`)
+      .reply(HttpStatus.NO_CONTENT);
     renderControl();
 
     // Wait for auth to resolve: while loading, the anon prompt renders a

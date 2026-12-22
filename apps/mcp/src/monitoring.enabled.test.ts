@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import type { ErrorEvent, NodeOptions } from '@sentry/node';
 import * as Sentry from '@sentry/node';
 import { once } from 'node:events';
@@ -19,6 +20,9 @@ import { createApp } from './app.js';
 import { tryInitMonitoring } from './monitoring.js';
 
 const envelopes = vi.hoisted((): string[] => []);
+const FLUSH_TIMEOUT_MS = 2_000;
+// an envelope item is a header line, then its payload
+const LINES_PER_ITEM = 2;
 
 // the real SDK with an in-memory transport, so nothing leaves the machine
 vi.mock('@sentry/node', async (importOriginal) => {
@@ -35,7 +39,7 @@ vi.mock('@sentry/node', async (importOriginal) => {
                 ? request.body
                 : new TextDecoder().decode(request.body),
             );
-            return Promise.resolve({ statusCode: 200 });
+            return Promise.resolve({ statusCode: HttpStatus.OK });
           }),
       }),
   };
@@ -51,12 +55,24 @@ const secrets = {
 // monster lookups 404, monster searches 503, everything else is a non-JSON page
 function upstreamReply(path: string): [number, string, string] {
   if (path.startsWith('/v1/monsters/')) {
-    return [404, 'application/json', '{"userMessage":"Monster not found."}'];
+    return [
+      HttpStatus.NOT_FOUND,
+      'application/json',
+      '{"userMessage":"Monster not found."}',
+    ];
   }
   if (path.startsWith('/v1/monsters')) {
-    return [503, 'application/json', '{"userMessage":"Upstream is down."}'];
+    return [
+      HttpStatus.SERVICE_UNAVAILABLE,
+      'application/json',
+      '{"userMessage":"Upstream is down."}',
+    ];
   }
-  return [200, 'text/html', '<!doctype html><title>Bad gateway</title>'];
+  return [
+    HttpStatus.OK,
+    'text/html',
+    '<!doctype html><title>Bad gateway</title>',
+  ];
 }
 
 const upstream = createServer((request, response) => {
@@ -120,7 +136,7 @@ async function callTool(
     method: 'POST',
   });
   const text = await response.text();
-  await Sentry.flush(2_000);
+  await Sentry.flush(FLUSH_TIMEOUT_MS);
   return text;
 }
 
@@ -137,7 +153,7 @@ function sentEvents(): ErrorEvent[] {
   const events: ErrorEvent[] = [];
   for (const envelope of envelopes) {
     const [, ...items] = envelope.split('\n');
-    for (let index = 0; index + 1 < items.length; index += 2) {
+    for (let index = 0; index + 1 < items.length; index += LINES_PER_ITEM) {
       const header = JSON.parse(items[index] ?? '{}') as { type?: string };
       if (header.type === 'event') {
         events.push(JSON.parse(items[index + 1] ?? '{}') as ErrorEvent);

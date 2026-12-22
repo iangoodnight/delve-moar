@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -9,6 +10,8 @@ import {
   listMonsters,
 } from './api.js';
 
+const QUERIES_PAST_THE_CAP = 200;
+
 interface FetchCall {
   init: RequestInit | undefined;
   url: string;
@@ -19,7 +22,11 @@ function requireDefined<T>(value: T | undefined): T {
   return value;
 }
 
-function stubFetch(payload: unknown, isOk = true, status = 200) {
+function stubFetch(
+  payload: unknown,
+  isOk = true,
+  status: HttpStatus = HttpStatus.OK,
+) {
   const calls: FetchCall[] = [];
   const fetchMock = vi.fn(
     (input: Request | string | URL, init?: RequestInit) => {
@@ -141,16 +148,18 @@ describe('getMonster', () => {
   });
 
   it('throws the API error message on a non-ok response', async () => {
-    stubFetch({ userMessage: 'Not found.' }, false, 404);
+    stubFetch({ userMessage: 'Not found.' }, false, HttpStatus.NOT_FOUND);
 
     await expect(getMonster('nope')).rejects.toThrow('API 404: Not found.');
   });
 
   it('carries the upstream status on the error', async () => {
-    stubFetch({ userMessage: 'Not found.' }, false, 404);
+    stubFetch({ userMessage: 'Not found.' }, false, HttpStatus.NOT_FOUND);
 
     await expect(getMonster('nope')).rejects.toBeInstanceOf(ApiError);
-    await expect(getMonster('nope')).rejects.toMatchObject({ status: 404 });
+    await expect(getMonster('nope')).rejects.toMatchObject({
+      status: HttpStatus.NOT_FOUND,
+    });
   });
 });
 
@@ -159,8 +168,9 @@ describe('cache', () => {
     stubFetch(emptyPage);
 
     await Promise.all(
-      Array.from({ length: CACHE_MAX_ENTRIES + 200 }, (_, index) =>
-        listMonsters({ search: `q${String(index)}` }),
+      Array.from(
+        { length: CACHE_MAX_ENTRIES + QUERIES_PAST_THE_CAP },
+        (_, index) => listMonsters({ search: `q${String(index)}` }),
       ),
     );
 

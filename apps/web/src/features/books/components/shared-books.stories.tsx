@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { http } from 'msw';
 import { expect, within } from 'storybook/test';
 
@@ -52,7 +53,7 @@ export const LoadError = meta.story({
             developerMessage: 'boom',
             errorCode: 'INTERNAL',
             moreInfo: '',
-            status: 500,
+            status: HttpStatus.INTERNAL_SERVER_ERROR,
             userMessage: 'Something went wrong. Try again in a moment.',
           }),
         ),

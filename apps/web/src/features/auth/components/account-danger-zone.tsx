@@ -14,6 +14,8 @@ import { useDeleteAccount, useExportAccount } from '@/lib/auth';
 import { deleteAccountFieldForError } from '../error-mapping';
 import { accountDeletionSchema } from '../schemas';
 
+const JSON_INDENT = 2;
+
 // The export and delete controls for the account "Actions" section. Rendered
 // inline (no heading) so the account panel can group them with the other
 // account actions.
@@ -105,7 +107,7 @@ export function AccountDangerZone() {
 // in code keeps it CSP-friendly (no inline handlers) and needs no server round
 // trip beyond the fetch that produced `data`.
 function downloadAccountExport(data: AccountExport): void {
-  const blob = new Blob([JSON.stringify(data, null, 2)], {
+  const blob = new Blob([JSON.stringify(data, null, JSON_INDENT)], {
     type: 'application/json',
   });
   const url = URL.createObjectURL(blob);

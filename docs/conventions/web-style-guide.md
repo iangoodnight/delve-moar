@@ -234,9 +234,16 @@ introduce:
 
 ## Values
 
-- No magic numbers: hoist an unexplained literal to a named const at
-  the right scope. Exempt: `0`/`1`/`-1` in obvious arithmetic, index
-  and loop bounds, one-liner conversions.
+- No magic numbers, tests included
+  (`@typescript-eslint/no-magic-numbers`): every number but `-1`, `0`
+  and `1` has a name. A status code is an `HttpStatus` name from
+  `@goodnight-dev/http`, in an object too, where the rule does not
+  look. The rest are `const`s at the narrowest scope that fits, and a
+  duration counts a unit: `STALE_MINUTES * MS_PER_MINUTE`. A number in
+  an object is named by its key, so a test table takes rows of objects
+  (`it.each([{ modifier: '+0', score: 10 }])`), and a count in a test
+  comes from the fixture it counts (`toHaveLength(MEMBERS.length)`)
+  where it can.
 - Numeric separators on literals of four or more digits
   (`unicorn/numeric-separators-style`): `1_000`, not `1000`.
   Hexadecimal digits group by four, as a code point is written:
@@ -311,6 +318,8 @@ reports.
 | the `u` flag on every pattern      | `require-unicode-regexp`                       |
 | regular expressions                | `regexp` (`all`, minus named exceptions)       |
 | cyclomatic complexity <= 10        | `complexity`                                   |
+| no `await` inside a loop           | `no-await-in-loop`                             |
+| no magic numbers, tests included   | `@typescript-eslint/no-magic-numbers`          |
 | a disable comment says why         | `eslint-comments/require-description`          |
 | no disable that suppresses nothing | `reportUnusedDisableDirectives`                |
 | no focused or skipped tests        | `vitest/no-focused-tests`, `no-disabled-tests` |
@@ -325,5 +334,4 @@ Review-enforced (no rule): boolean/handler/generic naming,
 reduce-before- introducing, `Readonly<>` on props, the React Compiler
 traps, no inline styles.
 
-Planned: RTL query preferences (`eslint-plugin-testing-library`),
-magic numbers (`@typescript-eslint/no-magic-numbers`).
+Planned: RTL query preferences (`eslint-plugin-testing-library`).

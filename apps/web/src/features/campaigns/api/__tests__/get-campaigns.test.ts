@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { waitFor } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -24,10 +25,12 @@ afterEach(() => {
 
 describe('prefetchCampaigns and prefetchCampaign', () => {
   it('warm the list and the detail caches in the background', async () => {
-    mock.onGet('/v1/campaigns').reply(200, page([toSummary(OWNED_CAMPAIGN)]));
+    mock
+      .onGet('/v1/campaigns')
+      .reply(HttpStatus.OK, page([toSummary(OWNED_CAMPAIGN)]));
     mock
       .onGet(`/v1/campaigns/${CAMPAIGN_ID}`)
-      .reply(200, OWNED_CAMPAIGN, { ETag: '"v1"' });
+      .reply(HttpStatus.OK, OWNED_CAMPAIGN, { ETag: '"v1"' });
     const queryClient = createTestQueryClient();
 
     prefetchCampaigns(queryClient);
@@ -46,7 +49,9 @@ describe('prefetchCampaigns and prefetchCampaign', () => {
 
 describe('getCampaignsQueryOptions', () => {
   it('lists the campaigns the user runs or plays in, by name', async () => {
-    mock.onGet('/v1/campaigns').reply(200, page([toSummary(OWNED_CAMPAIGN)]));
+    mock
+      .onGet('/v1/campaigns')
+      .reply(HttpStatus.OK, page([toSummary(OWNED_CAMPAIGN)]));
 
     const list = await createTestQueryClient().query(
       getCampaignsQueryOptions(),
@@ -71,7 +76,7 @@ describe('getCampaignQueryOptions', () => {
   it('resolves the campaign with the ETag it was served with', async () => {
     mock
       .onGet(`/v1/campaigns/${CAMPAIGN_ID}`)
-      .reply(200, OWNED_CAMPAIGN, { ETag: '"v1"' });
+      .reply(HttpStatus.OK, OWNED_CAMPAIGN, { ETag: '"v1"' });
 
     const version = await createTestQueryClient().query(
       getCampaignQueryOptions(CAMPAIGN_ID),
@@ -92,7 +97,7 @@ describe('getCampaignBooksQueryOptions', () => {
   it("lists the campaign's enabled books by name", async () => {
     mock
       .onGet(`/v1/campaigns/${CAMPAIGN_ID}/books`)
-      .reply(200, page([STRAHD_BOOK]));
+      .reply(HttpStatus.OK, page([STRAHD_BOOK]));
 
     const list = await createTestQueryClient().query(
       getCampaignBooksQueryOptions(CAMPAIGN_ID),

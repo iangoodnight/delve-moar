@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
@@ -61,7 +62,7 @@ describe('ProtectedRoute', () => {
 
   it('renders the protected content for an authenticated user', async () => {
     document.cookie = 'dm_csrf=token';
-    mock.onGet('/v1/auth/me').reply(200, USER);
+    mock.onGet('/v1/auth/me').reply(HttpStatus.OK, USER);
 
     renderAccountRoute();
 

@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { delay, http } from 'msw';
 import { expect, within } from 'storybook/test';
 
@@ -50,7 +51,7 @@ export const Invalid = meta.story({
             developerMessage: 'Token is invalid.',
             errorCode: 'INVALID_TOKEN',
             moreInfo: '',
-            status: 400,
+            status: HttpStatus.BAD_REQUEST,
             userMessage: 'This link is invalid or has expired.',
           }),
         ),

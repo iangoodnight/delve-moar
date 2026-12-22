@@ -532,6 +532,15 @@ browser runs. The browsers we build for, Vite's default target, cannot
 run `v` yet, so the web app's `tsconfig.app.json` stays at ES2023,
 where TypeScript rejects it.
 
+Three rules ask for judgment rather than a fix. A function takes ten
+paths or fewer (`complexity`), so one that needs more splits into
+parts. An `await` stays out of loops (`no-await-in-loop`): steps that
+do not depend on each other run together with `Promise.all`, and steps
+whose order matters go through `@goodnight-dev/async`. Every number
+but `-1`, `0` and `1` has a name, tests included (`no-magic-numbers`):
+a status code is an `HttpStatus` name from `@goodnight-dev/http`, and
+the rest are `const`s.
+
 ## Issues and labels
 
 - New work: open an issue using one of the templates in

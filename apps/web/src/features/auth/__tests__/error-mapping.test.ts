@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { describe, expect, it } from 'vitest';
 
 import { ApiError } from '@/lib/api-client';
@@ -14,7 +15,7 @@ function apiError(errorCode: string): ApiError {
     envelope: null,
     errorCode,
     moreInfo: '',
-    status: 400,
+    status: HttpStatus.BAD_REQUEST,
     userMessage: 'A message.',
   });
 }

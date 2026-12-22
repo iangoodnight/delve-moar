@@ -14,6 +14,12 @@ type SrdMonsterContent = components['schemas']['SrdMonsterContent'];
 
 type SrdReference = components['schemas']['SrdReference'];
 
+// a score of 10 or 11 is +0, and every two points either way moves it by one
+const BASELINE_SCORE = 10;
+const POINTS_PER_MODIFIER = 2;
+// a proficiency's name is its kind, then its label
+const KIND_AND_LABEL = 2;
+
 export function formatArmorClass(entries: ArmorClassEntry[]): string {
   return entries
     .map((entry) => {
@@ -27,13 +33,14 @@ export function formatArmorClass(entries: ArmorClassEntry[]): string {
 }
 
 export function formatModifier(score: number): string {
-  const modifier = Math.floor((score - 10) / 2);
+  const modifier = Math.floor((score - BASELINE_SCORE) / POINTS_PER_MODIFIER);
   return `${modifier >= 0 ? '+' : ''}${String(modifier)}`;
 }
 
 export function formatProficiency(p: Proficiency): string {
   // "Skill: Perception" -> "Perception"; "Saving Throw: DEX" -> "DEX".
-  const label = p.proficiency.name.split(': ', 2)[1] ?? p.proficiency.name;
+  const label =
+    p.proficiency.name.split(': ', KIND_AND_LABEL)[1] ?? p.proficiency.name;
   return `${label} ${formatSignedNumber(p.value)}`;
 }
 

@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@delvemoar/api-types": "workspace:*",
+    "@goodnight-dev/http": "^0.1.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@sentry/node": "^11.28.0",
     "express": "^5.1.0",

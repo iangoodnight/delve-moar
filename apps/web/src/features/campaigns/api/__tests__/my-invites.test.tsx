@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
@@ -57,7 +58,7 @@ afterEach(() => {
 
 describe('useAcceptInvite', () => {
   it('joins with the invite, then refreshes the invites, the campaigns, and the campaign', async () => {
-    mock.onPost(JOIN_URL).reply(201, {
+    mock.onPost(JOIN_URL).reply(HttpStatus.CREATED, {
       joinedAt: '2026-07-04T12:00:00Z',
       user: { username: 'mara' },
     });
@@ -74,7 +75,12 @@ describe('useAcceptInvite', () => {
   });
 
   it('still refreshes the invites when this one has lapsed', async () => {
-    mock.onPost(JOIN_URL).reply(404, errorBody(404, 'RESOURCE_NOT_FOUND'));
+    mock
+      .onPost(JOIN_URL)
+      .reply(
+        HttpStatus.NOT_FOUND,
+        errorBody(HttpStatus.NOT_FOUND, 'RESOURCE_NOT_FOUND'),
+      );
     const { queryClient, result } = renderMyInviteHooks();
 
     await expect(
@@ -88,7 +94,9 @@ describe('useAcceptInvite', () => {
 
 describe('useDeclineInvite', () => {
   it('deletes the invite and refreshes the invites, not the campaigns', async () => {
-    mock.onDelete(`/v1/campaign-invites/${TOMB_INVITE.id}`).reply(204);
+    mock
+      .onDelete(`/v1/campaign-invites/${TOMB_INVITE.id}`)
+      .reply(HttpStatus.NO_CONTENT);
     const { queryClient, result } = renderMyInviteHooks();
 
     await result.current.decline.mutateAsync(TOMB_INVITE);

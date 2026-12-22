@@ -1,4 +1,5 @@
 import type { components } from '@delvemoar/api-types';
+import { HttpStatus } from '@goodnight-dev/http';
 import { HttpResponse } from 'msw';
 
 import { environment } from '@/config/environment';
@@ -16,5 +17,5 @@ export function apiUrl(path: string) {
 }
 
 export function noContent() {
-  return new HttpResponse(null, { status: 204 });
+  return new HttpResponse(null, { status: HttpStatus.NO_CONTENT });
 }

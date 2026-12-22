@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen } from '@testing-library/react';
 import MockAdapter from 'axios-mock-adapter';
 import { MemoryRouter } from 'react-router-dom';
@@ -25,7 +26,7 @@ describe('EmailChangeConfirmPanel', () => {
   });
 
   it('confirms the change with the token from the URL', async () => {
-    mock.onPost('/v1/auth/email-change/confirm').reply(204);
+    mock.onPost('/v1/auth/email-change/confirm').reply(HttpStatus.NO_CONTENT);
     renderPanel('/confirm-email-change?token=good-token');
 
     expect(
@@ -40,11 +41,11 @@ describe('EmailChangeConfirmPanel', () => {
   });
 
   it('shows an invalid state when the token is rejected', async () => {
-    mock.onPost('/v1/auth/email-change/confirm').reply(400, {
+    mock.onPost('/v1/auth/email-change/confirm').reply(HttpStatus.BAD_REQUEST, {
       developerMessage: 'Email token is invalid, expired, or already used.',
       errorCode: 'INVALID_TOKEN',
       moreInfo: '',
-      status: 400,
+      status: HttpStatus.BAD_REQUEST,
       userMessage: 'This link is invalid or has expired.',
     });
     renderPanel('/confirm-email-change?token=bad-token');
@@ -62,7 +63,7 @@ describe('EmailChangeConfirmPanel', () => {
   });
 
   it('has no accessibility violations', async () => {
-    mock.onPost('/v1/auth/email-change/confirm').reply(204);
+    mock.onPost('/v1/auth/email-change/confirm').reply(HttpStatus.NO_CONTENT);
     const { container } = renderPanel('/confirm-email-change?token=good-token');
     await screen.findByText('Your email address has been updated.');
     expect(await axe(container)).toHaveNoViolations();

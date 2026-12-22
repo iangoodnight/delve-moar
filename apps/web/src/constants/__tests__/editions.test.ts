@@ -15,9 +15,10 @@ describe('parseEdition', () => {
   });
 
   it('rejects anything else', () => {
+    const numericEdition = 2_024;
     expect(parseEdition('2030')).toBeUndefined();
     expect(parseEdition(null)).toBeUndefined();
-    expect(parseEdition(2_024)).toBeUndefined();
+    expect(parseEdition(numericEdition)).toBeUndefined();
   });
 });
 

@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -40,7 +41,7 @@ describe('AuthMenu', () => {
   it('says how many invites are waiting, on the trigger and on Campaigns', async () => {
     const user = userEvent.setup();
     document.cookie = 'dm_csrf=token';
-    mock.onGet('/v1/auth/me').reply(200, USER);
+    mock.onGet('/v1/auth/me').reply(HttpStatus.OK, USER);
     renderAuthMenu(1);
 
     await user.click(
@@ -76,7 +77,7 @@ describe('AuthMenu', () => {
   it('shows account actions when authenticated', async () => {
     const user = userEvent.setup();
     document.cookie = 'dm_csrf=token';
-    mock.onGet('/v1/auth/me').reply(200, USER);
+    mock.onGet('/v1/auth/me').reply(HttpStatus.OK, USER);
     renderAuthMenu();
 
     await user.click(
@@ -98,8 +99,8 @@ describe('AuthMenu', () => {
   it('logs out from the menu', async () => {
     const user = userEvent.setup();
     document.cookie = 'dm_csrf=token';
-    mock.onGet('/v1/auth/me').reply(200, USER);
-    mock.onPost('/v1/auth/logout').reply(204);
+    mock.onGet('/v1/auth/me').reply(HttpStatus.OK, USER);
+    mock.onPost('/v1/auth/logout').reply(HttpStatus.NO_CONTENT);
     renderAuthMenu();
 
     await user.click(

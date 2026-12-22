@@ -4,6 +4,9 @@ import type { Heading, Nodes, Root } from 'mdast';
 // heading the design system allows: the shallowest heading in the text
 // becomes an h3, anything deeper an h4, and the first is always an h3 so
 // the outline never skips a level
+const TOP_DEPTH = 3;
+const SMALLEST_DEPTH = 4;
+
 export function remarkHeadingLevels() {
   return setHeadingLevels;
 }
@@ -20,6 +23,7 @@ function setHeadingLevels(tree: Root) {
   collectHeadings(tree, headings);
   const shallowest = Math.min(...headings.map((heading) => heading.depth));
   for (const [index, heading] of headings.entries()) {
-    heading.depth = index === 0 || heading.depth === shallowest ? 3 : 4;
+    heading.depth =
+      index === 0 || heading.depth === shallowest ? TOP_DEPTH : SMALLEST_DEPTH;
   }
 }

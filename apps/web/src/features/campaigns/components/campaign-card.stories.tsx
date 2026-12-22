@@ -46,12 +46,16 @@ export const NoDescription = meta.story({
   },
 });
 
+const DESCRIPTION_REPEATS = 4;
+
 export const LongContent = meta.story({
   args: {
     campaign: toDemoSummary({
       ...DEMO_PLAYER_CAMPAIGN,
       description:
-        'A carnival, a feywild, and three hags with opinions. '.repeat(4),
+        'A carnival, a feywild, and three hags with opinions. '.repeat(
+          DESCRIPTION_REPEATS,
+        ),
       name: 'The Wild Beyond the Witchlight, the extended cut with every side quest',
     }),
   },

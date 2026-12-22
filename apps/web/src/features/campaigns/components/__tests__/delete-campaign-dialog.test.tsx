@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -31,7 +32,7 @@ afterEach(() => {
 describe('DeleteCampaignDialog', () => {
   it('deletes the campaign and returns to the list', async () => {
     const user = userEvent.setup();
-    mock.onDelete(`/v1/campaigns/${CAMPAIGN_ID}`).reply(204);
+    mock.onDelete(`/v1/campaigns/${CAMPAIGN_ID}`).reply(HttpStatus.NO_CONTENT);
     renderDialog();
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));
@@ -44,7 +45,7 @@ describe('DeleteCampaignDialog', () => {
 
   it('does not delete when cancelled', async () => {
     const user = userEvent.setup();
-    mock.onDelete(`/v1/campaigns/${CAMPAIGN_ID}`).reply(204);
+    mock.onDelete(`/v1/campaigns/${CAMPAIGN_ID}`).reply(HttpStatus.NO_CONTENT);
     renderDialog();
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));

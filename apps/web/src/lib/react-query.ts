@@ -4,6 +4,7 @@ import type {
   UseMutationOptions,
 } from '@tanstack/react-query';
 
+import { MS_PER_MINUTE } from '@/constants/time';
 import {
   ApiError,
   getApiErrorMessage,
@@ -21,11 +22,13 @@ declare module '@tanstack/react-query' {
   }
 }
 
+const STALE_MINUTES = 5;
+
 export const queryConfig = {
   queries: {
     refetchOnWindowFocus: false,
     retry: 1, // retry failed requests once
-    staleTime: 5 * 60 * 1_000, // five minutes
+    staleTime: STALE_MINUTES * MS_PER_MINUTE,
   },
 } satisfies DefaultOptions;
 

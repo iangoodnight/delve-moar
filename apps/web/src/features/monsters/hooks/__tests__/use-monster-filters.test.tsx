@@ -42,8 +42,7 @@ describe('useMonsterFilters — URL parsing', () => {
     const { result } = renderHook(() => useMonsterFilters(), {
       wrapper: makeWrapper('/monsters?cr_min=2&cr_max=10'),
     });
-    expect(result.current.filters.crMin).toBe(2);
-    expect(result.current.filters.crMax).toBe(10);
+    expect(result.current.filters).toMatchObject({ crMax: 10, crMin: 2 });
   });
 
   it('treats absent params as undefined', () => {
@@ -106,14 +105,15 @@ describe('useMonsterFilters — setters', () => {
   });
 
   it('setCrMin writes and clears the cr_min param', () => {
+    const crMin = 5;
     const { result } = renderHook(() => useMonsterFilters(), {
       wrapper: makeWrapper('/monsters'),
     });
 
     act(() => {
-      result.current.setCrMin(5);
+      result.current.setCrMin(crMin);
     });
-    expect(result.current.filters.crMin).toBe(5);
+    expect(result.current.filters.crMin).toBe(crMin);
 
     act(() => {
       result.current.setCrMin(undefined);
@@ -122,14 +122,15 @@ describe('useMonsterFilters — setters', () => {
   });
 
   it('setCrMax writes and clears the cr_max param', () => {
+    const crMax = 20;
     const { result } = renderHook(() => useMonsterFilters(), {
       wrapper: makeWrapper('/monsters'),
     });
 
     act(() => {
-      result.current.setCrMax(20);
+      result.current.setCrMax(crMax);
     });
-    expect(result.current.filters.crMax).toBe(20);
+    expect(result.current.filters.crMax).toBe(crMax);
 
     act(() => {
       result.current.setCrMax(undefined);
@@ -138,39 +139,39 @@ describe('useMonsterFilters — setters', () => {
   });
 
   it('setCrMin bumps cr_max up when the new min would exceed it', () => {
+    const crMin = 10;
     const { result } = renderHook(() => useMonsterFilters(), {
       wrapper: makeWrapper('/monsters?cr_min=2&cr_max=5'),
     });
 
     act(() => {
-      result.current.setCrMin(10);
+      result.current.setCrMin(crMin);
     });
-    expect(result.current.filters.crMin).toBe(10);
-    expect(result.current.filters.crMax).toBe(10);
+    expect(result.current.filters).toMatchObject({ crMax: crMin, crMin });
   });
 
   it('setCrMax bumps cr_min down when the new max would be below it', () => {
+    const crMax = 3;
     const { result } = renderHook(() => useMonsterFilters(), {
       wrapper: makeWrapper('/monsters?cr_min=8&cr_max=15'),
     });
 
     act(() => {
-      result.current.setCrMax(3);
+      result.current.setCrMax(crMax);
     });
-    expect(result.current.filters.crMax).toBe(3);
-    expect(result.current.filters.crMin).toBe(3);
+    expect(result.current.filters).toMatchObject({ crMax, crMin: crMax });
   });
 
   it('setCrMin leaves cr_max alone when the new min is at or below it', () => {
+    const crMin = 5;
     const { result } = renderHook(() => useMonsterFilters(), {
       wrapper: makeWrapper('/monsters?cr_min=2&cr_max=10'),
     });
 
     act(() => {
-      result.current.setCrMin(5);
+      result.current.setCrMin(crMin);
     });
-    expect(result.current.filters.crMin).toBe(5);
-    expect(result.current.filters.crMax).toBe(10);
+    expect(result.current.filters).toMatchObject({ crMax: 10, crMin });
   });
 });
 

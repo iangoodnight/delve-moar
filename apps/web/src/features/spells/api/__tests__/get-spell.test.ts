@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import MockAdapter from 'axios-mock-adapter';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -48,7 +49,7 @@ describe('getSpellQueryOptions', () => {
   });
 
   it('fetches the spell from the API and returns the typed response', async () => {
-    mock.onGet('/v1/spells/light').reply(200, minimalResponse);
+    mock.onGet('/v1/spells/light').reply(HttpStatus.OK, minimalResponse);
     const options = getSpellQueryOptions('light', '2014');
     if (!options.queryFn) throw new Error('queryFn must be defined');
     const spell = await options.queryFn({
@@ -63,7 +64,7 @@ describe('getSpellQueryOptions', () => {
     expect(spell.content.components).toEqual(['V', 'M']);
   });
   it('asks the API for the requested edition', async () => {
-    mock.onGet('/v1/spells/light').reply(200, minimalResponse);
+    mock.onGet('/v1/spells/light').reply(HttpStatus.OK, minimalResponse);
     const options = getSpellQueryOptions('light', '2024');
     if (!options.queryFn) throw new Error('queryFn must be defined');
     await options.queryFn({

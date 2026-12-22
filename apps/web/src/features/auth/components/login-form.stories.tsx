@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { delay, http } from 'msw';
 import { expect, userEvent, within } from 'storybook/test';
 
@@ -36,7 +37,7 @@ export const WithFormError = meta.story({
             developerMessage: 'Identifier or password is incorrect.',
             errorCode: 'INVALID_CREDENTIALS',
             moreInfo: '',
-            status: 401,
+            status: HttpStatus.UNAUTHORIZED,
             userMessage: 'Invalid username/email or password.',
           }),
         ),

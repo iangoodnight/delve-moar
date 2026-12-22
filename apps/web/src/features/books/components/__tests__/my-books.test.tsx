@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { Theme } from '@radix-ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
@@ -48,7 +49,7 @@ const SERVER_ERROR = {
   developerMessage: 'boom',
   errorCode: 'INTERNAL',
   moreInfo: '',
-  status: 500,
+  status: HttpStatus.INTERNAL_SERVER_ERROR,
   userMessage: 'Boom.',
 };
 
@@ -73,7 +74,9 @@ function listResponse(books: BookSummary[]): BookListResponse {
 function mockBooks({ owned = [], shared = [] }: BookLists) {
   mock.onGet('/v1/books').reply((config) => {
     const reply = scopeOf(config.params) === 'shared' ? shared : owned;
-    return reply === 'error' ? [500, SERVER_ERROR] : [200, listResponse(reply)];
+    return reply === 'error'
+      ? [HttpStatus.INTERNAL_SERVER_ERROR, SERVER_ERROR]
+      : [HttpStatus.OK, listResponse(reply)];
   });
 }
 
@@ -105,7 +108,7 @@ function serveOwnedBooks(books: BookSummary[]) {
   mock
     .onGet('/v1/books')
     .reply((config) => [
-      200,
+      HttpStatus.OK,
       listResponse(scopeOf(config.params) === 'shared' ? [] : [...books]),
     ]);
   mock.onDelete(/\/v1\/books\/.+/u).reply(({ url }) => {
@@ -113,7 +116,7 @@ function serveOwnedBooks(books: BookSummary[]) {
     if (index !== -1) {
       books.splice(index, 1);
     }
-    return [204];
+    return [HttpStatus.NO_CONTENT];
   });
 }
 

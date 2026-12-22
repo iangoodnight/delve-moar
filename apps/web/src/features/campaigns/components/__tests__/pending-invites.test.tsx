@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -32,18 +33,18 @@ afterEach(() => {
 
 describe('PendingInvites', () => {
   it('lists who is invited, with the day each invite lapses', async () => {
-    mock.onGet(INVITES_URL).reply(200, CAMPAIGN_INVITES);
+    mock.onGet(INVITES_URL).reply(HttpStatus.OK, CAMPAIGN_INVITES);
     renderPending();
 
     const list = await screen.findByRole('list', { name: 'Invited' });
     const rows = within(list).getAllByRole('listitem');
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(CAMPAIGN_INVITES.length);
     expect(rows[0]).toHaveTextContent(/^quill\s*Expires .*2026/u);
     expect(rows[1]).toHaveTextContent(/^wren\s*Expires .*2026/u);
   });
 
   it('shows nothing while no one is invited', async () => {
-    mock.onGet(INVITES_URL).reply(200, []);
+    mock.onGet(INVITES_URL).reply(HttpStatus.OK, []);
     renderPending();
 
     await waitFor(() => {
@@ -56,10 +57,12 @@ describe('PendingInvites', () => {
     const user = userEvent.setup();
     mock
       .onGet(INVITES_URL)
-      .replyOnce(200, CAMPAIGN_INVITES)
+      .replyOnce(HttpStatus.OK, CAMPAIGN_INVITES)
       .onGet(INVITES_URL)
-      .reply(200, CAMPAIGN_INVITES.slice(1));
-    mock.onDelete(`/v1/campaign-invites/${QUILL_INVITE.id}`).reply(204);
+      .reply(HttpStatus.OK, CAMPAIGN_INVITES.slice(1));
+    mock
+      .onDelete(`/v1/campaign-invites/${QUILL_INVITE.id}`)
+      .reply(HttpStatus.NO_CONTENT);
     renderPending();
 
     await user.click(
@@ -80,7 +83,7 @@ describe('PendingInvites', () => {
 
   it('keeps the invite when the DM cancels', async () => {
     const user = userEvent.setup();
-    mock.onGet(INVITES_URL).reply(200, CAMPAIGN_INVITES);
+    mock.onGet(INVITES_URL).reply(HttpStatus.OK, CAMPAIGN_INVITES);
     renderPending();
 
     await user.click(
@@ -95,7 +98,12 @@ describe('PendingInvites', () => {
   });
 
   it('shows an error state when the request fails', async () => {
-    mock.onGet(INVITES_URL).reply(500, errorBody(500, 'INTERNAL'));
+    mock
+      .onGet(INVITES_URL)
+      .reply(
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        errorBody(HttpStatus.INTERNAL_SERVER_ERROR, 'INTERNAL'),
+      );
     renderPending();
 
     expect(
@@ -104,7 +112,7 @@ describe('PendingInvites', () => {
   });
 
   it('has no accessibility violations', async () => {
-    mock.onGet(INVITES_URL).reply(200, CAMPAIGN_INVITES);
+    mock.onGet(INVITES_URL).reply(HttpStatus.OK, CAMPAIGN_INVITES);
     const { container } = renderPending();
 
     await screen.findByText('quill');

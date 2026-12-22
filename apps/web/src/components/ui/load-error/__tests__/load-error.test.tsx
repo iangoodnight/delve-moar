@@ -1,3 +1,4 @@
+import { HttpStatus } from '@goodnight-dev/http';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -20,7 +21,7 @@ describe('LoadError', () => {
   it('says the record is not there when the api answers 404', () => {
     render(
       <LoadError
-        error={apiError(404)}
+        error={apiError(HttpStatus.NOT_FOUND)}
         failed="Could not load item."
         notFound="Item not found."
       />,
