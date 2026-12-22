@@ -1,4 +1,14 @@
 import type { components } from '@delvemoar/api-types';
+import {
+  errorResponseSchema,
+  itemDetailSchema,
+  monsterDetailSchema,
+  paginatedResultsetItemSummarySchema,
+  paginatedResultsetMonsterSummarySchema,
+  paginatedResultsetSpellSummarySchema,
+  spellDetailSchema,
+} from '@delvemoar/api-types/zod';
+import type * as z from 'zod';
 
 export type Edition = NonNullable<
   components['schemas']['MonsterSummary']['edition']
@@ -27,14 +37,14 @@ export interface SpellListParams extends ListParams {
   school?: string | undefined;
 }
 
-// Response shapes come straight from the generated OpenAPI types, so the client
-// never drifts from the contract the web app consumes.
-type ItemDetail = components['schemas']['ItemDetail'];
-type ItemList = components['schemas']['PaginatedResultset_ItemSummary_'];
-type MonsterDetail = components['schemas']['MonsterDetail'];
-type MonsterList = components['schemas']['PaginatedResultset_MonsterSummary_'];
-type SpellDetail = components['schemas']['SpellDetail'];
-type SpellList = components['schemas']['PaginatedResultset_SpellSummary_'];
+// response shapes are what the API's generated schemas let through, so the
+// client never drifts from the contract the web app consumes
+type ItemDetail = z.infer<typeof itemDetailSchema>;
+type ItemList = z.infer<typeof paginatedResultsetItemSummarySchema>;
+type MonsterDetail = z.infer<typeof monsterDetailSchema>;
+type MonsterList = z.infer<typeof paginatedResultsetMonsterSummarySchema>;
+type SpellDetail = z.infer<typeof spellDetailSchema>;
+type SpellList = z.infer<typeof paginatedResultsetSpellSummarySchema>;
 
 const DEFAULT_BASE_URL = 'https://api.delvemoar.com';
 const MS_PER_HOUR = 3_600_000;
@@ -52,6 +62,11 @@ interface CacheEntry {
 // expiring after the TTL. Without the cap an unbounded set of distinct search
 // queries would leak memory for the process lifetime.
 const cache = new Map<string, CacheEntry>();
+
+// the two messages an error body may carry, whatever else it holds
+const ERROR_MESSAGES = errorResponseSchema
+  .pick({ developerMessage: true, userMessage: true })
+  .partial();
 
 type QueryValue = number | string | undefined;
 
@@ -81,58 +96,82 @@ export async function getItem(
   slug: string,
   edition?: Edition,
 ): Promise<ItemDetail> {
-  return await getJson(`/v1/items/${encodeURIComponent(slug)}`, { edition });
+  return await getJson(
+    `/v1/items/${encodeURIComponent(slug)}`,
+    { edition },
+    itemDetailSchema,
+  );
 }
 
 export async function getMonster(
   slug: string,
   edition?: Edition,
 ): Promise<MonsterDetail> {
-  return await getJson(`/v1/monsters/${encodeURIComponent(slug)}`, { edition });
+  return await getJson(
+    `/v1/monsters/${encodeURIComponent(slug)}`,
+    { edition },
+    monsterDetailSchema,
+  );
 }
 
 export async function getSpell(
   slug: string,
   edition?: Edition,
 ): Promise<SpellDetail> {
-  return await getJson(`/v1/spells/${encodeURIComponent(slug)}`, { edition });
+  return await getJson(
+    `/v1/spells/${encodeURIComponent(slug)}`,
+    { edition },
+    spellDetailSchema,
+  );
 }
 
 export async function listItems(params: ItemListParams): Promise<ItemList> {
-  return await getJson('/v1/items', {
-    edition: params.edition,
-    item_category: params.category,
-    limit: params.limit,
-    offset: params.offset,
-    rarity: params.rarity,
-    search: params.search,
-  });
+  return await getJson(
+    '/v1/items',
+    {
+      edition: params.edition,
+      item_category: params.category,
+      limit: params.limit,
+      offset: params.offset,
+      rarity: params.rarity,
+      search: params.search,
+    },
+    paginatedResultsetItemSummarySchema,
+  );
 }
 
 export async function listMonsters(
   params: MonsterListParams,
 ): Promise<MonsterList> {
-  return await getJson('/v1/monsters', {
-    cr_max: params.crMax,
-    cr_min: params.crMin,
-    edition: params.edition,
-    limit: params.limit,
-    offset: params.offset,
-    search: params.search,
-    type: params.type,
-  });
+  return await getJson(
+    '/v1/monsters',
+    {
+      cr_max: params.crMax,
+      cr_min: params.crMin,
+      edition: params.edition,
+      limit: params.limit,
+      offset: params.offset,
+      search: params.search,
+      type: params.type,
+    },
+    paginatedResultsetMonsterSummarySchema,
+  );
 }
 
 export async function listSpells(params: SpellListParams): Promise<SpellList> {
-  return await getJson('/v1/spells', {
-    edition: params.edition,
-    level_max: params.levelMax,
-    level_min: params.levelMin,
-    limit: params.limit,
-    offset: params.offset,
-    school: params.school,
-    search: params.search,
-  });
+  return await getJson(
+    '/v1/spells',
+    {
+      edition: params.edition,
+      level_max: params.levelMax,
+      level_min: params.levelMin,
+      limit: params.limit,
+      offset: params.offset,
+      school: params.school,
+      search: params.search,
+    },
+    paginatedResultsetSpellSummarySchema,
+  );
 }
 
 function baseUrl(): string {
@@ -173,21 +212,19 @@ function cacheSet(key: string, body: unknown): void {
 // the error body's message for people, then the one for developers, then the
 // status text
 async function errorDetail(response: Response): Promise<string> {
-  type ErrorResponse = components['schemas']['ErrorResponse'];
-  let body: Partial<ErrorResponse>;
+  let body: unknown;
   try {
-    body = (await response.json()) as Partial<ErrorResponse>;
+    body = await response.json();
   } catch {
     // non-JSON error body; keep the status text
     return response.statusText;
   }
-  if (typeof body.userMessage === 'string' && body.userMessage.length > 0) {
-    return body.userMessage;
-  }
-  if (typeof body.developerMessage === 'string') {
-    return body.developerMessage;
-  }
-  return response.statusText;
+  const messages = ERROR_MESSAGES.safeParse(body);
+  if (!messages.success) return response.statusText;
+  const { developerMessage, userMessage } = messages.data;
+  return userMessage !== undefined && userMessage.length > 0
+    ? userMessage
+    : (developerMessage ?? response.statusText);
 }
 
 async function errorFrom(response: Response): Promise<ApiError> {
@@ -197,20 +234,23 @@ async function errorFrom(response: Response): Promise<ApiError> {
   });
 }
 
+// a body is checked against the API's own schema before anything reads it, so
+// an API that drifted fails here rather than answering a client wrongly
 async function getJson<T>(
   path: string,
   query: Record<string, QueryValue>,
+  schema: z.ZodType<T>,
 ): Promise<T> {
   const key = buildUrl(path, query);
   const cached = cacheGet(key);
-  if (cached !== undefined) return cached as T;
+  if (cached !== undefined) return schema.parse(cached);
 
   const response = await fetch(key, {
     headers: { Accept: 'application/json' },
   });
   if (!response.ok) throw await errorFrom(response);
 
-  const body: unknown = await response.json();
+  const body = schema.parse(await response.json());
   cacheSet(key, body);
-  return body as T;
+  return body;
 }

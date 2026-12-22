@@ -76,6 +76,16 @@ markdown conventions in
   intersections, mapped/conditional, and utility-wrapped shapes.
 - No `any` (`no-explicit-any`). `unknown` when you'll narrow, `never`
   for the unreachable branch.
+- No type assertions but `as const` (`consistent-type-assertions`,
+  `assertionStyle: 'never'`): a type is proven, not claimed. Narrow a
+  value with a guard, from `@goodnight-dev/predicate` where one fits
+  (`isRecord`, `isOneOf`, `isKeyOf`); take a library's `any` into a
+  variable typed `unknown` (`const body: unknown = response.data`);
+  and check data that crosses a boundary against its schema, as the
+  MCP server parses the API's bodies with the generated Zod schemas.
+- A callback typed to return nothing returns nothing
+  (`strict-void-return`): `() => { notify.success('Saved.'); }`, not
+  `() => notify.success('Saved.')`.
 - Types come in through `import type`, a statement of its own (see
   [Imports](#imports)).
 - Readonly at the boundaries: wrap component props in `Readonly<>` at
@@ -345,6 +355,8 @@ reports.
 | module-level function decls        | `no-restricted-syntax`                         |
 | no `enum`                          | `no-restricted-syntax`                         |
 | no `any`                           | `no-explicit-any` (strict preset)              |
+| no casts but `as const`            | `consistent-type-assertions` (`never`)         |
+| a void callback returns nothing    | `strict-void-return`                           |
 | no unhandled promise, `void` too   | `no-floating-promises`, safe calls named       |
 | `async` for a promise, awaited     | `promise-function-async`, `return-await`       |
 | three parameters at most           | `@typescript-eslint/max-params`                |

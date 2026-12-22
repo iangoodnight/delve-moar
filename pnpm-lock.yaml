@@ -300,6 +300,9 @@ importers:
       '@goodnight-dev/http':
         specifier: ^0.1.0
         version: 0.1.0
+      '@goodnight-dev/predicate':
+        specifier: ^0.10.0
+        version: 0.10.0
       '@goodnight-dev/react-hooks':
         specifier: ^0.24.2
         version: 0.24.2(react@19.3.1)
@@ -1156,6 +1159,10 @@ packages:
 
   '@goodnight-dev/http@0.1.0':
     resolution: {integrity: sha512-uIDB/NaC09IA3lFEhIUgvR2v0ZoKHfw9GbclujQomDo1oijsTQJ4MlYQVVj+6lNhE+Jv44F+JYA10SB2CqHz1A==}
+    engines: {node: '>=24'}
+
+  '@goodnight-dev/predicate@0.10.0':
+    resolution: {integrity: sha512-KmBSrIhsWp9qB77hOx+ogyUVZZjqrvzFa0Xb3z7hMI3YC56ykFcKwpzXA0liNLbBNYbfuEYtuMVIfmBGuRvJhw==}
     engines: {node: '>=24'}
 
   '@goodnight-dev/react-hooks@0.24.2':
@@ -7330,6 +7337,8 @@ snapshots:
   '@fontsource/major-mono-display@5.3.1': {}
 
   '@goodnight-dev/http@0.1.0': {}
+
+  '@goodnight-dev/predicate@0.10.0': {}
 
   '@goodnight-dev/react-hooks@0.24.2(react@19.3.1)':
     dependencies:

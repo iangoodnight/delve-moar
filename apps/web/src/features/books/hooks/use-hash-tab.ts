@@ -1,3 +1,4 @@
+import { isOneOf } from '@goodnight-dev/predicate';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 // Pure URL adapter: the active tab is derived from the location hash and set by
@@ -13,9 +14,7 @@ export function useHashTab<T extends string>(
   const navigate = useNavigate();
 
   const hash = location.hash.replace(/^#/u, '');
-  const active = (valid as readonly string[]).includes(hash)
-    ? (hash as T)
-    : fallback;
+  const active = isOneOf(hash, valid) ? hash : fallback;
 
   const setActive = (value: string) => {
     navigate(

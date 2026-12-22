@@ -51,5 +51,6 @@ async function handleMcp(request: Request, response: Response): Promise<void> {
     server.close();
   });
   await server.connect(transport);
-  await transport.handleRequest(request, response, request.body as unknown);
+  const body: unknown = request.body;
+  await transport.handleRequest(request, response, body);
 }

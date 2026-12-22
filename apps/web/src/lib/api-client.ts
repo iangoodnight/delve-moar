@@ -1,4 +1,5 @@
 import type { components } from '@delvemoar/api-types';
+import { isRecord } from '@goodnight-dev/predicate';
 import type {
   AxiosError,
   AxiosRequestConfig,
@@ -65,21 +66,18 @@ export const INLINE_ERROR_CODES = new Set([
 ]);
 
 function isErrorResponse(body: unknown): body is ErrorResponse {
-  if (typeof body !== 'object' || body === null) return false;
-  const candidate = body as Record<string, unknown>;
   return (
-    typeof candidate['status'] === 'number' &&
-    typeof candidate['developerMessage'] === 'string' &&
-    typeof candidate['userMessage'] === 'string' &&
-    typeof candidate['errorCode'] === 'string' &&
-    typeof candidate['moreInfo'] === 'string'
+    isRecord(body) &&
+    typeof body['status'] === 'number' &&
+    typeof body['developerMessage'] === 'string' &&
+    typeof body['userMessage'] === 'string' &&
+    typeof body['errorCode'] === 'string' &&
+    typeof body['moreInfo'] === 'string'
   );
 }
 
 function isHTTPValidationError(body: unknown): body is HTTPValidationError {
-  if (typeof body !== 'object' || body === null) return false;
-  const candidate = body as Record<string, unknown>;
-  return Array.isArray(candidate['detail']);
+  return isRecord(body) && Array.isArray(body['detail']);
 }
 
 function toApiError(error: AxiosError): ApiError {
@@ -180,12 +178,14 @@ apiClient.interceptors.response.use(
   // axios.d.ts augments AxiosInstance.get<T> etc. to return Promise<T>: the
   // unwrapped body, or { body, etag } for a withEtag request. The T contract
   // is established at call sites.
-  (response) =>
+  (response) => {
+    const body: unknown = response.data;
     /* eslint-disable-next-line @typescript-eslint/no-unsafe-return -- axios
        types response.data as any; each call site's T gives it its type */
-    response.config.withEtag === true
-      ? { body: response.data as unknown, etag: readEtag(response) }
-      : response.data,
+    return response.config.withEtag === true
+      ? { body, etag: readEtag(response) }
+      : response.data;
+  },
   // axios runs this inside its promise chain, so a throw rejects the request
   (error: unknown) => {
     if (axios.isAxiosError(error)) {

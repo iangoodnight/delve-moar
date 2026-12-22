@@ -11,6 +11,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AppToaster } from '@/components/ui/toaster';
 
 import { mswAddon } from './msw';
+import { storyParameters } from './parameters';
 import { sessionAddon } from './session';
 import { StoryProviders } from './story-providers';
 
@@ -20,10 +21,8 @@ export default definePreview({
     (Story, context) => {
       // Stories that depend on the URL (e.g. a ?token= param) set
       // `parameters.router.initialEntries`; everything else starts at "/".
-      const params = context.parameters as {
-        router?: { initialEntries?: string[] };
-      };
-      const initialEntries = params.router?.initialEntries ?? ['/'];
+      const initialEntries = storyParameters(context.parameters).router
+        ?.initialEntries ?? ['/'];
       // In a story canvas, stretch the Theme to fill the iframe so its
       // appearance (incl. dark mode via the ThemePanel) covers the whole
       // surface rather than just the centered content. Skipped in docs, where

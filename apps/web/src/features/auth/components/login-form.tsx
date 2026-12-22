@@ -1,3 +1,4 @@
+import { isRecord } from '@goodnight-dev/predicate';
 import { SignInIcon } from '@phosphor-icons/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -17,8 +18,9 @@ export function LoginForm() {
   const loginMutation = useLogin();
 
   // ProtectedRoute stashes the attempted path here for return-to.
-  const state = location.state as { from?: string } | null;
-  const returnTo = state?.from ?? paths.home.getHref();
+  const state: unknown = location.state;
+  const from = isRecord(state) ? state['from'] : undefined;
+  const returnTo = typeof from === 'string' ? from : paths.home.getHref();
 
   return (
     <Column gap="4">
