@@ -61,6 +61,11 @@ overrides:
   cross-spawn@7: '^7.1.2'
   ws@7: '^7.5.14'
   ws@8: '^8.23.0'
+  # eslint-plugin-functional asks for deepmerge-ts 7, which overflows the stack
+  # merging an object graph that refers to itself (GHSA-ggr8-5vv4-36mx). The
+  # plugin only merges its own plain option objects, which deepmerge-ts 8's
+  # breaking changes leave alone. Scoped to the plugin, the one dependent.
+  'eslint-plugin-functional>deepmerge-ts': '^8.0.3'
   # vitest has an optional @opentelemetry/api peer, which @sentry/node brings
   # into apps/mcp only. Resolving it for one app's vitest and not the other's
   # splits vitest in two, and the shared jest-dom and vitest-axe snapshots
