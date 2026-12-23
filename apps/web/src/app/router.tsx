@@ -1,6 +1,6 @@
 import type { QueryClient as QueryClientType } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactElement } from 'react';
 import { useMemo } from 'react';
 import type { ActionFunction, LoaderFunction } from 'react-router-dom';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
@@ -182,7 +182,7 @@ function lazyRoute(queryClient: QueryClientType) {
   };
 }
 
-export const AppRouter = () => {
+export const AppRouter = (): ReactElement => {
   const queryClient = useQueryClient();
   const router = useMemo(() => createAppRouter(queryClient), [queryClient]);
   return <RouterProvider router={router} />;

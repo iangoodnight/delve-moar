@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from 'react';
 import { useController, useFormContext } from 'react-hook-form';
 
 import { TextField } from './text-field';
@@ -19,7 +19,7 @@ export function FormTextField({
   label,
   name,
   ...props
-}: Readonly<FormTextFieldProps>) {
+}: Readonly<FormTextFieldProps>): ReactElement {
   const { control } = useFormContext();
   // defaultValue '' makes this a controlled-from-empty string field, so the
   // schema validates '' (its own rules) rather than tripping on undefined.

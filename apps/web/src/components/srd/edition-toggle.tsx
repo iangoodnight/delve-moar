@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useId } from 'react';
 
 import { Column } from '@/components/ui/layout';
@@ -19,7 +20,7 @@ export function EditionToggle({
   label,
   onChange,
   value,
-}: Readonly<EditionToggleProps>) {
+}: Readonly<EditionToggleProps>): ReactElement {
   const labelId = useId();
 
   const control = (

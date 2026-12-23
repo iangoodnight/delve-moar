@@ -1,4 +1,5 @@
 import { useMediaQuery } from '@goodnight-dev/react-hooks';
+import type { ReactElement } from 'react';
 
 import { BrandMark } from '@/components/brand';
 import { Row } from '@/components/ui/layout';
@@ -9,7 +10,7 @@ import { SiteNavigation } from './site-navigation';
 
 const MD_AND_UP = `(min-width: ${String(MD)}px)`;
 
-export function SiteHeader() {
+export function SiteHeader(): ReactElement {
   // undefined (not read yet) counts as narrow
   const shouldBrandMarkShrink = useMediaQuery(MD_AND_UP) !== true;
 

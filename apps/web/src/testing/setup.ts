@@ -3,6 +3,7 @@ import 'vitest-axe/extend-expect';
 import './jsdom-stubs';
 
 import { QueryClient } from '@tanstack/react-query';
+import type { RenderResult } from '@testing-library/react';
 import { render } from '@testing-library/react';
 import { beforeEach, expect } from 'vitest';
 import * as axeMatchers from 'vitest-axe/matchers';
@@ -23,7 +24,7 @@ export function createTestQueryClient(): QueryClient {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }
 
-export function renderWithProvider(ui: React.ReactElement) {
+export function renderWithProvider(ui: React.ReactElement): RenderResult {
   return render(ui, { wrapper: AppProvider });
 }
 

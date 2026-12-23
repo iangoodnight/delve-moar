@@ -1,4 +1,5 @@
 import { HttpStatus } from '@goodnight-dev/http';
+import type { ReactElement } from 'react';
 
 import { Callout } from '@/components/ui/callout';
 import { ApiError } from '@/lib/api-client';
@@ -16,7 +17,7 @@ export function LoadError({
   error,
   failed,
   notFound,
-}: Readonly<LoadErrorProps>) {
+}: Readonly<LoadErrorProps>): ReactElement {
   return error instanceof ApiError && error.status === HttpStatus.NOT_FOUND ? (
     <Callout.Root color="amber" role="alert">
       <Callout.Text>{notFound}</Callout.Text>

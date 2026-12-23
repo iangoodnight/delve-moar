@@ -1,5 +1,6 @@
 import { useHoverPrefetch } from '@goodnight-dev/react-hooks';
 import { useQueryClient } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 import { Link as ReactRouterLink } from 'react-router-dom';
 
 import { EditionBadge } from '@/components/srd';
@@ -17,7 +18,7 @@ interface SpellCardProps {
   readonly spell: SpellSummary;
 }
 
-export function SpellCard({ spell }: Readonly<SpellCardProps>) {
+export function SpellCard({ spell }: Readonly<SpellCardProps>): ReactElement {
   const queryClient = useQueryClient();
   const edition = spell.edition ?? DEFAULT_EDITION;
   const hover = useHoverPrefetch(() => {

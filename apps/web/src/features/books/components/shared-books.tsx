@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 
 import { Callout } from '@/components/ui/callout';
 import { Column, Grid } from '@/components/ui/layout';
@@ -12,7 +13,7 @@ import { BookCard } from './book-card';
 const HEADING_ID = 'shared-books-heading';
 
 // most people have nothing shared with them, so nothing shows until there is
-export function SharedBooks() {
+export function SharedBooks(): ReactElement | null {
   const { data, error, isError } = useQuery(getSharedBooksQueryOptions());
   const books = data?.data ?? [];
 

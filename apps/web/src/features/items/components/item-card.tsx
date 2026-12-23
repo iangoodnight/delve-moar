@@ -1,5 +1,6 @@
 import { useHoverPrefetch } from '@goodnight-dev/react-hooks';
 import { useQueryClient } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 import { Link as ReactRouterLink } from 'react-router-dom';
 
 import { EditionBadge } from '@/components/srd';
@@ -20,7 +21,7 @@ interface ItemCardProps {
   readonly item: ItemSummary;
 }
 
-export function ItemCard({ item }: Readonly<ItemCardProps>) {
+export function ItemCard({ item }: Readonly<ItemCardProps>): ReactElement {
   const rarity = getRarityOption(item.rarity);
   const queryClient = useQueryClient();
   const edition = item.edition ?? DEFAULT_EDITION;

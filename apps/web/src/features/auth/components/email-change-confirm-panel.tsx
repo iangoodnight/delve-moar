@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -10,7 +11,7 @@ import { useConfirmEmailChange } from '@/lib/auth';
 
 import { StatusCallout } from './status-callout';
 
-export function EmailChangeConfirmPanel() {
+export function EmailChangeConfirmPanel(): ReactElement {
   type ConfirmPhase = 'confirmed' | 'confirming' | 'invalid';
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');

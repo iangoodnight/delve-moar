@@ -1,10 +1,10 @@
 import type { components } from '@delvemoar/api-types';
-import type { QueryClient } from '@tanstack/react-query';
+import type { QueryClient, UseQueryResult } from '@tanstack/react-query';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { MS_PER_MINUTE } from '@/constants/time';
 import { apiClient } from '@/lib/api-client';
-import type { QueryConfig } from '@/lib/react-query';
+import type { QueryConfig, QueryOptionsOf } from '@/lib/react-query';
 
 import { CAMPAIGNS_QUERY_KEY } from './get-campaigns';
 
@@ -14,7 +14,10 @@ interface UseMyInvitesOptions {
   readonly queryConfig?: QueryConfig<typeof getMyInvitesQueryOptions>;
 }
 
-export function getMyInvitesQueryOptions() {
+export function getMyInvitesQueryOptions(): QueryOptionsOf<
+  MyCampaignInvite[],
+  readonly [...typeof CAMPAIGNS_QUERY_KEY, 'my-invites']
+> {
   return queryOptions({
     queryFn: getMyInvites,
     queryKey: [...CAMPAIGNS_QUERY_KEY, 'my-invites'] as const,
@@ -32,7 +35,9 @@ export function prefetchMyInvites(queryClient: QueryClient): void {
   queryClient.prefetchQuery(getMyInvitesQueryOptions());
 }
 
-export function useMyInvites({ queryConfig }: UseMyInvitesOptions = {}) {
+export function useMyInvites({
+  queryConfig,
+}: UseMyInvitesOptions = {}): UseQueryResult<MyCampaignInvite[]> {
   return useQuery({
     ...getMyInvitesQueryOptions(),
     ...queryConfig,

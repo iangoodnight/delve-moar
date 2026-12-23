@@ -1,4 +1,5 @@
 import { DownloadSimpleIcon, TrashIcon } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -19,7 +20,7 @@ const JSON_INDENT = 2;
 // The export and delete controls for the account "Actions" section. Rendered
 // inline (no heading) so the account panel can group them with the other
 // account actions.
-export function AccountDangerZone() {
+export function AccountDangerZone(): ReactElement {
   const navigate = useNavigate();
   const exportAccount = useExportAccount();
   const accountDeletion = useDeleteAccount();

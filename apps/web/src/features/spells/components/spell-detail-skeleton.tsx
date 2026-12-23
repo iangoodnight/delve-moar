@@ -1,9 +1,11 @@
+import type { ReactElement } from 'react';
+
 import { Column, Row, Section } from '@/components/ui/layout';
 import { Skeleton } from '@/components/ui/loading';
 
 const DESC_PARAGRAPH_COUNT = 2;
 
-export function SpellDetailSkeleton() {
+export function SpellDetailSkeleton(): ReactElement {
   return (
     <Column aria-hidden="true">
       <Row align="end" gap="2" justify="between" wrap="wrap">

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import { Column, Container } from '@/components/ui/layout';
 import { Label } from '@/components/ui/typography';
@@ -15,7 +15,7 @@ export function BookPage({
   children,
   eyebrow,
   folio,
-}: Readonly<BookPageProps>) {
+}: Readonly<BookPageProps>): ReactElement {
   return (
     <div
       style={{

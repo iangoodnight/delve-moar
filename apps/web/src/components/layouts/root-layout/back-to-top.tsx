@@ -4,6 +4,7 @@ import {
   useWindowSize,
 } from '@goodnight-dev/react-hooks';
 import { ArrowUpIcon } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 
 import { IconButton } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -20,7 +21,9 @@ interface BackToTopProps {
   readonly focusTargetId: string;
 }
 
-export function BackToTop({ focusTargetId }: Readonly<BackToTopProps>) {
+export function BackToTop({
+  focusTargetId,
+}: Readonly<BackToTopProps>): ReactElement | null {
   const { y } = useWindowScroll();
   const { height } = useWindowSize();
   const prefersReducedMotion = usePrefersReducedMotion();

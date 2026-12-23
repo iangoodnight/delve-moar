@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { Box, Grid } from '@/components/ui/layout';
 
@@ -12,7 +12,9 @@ interface AccountLayoutProps {
 // Account hub: a persistent section nav beside a wide content pane. Collapses
 // to a nav row above the content below `md`; at `xl` the nav moves into the
 // left gutter so the content fills the full container (see the module CSS).
-export function AccountLayout({ children }: Readonly<AccountLayoutProps>) {
+export function AccountLayout({
+  children,
+}: Readonly<AccountLayoutProps>): ReactElement {
   return (
     <Grid
       className={styles['account-grid']}

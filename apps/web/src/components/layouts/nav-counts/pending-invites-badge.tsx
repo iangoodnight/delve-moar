@@ -1,4 +1,5 @@
 import { VisuallyHidden } from '@radix-ui/themes';
+import type { ReactElement } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 
@@ -11,7 +12,7 @@ interface PendingInvitesBadgeProps {
 // a number to see after a link's text, and words for the link's name
 export function PendingInvitesBadge({
   count,
-}: Readonly<PendingInvitesBadgeProps>) {
+}: Readonly<PendingInvitesBadgeProps>): ReactElement | null {
   if (count === 0) {
     return null;
   }

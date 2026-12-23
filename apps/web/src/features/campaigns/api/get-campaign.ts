@@ -1,10 +1,10 @@
 import type { components } from '@delvemoar/api-types';
-import type { QueryClient } from '@tanstack/react-query';
+import type { QueryClient, UseQueryResult } from '@tanstack/react-query';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import type { WithEtag } from '@/lib/api-client';
 import { requestWithEtag } from '@/lib/api-client';
-import type { QueryConfig } from '@/lib/react-query';
+import type { QueryConfig, QueryOptionsOf } from '@/lib/react-query';
 
 import { CAMPAIGNS_QUERY_KEY } from './get-campaigns';
 
@@ -19,7 +19,12 @@ interface UseCampaignOptions {
 
 // the campaign's books and roster nest under this key, so invalidating it
 // covers them too
-export function getCampaignQueryOptions(campaignId: string) {
+export function getCampaignQueryOptions(
+  campaignId: string,
+): QueryOptionsOf<
+  CampaignVersion,
+  readonly [...typeof CAMPAIGNS_QUERY_KEY, 'detail', string]
+> {
   return queryOptions({
     queryFn: async () => await getCampaign(campaignId),
     queryKey: [...CAMPAIGNS_QUERY_KEY, 'detail', campaignId] as const,
@@ -35,7 +40,10 @@ export function prefetchCampaign(
   queryClient.prefetchQuery(getCampaignQueryOptions(campaignId));
 }
 
-export function useCampaign({ campaignId, queryConfig }: UseCampaignOptions) {
+export function useCampaign({
+  campaignId,
+  queryConfig,
+}: UseCampaignOptions): UseQueryResult<CampaignVersion> {
   return useQuery({
     ...getCampaignQueryOptions(campaignId),
     ...queryConfig,

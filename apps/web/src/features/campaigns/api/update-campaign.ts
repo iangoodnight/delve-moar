@@ -1,6 +1,6 @@
 import type { components } from '@delvemoar/api-types';
 import { isKeyOf } from '@goodnight-dev/predicate';
-import type { QueryClient } from '@tanstack/react-query';
+import type { QueryClient, UseMutationResult } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { ApiError, requestWithEtag } from '@/lib/api-client';
@@ -41,7 +41,11 @@ export class CampaignEditConflictError extends ApiError {
   }
 }
 
-export function useUpdateCampaign() {
+export function useUpdateCampaign(): UseMutationResult<
+  CampaignVersion,
+  Error,
+  UpdateCampaignArgs
+> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (args: UpdateCampaignArgs) =>

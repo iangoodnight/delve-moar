@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { queryOptions } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
+import type { QueryOptionsOf } from '@/lib/react-query';
 
 export type CampaignListResponse =
   components['schemas']['PaginatedResultset_CampaignSummary_'];
@@ -14,7 +15,10 @@ export const CAMPAIGNS_QUERY_KEY = ['campaigns'] as const;
 // a user runs or plays in a handful; one generous page beats infinite scroll
 const LIST_LIMIT = 100;
 
-export function getCampaignsQueryOptions() {
+export function getCampaignsQueryOptions(): QueryOptionsOf<
+  CampaignListResponse,
+  readonly [...typeof CAMPAIGNS_QUERY_KEY, 'list']
+> {
   return queryOptions({
     queryFn: getCampaigns,
     queryKey: [...CAMPAIGNS_QUERY_KEY, 'list'] as const,

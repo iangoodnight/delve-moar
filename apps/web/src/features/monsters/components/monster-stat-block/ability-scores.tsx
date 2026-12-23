@@ -1,4 +1,5 @@
 import type { components } from '@delvemoar/api-types';
+import type { ReactElement } from 'react';
 
 import { Box, Grid } from '@/components/ui/layout';
 import { Text } from '@/components/ui/typography';
@@ -32,7 +33,7 @@ const ABILITIES: readonly {
   { key: 'charisma', label: 'CHA' },
 ];
 
-export function AbilityScores({ content }: AbilityScoresProps) {
+export function AbilityScores({ content }: AbilityScoresProps): ReactElement {
   return (
     <figure className={styles['ability-scores']}>
       <figcaption className={styles['ability-caption']}>

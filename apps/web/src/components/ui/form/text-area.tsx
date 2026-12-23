@@ -1,5 +1,10 @@
 import { TextArea as RadixTextArea } from '@radix-ui/themes';
-import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react';
+import type {
+  ComponentPropsWithoutRef,
+  ReactElement,
+  ReactNode,
+  Ref,
+} from 'react';
 
 import { FieldWrapper } from './field-wrapper';
 
@@ -22,7 +27,7 @@ export function TextArea({
   label,
   ref,
   ...props
-}: Readonly<TextAreaProps>) {
+}: Readonly<TextAreaProps>): ReactElement {
   return (
     <FieldWrapper error={error} helpText={helpText} id={id} label={label}>
       {({ describedBy, id: fieldId, invalid }) => (

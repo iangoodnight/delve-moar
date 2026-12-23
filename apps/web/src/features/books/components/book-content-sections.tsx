@@ -1,7 +1,7 @@
 import { useDebouncedValue } from '@goodnight-dev/react-hooks';
 import { capitalize } from '@goodnight-dev/string';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import type { RefObject } from 'react';
+import type { ReactElement, RefObject } from 'react';
 
 import { paths } from '@/config/paths';
 import type { Edition } from '@/constants/editions';
@@ -64,7 +64,7 @@ export function BookItemsSection({
   sortColumn,
   sortDirection,
   tabRef,
-}: Readonly<SectionProps>) {
+}: Readonly<SectionProps>): ReactElement {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const contentRemoval = useRemoveContentFromBook();
   const query = useInfiniteQuery(
@@ -149,7 +149,7 @@ export function BookMonstersSection({
   sortColumn,
   sortDirection,
   tabRef,
-}: Readonly<SectionProps>) {
+}: Readonly<SectionProps>): ReactElement {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const contentRemoval = useRemoveContentFromBook();
   const query = useInfiniteQuery(
@@ -231,7 +231,7 @@ export function BookSpellsSection({
   sortColumn,
   sortDirection,
   tabRef,
-}: Readonly<SectionProps>) {
+}: Readonly<SectionProps>): ReactElement {
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const contentRemoval = useRemoveContentFromBook();
   const query = useInfiniteQuery(

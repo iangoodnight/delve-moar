@@ -1,3 +1,4 @@
+import type { UseMutationResult } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
@@ -5,7 +6,7 @@ import { apiClient } from '@/lib/api-client';
 import { getCampaignQueryOptions } from './get-campaign';
 import { CAMPAIGNS_QUERY_KEY } from './get-campaigns';
 
-export function useDeleteCampaign() {
+export function useDeleteCampaign(): UseMutationResult<void, Error, string> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteCampaign,

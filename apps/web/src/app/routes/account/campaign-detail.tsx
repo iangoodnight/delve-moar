@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 import { useParams } from 'react-router-dom';
 
 import { Head } from '@/components/seo/head';
@@ -20,7 +21,7 @@ interface OwnerCampaignBooksProps {
   readonly campaignId: string;
 }
 
-export default function AccountCampaignDetail() {
+export default function AccountCampaignDetail(): ReactElement {
   const { campaignId = '' } = useParams<{ campaignId: string }>();
   const safeId = campaignId;
   const user = useUser();

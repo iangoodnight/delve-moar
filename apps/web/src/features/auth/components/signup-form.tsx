@@ -1,4 +1,5 @@
 import { UserCirclePlusIcon } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { FormButton } from '@/components/ui/button';
@@ -13,7 +14,7 @@ import { useSignup } from '@/lib/auth';
 import { signupFieldForError } from '../error-mapping';
 import { signupSchema } from '../schemas';
 
-export function SignupForm() {
+export function SignupForm(): ReactElement {
   const navigate = useNavigate();
   const signupMutation = useSignup();
 

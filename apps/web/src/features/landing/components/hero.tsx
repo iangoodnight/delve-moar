@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 
 import { Column, Row, Section } from '@/components/ui/layout';
@@ -11,7 +12,7 @@ interface HeroLink {
   readonly to: string;
 }
 
-export function Hero() {
+export function Hero(): ReactElement {
   return (
     <Section
       className={styles['hero']}

@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useEffect, useRef } from 'react';
 import { useNavigation } from 'react-router-dom';
 
@@ -11,7 +12,7 @@ const PHASES = {
 } as const;
 const TIMER_DURATION_MS = 350; // duration of the "completing" phase in ms
 
-export function NavProgress() {
+export function NavProgress(): ReactElement {
   const { state } = useNavigation();
   const containerRef = useRef<HTMLDivElement>(null);
 

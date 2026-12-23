@@ -1,5 +1,6 @@
 import { ListIcon } from '@phosphor-icons/react';
 import { Dialog, Separator, VisuallyHidden } from '@radix-ui/themes';
+import type { ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { IconButton } from '@/components/ui/button';
@@ -18,7 +19,7 @@ import {
 import { LINKS } from './links';
 import styles from './mobile-menu.module.css';
 
-export function MobileMenu() {
+export function MobileMenu(): ReactElement {
   const navigate = useNavigate();
   const { status, user } = useAuth();
   const logout = useLogout();

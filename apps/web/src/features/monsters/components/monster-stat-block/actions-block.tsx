@@ -1,4 +1,5 @@
 import type { components } from '@delvemoar/api-types';
+import type { ReactElement } from 'react';
 
 import { Markdown } from '@/components/markdown';
 import { Box, Column, Section } from '@/components/ui/layout';
@@ -11,7 +12,10 @@ interface ActionsBlockProps {
   readonly title: string;
 }
 
-export function ActionsBlock({ entries, title }: Readonly<ActionsBlockProps>) {
+export function ActionsBlock({
+  entries,
+  title,
+}: Readonly<ActionsBlockProps>): ReactElement | null {
   if (entries.length === 0) return null;
   return (
     <Section size="1">

@@ -1,4 +1,5 @@
 import { useIntersectionObserver } from '@goodnight-dev/react-hooks';
+import type { ReactElement } from 'react';
 import { useEffect } from 'react';
 
 import styles from './load-more-sentinel.module.css';
@@ -16,7 +17,7 @@ export function LoadMoreSentinel({
   hasMore,
   isLoading,
   onLoadMore,
-}: Readonly<LoadMoreSentinelProps>) {
+}: Readonly<LoadMoreSentinelProps>): ReactElement | null {
   const [ref, entry] = useIntersectionObserver<HTMLDivElement>({
     rootMargin: ROOT_MARGIN,
   });

@@ -1,5 +1,5 @@
 import { WarningIcon } from '@phosphor-icons/react';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { AlertDialog } from '@/components/ui/dialog';
@@ -40,7 +40,7 @@ export function ConfirmDestructive({
   trigger,
   triggerTooltip,
   ...props
-}: Readonly<ConfirmDestructiveProps>) {
+}: Readonly<ConfirmDestructiveProps>): ReactElement {
   return (
     <AlertDialog.Root onOpenChange={onOpenChange} open={open}>
       {trigger !== undefined &&

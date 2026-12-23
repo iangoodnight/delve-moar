@@ -1,11 +1,12 @@
 import { PlusIcon, UsersThreeIcon } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 
 import { CampaignFormDialog } from './campaign-form-dialog';
 
-export function CampaignsEmptyState() {
+export function CampaignsEmptyState(): ReactElement {
   return (
     <EmptyState
       action={

@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useEffect, useState } from 'react';
 
 import { EditionToggle } from '@/components/srd';
@@ -22,7 +23,7 @@ const CR_MIN_VALUE = 0;
 const CR_MAX_VALUE = 30;
 const SEARCH_DEBOUNCE_MS = 300;
 
-export function MonsterFilters() {
+export function MonsterFilters(): ReactElement {
   const { filters, setCrMax, setCrMin, setEdition, setSearch, setType } =
     useMonsterFilters();
   const rememberEdition = useRememberEdition();

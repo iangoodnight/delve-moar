@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react';
+
 import { Column, Grid, Row, Section } from '@/components/ui/layout';
 import { Skeleton } from '@/components/ui/loading';
 
@@ -6,7 +8,7 @@ const ITEM_STAT_COUNT = 2;
 
 // Decorative placeholder; the loading announcement lives on the page wrapper
 // via aria-busy. Mirrors the rough shape of ItemDetailBlock.
-export function ItemDetailSkeleton() {
+export function ItemDetailSkeleton(): ReactElement {
   return (
     <Column aria-hidden="true">
       <Row align="end" gap="2" justify="between" wrap="wrap">

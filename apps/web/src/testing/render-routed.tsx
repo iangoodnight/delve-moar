@@ -1,4 +1,6 @@
+import type { QueryClient } from '@tanstack/react-query';
 import { QueryClientProvider } from '@tanstack/react-query';
+import type { RenderResult } from '@testing-library/react';
 import { render } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -25,7 +27,7 @@ export function renderRouted(
     path = '/under-test',
     route = path,
   }: RenderRoutedOptions = {},
-) {
+): RenderResult & { readonly queryClient: QueryClient } {
   const queryClient = createTestQueryClient();
   const utilities = render(
     <AppProvider>

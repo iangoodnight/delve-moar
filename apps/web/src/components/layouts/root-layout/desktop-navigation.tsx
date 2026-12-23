@@ -1,10 +1,11 @@
 import * as NavigationMenu from '@radix-ui/react-navigation-menu';
+import type { ReactElement } from 'react';
 
 import { DesktopLink } from './desktop-link';
 import styles from './desktop-navigation.module.css';
 import { LINKS } from './links';
 
-export function DesktopNavigation() {
+export function DesktopNavigation(): ReactElement {
   return (
     <NavigationMenu.Root
       aria-label="Primary"

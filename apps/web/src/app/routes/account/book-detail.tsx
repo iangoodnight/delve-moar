@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useParams } from 'react-router-dom';
 
 import { Head } from '@/components/seo/head';
@@ -10,7 +11,7 @@ import { paths } from '@/config/paths';
 import { BookContents, SharedBy } from '@/features/books';
 import { useBook } from '@/features/books/api';
 
-export default function AccountBookDetail() {
+export default function AccountBookDetail(): ReactElement {
   const { bookId = '' } = useParams<{ bookId: string }>();
   const safeId = bookId;
 

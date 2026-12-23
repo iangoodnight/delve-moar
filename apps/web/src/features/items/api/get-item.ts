@@ -1,10 +1,10 @@
 import type { components } from '@delvemoar/api-types';
-import type { QueryClient } from '@tanstack/react-query';
+import type { QueryClient, UseQueryResult } from '@tanstack/react-query';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
-import type { QueryConfig } from '@/lib/react-query';
+import type { QueryConfig, QueryOptionsOf } from '@/lib/react-query';
 
 // Item is the codegenned ItemDetail shape verbatim. The API validates the
 // payload at the boundary via Pydantic; the FE no longer parses with Zod.
@@ -20,7 +20,10 @@ interface UseItemOptions {
   readonly slug: string;
 }
 
-export function getItemQueryOptions(slug: string, edition: Edition) {
+export function getItemQueryOptions(
+  slug: string,
+  edition: Edition,
+): QueryOptionsOf<Item, readonly ['items', 'detail', string, Edition]> {
   return queryOptions({
     queryFn: async () => await getItem(slug, edition),
     queryKey: ['items', 'detail', slug, edition] as const,
@@ -37,7 +40,11 @@ export function prefetchItem(
   queryClient.prefetchQuery(getItemQueryOptions(slug, edition));
 }
 
-export function useItem({ edition, queryConfig, slug }: UseItemOptions) {
+export function useItem({
+  edition,
+  queryConfig,
+  slug,
+}: UseItemOptions): UseQueryResult<Item> {
   return useQuery({
     ...getItemQueryOptions(slug, edition),
     ...queryConfig,

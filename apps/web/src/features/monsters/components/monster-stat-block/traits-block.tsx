@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { DataList } from '@/components/ui/data-list';
 import type { Monster } from '@/features/monsters/api';
@@ -23,7 +23,9 @@ interface TraitsBlockProps {
   readonly monster: Monster;
 }
 
-export function TraitsBlock({ monster }: Readonly<TraitsBlockProps>) {
+export function TraitsBlock({
+  monster,
+}: Readonly<TraitsBlockProps>): ReactElement {
   const { challengeRating, content } = monster;
   const { saves, skills } = partitionProficiencies(content.proficiencies);
 

@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { queryOptions } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
+import type { QueryOptionsOf } from '@/lib/react-query';
 
 export type BookListResponse =
   components['schemas']['PaginatedResultset_BookSummary_'];
@@ -15,14 +16,20 @@ export const BOOKS_QUERY_KEY = ['books'] as const;
 // beats wiring infinite scroll
 const LIST_LIMIT = 100;
 
-export function getOwnedBooksQueryOptions() {
+export function getOwnedBooksQueryOptions(): QueryOptionsOf<
+  BookListResponse,
+  readonly [...typeof BOOKS_QUERY_KEY, 'list', 'owned']
+> {
   return queryOptions({
     queryFn: getOwnedBooks,
     queryKey: [...BOOKS_QUERY_KEY, 'list', 'owned'] as const,
   });
 }
 
-export function getSharedBooksQueryOptions() {
+export function getSharedBooksQueryOptions(): QueryOptionsOf<
+  BookListResponse,
+  readonly [...typeof BOOKS_QUERY_KEY, 'list', 'shared']
+> {
   return queryOptions({
     queryFn: getSharedBooks,
     queryKey: [...BOOKS_QUERY_KEY, 'list', 'shared'] as const,

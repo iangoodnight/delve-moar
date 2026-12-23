@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { Callout } from '@/components/ui/callout';
 
@@ -7,7 +7,9 @@ interface StatusCalloutProps {
 }
 
 // a green note that something went through, read out as a status
-export function StatusCallout({ children }: Readonly<StatusCalloutProps>) {
+export function StatusCallout({
+  children,
+}: Readonly<StatusCalloutProps>): ReactElement {
   return (
     /* eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- an <output>
        carries this role, but it holds only phrasing content, and

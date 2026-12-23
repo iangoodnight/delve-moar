@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { QueryClientProvider } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { useState } from 'react';
 
 import { AuthProvider } from '@/lib/auth';
@@ -17,7 +17,7 @@ interface TestAuthProvidersProps {
 export function TestAuthProviders({
   children,
   queryClient,
-}: Readonly<TestAuthProvidersProps>) {
+}: Readonly<TestAuthProvidersProps>): ReactElement {
   const [client] = useState(() => queryClient ?? createTestQueryClient());
   return (
     <QueryClientProvider client={client}>

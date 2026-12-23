@@ -240,11 +240,12 @@ const IMMUTABILITY_OVERRIDES = [
   },
   { to: 'ReadonlyDeep', type: 'ExternalToast' },
   // our own: the query and mutation options a use* hook passes on to
-  // tanstack. a member's type prints with its module path, and an Omit's
-  // alias reads as Pick, so a pattern matches the name where it is printed
+  // tanstack, and the options a query factory hands it. a member's type
+  // prints with its module path, and an Omit's alias reads as Pick, so a
+  // pattern matches the name where it is printed
   {
     to: 'ReadonlyDeep',
-    type: /^(?:import\("[^"]+"\)\.)?(?:Mutation|Query)Config(?:<|$)/v,
+    type: /^(?:import\("[^"]+"\)\.)?(?:(?:Infinite)?QueryOptionsOf|(?:Mutation|Query)Config)(?:<|$)/v,
   },
   {
     to: 'ReadonlyDeep',
@@ -304,6 +305,9 @@ export default tseslint.config(
         'error',
         { fixStyle: 'separate-type-imports', prefer: 'type-imports' },
       ],
+      // an exported function says what it returns, so a change inside it that
+      // changes what callers get fails where it is declared
+      '@typescript-eslint/explicit-module-boundary-types': 'error',
       // three parameters at most: a function that needs more takes an options
       // object, which counts as one
       '@typescript-eslint/max-params': ['error', { max: 3 }],

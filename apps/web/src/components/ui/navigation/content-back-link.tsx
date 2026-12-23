@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { paths } from '@/config/paths';
@@ -14,7 +15,7 @@ interface ContentBackLinkProps {
 export function ContentBackLink({
   listHref,
   listLabel,
-}: Readonly<ContentBackLinkProps>) {
+}: Readonly<ContentBackLinkProps>): ReactElement {
   const [searchParams] = useSearchParams();
   const fromBook = searchParams.get('fromBook');
 

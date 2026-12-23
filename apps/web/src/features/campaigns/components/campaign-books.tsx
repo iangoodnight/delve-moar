@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 
 import { Callout } from '@/components/ui/callout';
 import { Column, Row } from '@/components/ui/layout';
@@ -45,7 +46,7 @@ interface NoBooksProps {
 export function CampaignBooks({
   campaignId,
   manage,
-}: Readonly<CampaignBooksProps>) {
+}: Readonly<CampaignBooksProps>): ReactElement {
   const { data, error, isError, isLoading } = useQuery(
     getCampaignBooksQueryOptions(campaignId),
   );

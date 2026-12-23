@@ -1,5 +1,5 @@
 import { UsersThreeIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -30,7 +30,7 @@ interface CampaignFormDialogProps {
 export function CampaignFormDialog({
   campaign,
   children,
-}: Readonly<CampaignFormDialogProps>) {
+}: Readonly<CampaignFormDialogProps>): ReactElement {
   const navigate = useNavigate();
   const campaignCreation = useCreateCampaign();
   const campaignUpdate = useUpdateCampaign();
