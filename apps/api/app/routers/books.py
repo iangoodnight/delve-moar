@@ -237,7 +237,6 @@ async def _content_counts(
 
 @router.get(
     "",
-    response_model=PaginatedResultset[BookSummary],
     summary="List books",
 )
 async def list_books(
@@ -289,7 +288,6 @@ async def list_books(
 
 @router.post(
     "",
-    response_model=BookDetail,
     status_code=status.HTTP_201_CREATED,
     summary="Create a book",
     dependencies=[Depends(require_csrf)],
@@ -321,7 +319,6 @@ async def create_book(
 
 @router.get(
     "/{book_id}",
-    response_model=BookDetail,
     summary="Get a book",
     responses={
         status.HTTP_404_NOT_FOUND: {
@@ -340,7 +337,6 @@ async def get_book(
 
 @router.patch(
     "/{book_id}",
-    response_model=BookDetail,
     summary="Update a book",
     dependencies=[
         Depends(require_csrf),
@@ -583,7 +579,6 @@ _LINK_PUT_RESPONSES = with_deprecation_headers(
 
 @router.get(
     "/{book_id}/monsters",
-    response_model=PaginatedResultset[MonsterSummary],
     summary="List a book's monsters",
     responses=_NOT_FOUND,
 )
@@ -675,7 +670,6 @@ async def remove_book_monster(
 
 @router.get(
     "/{book_id}/spells",
-    response_model=PaginatedResultset[SpellSummary],
     summary="List a book's spells",
     responses=_NOT_FOUND,
 )
@@ -763,7 +757,6 @@ async def remove_book_spell(
 
 @router.get(
     "/{book_id}/items",
-    response_model=PaginatedResultset[ItemSummary],
     summary="List a book's items",
     responses=_NOT_FOUND,
 )

@@ -553,6 +553,14 @@ spells a name as it is written (`URL`, `TypeScript`), with a name that
 means code in backticks, and a TODO names its issue, as in
 `TODO(#123)`.
 
+The API runs every Ruff rule that its `pyproject.toml` does not turn
+off by name, and each one it turns off, for the whole API or for
+scripts, tests, or migrations, has its reason beside it. A rule that a
+Ruff update adds is on from that update. A status code is a
+`status.HTTP_*` name from FastAPI, tests included, and a test's other
+values take a name or come from what the test set up, such as a
+stubbed total or a fixture's own field.
+
 In the API, a function takes five parameters at most, three of them
 positionally (Ruff's `PLR0913` and `PLR0917`). A route's injected
 dependencies come after a `*`, keyword-only, so only what a client

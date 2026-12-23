@@ -175,7 +175,6 @@ async def _signup_conflict(
 
 @router.post(
     "/signup",
-    response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Create an account",
     dependencies=[Depends(enforce_signup_rate_limit)],
@@ -225,7 +224,6 @@ async def signup(
 
 @router.post(
     "/login",
-    response_model=UserResponse,
     summary="Log in",
     dependencies=[Depends(enforce_login_rate_limit)],
     responses={
@@ -297,7 +295,6 @@ async def logout(
 
 @router.get(
     "/me",
-    response_model=UserResponse,
     summary="Get the current user",
     responses={
         status.HTTP_401_UNAUTHORIZED: {
@@ -447,7 +444,6 @@ async def resend_verification(
 @router.post(
     "/password-reset",
     status_code=status.HTTP_202_ACCEPTED,
-    response_model=MessageResponse,
     summary="Request a password reset",
     dependencies=[Depends(enforce_password_reset_rate_limit)],
     responses={

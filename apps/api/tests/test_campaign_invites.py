@@ -13,6 +13,7 @@ jar) against the same app and shared test transaction.
 import uuid
 from datetime import UTC, datetime, timedelta
 
+from fastapi import status
 from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -39,21 +40,21 @@ async def _signup(client: AsyncClient, username: str) -> None:
             "password": "supersecret",
         },
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
 
 
 async def _create_campaign(client: AsyncClient, name: str) -> str:
     resp = await client.post(
         CAMPAIGNS, json={"name": name}, headers=_csrf(client)
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     campaign_id: str = resp.json()["id"]
     return campaign_id
 
 
 async def _create_book(client: AsyncClient, name: str) -> str:
     resp = await client.post(BOOKS, json={"name": name}, headers=_csrf(client))
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     book_id: str = resp.json()["id"]
     return book_id
 
@@ -109,20 +110,22 @@ async def test_invite_accept_makes_member_and_grants_book_read(
             f"{CAMPAIGNS}/{campaign_id}/books/{book_id}",
             headers=_csrf(db_client),
         )
-    ).status_code == 201
+    ).status_code == status.HTTP_201_CREATED
 
     async with _second_client() as player:
         await _signup(player, "player")
         # before joining, the DM's private book is hidden (404, not 403)
-        assert (await player.get(f"{BOOKS}/{book_id}")).status_code == 404
+        assert (
+            await player.get(f"{BOOKS}/{book_id}")
+        ).status_code == status.HTTP_404_NOT_FOUND
 
         invited = await _invite(db_client, campaign_id, "player")
-        assert invited.status_code == 201
+        assert invited.status_code == status.HTTP_201_CREATED
         assert invited.json()["invitee"] == {"username": "player"}
 
         # the invitee sees the invite with the campaign + owner handle
         listed = await player.get(INVITES)
-        assert listed.status_code == 200
+        assert listed.status_code == status.HTTP_200_OK
         rows = listed.json()
         assert len(rows) == 1
         assert rows[0]["campaignName"] == "Curse of Strahd"
@@ -130,7 +133,7 @@ async def test_invite_accept_makes_member_and_grants_book_read(
         invite_id = rows[0]["id"]
 
         accepted = await _accept(player, campaign_id, invite_id)
-        assert accepted.status_code == 201
+        assert accepted.status_code == status.HTTP_201_CREATED
         member_path = f"{CAMPAIGNS}/{campaign_id}/members/player"
         assert accepted.headers["Location"] == member_path
         assert accepted.headers["Content-Location"] == member_path
@@ -141,9 +144,11 @@ async def test_invite_accept_makes_member_and_grants_book_read(
 
         # now a member: reads the campaign as a member and the enabled book
         got = await player.get(f"{CAMPAIGNS}/{campaign_id}")
-        assert got.status_code == 200
+        assert got.status_code == status.HTTP_200_OK
         assert got.json()["role"] == "member"
-        assert (await player.get(f"{BOOKS}/{book_id}")).status_code == 200
+        assert (
+            await player.get(f"{BOOKS}/{book_id}")
+        ).status_code == status.HTTP_200_OK
         # the invite is consumed
         assert (await player.get(INVITES)).json() == []
         # and the DM's member count reflects it
@@ -161,12 +166,12 @@ async def test_decline_leaves_no_membership(db_client: AsyncClient) -> None:
             "id"
         ]
         declined = await _decline(player, invite_id)
-        assert declined.status_code == 204
+        assert declined.status_code == status.HTTP_204_NO_CONTENT
         assert (await player.get(INVITES)).json() == []
         # not a member -> the private campaign is 404 to them
         assert (
             await player.get(f"{CAMPAIGNS}/{campaign_id}")
-        ).status_code == 404
+        ).status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_owner_lists_and_revokes_invite(db_client: AsyncClient) -> None:
@@ -179,12 +184,12 @@ async def test_owner_lists_and_revokes_invite(db_client: AsyncClient) -> None:
         ]
         # owner sees the pending invite in the roster of invites
         pending = await db_client.get(f"{CAMPAIGNS}/{campaign_id}/invites")
-        assert pending.status_code == 200
+        assert pending.status_code == status.HTTP_200_OK
         assert [i["invitee"] for i in pending.json()] == [{"username": "guest"}]
 
         # the owner revokes at the invite's own URI
         revoked = await _decline(db_client, invite_id)
-        assert revoked.status_code == 204
+        assert revoked.status_code == status.HTTP_204_NO_CONTENT
         assert (
             await db_client.get(f"{CAMPAIGNS}/{campaign_id}/invites")
         ).json() == []
@@ -203,14 +208,14 @@ async def test_roster_lists_members_by_handle(db_client: AsyncClient) -> None:
         await _accept(player, campaign_id, invite_id)
 
         roster = await db_client.get(f"{CAMPAIGNS}/{campaign_id}/members")
-        assert roster.status_code == 200
+        assert roster.status_code == status.HTTP_200_OK
         body = roster.json()
         assert [m["user"] for m in body] == [{"username": "rogue"}]
         assert "joinedAt" in body[0]
         # a member can read the roster too
         assert (
             await player.get(f"{CAMPAIGNS}/{campaign_id}/members")
-        ).status_code == 200
+        ).status_code == status.HTTP_200_OK
 
 
 async def test_owner_removes_member_revokes_access(
@@ -228,24 +233,28 @@ async def test_owner_removes_member_revokes_access(
             "id"
         ]
         await _accept(player, campaign_id, invite_id)
-        assert (await player.get(f"{BOOKS}/{book_id}")).status_code == 200
+        assert (
+            await player.get(f"{BOOKS}/{book_id}")
+        ).status_code == status.HTTP_200_OK
 
         removed = await db_client.delete(
             f"{CAMPAIGNS}/{campaign_id}/members/fired", headers=_csrf(db_client)
         )
-        assert removed.status_code == 204
+        assert removed.status_code == status.HTTP_204_NO_CONTENT
         # access revoked with membership
-        assert (await player.get(f"{BOOKS}/{book_id}")).status_code == 404
+        assert (
+            await player.get(f"{BOOKS}/{book_id}")
+        ).status_code == status.HTTP_404_NOT_FOUND
         assert (
             await player.get(f"{CAMPAIGNS}/{campaign_id}")
-        ).status_code == 404
+        ).status_code == status.HTTP_404_NOT_FOUND
         # idempotent
         assert (
             await db_client.delete(
                 f"{CAMPAIGNS}/{campaign_id}/members/fired",
                 headers=_csrf(db_client),
             )
-        ).status_code == 204
+        ).status_code == status.HTTP_204_NO_CONTENT
 
 
 async def test_member_can_leave_campaign(db_client: AsyncClient) -> None:
@@ -261,10 +270,10 @@ async def test_member_can_leave_campaign(db_client: AsyncClient) -> None:
         left = await player.delete(
             f"{CAMPAIGNS}/{campaign_id}/members/leaver", headers=_csrf(player)
         )
-        assert left.status_code == 204
+        assert left.status_code == status.HTTP_204_NO_CONTENT
         assert (
             await player.get(f"{CAMPAIGNS}/{campaign_id}")
-        ).status_code == 404
+        ).status_code == status.HTTP_404_NOT_FOUND
 
 
 # ── guards / conflicts ───────────────────────────────────────────────────────
@@ -274,7 +283,7 @@ async def test_cannot_invite_yourself(db_client: AsyncClient) -> None:
     await _signup(db_client, "solo")
     campaign_id = await _create_campaign(db_client, "Alone")
     resp = await _invite(db_client, campaign_id, "solo")
-    assert resp.status_code == 400
+    assert resp.status_code == status.HTTP_400_BAD_REQUEST
     assert resp.json()["errorCode"] == "CANNOT_INVITE_SELF"
 
 
@@ -288,7 +297,7 @@ async def test_cannot_invite_existing_member(db_client: AsyncClient) -> None:
         ]
         await _accept(player, campaign_id, invite_id)
         resp = await _invite(db_client, campaign_id, "already")
-        assert resp.status_code == 409
+        assert resp.status_code == status.HTTP_409_CONFLICT
         assert resp.json()["errorCode"] == "ALREADY_MEMBER"
 
 
@@ -297,9 +306,9 @@ async def test_duplicate_invite_conflicts(db_client: AsyncClient) -> None:
     campaign_id = await _create_campaign(db_client, "Twice")
     await _signup_other("duptarget")
     first = await _invite(db_client, campaign_id, "duptarget")
-    assert first.status_code == 201
+    assert first.status_code == status.HTTP_201_CREATED
     second = await _invite(db_client, campaign_id, "duptarget")
-    assert second.status_code == 409
+    assert second.status_code == status.HTTP_409_CONFLICT
     assert second.json()["errorCode"] == "ALREADY_INVITED"
 
 
@@ -307,7 +316,7 @@ async def test_invite_unknown_handle_is_404(db_client: AsyncClient) -> None:
     await _signup(db_client, "seeker")
     campaign_id = await _create_campaign(db_client, "Search")
     resp = await _invite(db_client, campaign_id, "ghost")
-    assert resp.status_code == 404
+    assert resp.status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_only_owner_can_invite(db_client: AsyncClient) -> None:
@@ -318,7 +327,7 @@ async def test_only_owner_can_invite(db_client: AsyncClient) -> None:
         await _signup(stranger, "nosy")
         # a stranger cannot even see the campaign -> 404 (existence hidden)
         resp = await _invite(stranger, campaign_id, "targetuser")
-        assert resp.status_code == 404
+        assert resp.status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_member_cannot_invite_or_remove_others(
@@ -334,14 +343,16 @@ async def test_member_cannot_invite_or_remove_others(
         ]
         await _accept(member, campaign_id, invite_id)
         # a member is readable but not the owner -> owner-only invite is 403
-        assert (await _invite(member, campaign_id, "victim")).status_code == 403
+        assert (
+            await _invite(member, campaign_id, "victim")
+        ).status_code == status.HTTP_403_FORBIDDEN
         # a member cannot remove another handle (only themselves) -> 403
         assert (
             await member.delete(
                 f"{CAMPAIGNS}/{campaign_id}/members/captain",
                 headers=_csrf(member),
             )
-        ).status_code == 403
+        ).status_code == status.HTTP_403_FORBIDDEN
 
 
 # ── non-leak / auth ──────────────────────────────────────────────────────────
@@ -361,8 +372,10 @@ async def test_cannot_act_on_another_users_invite(
         # someone else's invite id is an indistinguishable 404
         assert (
             await _accept(attacker, campaign_id, invite_id)
-        ).status_code == 404
-        assert (await _decline(attacker, invite_id)).status_code == 404
+        ).status_code == status.HTTP_404_NOT_FOUND
+        assert (
+            await _decline(attacker, invite_id)
+        ).status_code == status.HTTP_404_NOT_FOUND
         # the real invitee's invite still stands
         assert len((await invitee.get(INVITES)).json()) == 1
 
@@ -386,7 +399,9 @@ async def test_invite_views_expose_only_public_handle(
 
 async def test_invite_endpoints_require_auth(db_client: AsyncClient) -> None:
     # the invitee list requires a session (no CSRF gate on a GET)
-    assert (await db_client.get(INVITES)).status_code == 401
+    assert (
+        await db_client.get(INVITES)
+    ).status_code == status.HTTP_401_UNAUTHORIZED
     await _signup(db_client, "authed")
     campaign_id = await _create_campaign(db_client, "Auth")
     async with _second_client() as anon:
@@ -396,7 +411,7 @@ async def test_invite_endpoints_require_auth(db_client: AsyncClient) -> None:
             await anon.post(
                 f"{CAMPAIGNS}/{campaign_id}/invites", json={"handle": "xyz"}
             )
-        ).status_code == 403
+        ).status_code == status.HTTP_403_FORBIDDEN
 
 
 # ── expiry ───────────────────────────────────────────────────────────────────
@@ -422,10 +437,10 @@ async def test_expired_invite_is_hidden_and_unacceptable(
         assert (await player.get(INVITES)).json() == []
         assert (
             await _accept(player, campaign_id, invite_id)
-        ).status_code == 404
+        ).status_code == status.HTTP_404_NOT_FOUND
         # re-inviting the same user refreshes the lapsed invite (201, not 409)
         again = await _invite(db_client, campaign_id, "latecomer")
-        assert again.status_code == 201
+        assert again.status_code == status.HTTP_201_CREATED
         assert len((await player.get(INVITES)).json()) == 1
 
 
@@ -440,16 +455,16 @@ async def test_invite_location_reads_back_for_owner_and_invitee(
     async with _second_client() as invitee:
         await _signup(invitee, "guest")
         created = await _invite(db_client, campaign_id, "guest")
-        assert created.status_code == 201
+        assert created.status_code == status.HTTP_201_CREATED
         path = f"{INVITES}/{created.json()['id']}"
         assert created.headers["Location"] == path
         assert created.headers["Content-Location"] == path
         # the owner and the invitee both read the same representation
         owner_view = await db_client.get(path)
-        assert owner_view.status_code == 200
+        assert owner_view.status_code == status.HTTP_200_OK
         assert owner_view.json() == created.json()
         invitee_view = await invitee.get(path)
-        assert invitee_view.status_code == 200
+        assert invitee_view.status_code == status.HTTP_200_OK
         assert invitee_view.json() == created.json()
 
 
@@ -465,12 +480,18 @@ async def test_invite_is_hidden_from_everyone_else(
             "id"
         ]
         # a stranger's view matches an unknown id: an indistinguishable 404
-        assert (await stranger.get(f"{INVITES}/{invite_id}")).status_code == 404
+        assert (
+            await stranger.get(f"{INVITES}/{invite_id}")
+        ).status_code == status.HTTP_404_NOT_FOUND
         unknown = "00000000-0000-0000-0000-000000000000"
-        assert (await stranger.get(f"{INVITES}/{unknown}")).status_code == 404
+        assert (
+            await stranger.get(f"{INVITES}/{unknown}")
+        ).status_code == status.HTTP_404_NOT_FOUND
         # and it still needs a session
         async with _second_client() as anon:
-            assert (await anon.get(f"{INVITES}/{invite_id}")).status_code == 401
+            assert (
+                await anon.get(f"{INVITES}/{invite_id}")
+            ).status_code == status.HTTP_401_UNAUTHORIZED
 
 
 async def test_expired_invite_does_not_read_back(
@@ -488,8 +509,10 @@ async def test_expired_invite_does_not_read_back(
         invite.expires_at = datetime.now(UTC) - timedelta(days=1)
         await db_session.flush()
         path = f"{INVITES}/{invite_id}"
-        assert (await db_client.get(path)).status_code == 404
-        assert (await player.get(path)).status_code == 404
+        assert (
+            await db_client.get(path)
+        ).status_code == status.HTTP_404_NOT_FOUND
+        assert (await player.get(path)).status_code == status.HTTP_404_NOT_FOUND
 
 
 # ── joining and the invite's URI ─────────────────────────────────────────────
@@ -505,9 +528,13 @@ async def test_invite_for_another_campaign_cannot_join_this_one(
         await _signup(player, "wanderer")
         invite_id = (await _invite(db_client, first, "wanderer")).json()["id"]
         # an invite to one campaign is a 404 against another's members
-        assert (await _accept(player, second, invite_id)).status_code == 404
+        assert (
+            await _accept(player, second, invite_id)
+        ).status_code == status.HTTP_404_NOT_FOUND
         # and still works where it belongs
-        assert (await _accept(player, first, invite_id)).status_code == 201
+        assert (
+            await _accept(player, first, invite_id)
+        ).status_code == status.HTTP_201_CREATED
 
 
 async def test_joining_as_an_existing_member_is_200(
@@ -531,7 +558,7 @@ async def test_joining_as_an_existing_member_is_200(
         await db_session.flush()
 
         resp = await _accept(player, campaign_id, invite_id)
-        assert resp.status_code == 200
+        assert resp.status_code == status.HTTP_200_OK
         assert "Location" not in resp.headers
         assert resp.headers["Content-Location"] == (
             f"{CAMPAIGNS}/{campaign_id}/members/returner"
@@ -549,9 +576,13 @@ async def test_member_reads_are_scoped_to_the_campaign(
         await _signup(stranger, "outsider")
         # not a member, so the handle is a 404
         path = f"{CAMPAIGNS}/{campaign_id}/members/outsider"
-        assert (await db_client.get(path)).status_code == 404
+        assert (
+            await db_client.get(path)
+        ).status_code == status.HTTP_404_NOT_FOUND
         # and the campaign is unreadable to a stranger
-        assert (await stranger.get(path)).status_code == 404
+        assert (
+            await stranger.get(path)
+        ).status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_verb_routes_are_gone(db_client: AsyncClient) -> None:
@@ -566,9 +597,9 @@ async def test_verb_routes_are_gone(db_client: AsyncClient) -> None:
             resp = await player.post(
                 f"{INVITES}/{invite_id}/{action}", headers=_csrf(player)
             )
-            assert resp.status_code == 404, action
+            assert resp.status_code == status.HTTP_404_NOT_FOUND, action
         old_revoke = await db_client.delete(
             f"{CAMPAIGNS}/{campaign_id}/invites/{invite_id}",
             headers=_csrf(db_client),
         )
-        assert old_revoke.status_code == 404
+        assert old_revoke.status_code == status.HTTP_404_NOT_FOUND

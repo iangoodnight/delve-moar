@@ -16,7 +16,6 @@ script, not here.
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 from typing import Any
 
@@ -125,7 +124,7 @@ def write_snapshot(
     tmp.write_text(
         serialize_records(normalize_records(records)), encoding="utf-8"
     )
-    os.replace(tmp, path)
+    tmp.replace(path)
     return path
 
 

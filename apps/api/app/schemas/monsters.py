@@ -1,7 +1,7 @@
 """Monsters schemas."""
 
 import uuid
-from typing import Any
+from decimal import Decimal
 
 from pydantic import Field, field_validator
 
@@ -37,7 +37,7 @@ class MonsterSummary(AppSchema):
 
     @field_validator("challenge_rating", mode="before")
     @classmethod
-    def format_cr(cls, value: Any) -> str:
+    def format_cr(cls, value: Decimal | float | str | None) -> str:
         """Format the challenge rating as a display string."""
         if value is None:
             return "Unknown"

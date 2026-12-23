@@ -12,6 +12,7 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from fastapi import status
 from httpx import ASGITransport, AsyncClient
 
 from app.db import get_session
@@ -24,7 +25,7 @@ from tests.conftest import SRD_CONTENT_SOURCE_FIXTURE
 # ---------------------------------------------------------------------------
 
 
-def _make_item(**overrides: Any) -> SimpleNamespace:
+def _make_item(**overrides: object) -> SimpleNamespace:
     """Return a SimpleNamespace that mirrors an Item ORM row.
 
     Uses SimpleNamespace so that Pydantic's from_attributes mode can read
@@ -105,10 +106,11 @@ class TestItemDetailSchema:
 
     def test_exposes_content_blob(self) -> None:
         """ItemDetail validates content into the typed SrdItemContent model."""
-        item = ItemDetail.model_validate(_make_item())
+        raw = _make_item()
+        item = ItemDetail.model_validate(raw)
         assert item.content.name == "Longsword"
         assert item.content.cost is not None
-        assert item.content.cost.quantity == 15
+        assert item.content.cost.quantity == raw.content["cost"]["quantity"]
         assert item.content.cost.unit == "gp"
         # Unknown SRD fields (e.g. `index`) pass through via extra='allow'.
         assert getattr(item.content, "index", None) == "longsword"
@@ -202,7 +204,7 @@ class TestListItemsEndpoint:
         """Baseline: endpoint returns HTTP 200."""
         _setup_list_session(mock_session, [], 0)
         response = await items_client.get("/v1/items")
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_response_has_metadata_and_data_keys(
         self, items_client: AsyncClient, mock_session: MagicMock
@@ -228,9 +230,10 @@ class TestListItemsEndpoint:
         self, items_client: AsyncClient, mock_session: MagicMock
     ) -> None:
         """metadata.resultset.count is the full total, not the page length."""
-        _setup_list_session(mock_session, [_make_item()], 99)
+        total = 99
+        _setup_list_session(mock_session, [_make_item()], total)
         body = (await items_client.get("/v1/items?limit=1")).json()
-        assert body["metadata"]["resultset"]["count"] == 99
+        assert body["metadata"]["resultset"]["count"] == total
         assert body["metadata"]["resultset"]["limit"] == 1
 
     async def test_empty_resultset(
@@ -257,8 +260,9 @@ class TestListItemsEndpoint:
     ) -> None:
         """Requested offset is reflected back in pagination metadata."""
         _setup_list_session(mock_session, [], 10)
-        body = (await items_client.get("/v1/items?offset=5")).json()
-        assert body["metadata"]["resultset"]["offset"] == 5
+        offset = 5
+        body = (await items_client.get(f"/v1/items?offset={offset}")).json()
+        assert body["metadata"]["resultset"]["offset"] == offset
 
     async def test_nullable_fields_allowed_in_list_response(
         self, items_client: AsyncClient, mock_session: MagicMock
@@ -278,32 +282,32 @@ class TestListItemsEndpoint:
         """rarity=none is valid and filters for rows with null rarity."""
         _setup_list_session(mock_session, [], 0)
         response = await items_client.get("/v1/items?rarity=none")
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_limit_zero_returns_422(
-        self, items_client: AsyncClient, mock_session: MagicMock
+        self, items_client: AsyncClient
     ) -> None:
         """limit=0 is below the minimum and returns 422."""
         response = await items_client.get("/v1/items?limit=0")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
         assert response.json()["errorCode"] == "VALIDATION_ERROR"
 
     async def test_limit_over_maximum_returns_422(
-        self, items_client: AsyncClient, mock_session: MagicMock
+        self, items_client: AsyncClient
     ) -> None:
         """limit > 100 exceeds the maximum and returns 422."""
         response = await items_client.get("/v1/items?limit=101")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
     async def test_negative_offset_returns_422(
-        self, items_client: AsyncClient, mock_session: MagicMock
+        self, items_client: AsyncClient
     ) -> None:
         """Negative offset fails validation and returns 422."""
         response = await items_client.get("/v1/items?offset=-1")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
     async def test_422_uses_app_error_format_not_fastapi_detail(
-        self, items_client: AsyncClient, mock_session: MagicMock
+        self, items_client: AsyncClient
     ) -> None:
         """422 body uses ErrorResponse shape, not FastAPI's 'detail' array."""
         response = await items_client.get("/v1/items?limit=0")
@@ -327,7 +331,7 @@ class TestGetItemEndpoint:
         """Baseline: known slug returns HTTP 200."""
         mock_session.scalar.return_value = _make_item()
         response = await items_client.get("/v1/items/longsword")
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_response_includes_content_fields(
         self, items_client: AsyncClient, mock_session: MagicMock
@@ -367,7 +371,7 @@ class TestGetItemEndpoint:
         """Unknown slug returns HTTP 404."""
         mock_session.scalar.return_value = None
         response = await items_client.get("/v1/items/does-not-exist")
-        assert response.status_code == 404
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     async def test_404_body_uses_app_error_shape(
         self, items_client: AsyncClient, mock_session: MagicMock
@@ -375,7 +379,7 @@ class TestGetItemEndpoint:
         """404 body contains all ErrorResponse fields in camelCase."""
         mock_session.scalar.return_value = None
         body = (await items_client.get("/v1/items/flame-tongue")).json()
-        assert body["status"] == 404
+        assert body["status"] == status.HTTP_404_NOT_FOUND
         assert body["errorCode"] == "RESOURCE_NOT_FOUND"
         assert "developerMessage" in body
         assert "userMessage" in body

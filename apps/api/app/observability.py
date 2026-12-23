@@ -149,7 +149,7 @@ def _describe(error: DBAPIError) -> str:
     return f"{summary} (values hidden)"
 
 
-def _scrub_database_errors(event: Event, hint: Hint) -> Event:
+def scrub_database_errors(event: Event, hint: Hint) -> Event:
     """Keep the values a failed statement was given out of an error event.
 
     Only events captured from an exception whose chain holds a database error
@@ -220,7 +220,7 @@ def _describe_mail(error: SMTPResponseException | SMTPRecipientsRefused) -> str:
     return f"{type(error).__name__}, {', '.join(codes)} (addresses hidden)"
 
 
-def _scrub_mail_errors(event: Event, hint: Hint) -> Event:
+def scrub_mail_errors(event: Event, hint: Hint) -> Event:
     """Keep the addresses an SMTP error can quote out of an error event.
 
     Only events captured from an exception whose chain holds an SMTP error
@@ -242,7 +242,7 @@ def _scrub_mail_errors(event: Event, hint: Hint) -> Event:
     return _replace_exception_values(event, _describe_mail(error))
 
 
-def _before_send(event: Event, hint: Hint) -> Event:
+def before_send(event: Event, hint: Hint) -> Event:
     """Scrub an error event before the SDK sends it.
 
     Args:
@@ -253,7 +253,7 @@ def _before_send(event: Event, hint: Hint) -> Event:
         The event, without the values of a failed database statement (#588)
         or the addresses in an SMTP error (#587).
     """
-    return _scrub_mail_errors(_scrub_database_errors(event, hint), hint)
+    return scrub_mail_errors(scrub_database_errors(event, hint), hint)
 
 
 def init_observability() -> None:
@@ -275,7 +275,7 @@ def init_observability() -> None:
         send_default_pii=False,
         max_request_body_size="never",
         include_local_variables=False,
-        before_send=_before_send,
+        before_send=before_send,
     )
     logger.info(
         "[observability] Sentry initialized (environment=%s, release=%s)",

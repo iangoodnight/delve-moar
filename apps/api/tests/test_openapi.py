@@ -15,7 +15,7 @@ from app.merge_patch import MERGE_PATCH
 from app.openapi import document_401_challenge, document_validation_context
 
 
-def _objects(node: Any) -> Iterator[dict[str, Any]]:
+def _objects(node: object) -> Iterator[dict[str, Any]]:
     """Yield every JSON object in a schema tree, depth first.
 
     Args:

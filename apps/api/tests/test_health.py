@@ -1,4 +1,5 @@
 import pytest
+from fastapi import status
 from httpx import AsyncClient
 
 from app.config import Settings, _read_version, settings
@@ -6,7 +7,7 @@ from app.config import Settings, _read_version, settings
 
 async def test_health_returns_ok(client: AsyncClient) -> None:
     response = await client.get("/health")
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK
 
 
 async def test_health_response_body(client: AsyncClient) -> None:

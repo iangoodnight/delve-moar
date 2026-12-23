@@ -13,6 +13,7 @@ It must sit inside the CORS middleware, which answers preflights first. A
 preflight that reaches it anyway is passed through untouched.
 """
 
+from starlette import status
 from starlette.routing import BaseRoute, Match
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -97,7 +98,7 @@ class MethodSemanticsMiddleware:
         async def wrapped(message: Message) -> None:
             if (
                 message["type"] == "http.response.start"
-                and message["status"] == 405
+                and message["status"] == status.HTTP_405_METHOD_NOT_ALLOWED
             ):
                 allow = ", ".join(allowed_methods(self.routes, scope))
                 headers = [

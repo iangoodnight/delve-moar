@@ -9,6 +9,7 @@ are seeded directly since the invite flow lands in a follow-up.
 import json
 import uuid
 
+from fastapi import status
 from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -46,28 +47,28 @@ async def _signup(client: AsyncClient, username: str) -> None:
             "password": "supersecret",
         },
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
 
 
 async def _create(client: AsyncClient, name: str) -> dict[str, object]:
     resp = await client.post(
         CAMPAIGNS, json={"name": name}, headers=_csrf(client)
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     body: dict[str, object] = resp.json()
     return body
 
 
 async def _create_book(client: AsyncClient, name: str) -> str:
     resp = await client.post(BOOKS, json={"name": name}, headers=_csrf(client))
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     book_id: str = resp.json()["id"]
     return book_id
 
 
 async def test_list_requires_auth(db_client: AsyncClient) -> None:
     resp = await db_client.get(CAMPAIGNS)
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 async def test_create_sets_owner_and_counts(db_client: AsyncClient) -> None:
@@ -85,7 +86,7 @@ async def test_list_shows_owned_campaigns(db_client: AsyncClient) -> None:
     await _create(db_client, "Alpha")
     await _create(db_client, "Beta")
     resp = await db_client.get(CAMPAIGNS)
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     names = {row["name"] for row in resp.json()["data"]}
     assert names == {"Alpha", "Beta"}
 
@@ -98,7 +99,7 @@ async def test_update_campaign(db_client: AsyncClient) -> None:
         f"{CAMPAIGNS}/{campaign_id}",
         {"name": "Final", "description": "ready"},
     )
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json()["name"] == "Final"
     assert resp.json()["description"] == "ready"
 
@@ -109,10 +110,10 @@ async def test_delete_campaign(db_client: AsyncClient) -> None:
     deleted = await db_client.delete(
         f"{CAMPAIGNS}/{campaign_id}", headers=_csrf(db_client)
     )
-    assert deleted.status_code == 204
+    assert deleted.status_code == status.HTTP_204_NO_CONTENT
     assert (
         await db_client.get(f"{CAMPAIGNS}/{campaign_id}")
-    ).status_code == 404
+    ).status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_stranger_cannot_see_or_modify_campaign(
@@ -128,19 +129,19 @@ async def test_stranger_cannot_see_or_modify_campaign(
         await _signup(stranger, "outsider")
         assert (
             await stranger.get(f"{CAMPAIGNS}/{campaign_id}")
-        ).status_code == 404
+        ).status_code == status.HTTP_404_NOT_FOUND
         assert (
             await _merge_patch(
                 stranger,
                 f"{CAMPAIGNS}/{campaign_id}",
                 {"name": "hijacked"},
             )
-        ).status_code == 404
+        ).status_code == status.HTTP_404_NOT_FOUND
         assert (
             await stranger.delete(
                 f"{CAMPAIGNS}/{campaign_id}", headers=_csrf(stranger)
             )
-        ).status_code == 404
+        ).status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_member_can_read_but_not_modify(
@@ -163,7 +164,7 @@ async def test_member_can_read_but_not_modify(
         await db_session.flush()
 
         got = await member.get(f"{CAMPAIGNS}/{campaign_id}")
-        assert got.status_code == 200
+        assert got.status_code == status.HTTP_200_OK
         assert got.json()["role"] == "member"
         assert got.json()["owner"] == {"username": "campaignowner"}
         # a member is not the owner -> owner-only write is forbidden
@@ -172,7 +173,7 @@ async def test_member_can_read_but_not_modify(
             f"{CAMPAIGNS}/{campaign_id}",
             {"name": "nope"},
         )
-        assert patched.status_code == 403
+        assert patched.status_code == status.HTTP_403_FORBIDDEN
 
 
 async def test_member_reads_the_campaign_books_as_a_reader(
@@ -186,7 +187,7 @@ async def test_member_reads_the_campaign_books_as_a_reader(
             f"{CAMPAIGNS}/{campaign_id}/books/{book_id}",
             headers=_csrf(db_client),
         )
-    ).status_code == 201
+    ).status_code == status.HTTP_201_CREATED
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"
     ) as member:
@@ -202,7 +203,7 @@ async def test_member_reads_the_campaign_books_as_a_reader(
         await db_session.flush()
 
         listed = await member.get(f"{CAMPAIGNS}/{campaign_id}/books")
-        assert listed.status_code == 200
+        assert listed.status_code == status.HTTP_200_OK
         assert [(b["role"], b["owner"]) for b in listed.json()["data"]] == [
             ("reader", {"username": "shelfdm"})
         ]
@@ -217,7 +218,7 @@ async def test_enable_list_and_disable_book(db_client: AsyncClient) -> None:
         f"{CAMPAIGNS}/{campaign_id}/books/{book_id}", headers=_csrf(db_client)
     )
     # 201 when the PUT creates the link (RFC 9110 9.3.4)
-    assert enabled.status_code == 201
+    assert enabled.status_code == status.HTTP_201_CREATED
     assert enabled.content == b""
     # idempotent: an existing link answers 204
     assert (
@@ -225,10 +226,10 @@ async def test_enable_list_and_disable_book(db_client: AsyncClient) -> None:
             f"{CAMPAIGNS}/{campaign_id}/books/{book_id}",
             headers=_csrf(db_client),
         )
-    ).status_code == 204
+    ).status_code == status.HTTP_204_NO_CONTENT
 
     listed = await db_client.get(f"{CAMPAIGNS}/{campaign_id}/books")
-    assert listed.status_code == 200
+    assert listed.status_code == status.HTTP_200_OK
     assert [b["id"] for b in listed.json()["data"]] == [book_id]
     assert listed.json()["data"][0]["role"] == "owner"
 
@@ -238,7 +239,7 @@ async def test_enable_list_and_disable_book(db_client: AsyncClient) -> None:
     disabled = await db_client.delete(
         f"{CAMPAIGNS}/{campaign_id}/books/{book_id}", headers=_csrf(db_client)
     )
-    assert disabled.status_code == 204
+    assert disabled.status_code == status.HTTP_204_NO_CONTENT
     empty = await db_client.get(f"{CAMPAIGNS}/{campaign_id}/books")
     assert empty.json()["data"] == []
 
@@ -263,7 +264,7 @@ async def test_cannot_enable_a_book_you_do_not_own(
         f"{CAMPAIGNS}/{campaign_id}/books/{system.id}",
         headers=_csrf(db_client),
     )
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN
 
 
 async def test_cannot_enable_book_on_someone_elses_campaign(
@@ -281,7 +282,7 @@ async def test_cannot_enable_book_on_someone_elses_campaign(
             f"{CAMPAIGNS}/{campaign_id}/books/{book_id}",
             headers=_csrf(other),
         )
-        assert resp.status_code == 404
+        assert resp.status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_create_points_location_at_the_new_campaign(
@@ -292,12 +293,12 @@ async def test_create_points_location_at_the_new_campaign(
     resp = await db_client.post(
         CAMPAIGNS, json={"name": "Located"}, headers=_csrf(db_client)
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     path = f"{CAMPAIGNS}/{resp.json()['id']}"
     assert resp.headers["Location"] == path
     assert resp.headers["Content-Location"] == path
     read = await db_client.get(path)
-    assert read.status_code == 200
+    assert read.status_code == status.HTTP_200_OK
     assert read.json() == resp.json()
 
 
@@ -315,7 +316,7 @@ async def test_merge_patch_null_clears_description(
     )
     url = f"{CAMPAIGNS}/{created.json()['id']}"
     resp = await _merge_patch(db_client, url, {"description": None})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json()["description"] is None
     assert resp.json()["name"] == "Keep"
 
@@ -324,7 +325,7 @@ async def test_merge_patch_cannot_null_the_name(db_client: AsyncClient) -> None:
     await _signup(db_client, "nuller")
     url = f"{CAMPAIGNS}/{(await _create(db_client, 'Named'))['id']}"
     resp = await _merge_patch(db_client, url, {"name": None})
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert (await db_client.get(url)).json()["name"] == "Named"
 
 
@@ -334,7 +335,7 @@ async def test_merge_patch_rejects_unknown_members(
     await _signup(db_client, "strict")
     url = f"{CAMPAIGNS}/{(await _create(db_client, 'Strict'))['id']}"
     resp = await _merge_patch(db_client, url, {"name": "x", "color": "red"})
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert (await db_client.get(url)).json()["name"] == "Strict"
 
 
@@ -342,7 +343,7 @@ async def test_merge_patch_must_be_an_object(db_client: AsyncClient) -> None:
     await _signup(db_client, "arrays")
     url = f"{CAMPAIGNS}/{(await _create(db_client, 'Object'))['id']}"
     resp = await _merge_patch(db_client, url, ["name", "x"])
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 async def test_patch_rejects_plain_json_with_415(
@@ -353,7 +354,7 @@ async def test_patch_rejects_plain_json_with_415(
     resp = await db_client.patch(
         url, json={"name": "x"}, headers=_csrf(db_client)
     )
-    assert resp.status_code == 415
+    assert resp.status_code == status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
     assert resp.headers["Accept-Patch"] == MERGE_PATCH
     assert resp.json()["errorCode"] == "UNSUPPORTED_MEDIA_TYPE"
     assert (await db_client.get(url)).json()["name"] == "Plain"
@@ -367,13 +368,13 @@ async def test_campaign_book_link_reads_back(
     book_id = await _create_book(db_client, "Linked Book")
     link = f"{CAMPAIGNS}/{campaign_id}/books/{book_id}"
 
-    assert (await db_client.get(link)).status_code == 404
+    assert (await db_client.get(link)).status_code == status.HTTP_404_NOT_FOUND
     created = await db_client.put(link, headers=_csrf(db_client))
-    assert created.status_code == 201
+    assert created.status_code == status.HTTP_201_CREATED
     assert created.headers["Location"] == link
     assert "Content-Location" not in created.headers
     found = await db_client.get(link)
-    assert found.status_code == 204
+    assert found.status_code == status.HTTP_204_NO_CONTENT
     assert found.content == b""
 
     async with (
@@ -395,10 +396,14 @@ async def test_campaign_book_link_reads_back(
         )
         await db_session.flush()
         # members read links like the rest of the campaign; strangers 404
-        assert (await member.get(link)).status_code == 204
-        assert (await stranger.get(link)).status_code == 404
+        assert (
+            await member.get(link)
+        ).status_code == status.HTTP_204_NO_CONTENT
+        assert (
+            await stranger.get(link)
+        ).status_code == status.HTTP_404_NOT_FOUND
 
     assert (
         await db_client.delete(link, headers=_csrf(db_client))
-    ).status_code == 204
-    assert (await db_client.get(link)).status_code == 404
+    ).status_code == status.HTTP_204_NO_CONTENT
+    assert (await db_client.get(link)).status_code == status.HTTP_404_NOT_FOUND

@@ -13,6 +13,7 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from fastapi import status
 from httpx import ASGITransport, AsyncClient
 
 from app.db import get_session
@@ -28,7 +29,7 @@ from tests.conftest import (
 # ---------------------------------------------------------------------------
 
 
-def _make_monster(**overrides: Any) -> SimpleNamespace:
+def _make_monster(**overrides: object) -> SimpleNamespace:
     """Return a SimpleNamespace that mirrors a Monster ORM row.
 
     Uses SimpleNamespace so that Pydantic's from_attributes mode can read
@@ -80,14 +81,14 @@ class TestMonsterSummarySchema:
     def test_cr_integer_strips_decimal_point(self) -> None:
         """CR 5.0 displays as '5', not '5.0'."""
         m = MonsterSummary.model_validate(
-            _make_monster(challenge_rating=Decimal("5"))
+            _make_monster(challenge_rating=Decimal(5))
         )
         assert m.challenge_rating == "5"
 
     def test_cr_zero_displays_as_zero(self) -> None:
         """CR 0 (e.g. Awakened Shrub) displays as '0', not '0.0'."""
         m = MonsterSummary.model_validate(
-            _make_monster(challenge_rating=Decimal("0"))
+            _make_monster(challenge_rating=Decimal(0))
         )
         assert m.challenge_rating == "0"
 
@@ -128,10 +129,14 @@ class TestMonsterDetailSchema:
 
     def test_exposes_content_blob(self) -> None:
         """MonsterDetail validates content into the typed model."""
-        m = MonsterDetail.model_validate(_make_monster())
+        raw = _make_monster()
+        m = MonsterDetail.model_validate(raw)
         assert m.content.name == "Goblin"
         assert m.content.size == "Small"
-        assert m.content.armor_class[0].value == 12
+        assert (
+            m.content.armor_class[0].value
+            == raw.content["armor_class"][0]["value"]
+        )
         # Unknown SRD fields (e.g. `index`) pass through via extra='allow'.
         assert getattr(m.content, "index", None) == "goblin"
 
@@ -224,7 +229,7 @@ class TestListMonstersEndpoint:
         """Baseline: endpoint returns HTTP 200."""
         _setup_list_session(mock_session, [], 0)
         response = await monsters_client.get("/v1/monsters")
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_response_has_metadata_and_data_keys(
         self, monsters_client: AsyncClient, mock_session: MagicMock
@@ -250,9 +255,10 @@ class TestListMonstersEndpoint:
         self, monsters_client: AsyncClient, mock_session: MagicMock
     ) -> None:
         """metadata.resultset.count is the full total, not the page length."""
-        _setup_list_session(mock_session, [_make_monster()], 42)
+        total = 42
+        _setup_list_session(mock_session, [_make_monster()], total)
         body = (await monsters_client.get("/v1/monsters?limit=1")).json()
-        assert body["metadata"]["resultset"]["count"] == 42
+        assert body["metadata"]["resultset"]["count"] == total
         assert body["metadata"]["resultset"]["limit"] == 1
 
     async def test_empty_resultset(
@@ -281,40 +287,43 @@ class TestListMonstersEndpoint:
     ) -> None:
         """Requested offset is reflected back in pagination metadata."""
         _setup_list_session(mock_session, [], 5)
-        body = (await monsters_client.get("/v1/monsters?offset=3")).json()
-        assert body["metadata"]["resultset"]["offset"] == 3
+        offset = 3
+        body = (
+            await monsters_client.get(f"/v1/monsters?offset={offset}")
+        ).json()
+        assert body["metadata"]["resultset"]["offset"] == offset
 
     async def test_limit_zero_returns_422(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """limit=0 is below the minimum and returns 422."""
         response = await monsters_client.get("/v1/monsters?limit=0")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
         assert response.json()["errorCode"] == "VALIDATION_ERROR"
 
     async def test_limit_over_maximum_returns_422(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """limit > 100 exceeds the maximum and returns 422."""
         response = await monsters_client.get("/v1/monsters?limit=101")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
     async def test_negative_offset_returns_422(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """Negative offset fails validation and returns 422."""
         response = await monsters_client.get("/v1/monsters?offset=-1")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
     async def test_non_numeric_cr_min_returns_422(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """Non-numeric cr_min fails coercion and returns 422."""
         response = await monsters_client.get("/v1/monsters?cr_min=dragon")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
     async def test_422_uses_app_error_format_not_fastapi_detail(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """422 body uses ErrorResponse shape, not FastAPI's 'detail' array."""
         response = await monsters_client.get("/v1/monsters?limit=0")
@@ -338,7 +347,7 @@ class TestGetMonsterEndpoint:
         """Baseline: known slug returns HTTP 200."""
         mock_session.scalar.return_value = _make_monster()
         response = await monsters_client.get("/v1/monsters/goblin")
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_response_includes_content_fields(
         self, monsters_client: AsyncClient, mock_session: MagicMock
@@ -391,7 +400,7 @@ class TestGetMonsterEndpoint:
             slug="ankheg", content=content
         )
         response = await monsters_client.get("/v1/monsters/ankheg")
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
         assert response.json()["content"]["armorClass"][1]["condition"] == prone
 
     async def test_missing_slug_returns_404(
@@ -400,7 +409,7 @@ class TestGetMonsterEndpoint:
         """Unknown slug returns HTTP 404."""
         mock_session.scalar.return_value = None
         response = await monsters_client.get("/v1/monsters/does-not-exist")
-        assert response.status_code == 404
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     async def test_404_body_uses_app_error_shape(
         self, monsters_client: AsyncClient, mock_session: MagicMock
@@ -408,7 +417,7 @@ class TestGetMonsterEndpoint:
         """404 body contains all ErrorResponse fields in camelCase."""
         mock_session.scalar.return_value = None
         body = (await monsters_client.get("/v1/monsters/tarrasque")).json()
-        assert body["status"] == 404
+        assert body["status"] == status.HTTP_404_NOT_FOUND
         assert body["errorCode"] == "RESOURCE_NOT_FOUND"
         assert "developerMessage" in body
         assert "userMessage" in body

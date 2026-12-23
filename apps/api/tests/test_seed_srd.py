@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
@@ -44,8 +45,10 @@ if TYPE_CHECKING:
             "requires attunement",
         ),
         (
-            "Staff, very rare (requires attunement by a sorcerer, warlock, "
-            "or wizard)",
+            (
+                "Staff, very rare (requires attunement by a sorcerer, warlock, "
+                "or wizard)"
+            ),
             "requires attunement by a sorcerer, warlock, or wizard",
         ),
         (
@@ -116,11 +119,11 @@ def test_handles_empty_description() -> None:
 # ── Row builders ─────────────────────────────────────────────────────────────
 
 
-def _monster(**overrides: Any) -> dict[str, Any]:
+def _monster(**overrides: object) -> dict[str, Any]:
     return {**MINIMAL_MONSTER_CONTENT_FIXTURE, "index": "goblin", **overrides}
 
 
-def _magic_item(**overrides: Any) -> dict[str, Any]:
+def _magic_item(**overrides: object) -> dict[str, Any]:
     return {
         "index": "cloak-of-protection",
         "name": "Cloak of Protection",
@@ -241,10 +244,11 @@ def test_rarity_normalizes_both_editions(name: str, expected: str) -> None:
 
 def test_lifting_attunement_does_not_mutate_the_input() -> None:
     record = _magic_item()
+    original = copy.deepcopy(record)
     content = lift_magic_item_attunement(record)
     assert content["requires_attunement"] == "requires attunement"
     assert content["desc"] == ["You gain a +1 bonus to AC and saving throws."]
-    assert len(record["desc"]) == 2
+    assert record == original
     assert "requires_attunement" not in record
 
 
@@ -354,8 +358,12 @@ async def test_seed_links_each_editions_content_into_its_own_book(
         assert linked == 1
 
     await seed(db_session, ["items"], root=tmp_path)
-    assert await _count(db_session, "SELECT count(*) FROM books") == 2
-    assert await _count(db_session, "SELECT count(*) FROM book_items") == 2
+    assert await _count(db_session, "SELECT count(*) FROM books") == len(
+        EDITIONS
+    )
+    assert await _count(db_session, "SELECT count(*) FROM book_items") == len(
+        EDITIONS
+    )
 
 
 async def test_vendored_snapshot_loads_cleanly(

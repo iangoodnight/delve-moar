@@ -167,7 +167,7 @@ async def _owner_handles(
     rows = await db.execute(
         select(User.id, User.username).where(User.id.in_(owner_ids))
     )
-    return {owner_id: username for owner_id, username in rows}
+    return dict(rows.tuples().all())
 
 
 async def _owner_handle(db: DbSession, owner_id: uuid.UUID) -> str:
@@ -232,7 +232,6 @@ async def _counts(db: DbSession, campaign_id: uuid.UUID) -> tuple[int, int]:
 
 @router.get(
     "",
-    response_model=PaginatedResultset[CampaignSummary],
     summary="List campaigns",
 )
 async def list_campaigns(
@@ -268,7 +267,6 @@ async def list_campaigns(
 
 @router.post(
     "",
-    response_model=CampaignDetail,
     status_code=status.HTTP_201_CREATED,
     summary="Create a campaign",
     dependencies=[Depends(require_csrf)],
@@ -301,7 +299,6 @@ async def create_campaign(
 
 @router.get(
     "/{campaign_id}",
-    response_model=CampaignDetail,
     summary="Get a campaign",
     responses=_NOT_FOUND,
 )
@@ -318,7 +315,6 @@ async def get_campaign(
 
 @router.patch(
     "/{campaign_id}",
-    response_model=CampaignDetail,
     summary="Update a campaign",
     dependencies=[Depends(require_csrf), Depends(require_merge_patch())],
     responses={
@@ -387,7 +383,6 @@ async def delete_campaign(
 
 @router.get(
     "/{campaign_id}/books",
-    response_model=PaginatedResultset[BookSummary],
     summary="List a campaign's enabled books",
     responses=_NOT_FOUND,
 )
@@ -590,7 +585,6 @@ def _invite_schema(
 
 @router.post(
     "/{campaign_id}/invites",
-    response_model=CampaignInviteSummary,
     status_code=status.HTTP_201_CREATED,
     summary="Invite a user to a campaign",
     dependencies=[
@@ -669,7 +663,6 @@ async def invite_member(
 
 @router.get(
     "/{campaign_id}/invites",
-    response_model=list[CampaignInviteSummary],
     summary="List a campaign's pending invites",
     responses=_FORBIDDEN_OR_NOT_FOUND,
 )
@@ -692,7 +685,6 @@ async def list_invites(
 
 @router.get(
     "/{campaign_id}/members",
-    response_model=list[CampaignMemberSummary],
     summary="List a campaign's members",
     responses=_NOT_FOUND,
 )
@@ -719,7 +711,6 @@ async def list_members(
 
 @router.post(
     "/{campaign_id}/members",
-    response_model=CampaignMemberSummary,
     status_code=status.HTTP_201_CREATED,
     summary="Join a campaign with an invite",
     dependencies=[Depends(require_csrf)],
@@ -785,7 +776,6 @@ async def join_campaign(
 
 @router.get(
     "/{campaign_id}/members/{handle}",
-    response_model=CampaignMemberSummary,
     summary="Get a campaign member",
     responses=_NOT_FOUND,
 )

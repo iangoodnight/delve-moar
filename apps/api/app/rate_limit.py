@@ -40,10 +40,11 @@ def _build_storage() -> Storage:
     # limiter is async, so require the async variant up front.
     storage = storage_from_string(settings.rate_limit_storage_uri)
     if not isinstance(storage, Storage):
-        raise RuntimeError(
+        msg = (
             "RATE_LIMIT_STORAGE_URI must select an async backend "
             "(e.g. 'async+memory://')."
         )
+        raise TypeError(msg)
     return storage
 
 

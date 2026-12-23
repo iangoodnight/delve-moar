@@ -4,11 +4,16 @@ build_links is tested in isolation using a minimal Starlette Request built
 from a fabricated ASGI scope -- no HTTP server, no DB, no FastAPI app.
 """
 
-from urllib.parse import parse_qs, urlparse
+from collections.abc import AsyncGenerator
+from unittest.mock import AsyncMock, MagicMock
+from urllib.parse import parse_qs, urlencode, urlparse
 
 import pytest
+from httpx import ASGITransport, AsyncClient
 from starlette.requests import Request
 
+from app.db import get_session
+from app.main import app
 from app.utils import build_links
 
 # ---------------------------------------------------------------------------
@@ -30,7 +35,6 @@ def _make_request(path: str, params: dict[str, str]) -> Request:
     Returns:
         A Starlette ``Request`` instance with the given path and params.
     """
-    from urllib.parse import urlencode
 
     qs = urlencode(params).encode()
     scope = {
@@ -236,13 +240,6 @@ class TestLinksInRouteResponse:
     )
     async def test_list_response_contains_links_key(self, path: str) -> None:
         """metadata.links with prev/next keys is present in list responses."""
-        from collections.abc import AsyncGenerator
-        from unittest.mock import AsyncMock, MagicMock
-
-        from httpx import ASGITransport, AsyncClient
-
-        from app.db import get_session
-        from app.main import app
 
         mock_session = MagicMock()
         mock_session.scalar = AsyncMock(return_value=0)

@@ -12,6 +12,7 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from fastapi import status
 from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
@@ -28,7 +29,7 @@ from tests.conftest import (
 # ---------------------------------------------------------------------------
 
 
-def _make_spell(**overrides: Any) -> SimpleNamespace:
+def _make_spell(**overrides: object) -> SimpleNamespace:
     """Return a SimpleNamespace that mirrors a Spell ORM row.
 
     Uses SimpleNamespace so that Pydantic's from_attributes mode can read
@@ -136,9 +137,10 @@ class TestSpellDetailSchema:
 
     def test_exposes_content_blob(self) -> None:
         """SpellDetail validates content into the typed model."""
-        m = SpellDetail.model_validate(_make_spell())
+        raw = _make_spell()
+        m = SpellDetail.model_validate(raw)
         assert m.content.name == "Fireball"
-        assert m.content.level == 3
+        assert m.content.level == raw.content["level"]
         # Unknown SRD fields (e.g. `index`) pass through via extra='allow'.
         assert getattr(m.content, "index", None) == "fireball"
 
@@ -231,7 +233,7 @@ class TestListSpellsEndpoint:
         """Baseline: endpoint returns HTTP 200."""
         _setup_list_session(mock_session, [], 0)
         response = await spells_client.get("/v1/spells")
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_response_has_metadata_and_data_keys(
         self, spells_client: AsyncClient, mock_session: MagicMock
@@ -257,9 +259,10 @@ class TestListSpellsEndpoint:
         self, spells_client: AsyncClient, mock_session: MagicMock
     ) -> None:
         """metadata.resultset.count is the full total, not the page length."""
-        _setup_list_session(mock_session, [_make_spell()], 99)
+        total = 99
+        _setup_list_session(mock_session, [_make_spell()], total)
         body = (await spells_client.get("/v1/spells?limit=1")).json()
-        assert body["metadata"]["resultset"]["count"] == 99
+        assert body["metadata"]["resultset"]["count"] == total
         assert body["metadata"]["resultset"]["limit"] == 1
 
     async def test_empty_resultset(
@@ -292,54 +295,55 @@ class TestListSpellsEndpoint:
     ) -> None:
         """Requested offset is reflected back in pagination metadata."""
         _setup_list_session(mock_session, [], 5)
-        body = (await spells_client.get("/v1/spells?offset=4")).json()
-        assert body["metadata"]["resultset"]["offset"] == 4
+        offset = 4
+        body = (await spells_client.get(f"/v1/spells?offset={offset}")).json()
+        assert body["metadata"]["resultset"]["offset"] == offset
 
     async def test_limit_zero_returns_422(
-        self, spells_client: AsyncClient, mock_session: MagicMock
+        self, spells_client: AsyncClient
     ) -> None:
         """limit=0 is below the minimum and returns 422."""
         response = await spells_client.get("/v1/spells?limit=0")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
         assert response.json()["errorCode"] == "VALIDATION_ERROR"
 
     async def test_limit_over_maximum_returns_422(
-        self, spells_client: AsyncClient, mock_session: MagicMock
+        self, spells_client: AsyncClient
     ) -> None:
         """limit > 100 exceeds the maximum and returns 422."""
         response = await spells_client.get("/v1/spells?limit=101")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
     async def test_negative_offset_returns_422(
-        self, spells_client: AsyncClient, mock_session: MagicMock
+        self, spells_client: AsyncClient
     ) -> None:
         """Negative offset fails validation and returns 422."""
         response = await spells_client.get("/v1/spells?offset=-1")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
     async def test_level_min_above_9_returns_422(
-        self, spells_client: AsyncClient, mock_session: MagicMock
+        self, spells_client: AsyncClient
     ) -> None:
         """level_min > 9 exceeds the constraint and returns 422."""
         response = await spells_client.get("/v1/spells?level_min=10")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
     async def test_level_max_above_9_returns_422(
-        self, spells_client: AsyncClient, mock_session: MagicMock
+        self, spells_client: AsyncClient
     ) -> None:
         """level_max > 9 exceeds the constraint and returns 422."""
         response = await spells_client.get("/v1/spells?level_max=10")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
     async def test_non_numeric_level_min_returns_422(
-        self, spells_client: AsyncClient, mock_session: MagicMock
+        self, spells_client: AsyncClient
     ) -> None:
         """Non-numeric level_min fails coercion and returns 422."""
         response = await spells_client.get("/v1/spells?level_min=fireball")
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
     async def test_422_uses_app_error_format_not_fastapi_detail(
-        self, spells_client: AsyncClient, mock_session: MagicMock
+        self, spells_client: AsyncClient
     ) -> None:
         """422 body uses ErrorResponse shape, not FastAPI's 'detail' array."""
         response = await spells_client.get("/v1/spells?limit=0")
@@ -363,7 +367,7 @@ class TestGetSpellEndpoint:
         """Baseline: known slug returns HTTP 200."""
         mock_session.scalar.return_value = _make_spell()
         response = await spells_client.get("/v1/spells/fireball")
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_response_includes_content_fields(
         self, spells_client: AsyncClient, mock_session: MagicMock
@@ -400,7 +404,7 @@ class TestGetSpellEndpoint:
         """Unknown slug returns HTTP 404."""
         mock_session.scalar.return_value = None
         response = await spells_client.get("/v1/spells/does-not-exist")
-        assert response.status_code == 404
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     async def test_404_body_uses_app_error_shape(
         self, spells_client: AsyncClient, mock_session: MagicMock
@@ -408,7 +412,7 @@ class TestGetSpellEndpoint:
         """404 body contains all ErrorResponse fields in camelCase."""
         mock_session.scalar.return_value = None
         body = (await spells_client.get("/v1/spells/fireball")).json()
-        assert body["status"] == 404
+        assert body["status"] == status.HTTP_404_NOT_FOUND
         assert body["errorCode"] == "RESOURCE_NOT_FOUND"
         assert "developerMessage" in body
         assert "userMessage" in body

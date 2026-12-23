@@ -56,9 +56,11 @@ class Deprecation:
                 deprecation took effect (RFC 9745 section 4).
         """
         if self.deprecated_at.tzinfo is None or self.sunset_at.tzinfo is None:
-            raise ValueError("Deprecation dates must be timezone-aware.")
+            msg = "Deprecation dates must be timezone-aware."
+            raise ValueError(msg)
         if self.sunset_at < self.deprecated_at:
-            raise ValueError("A sunset cannot come before its deprecation.")
+            msg = "A sunset cannot come before its deprecation."
+            raise ValueError(msg)
 
 
 def mark_deprecated(response: Response, deprecation: Deprecation) -> None:

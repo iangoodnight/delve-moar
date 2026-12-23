@@ -9,7 +9,7 @@ previews, and a pattern loose enough to match unrelated origins is rejected.
 """
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from httpx import ASGITransport, AsyncClient, Response
 from pydantic import ValidationError
@@ -29,7 +29,7 @@ async def test_preflight_allows_configured_origin(client: AsyncClient) -> None:
             "Access-Control-Request-Headers": "content-type,x-csrf-token",
         },
     )
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK
     assert response.headers["access-control-allow-origin"] == ALLOWED_ORIGIN
     assert response.headers["access-control-allow-credentials"] == "true"
 
@@ -71,7 +71,7 @@ async def test_preflight_allows_if_match_for_conditional_writes(
             ),
         },
     )
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK
     headers = response.headers["access-control-allow-headers"].lower()
     assert "if-match" in headers
 
@@ -86,7 +86,7 @@ async def test_preflight_rejects_unconfigured_origin(
             "Access-Control-Request-Method": "POST",
         },
     )
-    assert response.status_code == 400
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert "access-control-allow-origin" not in response.headers
 
 
@@ -94,7 +94,7 @@ async def test_actual_request_echoes_origin_and_credentials(
     client: AsyncClient,
 ) -> None:
     response = await client.get("/health", headers={"Origin": ALLOWED_ORIGIN})
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK
     assert response.headers["access-control-allow-origin"] == ALLOWED_ORIGIN
     assert response.headers["access-control-allow-credentials"] == "true"
 
@@ -145,7 +145,7 @@ async def test_origin_pattern_allows_a_matching_origin() -> None:
     response = await _preflight(
         _app_with_pattern(PREVIEW_PATTERN), PREVIEW_ORIGIN
     )
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK
     assert response.headers["access-control-allow-origin"] == PREVIEW_ORIGIN
     assert response.headers["access-control-allow-credentials"] == "true"
 
@@ -162,7 +162,7 @@ async def test_origin_pattern_allows_a_matching_origin() -> None:
 )
 async def test_origin_pattern_refuses_every_other_origin(origin: str) -> None:
     response = await _preflight(_app_with_pattern(PREVIEW_PATTERN), origin)
-    assert response.status_code == 400
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert "access-control-allow-origin" not in response.headers
 
 
@@ -170,7 +170,7 @@ async def test_origin_pattern_keeps_the_listed_origins() -> None:
     response = await _preflight(
         _app_with_pattern(PREVIEW_PATTERN), ALLOWED_ORIGIN
     )
-    assert response.status_code == 200
+    assert response.status_code == status.HTTP_200_OK
     assert response.headers["access-control-allow-origin"] == ALLOWED_ORIGIN
 
 

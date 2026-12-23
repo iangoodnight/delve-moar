@@ -70,7 +70,7 @@ def session_challenge() -> str:
     )
 
 
-async def _handle_app_error(request: Request, exc: Any) -> JSONResponse:
+async def _handle_app_error(_request: Request, exc: Exception) -> JSONResponse:
     """Convert AppError exceptions into standardized JSON responses.
 
     Args:
@@ -86,7 +86,8 @@ async def _handle_app_error(request: Request, exc: Any) -> JSONResponse:
         TypeError: If exc is not an AppError instance.
     """
     if not isinstance(exc, AppError):
-        raise TypeError(f"Expected AppError, got {type(exc).__name__}")
+        msg = f"Expected AppError, got {type(exc).__name__}"
+        raise TypeError(msg)
     headers = dict(exc.headers or {})
     if exc.status == status.HTTP_401_UNAUTHORIZED:
         headers.setdefault("WWW-Authenticate", session_challenge())
@@ -103,7 +104,9 @@ async def _handle_app_error(request: Request, exc: Any) -> JSONResponse:
     )
 
 
-async def _handle_validation_error(request: Request, exc: Any) -> JSONResponse:
+async def _handle_validation_error(
+    _request: Request, exc: Exception
+) -> JSONResponse:
     """Convert RequestValidationError into a standardized JSON response.
 
     FastAPI raises RequestValidationError for invalid query params or request
@@ -121,9 +124,8 @@ async def _handle_validation_error(request: Request, exc: Any) -> JSONResponse:
         TypeError: If exc is not a RequestValidationError instance.
     """
     if not isinstance(exc, RequestValidationError):
-        raise TypeError(
-            f"Expected RequestValidationError, got {type(exc).__name__}"
-        )
+        msg = f"Expected RequestValidationError, got {type(exc).__name__}"
+        raise TypeError(msg)
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content=ErrorResponse(
@@ -145,7 +147,7 @@ _FRAMEWORK_ERRORS: dict[int, tuple[str, str]] = {
 }
 
 
-async def _handle_http_exception(request: Request, exc: Any) -> Response:
+async def _handle_http_exception(_request: Request, exc: Exception) -> Response:
     """Put framework-raised HTTP errors in the ``ErrorResponse`` envelope.
 
     Starlette raises these for an unknown route (404) or a wrong method
@@ -167,7 +169,8 @@ async def _handle_http_exception(request: Request, exc: Any) -> Response:
         TypeError: If exc is not a Starlette HTTPException instance.
     """
     if not isinstance(exc, StarletteHTTPException):
-        raise TypeError(f"Expected HTTPException, got {type(exc).__name__}")
+        msg = f"Expected HTTPException, got {type(exc).__name__}"
+        raise TypeError(msg)
     if not is_body_allowed_for_status_code(exc.status_code):
         return Response(status_code=exc.status_code, headers=exc.headers)
     error_code, user_message = _FRAMEWORK_ERRORS.get(

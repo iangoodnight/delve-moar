@@ -40,7 +40,6 @@ _NOT_FOUND: dict[int | str, dict[str, Any]] = {
 
 @router.get(
     "",
-    response_model=list[MyCampaignInvite],
     summary="List my pending invites",
 )
 async def list_my_invites(
@@ -77,7 +76,6 @@ async def list_my_invites(
 
 @router.get(
     "/{invite_id}",
-    response_model=CampaignInviteSummary,
     summary="Get an invite",
     responses={
         status.HTTP_404_NOT_FOUND: {

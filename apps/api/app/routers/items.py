@@ -96,7 +96,6 @@ _BOOK_LINK = BookLink(model=BookItem, key=BookItem.item_id)
 
 @router.get(
     "",
-    response_model=PaginatedResultset[ItemSummary],
     summary="List items",
     responses={
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
@@ -163,7 +162,6 @@ async def list_items(
 
 @router.get(
     "/{slug}",
-    response_model=ItemDetail,
     summary="Get item details",
     responses={
         status.HTTP_422_UNPROCESSABLE_CONTENT: {

@@ -1,10 +1,10 @@
 """Unit tests for the Sentry error-tracking seam."""
 
+import functools
 import logging
 import uuid
 from collections.abc import Iterator
 from email.message import EmailMessage
-from typing import Any
 
 import aiosmtplib
 import pytest
@@ -14,7 +14,7 @@ from aiosmtplib import (
     SMTPRecipientRefused,
     SMTPRecipientsRefused,
 )
-from fastapi import BackgroundTasks, FastAPI
+from fastapi import BackgroundTasks, FastAPI, status
 from httpx import ASGITransport, AsyncClient
 from sentry_sdk.envelope import Envelope
 from sentry_sdk.transport import Transport
@@ -49,11 +49,10 @@ def sentry_transport(
     transport = _RecordingTransport()
     real_init = sentry_sdk.init
 
-    def init_recording(**kwargs: Any) -> object:
-        return real_init(transport=transport, **kwargs)
-
     monkeypatch.setattr(settings, "sentry_dsn", "https://key@example.test/1")
-    monkeypatch.setattr(sentry_sdk, "init", init_recording)
+    monkeypatch.setattr(
+        sentry_sdk, "init", functools.partial(real_init, transport=transport)
+    )
     global_scope = sentry_sdk.get_global_scope()
     previous_client = global_scope.client
     observability.init_observability()
@@ -105,11 +104,11 @@ def test_init_configures_sdk_when_dsn_set(
     # environment falls back to env when sentry_environment is empty
     assert kwargs["environment"] == "production"
     assert kwargs["release"] == settings.version
-    assert kwargs["traces_sample_rate"] == 0.25
+    assert kwargs["traces_sample_rate"] == settings.sentry_traces_sample_rate
     assert kwargs["send_default_pii"] is False
     assert kwargs["max_request_body_size"] == "never"
     assert kwargs["include_local_variables"] is False
-    assert kwargs["before_send"] is observability._before_send
+    assert kwargs["before_send"] is observability.before_send
     assert "Sentry initialized" in caplog.text
 
 
@@ -145,12 +144,14 @@ async def test_error_events_carry_no_request_body_values(
     test_app = FastAPI()
 
     @test_app.put("/password")
-    async def _change_password(body: ChangePasswordRequest) -> None:
-        raise RuntimeError("boom")
+    async def _change_password(_body: ChangePasswordRequest) -> None:
+        msg = "boom"
+        raise RuntimeError(msg)
 
     @test_app.post("/signup")
-    async def _signup(body: SignupRequest) -> None:
-        raise RuntimeError("boom")
+    async def _signup(_body: SignupRequest) -> None:
+        msg = "boom"
+        raise RuntimeError(msg)
 
     async with AsyncClient(
         transport=ASGITransport(app=test_app, raise_app_exceptions=False),
@@ -172,8 +173,8 @@ async def test_error_events_carry_no_request_body_values(
             },
         )
 
-    assert changed.status_code == 500
-    assert signed_up.status_code == 500
+    assert changed.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert signed_up.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     events = [
         event
         for envelope in sentry_transport.envelopes
@@ -216,13 +217,16 @@ async def test_error_events_carry_no_console_mail(
     async def _reset() -> None:
         logging.getLogger("app.probe").info(probe)
         await mailer.send_password_reset_email(email, token)
-        raise RuntimeError("boom")
+        msg = "boom"
+        raise RuntimeError(msg)
 
     async with AsyncClient(
         transport=ASGITransport(app=test_app, raise_app_exceptions=False),
         base_url="http://test",
     ) as client:
-        assert (await client.post("/reset")).status_code == 500
+        assert (
+            await client.post("/reset")
+        ).status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
 
     # the console transport still logs the message, which staging reads
     assert token in caplog.text
@@ -262,7 +266,7 @@ def test_scrub_replaces_smtp_reply_text() -> None:
         }
     }
 
-    scrubbed = observability._scrub_mail_errors(
+    scrubbed = observability.scrub_mail_errors(
         event, {"exc_info": (type(error), error, None)}
     )
 
@@ -282,7 +286,7 @@ def test_scrub_leaves_smtp_errors_without_a_reply_alone() -> None:
         }
     }
 
-    scrubbed = observability._scrub_mail_errors(
+    scrubbed = observability.scrub_mail_errors(
         event, {"exc_info": (type(error), error, None)}
     )
 
@@ -379,7 +383,7 @@ def test_scrub_replaces_database_error_text() -> None:
     value = f"{uuid.uuid4().hex}@example.com"
     event, hint = _database_error_event(value)
 
-    scrubbed = observability._scrub_database_errors(event, hint)
+    scrubbed = observability.scrub_database_errors(event, hint)
 
     texts = [entry["value"] for entry in scrubbed["exception"]["values"]]
     assert all(value not in text for text in texts)
@@ -401,7 +405,7 @@ def test_scrub_finds_a_database_error_behind_another() -> None:
         "exception": {"values": [{"type": "ValueError", "value": str(wrapper)}]}
     }
 
-    scrubbed = observability._scrub_database_errors(
+    scrubbed = observability.scrub_database_errors(
         event, {"exc_info": (ValueError, wrapper, None)}
     )
 
@@ -419,7 +423,7 @@ def test_scrub_summarizes_an_error_without_a_statement() -> None:
         }
     }
 
-    scrubbed = observability._scrub_database_errors(
+    scrubbed = observability.scrub_database_errors(
         event, {"exc_info": (type(error), error, None)}
     )
 
@@ -435,7 +439,7 @@ def test_scrub_leaves_other_errors_alone() -> None:
         "exception": {"values": [{"type": "RuntimeError", "value": "boom"}]}
     }
 
-    scrubbed = observability._scrub_database_errors(
+    scrubbed = observability.scrub_database_errors(
         event, {"exc_info": (RuntimeError, error, None)}
     )
 
@@ -451,7 +455,7 @@ async def test_database_error_events_carry_no_values(
     duplicate = f"{uuid.uuid4().hex}@example.com"
     not_a_number = f"nan-{uuid.uuid4().hex}"
 
-    original_factory = db._factory
+    original_factory = db.sessions.current
     # the engine production builds, against the test database
     db.init_db(test_schema)
     try:
@@ -477,11 +481,15 @@ async def test_database_error_events_carry_no_values(
             transport=ASGITransport(app=test_app, raise_app_exceptions=False),
             base_url="http://test",
         ) as client:
-            assert (await client.post("/duplicate")).status_code == 500
-            assert (await client.post("/cast")).status_code == 500
+            assert (
+                await client.post("/duplicate")
+            ).status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+            assert (
+                await client.post("/cast")
+            ).status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     finally:
-        factory = db._factory
-        db._factory = original_factory
+        factory = db.sessions.current
+        db.sessions.current = original_factory
         if factory is not None:
             await factory.kw["bind"].dispose()
 

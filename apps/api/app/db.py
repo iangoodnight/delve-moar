@@ -1,6 +1,7 @@
 """Database engine and session dependency management."""
 
 from collections.abc import AsyncGenerator
+from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends
@@ -10,7 +11,20 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-_factory: async_sessionmaker[AsyncSession] | None = None
+
+@dataclass
+class SessionFactory:
+    """The session factory ``init_db`` builds, which ``get_session`` uses.
+
+    Attributes:
+        current: The factory, or None until ``init_db`` runs.
+    """
+
+    current: async_sessionmaker[AsyncSession] | None = None
+
+
+# the process's one factory, which init_db replaces
+sessions = SessionFactory()
 
 
 def init_db(
@@ -42,7 +56,6 @@ def init_db(
     Usage:
         init_db("postgresql+asyncpg://user:password@localhost/dbname")
     """
-    global _factory
     engine = create_async_engine(
         database_url,
         echo=False,
@@ -50,7 +63,7 @@ def init_db(
         pool_pre_ping=pool_pre_ping,
         pool_recycle=pool_recycle_seconds,
     )
-    _factory = async_sessionmaker(engine, expire_on_commit=False)
+    sessions.current = async_sessionmaker(engine, expire_on_commit=False)
 
 
 async def get_session() -> AsyncGenerator[AsyncSession, None]:
@@ -65,11 +78,10 @@ async def get_session() -> AsyncGenerator[AsyncSession, None]:
     Raises:
         RuntimeError: If the database session factory has not been initialized.
     """
-    factory = _factory
+    factory = sessions.current
     if factory is None:
-        raise RuntimeError(
-            "DB not initialized -- call init_db() before handling requests"
-        )
+        msg = "DB not initialized -- call init_db() before handling requests"
+        raise RuntimeError(msg)
     async with factory() as session:
         yield session
 

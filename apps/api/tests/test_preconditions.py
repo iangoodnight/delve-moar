@@ -8,6 +8,7 @@ import json
 import uuid
 
 import pytest
+from fastapi import status
 from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,7 +36,7 @@ async def _signup(client: AsyncClient, username: str) -> None:
             "password": "supersecret",
         },
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
 
 
 async def _resource(client: AsyncClient, collection: str) -> tuple[str, str]:
@@ -43,7 +44,7 @@ async def _resource(client: AsyncClient, collection: str) -> tuple[str, str]:
     created = await client.post(
         collection, json={"name": "Before"}, headers=_csrf(client)
     )
-    assert created.status_code == 201
+    assert created.status_code == status.HTTP_201_CREATED
     url = f"{collection}/{created.json()['id']}"
     read = await client.get(url)
     return url, read.headers["etag"]
@@ -106,10 +107,10 @@ async def test_stale_if_match_is_412_and_changes_nothing(
     url, tag = await _resource(db_client, collection)
 
     patched = await _patch(db_client, url, {"If-Match": STALE})
-    assert patched.status_code == 412
+    assert patched.status_code == status.HTTP_412_PRECONDITION_FAILED
     assert patched.json()["errorCode"] == "PRECONDITION_FAILED"
     deleted = await _delete(db_client, url, {"If-Match": STALE})
-    assert deleted.status_code == 412
+    assert deleted.status_code == status.HTTP_412_PRECONDITION_FAILED
 
     read = await db_client.get(url)
     assert read.json()["name"] == "Before"
@@ -124,7 +125,7 @@ async def test_matching_if_match_updates_and_returns_the_new_tag(
     url, tag = await _resource(db_client, collection)
 
     resp = await _patch(db_client, url, {"If-Match": tag})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json()["name"] == "After"
     assert resp.headers["content-location"] == url
     new_tag = resp.headers["etag"]
@@ -132,7 +133,9 @@ async def test_matching_if_match_updates_and_returns_the_new_tag(
     # the tag in the PATCH response is the one a GET now returns
     assert (await db_client.get(url)).headers["etag"] == new_tag
     # and the old one is now stale
-    assert (await _patch(db_client, url, {"If-Match": tag})).status_code == 412
+    assert (
+        await _patch(db_client, url, {"If-Match": tag})
+    ).status_code == status.HTTP_412_PRECONDITION_FAILED
 
 
 @pytest.mark.parametrize("collection", COLLECTIONS)
@@ -142,7 +145,7 @@ async def test_patch_without_preconditions_still_sends_validators(
     await _signup(db_client, "plain")
     url, _ = await _resource(db_client, collection)
     resp = await _patch(db_client, url, {})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.headers["etag"] == (await db_client.get(url)).headers["etag"]
 
 
@@ -152,10 +155,12 @@ async def test_if_match_star_and_lists(
 ) -> None:
     await _signup(db_client, "lister")
     url, tag = await _resource(db_client, collection)
-    assert (await _patch(db_client, url, {"If-Match": "*"})).status_code == 200
+    assert (
+        await _patch(db_client, url, {"If-Match": "*"})
+    ).status_code == status.HTTP_200_OK
     tag = (await db_client.get(url)).headers["etag"]
     resp = await _patch(db_client, url, {"If-Match": f"{STALE}, {tag}"})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
 
 
 @pytest.mark.parametrize("collection", COLLECTIONS)
@@ -165,7 +170,7 @@ async def test_weak_if_match_never_matches(
     await _signup(db_client, "weakling")
     url, tag = await _resource(db_client, collection)
     resp = await _patch(db_client, url, {"If-Match": f"W/{tag}"})
-    assert resp.status_code == 412
+    assert resp.status_code == status.HTTP_412_PRECONDITION_FAILED
 
 
 @pytest.mark.parametrize("collection", COLLECTIONS)
@@ -184,7 +189,7 @@ async def test_repeated_if_match_lines_are_one_list(
             ("If-Match", tag),
         ],
     )
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
 
 
 @pytest.mark.parametrize("collection", COLLECTIONS)
@@ -193,8 +198,10 @@ async def test_delete_with_a_matching_if_match(
 ) -> None:
     await _signup(db_client, "deleter")
     url, tag = await _resource(db_client, collection)
-    assert (await _delete(db_client, url, {"If-Match": tag})).status_code == 204
-    assert (await db_client.get(url)).status_code == 404
+    assert (
+        await _delete(db_client, url, {"If-Match": tag})
+    ).status_code == status.HTTP_204_NO_CONTENT
+    assert (await db_client.get(url)).status_code == status.HTTP_404_NOT_FOUND
 
 
 # ── If-None-Match ────────────────────────────────────────────────────────────
@@ -209,16 +216,18 @@ async def test_if_none_match_on_writes(
     # the resource exists, so * is false
     assert (
         await _patch(db_client, url, {"If-None-Match": "*"})
-    ).status_code == 412
+    ).status_code == status.HTTP_412_PRECONDITION_FAILED
     assert (
         await _delete(db_client, url, {"If-None-Match": "*"})
-    ).status_code == 412
+    ).status_code == status.HTTP_412_PRECONDITION_FAILED
     # weak comparison: the current tag, weak or not, is false
     for condition in (tag, f"W/{tag}"):
         resp = await _patch(db_client, url, {"If-None-Match": condition})
-        assert resp.status_code == 412, condition
+        assert resp.status_code == status.HTTP_412_PRECONDITION_FAILED, (
+            condition
+        )
     resp = await _patch(db_client, url, {"If-None-Match": STALE})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
 
 
 @pytest.mark.parametrize("collection", COLLECTIONS)
@@ -231,7 +240,7 @@ async def test_if_match_is_evaluated_before_if_none_match(
     resp = await _patch(
         db_client, url, {"If-Match": STALE, "If-None-Match": "*"}
     )
-    assert resp.status_code == 412
+    assert resp.status_code == status.HTTP_412_PRECONDITION_FAILED
     assert resp.json()["developerMessage"].startswith("If-Match")
 
 
@@ -255,15 +264,19 @@ async def test_preferences_patch_is_conditional(db_client: AsyncClient) -> None:
             },
         )
 
-    assert (await patch("2024", STALE)).status_code == 412
+    assert (
+        await patch("2024", STALE)
+    ).status_code == status.HTTP_412_PRECONDITION_FAILED
     resp = await patch("2024", tag)
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert (
         resp.headers["etag"]
         == (await db_client.get(PREFERENCES)).headers["etag"]
     )
     # the first tag is stale now, so the change cannot be undone blind
-    assert (await patch("2014", tag)).status_code == 412
+    assert (
+        await patch("2014", tag)
+    ).status_code == status.HTTP_412_PRECONDITION_FAILED
     assert (await db_client.get(PREFERENCES)).json() == {
         "preferredEdition": "2024"
     }
@@ -282,10 +295,10 @@ async def test_hidden_resource_is_404_not_412(
     await _signup(db_client, "seeker")
     assert (
         await _patch(db_client, url, {"If-Match": STALE})
-    ).status_code == 404
+    ).status_code == status.HTTP_404_NOT_FOUND
     assert (
         await _delete(db_client, url, {"If-Match": STALE})
-    ).status_code == 404
+    ).status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_read_only_access_is_403_not_412(
@@ -310,10 +323,10 @@ async def test_read_only_access_is_403_not_412(
         await db_session.flush()
         assert (
             await _patch(member, url, {"If-Match": STALE})
-        ).status_code == 403
+        ).status_code == status.HTTP_403_FORBIDDEN
         assert (
             await _delete(member, url, {"If-Match": STALE})
-        ).status_code == 403
+        ).status_code == status.HTTP_403_FORBIDDEN
 
 
 @pytest.mark.parametrize("collection", COLLECTIONS)
@@ -323,7 +336,7 @@ async def test_missing_csrf_is_403_not_412(
     await _signup(db_client, "forger")
     url, _ = await _resource(db_client, collection)
     resp = await db_client.delete(url, headers={"If-Match": STALE})
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN
     assert resp.json()["errorCode"] != "PRECONDITION_FAILED"
 
 

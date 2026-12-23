@@ -43,7 +43,7 @@ CREATED_RESPONSE: dict[int | str, dict[str, Any]] = {
 
 
 def set_created_location(
-    request: Request, response: Response, route_name: str, **params: Any
+    request: Request, response: Response, route_name: str, **params: object
 ) -> None:
     """Point a 201's ``Location`` and ``Content-Location`` at the new resource.
 
@@ -182,7 +182,7 @@ async def owner_handles(
         rows = await session.execute(
             select(User.id, User.username).where(User.id.in_(missing))
         )
-        handles.update({user_id: username for user_id, username in rows})
+        handles.update(dict(rows.tuples().all()))
     return handles
 
 

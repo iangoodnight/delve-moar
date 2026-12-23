@@ -7,6 +7,7 @@ fixture in conftest clears counters before each test.
 """
 
 import pytest
+from fastapi import status
 from httpx import AsyncClient
 from starlette.requests import Request
 
@@ -76,7 +77,7 @@ def test_build_storage_rejects_sync_uri(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(settings, "rate_limit_storage_uri", "memory://")
-    with pytest.raises(RuntimeError, match="async backend"):
+    with pytest.raises(TypeError, match="async backend"):
         _build_storage()
 
 
@@ -88,14 +89,14 @@ async def test_login_is_rate_limited_with_retry_after(
 
     first = await db_client.post(LOGIN, json=payload)
     second = await db_client.post(LOGIN, json=payload)
-    assert first.status_code == 401
-    assert second.status_code == 401
+    assert first.status_code == status.HTTP_401_UNAUTHORIZED
+    assert second.status_code == status.HTTP_401_UNAUTHORIZED
 
     blocked = await db_client.post(LOGIN, json=payload)
-    assert blocked.status_code == 429
+    assert blocked.status_code == status.HTTP_429_TOO_MANY_REQUESTS
     body = blocked.json()
     assert body["errorCode"] == "RATE_LIMITED"
-    assert body["status"] == 429
+    assert body["status"] == status.HTTP_429_TOO_MANY_REQUESTS
     assert "userMessage" in body
     retry_after = blocked.headers["Retry-After"]
     assert int(retry_after) >= 1
@@ -107,13 +108,19 @@ async def test_rate_limit_resets_after_clear(
     monkeypatch.setattr(settings, "rate_limit_login", "1/minute")
     payload = {"identifier": "nobody@example.com", "password": PASSWORD}
 
-    assert (await db_client.post(LOGIN, json=payload)).status_code == 401
-    assert (await db_client.post(LOGIN, json=payload)).status_code == 429
+    assert (
+        await db_client.post(LOGIN, json=payload)
+    ).status_code == status.HTTP_401_UNAUTHORIZED
+    assert (
+        await db_client.post(LOGIN, json=payload)
+    ).status_code == status.HTTP_429_TOO_MANY_REQUESTS
 
     await reset_rate_limits()
 
     # Budget restored: the next attempt is judged on credentials again.
-    assert (await db_client.post(LOGIN, json=payload)).status_code == 401
+    assert (
+        await db_client.post(LOGIN, json=payload)
+    ).status_code == status.HTTP_401_UNAUTHORIZED
 
 
 async def test_disabled_toggle_bypasses_limiting(
@@ -125,7 +132,7 @@ async def test_disabled_toggle_bypasses_limiting(
 
     for _ in range(3):
         resp = await db_client.post(LOGIN, json=payload)
-        assert resp.status_code == 401  # never 429
+        assert resp.status_code == status.HTTP_401_UNAUTHORIZED  # never 429
 
 
 async def test_signup_is_rate_limited(
@@ -141,7 +148,7 @@ async def test_signup_is_rate_limited(
             "password": PASSWORD,
         },
     )
-    assert first.status_code == 201
+    assert first.status_code == status.HTTP_201_CREATED
 
     blocked = await db_client.post(
         SIGNUP,
@@ -151,5 +158,5 @@ async def test_signup_is_rate_limited(
             "password": PASSWORD,
         },
     )
-    assert blocked.status_code == 429
+    assert blocked.status_code == status.HTTP_429_TOO_MANY_REQUESTS
     assert blocked.json()["errorCode"] == "RATE_LIMITED"

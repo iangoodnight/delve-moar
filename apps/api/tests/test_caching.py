@@ -8,6 +8,7 @@ rather than one per endpoint.
 import re
 
 import pytest
+from fastapi import status
 from httpx import AsyncClient
 
 from app.caching import entity_tag, if_none_match_holds
@@ -30,7 +31,7 @@ async def _signup(client: AsyncClient, username: str) -> None:
             "password": "supersecret",
         },
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
 
 
 async def _book(client: AsyncClient, username: str) -> str:
@@ -75,7 +76,7 @@ async def test_get_sends_validators_and_caching_headers(
     db_client: AsyncClient,
 ) -> None:
     resp = await db_client.get("/v1/monsters")
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert STRONG_TAG.match(resp.headers["etag"])
     assert resp.headers["cache-control"] == "private, no-cache"
     assert "Cookie" in resp.headers["vary"]
@@ -89,7 +90,7 @@ async def test_matching_if_none_match_is_304(db_client: AsyncClient) -> None:
     tag = first.headers["etag"]
     for condition in (tag, f"W/{tag}", "*", f'"nope", {tag}'):
         resp = await db_client.get(url, headers={"If-None-Match": condition})
-        assert resp.status_code == 304, condition
+        assert resp.status_code == status.HTTP_304_NOT_MODIFIED, condition
         assert resp.content == b""
         # the 304 carries what the 200 would have (RFC 9110 15.4.5)
         assert resp.headers["etag"] == tag
@@ -104,13 +105,13 @@ async def test_head_carries_the_get_validators(
     # HEAD is served from GET outside this middleware, so it sees the body
     get = await db_client.get("/v1/monsters")
     head = await db_client.head("/v1/monsters")
-    assert head.status_code == 200
+    assert head.status_code == status.HTTP_200_OK
     assert head.content == b""
     assert head.headers["etag"] == get.headers["etag"]
     conditional = await db_client.head(
         "/v1/monsters", headers={"If-None-Match": get.headers["etag"]}
     )
-    assert conditional.status_code == 304
+    assert conditional.status_code == status.HTTP_304_NOT_MODIFIED
 
 
 async def test_stale_if_none_match_gets_the_full_response(
@@ -122,7 +123,7 @@ async def test_stale_if_none_match_gets_the_full_response(
         url, json={"name": "Renamed"}, headers=_csrf(db_client)
     )
     resp = await db_client.get(url, headers={"If-None-Match": tag})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.headers["etag"] != tag
     assert resp.json()["name"] == "Renamed"
 
@@ -132,7 +133,7 @@ async def test_if_none_match_is_ignored_on_errors(
 ) -> None:
     # without a session the GET is a 401, so the precondition is ignored
     resp = await db_client.get("/v1/books", headers={"If-None-Match": "*"})
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
     assert "etag" not in resp.headers
     assert resp.headers["cache-control"] == "private, no-cache"
     assert "Cookie" in resp.headers["vary"]
@@ -144,7 +145,7 @@ async def test_account_and_auth_routes_are_no_store(
     await _signup(db_client, "private")
     for url in ("/v1/auth/me", "/v1/account/export"):
         resp = await db_client.get(url)
-        assert resp.status_code == 200, url
+        assert resp.status_code == status.HTTP_200_OK, url
         assert resp.headers["cache-control"] == "no-store", url
         assert STRONG_TAG.match(resp.headers["etag"]), url
 
@@ -156,7 +157,7 @@ async def test_writes_get_caching_headers_but_no_etag(
     resp = await db_client.post(
         "/v1/books", json={"name": "New"}, headers=_csrf(db_client)
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     assert "etag" not in resp.headers
     assert resp.headers["cache-control"] == "private, no-cache"
 

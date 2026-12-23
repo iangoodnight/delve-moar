@@ -299,7 +299,6 @@ async def _received_invites(
 
 @router.get(
     "/export",
-    response_model=AccountExport,
     summary="Export the current account's data",
     responses={
         status.HTTP_401_UNAUTHORIZED: {
@@ -433,7 +432,6 @@ async def change_password(
 
 @router.put(
     "/email",
-    response_model=UserResponse,
     summary="Request a change to the current account's email",
     dependencies=[
         Depends(require_csrf),
@@ -504,7 +502,6 @@ async def _load_preferences(user: User) -> AccountPreferences:
 
 @router.get(
     "/preferences",
-    response_model=AccountPreferences,
     summary="Get the current account's preferences",
     responses={
         status.HTTP_401_UNAUTHORIZED: {
@@ -527,7 +524,6 @@ async def get_preferences(
 
 @router.patch(
     "/preferences",
-    response_model=AccountPreferences,
     summary="Update the current account's preferences",
     dependencies=[Depends(require_csrf), Depends(require_merge_patch())],
     responses={
