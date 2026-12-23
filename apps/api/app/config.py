@@ -154,11 +154,12 @@ def _reject_wildcard_origin(origins: list[str]) -> list[str]:
         ValueError: If ``"*"`` appears among the origins.
     """
     if "*" in origins:
-        raise ValueError(
+        msg = (
             'CORS_ALLOWED_ORIGINS cannot be "*": the API sends credentials '
             "(session + CSRF cookies), so origins must be listed explicitly "
             "(e.g. https://app.example.com)."
         )
+        raise ValueError(msg)
     return origins
 
 
@@ -194,22 +195,23 @@ def _check_origin_pattern(pattern: str | None) -> str | None:
     if pattern is None:
         return None
     if not (pattern.startswith("^https://") and pattern.endswith("$")):
-        raise ValueError(
+        msg = (
             "CORS_ALLOWED_ORIGIN_REGEX must match a whole https origin: "
             "start it with ^https:// and end it with $"
         )
+        raise ValueError(msg)
     try:
         compiled = re.compile(pattern)
     except re.error as error:
-        raise ValueError(
-            f"CORS_ALLOWED_ORIGIN_REGEX does not compile: {error}"
-        ) from error
+        msg = f"CORS_ALLOWED_ORIGIN_REGEX does not compile: {error}"
+        raise ValueError(msg) from error
     matched = [o for o in _UNRELATED_ORIGINS if compiled.fullmatch(o)]
     if matched:
-        raise ValueError(
+        msg = (
             "CORS_ALLOWED_ORIGIN_REGEX also matches unrelated origins "
             f"({', '.join(matched)}); narrow it to the hosts it is for"
         )
+        raise ValueError(msg)
     return pattern
 
 

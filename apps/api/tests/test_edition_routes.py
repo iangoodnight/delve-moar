@@ -10,6 +10,7 @@ import uuid
 from typing import Any
 
 import pytest
+from fastapi import status
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -75,7 +76,7 @@ async def test_list_defaults_to_2014_and_badges_each_entry(
 ) -> None:
     await _seed(db_session, resource)
     resp = await db_client.get(f"/v1/{resource}")
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     data = resp.json()["data"]
     assert [(r["slug"], r["edition"]) for r in data] == [("shared", "2014")]
 
@@ -86,13 +87,11 @@ async def test_list_selects_the_2024_catalog(
 ) -> None:
     await _seed(db_session, resource)
     resp = await db_client.get(f"/v1/{resource}", params={"edition": "2024"})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     data = resp.json()["data"]
-    assert {(r["slug"], r["edition"]) for r in data} == {
-        ("shared", "2024"),
-        ("new-in-2024", "2024"),
-    }
-    assert resp.json()["metadata"]["resultset"]["count"] == 2
+    expected = {("shared", "2024"), ("new-in-2024", "2024")}
+    assert {(r["slug"], r["edition"]) for r in data} == expected
+    assert resp.json()["metadata"]["resultset"]["count"] == len(expected)
 
 
 @pytest.mark.parametrize("resource", RESOURCES)
@@ -100,7 +99,7 @@ async def test_list_rejects_an_unknown_edition(
     db_client: AsyncClient, resource: str
 ) -> None:
     resp = await db_client.get(f"/v1/{resource}", params={"edition": "2030"})
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 @pytest.mark.parametrize("resource", RESOURCES)
@@ -110,14 +109,14 @@ async def test_detail_resolves_the_requested_edition(
     ids = await _seed(db_session, resource)
 
     default = await db_client.get(f"/v1/{resource}/shared")
-    assert default.status_code == 200
+    assert default.status_code == status.HTTP_200_OK
     assert default.json()["id"] == str(ids["shared-2014"])
     assert default.json()["edition"] == "2014"
 
     newer = await db_client.get(
         f"/v1/{resource}/shared", params={"edition": "2024"}
     )
-    assert newer.status_code == 200
+    assert newer.status_code == status.HTTP_200_OK
     assert newer.json()["id"] == str(ids["shared-2024"])
     assert newer.json()["edition"] == "2024"
 
@@ -128,11 +127,11 @@ async def test_detail_of_a_2024_only_slug_needs_the_edition(
 ) -> None:
     await _seed(db_session, resource)
     missing = await db_client.get(f"/v1/{resource}/new-in-2024")
-    assert missing.status_code == 404
+    assert missing.status_code == status.HTTP_404_NOT_FOUND
     found = await db_client.get(
         f"/v1/{resource}/new-in-2024", params={"edition": "2024"}
     )
-    assert found.status_code == 200
+    assert found.status_code == status.HTTP_200_OK
 
 
 @pytest.mark.parametrize("resource", RESOURCES)
@@ -143,7 +142,7 @@ async def test_detail_namespace_still_reaches_homebrew(
     resp = await db_client.get(
         f"/v1/{resource}/brew", params={"namespace": _HOMEBREW}
     )
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json()["id"] == str(ids["homebrew"])
     assert resp.json()["edition"] is None
 
@@ -157,7 +156,7 @@ async def test_detail_rejects_edition_and_namespace_together(
         f"/v1/{resource}/shared",
         params={"edition": "2024", "namespace": "srd-5.1"},
     )
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert resp.json()["errorCode"] == "VALIDATION_ERROR"
 
 
@@ -174,7 +173,7 @@ async def test_a_book_mixing_editions_badges_each_entry(
             "password": "supersecret",
         },
     )
-    assert signup.status_code == 201
+    assert signup.status_code == status.HTTP_201_CREATED
     csrf = {"X-CSRF-Token": db_client.cookies[settings.csrf_cookie_name]}
     book = await db_client.post(
         "/v1/books", json={"name": "Mixed"}, headers=csrf
@@ -184,8 +183,8 @@ async def test_a_book_mixing_editions_badges_each_entry(
         added = await db_client.put(
             f"/v1/books/{book_id}/{resource}/{ids[key]}", headers=csrf
         )
-        assert added.status_code == 204
+        assert added.status_code == status.HTTP_204_NO_CONTENT
 
     resp = await db_client.get(f"/v1/books/{book_id}/{resource}")
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert sorted(r["edition"] for r in resp.json()["data"]) == ["2014", "2024"]

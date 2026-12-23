@@ -9,6 +9,7 @@ from sqlalchemy import case, or_
 from sqlalchemy.orm import InstrumentedAttribute
 
 from app.editions import DEFAULT_EDITION, EDITIONS, Edition
+from app.exceptions import AppError
 
 
 @dataclass
@@ -144,8 +145,6 @@ def _source_namespace(
     if namespace is None:
         return EDITIONS[edition or DEFAULT_EDITION].namespace
     if edition is not None:
-        from app.exceptions import AppError
-
         raise AppError(
             status=status.HTTP_422_UNPROCESSABLE_CONTENT,
             error_code="VALIDATION_ERROR",
@@ -241,7 +240,6 @@ def ordering_dep(
             if col_name not in columns:
                 # Lazy import breaks the circular dependency chain:
                 # dependencies -> exceptions -> schemas -> utils -> dependencies
-                from app.exceptions import AppError
 
                 raise AppError(
                     status=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -254,8 +252,6 @@ def ordering_dep(
                 )
 
             if direction not in ("asc", "desc"):
-                from app.exceptions import AppError
-
                 raise AppError(
                     status=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     error_code="VALIDATION_ERROR",

@@ -12,7 +12,8 @@ from collections.abc import Callable
 from typing import Any
 
 import pytest
-from httpx import ASGITransport, AsyncClient
+from fastapi import status
+from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -101,7 +102,7 @@ async def _signup(client: AsyncClient, username: str) -> None:
             "password": "supersecret",
         },
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
 
 
 async def _seed_system_book(db_session: AsyncSession) -> Book:
@@ -132,14 +133,14 @@ async def _campaign_sharing(
     resp = await client.post(
         CAMPAIGNS, json={"name": name}, headers=_csrf_header(client)
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     campaign_id: str = resp.json()["id"]
     for book_id in book_ids:
         enabled = await client.put(
             f"{CAMPAIGNS}/{campaign_id}/books/{book_id}",
             headers=_csrf_header(client),
         )
-        assert enabled.status_code == 201
+        assert enabled.status_code == status.HTTP_201_CREATED
     return campaign_id
 
 
@@ -158,7 +159,7 @@ async def _join(
 
 async def test_list_requires_auth(db_client: AsyncClient) -> None:
     resp = await db_client.get(BOOKS)
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 async def test_new_book(db_client: AsyncClient) -> None:
@@ -168,7 +169,7 @@ async def test_new_book(db_client: AsyncClient) -> None:
         json={"name": "Fantasy Monsters", "description": "Big lizards."},
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     body = resp.json()
     assert body["name"] == "Fantasy Monsters"
     assert body["description"] == "Big lizards."
@@ -184,7 +185,7 @@ async def test_new_book(db_client: AsyncClient) -> None:
 async def test_create_requires_csrf(db_client: AsyncClient) -> None:
     await _signup(db_client, "nocsrf")
     resp = await db_client.post(BOOKS, json={"name": "No CSRF"})
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN
 
 
 async def test_create_rejects_blank_name(db_client: AsyncClient) -> None:
@@ -192,7 +193,7 @@ async def test_create_rejects_blank_name(db_client: AsyncClient) -> None:
     resp = await db_client.post(
         BOOKS, json={"name": ""}, headers=_csrf_header(db_client)
     )
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 async def test_list_includes_own_and_public_books(
@@ -205,7 +206,7 @@ async def test_list_includes_own_and_public_books(
     )
 
     resp = await db_client.get(BOOKS)
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     names = {b["name"] for b in resp.json()["data"]}
     assert {"Mine", "SRD 5.1"} <= names
 
@@ -220,7 +221,7 @@ async def test_list_scope_owned_excludes_public_books(
     )
 
     resp = await db_client.get(BOOKS, params={"scope": "owned"})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     names = {b["name"] for b in resp.json()["data"]}
     assert names == {"Mine"}
 
@@ -228,7 +229,7 @@ async def test_list_scope_owned_excludes_public_books(
 async def test_list_invalid_scope_422(db_client: AsyncClient) -> None:
     await _signup(db_client, "badscope")
     resp = await db_client.get(BOOKS, params={"scope": "everything"})
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 async def test_list_scope_shared_lists_books_shared_through_a_campaign(
@@ -245,7 +246,7 @@ async def test_list_scope_shared_lists_books_shared_through_a_campaign(
         await _join(db_session, campaign_id, "sharedplayer")
 
         resp = await player.get(BOOKS, params={"scope": "shared"})
-        assert resp.status_code == 200
+        assert resp.status_code == status.HTTP_200_OK
         # not the player's own book, and not the public system book
         assert [b["name"] for b in resp.json()["data"]] == ["Shared Lore"]
 
@@ -290,7 +291,7 @@ async def test_list_scope_shared_needs_a_membership(
             f"{CAMPAIGNS}/{campaign_id}/members/outsideplayer",
             headers=_csrf_header(player),
         )
-        assert left.status_code == 204
+        assert left.status_code == status.HTTP_204_NO_CONTENT
         resp = await player.get(BOOKS, params={"scope": "shared"})
         assert resp.json()["data"] == []
 
@@ -378,7 +379,9 @@ async def test_campaign_member_cannot_change_a_shared_book(
         await _signup(player, "guardplayer")
         await _join(db_session, campaign_id, "guardplayer")
         csrf = _csrf_header(player)
-        assert (await player.get(f"{BOOKS}/{book_id}")).status_code == 200
+        assert (
+            await player.get(f"{BOOKS}/{book_id}")
+        ).status_code == status.HTTP_200_OK
 
         renamed = await player.patch(
             f"{BOOKS}/{book_id}",
@@ -412,14 +415,14 @@ async def test_get_book(db_client: AsyncClient) -> None:
     book_id = created.json()["id"]
 
     resp = await db_client.get(f"{BOOKS}/{book_id}")
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json()["name"] == "Readme"
 
 
 async def test_get_missing_book_404(db_client: AsyncClient) -> None:
     await _signup(db_client, "missing")
     resp = await db_client.get(f"{BOOKS}/{uuid.uuid4()}")
-    assert resp.status_code == 404
+    assert resp.status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_update_book(db_client: AsyncClient) -> None:
@@ -436,7 +439,7 @@ async def test_update_book(db_client: AsyncClient) -> None:
         json={"name": "New"},
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     body = resp.json()
     assert body["name"] == "New"
     # Unprovided fields are left unchanged.
@@ -453,8 +456,10 @@ async def test_delete_book(db_client: AsyncClient) -> None:
     resp = await db_client.delete(
         f"{BOOKS}/{book_id}", headers=_csrf_header(db_client)
     )
-    assert resp.status_code == 204
-    assert (await db_client.get(f"{BOOKS}/{book_id}")).status_code == 404
+    assert resp.status_code == status.HTTP_204_NO_CONTENT
+    assert (
+        await db_client.get(f"{BOOKS}/{book_id}")
+    ).status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_other_users_private_book_is_hidden(
@@ -468,13 +473,15 @@ async def test_other_users_private_book_is_hidden(
 
     # Re-signup switches the persisted cookies to a different user.
     await _signup(db_client, "intruder")
-    assert (await db_client.get(f"{BOOKS}/{book_id}")).status_code == 404
+    assert (
+        await db_client.get(f"{BOOKS}/{book_id}")
+    ).status_code == status.HTTP_404_NOT_FOUND
     patched = await db_client.patch(
         f"{BOOKS}/{book_id}",
         json={"name": "Hijacked"},
         headers=_csrf_header(db_client),
     )
-    assert patched.status_code == 404
+    assert patched.status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_system_book_is_readable_but_not_writable(
@@ -483,17 +490,19 @@ async def test_system_book_is_readable_but_not_writable(
     book = await _seed_system_book(db_session)
     await _signup(db_client, "reader")
 
-    assert (await db_client.get(f"{BOOKS}/{book.id}")).status_code == 200
+    assert (
+        await db_client.get(f"{BOOKS}/{book.id}")
+    ).status_code == status.HTTP_200_OK
     patched = await db_client.patch(
         f"{BOOKS}/{book.id}",
         json={"name": "Mine now"},
         headers=_csrf_header(db_client),
     )
-    assert patched.status_code == 403
+    assert patched.status_code == status.HTTP_403_FORBIDDEN
     deleted = await db_client.delete(
         f"{BOOKS}/{book.id}", headers=_csrf_header(db_client)
     )
-    assert deleted.status_code == 403
+    assert deleted.status_code == status.HTTP_403_FORBIDDEN
 
 
 @pytest.mark.parametrize("method", ["patch", "delete"])
@@ -506,7 +515,7 @@ async def test_write_missing_book_404(
     if method == "patch":
         kwargs["json"] = {"name": "x"}
     resp = await request(f"{BOOKS}/{uuid.uuid4()}", **kwargs)
-    assert resp.status_code == 404
+    assert resp.status_code == status.HTTP_404_NOT_FOUND
 
 
 async def _create(db_client: AsyncClient, name: str) -> None:
@@ -514,7 +523,7 @@ async def _create(db_client: AsyncClient, name: str) -> None:
     resp = await db_client.post(
         BOOKS, json={"name": name}, headers=_csrf_header(db_client)
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
 
 
 async def test_search_matches_name(db_client: AsyncClient) -> None:
@@ -523,7 +532,7 @@ async def test_search_matches_name(db_client: AsyncClient) -> None:
     await _create(db_client, "Frost Spells")
 
     resp = await db_client.get(BOOKS, params={"search": "giant"})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     names = [b["name"] for b in resp.json()["data"]]
     assert names == ["Fire Giants"]
 
@@ -534,7 +543,7 @@ async def test_order_by_name_desc(db_client: AsyncClient) -> None:
     await _create(db_client, "Zzz")
 
     resp = await db_client.get(BOOKS, params={"order_by": "name:desc"})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     names = [b["name"] for b in resp.json()["data"]]
     assert names == ["Zzz", "Aaa"]
 
@@ -542,7 +551,7 @@ async def test_order_by_name_desc(db_client: AsyncClient) -> None:
 async def test_invalid_order_by_422(db_client: AsyncClient) -> None:
     await _signup(db_client, "badsort")
     resp = await db_client.get(BOOKS, params={"order_by": "bogus:asc"})
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 async def _seed_content(
@@ -562,7 +571,7 @@ async def _new_book(db_client: AsyncClient, name: str = "Curated") -> str:
     resp = await db_client.post(
         BOOKS, json={"name": name}, headers=_csrf_header(db_client)
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     book_id: str = resp.json()["id"]
     return book_id
 
@@ -578,27 +587,27 @@ async def test_add_list_remove_content(
     count_key = _CONTENT[resource][2]
 
     added = await db_client.put(member, headers=_csrf_header(db_client))
-    assert added.status_code == 204
+    assert added.status_code == status.HTTP_204_NO_CONTENT
     # a create answering 204 is deprecated (#478), and says so
     assert added.headers["Deprecation"] == DEPRECATION
     assert 'rel="deprecation"' in added.headers["Link"]
     # Adding again is idempotent.
     again = await db_client.put(member, headers=_csrf_header(db_client))
-    assert again.status_code == 204
+    assert again.status_code == status.HTTP_204_NO_CONTENT
     assert "Deprecation" not in again.headers
 
     listed = await db_client.get(f"{BOOKS}/{book_id}/{resource}")
-    assert listed.status_code == 200
+    assert listed.status_code == status.HTTP_200_OK
     assert len(listed.json()["data"]) == 1
 
     detail = await db_client.get(f"{BOOKS}/{book_id}")
     assert detail.json()[count_key] == 1
 
     removed = await db_client.delete(member, headers=_csrf_header(db_client))
-    assert removed.status_code == 204
+    assert removed.status_code == status.HTTP_204_NO_CONTENT
     # Removing again is idempotent.
     again = await db_client.delete(member, headers=_csrf_header(db_client))
-    assert again.status_code == 204
+    assert again.status_code == status.HTTP_204_NO_CONTENT
     detail = await db_client.get(f"{BOOKS}/{book_id}")
     assert detail.json()[count_key] == 0
 
@@ -612,7 +621,7 @@ async def test_add_missing_content_404(
         f"{BOOKS}/{book_id}/monsters/{uuid.uuid4()}",
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 404
+    assert resp.status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_add_content_requires_csrf(
@@ -622,7 +631,7 @@ async def test_add_content_requires_csrf(
     await _signup(db_client, "addnocsrf")
     book_id = await _new_book(db_client)
     resp = await db_client.put(f"{BOOKS}/{book_id}/monsters/{content_id}")
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN
 
 
 async def test_add_to_system_book_forbidden(
@@ -635,7 +644,7 @@ async def test_add_to_system_book_forbidden(
         f"{BOOKS}/{book.id}/monsters/{content_id}",
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN
 
 
 async def test_list_contents_of_hidden_book_404(
@@ -645,7 +654,7 @@ async def test_list_contents_of_hidden_book_404(
     book_id = await _new_book(db_client)
     await _signup(db_client, "contentintruder")
     resp = await db_client.get(f"{BOOKS}/{book_id}/monsters")
-    assert resp.status_code == 404
+    assert resp.status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_book_contents_search_and_order(
@@ -692,12 +701,12 @@ async def test_create_book_points_location_at_the_new_book(
     resp = await db_client.post(
         BOOKS, json={"name": "Located"}, headers=_csrf_header(db_client)
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     path = f"{BOOKS}/{resp.json()['id']}"
     assert resp.headers["Location"] == path
     assert resp.headers["Content-Location"] == path
     read = await db_client.get(path)
-    assert read.status_code == 200
+    assert read.status_code == status.HTTP_200_OK
     assert read.json() == resp.json()
 
 
@@ -706,7 +715,7 @@ async def test_create_book_points_location_at_the_new_book(
 
 async def _merge_patch(
     client: AsyncClient, url: str, patch: object, *, content_type: str
-) -> Any:
+) -> Response:
     return await client.patch(
         url,
         content=json.dumps(patch),
@@ -729,7 +738,7 @@ async def test_merge_patch_updates_a_book(db_client: AsyncClient) -> None:
     resp = await _merge_patch(
         db_client, url, {"name": "After"}, content_type=MERGE_PATCH
     )
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json()["name"] == "After"
     assert resp.json()["description"] == "before"
     assert "Deprecation" not in resp.headers
@@ -742,7 +751,7 @@ async def test_merge_patch_null_clears_book_description(
     resp = await _merge_patch(
         db_client, url, {"description": None}, content_type=MERGE_PATCH
     )
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json()["description"] is None
 
 
@@ -755,7 +764,7 @@ async def test_null_book_name_is_422_not_500(
     resp = await _merge_patch(
         db_client, url, {"name": None}, content_type=content_type
     )
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert (await db_client.get(url)).json()["name"] == "Patchable"
 
 
@@ -765,7 +774,7 @@ async def test_plain_json_still_updates_a_book(db_client: AsyncClient) -> None:
     resp = await _merge_patch(
         db_client, url, {"name": "Legacy"}, content_type="application/json"
     )
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json()["name"] == "Legacy"
     # ...and the response says so (#524)
     assert resp.headers["Deprecation"] == DEPRECATION
@@ -781,7 +790,7 @@ async def test_other_patch_types_are_415(
     resp = await _merge_patch(
         db_client, url, {"name": "x"}, content_type=content_type
     )
-    assert resp.status_code == 415
+    assert resp.status_code == status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
     assert resp.headers["Accept-Patch"] == MERGE_PATCH
     assert (await db_client.get(url)).json()["name"] == "Patchable"
 
@@ -793,7 +802,7 @@ async def test_patch_without_a_content_type_is_415(
     resp = await db_client.patch(
         url, content=b'{"name": "x"}', headers=_csrf_header(db_client)
     )
-    assert resp.status_code == 415
+    assert resp.status_code == status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
 
 
 @pytest.mark.parametrize("resource", ["monsters", "spells", "items"])
@@ -806,13 +815,13 @@ async def test_content_link_reads_back(
     book_id = await _new_book(db_client)
     link = f"{BOOKS}/{book_id}/{resource}/{content_id}"
 
-    assert (await db_client.get(link)).status_code == 404
+    assert (await db_client.get(link)).status_code == status.HTTP_404_NOT_FOUND
     await db_client.put(link, headers=_csrf_header(db_client))
     found = await db_client.get(link)
-    assert found.status_code == 204
+    assert found.status_code == status.HTTP_204_NO_CONTENT
     assert found.content == b""
     await db_client.delete(link, headers=_csrf_header(db_client))
-    assert (await db_client.get(link)).status_code == 404
+    assert (await db_client.get(link)).status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_content_link_in_a_private_book_is_hidden(
@@ -825,4 +834,4 @@ async def test_content_link_in_a_private_book_is_hidden(
     await db_client.put(link, headers=_csrf_header(db_client))
     # re-signup switches the persisted cookies to a different user
     await _signup(db_client, "linkpeeker")
-    assert (await db_client.get(link)).status_code == 404
+    assert (await db_client.get(link)).status_code == status.HTTP_404_NOT_FOUND

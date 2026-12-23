@@ -19,6 +19,7 @@ gets the caching headers but no ``ETag``.
 
 import hashlib
 
+from starlette import status
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 V1_PREFIX = "/v1"
@@ -59,7 +60,7 @@ def entity_tag(body: bytes) -> str:
 def _opaque(tag: str) -> str:
     """Strip a weak prefix, for the weak comparison (RFC 9110 8.8.3.2)."""
     tag = tag.strip()
-    return tag[2:] if tag.startswith("W/") else tag
+    return tag.removeprefix("W/")
 
 
 def if_none_match_holds(field_value: str, current: str) -> bool:
@@ -154,12 +155,12 @@ class ValidatorMiddleware:
         if start is None:
             return
         body = b"".join(chunks)
-        status = start["status"]
+        status_code = start["status"]
         headers = _with_caching_headers(
             list(start.get("headers", [])), scope["path"]
         )
 
-        if status == 200:
+        if status_code == status.HTTP_200_OK:
             tag = _header(headers, b"etag")
             if tag is None:
                 tag = entity_tag(body)
@@ -173,7 +174,7 @@ class ValidatorMiddleware:
                 await send(
                     {
                         "type": "http.response.start",
-                        "status": 304,
+                        "status": status.HTTP_304_NOT_MODIFIED,
                         "headers": [
                             (k, v)
                             for k, v in headers

@@ -9,6 +9,7 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from fastapi import status
 from httpx import ASGITransport, AsyncClient
 
 from app.db import get_session
@@ -21,7 +22,7 @@ from app.models import Monster
 # ---------------------------------------------------------------------------
 
 
-def _make_dep(columns: list[Any], default: str = "name:asc") -> object:
+def _make_dep(columns: list[Any]) -> object:
     """Return the inner dependency callable from search_dep."""
     return search_dep(searchable_columns=columns)
 
@@ -166,36 +167,36 @@ class TestSearchOnRoutes:
     """Verify search is wired up and composes with other params."""
 
     async def test_search_param_accepted_on_monsters(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """?search= is accepted on /v1/monsters and returns 200."""
         response = await monsters_client.get("/v1/monsters?search=dragon")
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_blank_search_returns_200(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """An empty search string is treated as no filter."""
         response = await monsters_client.get("/v1/monsters?search=")
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_search_composes_with_order_by(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """?search= and ?order_by= can be combined without error."""
         response = await monsters_client.get(
             "/v1/monsters?search=dragon&order_by=name:asc"
         )
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_search_composes_with_filters(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """?search= composes with resource-specific filters."""
         response = await monsters_client.get(
             "/v1/monsters?search=giant&type=humanoid"
         )
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     @pytest.mark.parametrize(
         "path",
@@ -222,4 +223,4 @@ class TestSearchOnRoutes:
         finally:
             app.dependency_overrides.pop(get_session, None)
 
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK

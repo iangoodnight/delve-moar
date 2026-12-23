@@ -95,7 +95,6 @@ _BOOK_LINK = BookLink(model=BookMonster, key=BookMonster.monster_id)
 
 @router.get(
     "",
-    response_model=PaginatedResultset[MonsterSummary],
     summary="List monsters",
     responses={
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
@@ -161,7 +160,6 @@ async def list_monsters(
 
 @router.get(
     "/{slug}",
-    response_model=MonsterDetail,
     summary="Get monster",
     responses={
         status.HTTP_422_UNPROCESSABLE_CONTENT: {

@@ -15,6 +15,7 @@ from collections.abc import Callable
 from typing import Any
 
 import pytest
+from fastapi import status
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -106,7 +107,7 @@ async def _signup(client: AsyncClient, username: str) -> None:
             "password": "supersecret",
         },
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
 
 
 async def _seed_content(
@@ -128,7 +129,7 @@ async def _new_book(db_client: AsyncClient, name: str) -> str:
     resp = await db_client.post(
         BOOKS, json={"name": name}, headers=_csrf_header(db_client)
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     book_id: str = resp.json()["id"]
     return book_id
 
@@ -144,7 +145,7 @@ async def _add(
         f"{BOOKS}/{book_id}/{resource}/{content_id}",
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 204
+    assert resp.status_code == status.HTTP_204_NO_CONTENT
 
 
 async def _seed_system_book(db_session: AsyncSession) -> Book:
@@ -178,7 +179,7 @@ async def test_book_filter_unions_selected_books(
     both = await db_client.get(
         f"/v1/{resource}", params={"book": [book_a, book_b]}
     )
-    assert both.status_code == 200
+    assert both.status_code == status.HTTP_200_OK
     assert {r["name"] for r in both.json()["data"]} == {
         f"{resource[:-1].capitalize()} 1",
         f"{resource[:-1].capitalize()} 2",
@@ -196,7 +197,7 @@ async def test_book_filter_unknown_book_404(
     resp = await db_client.get(
         f"/v1/{resource}", params={"book": str(uuid.uuid4())}
     )
-    assert resp.status_code == 404
+    assert resp.status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_book_filter_other_users_private_book_404(
@@ -207,7 +208,7 @@ async def test_book_filter_other_users_private_book_404(
     # Re-signup switches the persisted cookies to a different user.
     await _signup(db_client, "filterintruder")
     resp = await db_client.get("/v1/monsters", params={"book": book_id})
-    assert resp.status_code == 404
+    assert resp.status_code == status.HTTP_404_NOT_FOUND
 
 
 async def test_anonymous_can_filter_by_public_book(
@@ -222,7 +223,7 @@ async def test_anonymous_can_filter_by_public_book(
 
     # No signup: the request is anonymous (optional-auth resolves to None).
     resp = await db_client.get("/v1/monsters", params={"book": str(book.id)})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert {r["slug"] for r in resp.json()["data"]} == {"monster-1"}
 
 
@@ -233,7 +234,7 @@ async def test_anonymous_filter_by_private_book_404(
     book_id = await _new_book(db_client, "Private")
     db_client.cookies.clear()  # drop the session; request as anonymous
     resp = await db_client.get("/v1/monsters", params={"book": book_id})
-    assert resp.status_code == 404
+    assert resp.status_code == status.HTTP_404_NOT_FOUND
 
 
 @pytest.mark.parametrize("resource", RESOURCES)
@@ -249,7 +250,7 @@ async def test_include_annotates_owned_books_only(
     resp = await db_client.get(
         f"/v1/{resource}", params={"include": "book_memberships"}
     )
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     by_slug = {r["slug"]: r["bookMemberships"] for r in resp.json()["data"]}
     assert by_slug[_slug(resource, 1)] == [
         {"id": book_id, "name": "Mine", "slug": None}
@@ -302,7 +303,7 @@ async def test_include_on_empty_book_returns_no_rows(
         "/v1/monsters",
         params={"book": book_id, "include": "book_memberships"},
     )
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json()["data"] == []
 
 

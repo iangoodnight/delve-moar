@@ -7,7 +7,7 @@ test session, then drives them over HTTP so the full request path
 
 from collections.abc import AsyncGenerator
 
-from fastapi import FastAPI
+from fastapi import FastAPI, status
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -58,7 +58,7 @@ async def _make_user(db: AsyncSession) -> User:
 async def test_whoami_401_without_cookie(db_session: AsyncSession) -> None:
     async with _client(db_session) as client:
         resp = await client.get("/whoami")
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
     assert resp.json()["errorCode"] == "UNAUTHENTICATED"
 
 
@@ -66,7 +66,7 @@ async def test_whoami_401_for_invalid_token(db_session: AsyncSession) -> None:
     async with _client(db_session) as client:
         client.cookies.set(settings.session_cookie_name, "not-a-real-token")
         resp = await client.get("/whoami")
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 async def test_whoami_returns_user_for_valid_session(
@@ -78,7 +78,7 @@ async def test_whoami_returns_user_for_valid_session(
     async with _client(db_session) as client:
         client.cookies.set(settings.session_cookie_name, token)
         resp = await client.get("/whoami")
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json()["email"] == "seam@example.com"
 
 
@@ -88,7 +88,7 @@ async def test_csrf_passes_when_cookie_and_header_match(
     async with _client(db_session) as client:
         client.cookies.set(settings.csrf_cookie_name, "tok")
         resp = await client.post("/guarded", headers={CSRF_HEADER_NAME: "tok"})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
 
 
 async def test_csrf_403_when_header_missing(
@@ -97,7 +97,7 @@ async def test_csrf_403_when_header_missing(
     async with _client(db_session) as client:
         client.cookies.set(settings.csrf_cookie_name, "tok")
         resp = await client.post("/guarded")
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN
     assert resp.json()["errorCode"] == "CSRF_FAILED"
 
 
@@ -109,4 +109,4 @@ async def test_csrf_403_when_tokens_mismatch(
         resp = await client.post(
             "/guarded", headers={CSRF_HEADER_NAME: "different"}
         )
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN

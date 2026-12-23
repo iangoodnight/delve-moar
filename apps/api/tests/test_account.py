@@ -10,6 +10,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from fastapi import status
 from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,6 +26,8 @@ from app.models import (
     Session,
     User,
 )
+from app.models.base import Base
+from app.schemas.auth import Author
 
 ACCOUNT = "/v1/account"
 CAMPAIGNS = "/v1/campaigns"
@@ -47,7 +50,7 @@ async def _signup(client: AsyncClient, username: str) -> dict[str, Any]:
             "password": PASSWORD,
         },
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     account: dict[str, Any] = resp.json()
     return account
 
@@ -83,7 +86,9 @@ async def _seed_system_book(db_session: AsyncSession) -> Book:
     return book
 
 
-async def _count(db_session: AsyncSession, model: Any, **where: Any) -> int:
+async def _count(
+    db_session: AsyncSession, model: type[Base], **where: object
+) -> int:
     """Count rows of ``model`` matching the given column equality filters."""
     stmt = select(func.count()).select_from(model)
     for column, value in where.items():
@@ -105,13 +110,13 @@ async def test_delete_account_cascades_and_signs_out(
         json={"name": "My Collection"},
         headers=_csrf_header(db_client),
     )
-    assert create.status_code == 201
+    assert create.status_code == status.HTTP_201_CREATED
     book_id = create.json()["id"]
     add = await db_client.put(
         f"/v1/books/{book_id}/monsters/{monster.id}",
         headers=_csrf_header(db_client),
     )
-    assert add.status_code == 204
+    assert add.status_code == status.HTTP_204_NO_CONTENT
 
     # A system book with no owner must survive the deletion.
     system_book = await _seed_system_book(db_session)
@@ -122,7 +127,7 @@ async def test_delete_account_cascades_and_signs_out(
         json={"password": PASSWORD},
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 204
+    assert resp.status_code == status.HTTP_204_NO_CONTENT
 
     # User and everything owned by (or referencing) it are gone.
     assert await db_session.get(User, user_id) is None
@@ -137,7 +142,7 @@ async def test_delete_account_cascades_and_signs_out(
 
     # The browser is signed out: the session cookie no longer authenticates.
     me = await db_client.get("/v1/auth/me")
-    assert me.status_code == 401
+    assert me.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 async def test_delete_account_wrong_password_is_forbidden(
@@ -153,7 +158,7 @@ async def test_delete_account_wrong_password_is_forbidden(
         json={"password": "wrong-password"},
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN
     assert resp.json()["errorCode"] == "INVALID_PASSWORD"
     assert await db_session.get(User, user_id) is not None
 
@@ -164,7 +169,7 @@ async def test_delete_account_requires_csrf(db_client: AsyncClient) -> None:
     resp = await db_client.request(
         "DELETE", ACCOUNT, json={"password": PASSWORD}
     )
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN
     assert resp.json()["errorCode"] == "CSRF_FAILED"
 
 
@@ -179,7 +184,7 @@ async def test_delete_account_requires_authentication(
         json={"password": PASSWORD},
         headers={"X-CSRF-Token": "anon-token"},
     )
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 async def test_export_returns_account_and_owned_books(
@@ -200,7 +205,7 @@ async def test_export_returns_account_and_owned_books(
     )
 
     resp = await db_client.get(f"{ACCOUNT}/export")
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     body = resp.json()
 
     assert body["account"]["username"] == "exporter"
@@ -223,7 +228,7 @@ async def test_export_returns_account_and_owned_books(
 async def test_export_requires_authentication(db_client: AsyncClient) -> None:
     """An anonymous caller cannot export an account."""
     resp = await db_client.get(f"{ACCOUNT}/export")
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 def _other_client() -> AsyncClient:
@@ -239,7 +244,7 @@ async def _create_campaign(
         json={"name": name, "description": description},
         headers=_csrf_header(client),
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     campaign_id: str = resp.json()["id"]
     return campaign_id
 
@@ -251,13 +256,13 @@ async def _share_book(
     create = await client.post(
         "/v1/books", json={"name": book_name}, headers=_csrf_header(client)
     )
-    assert create.status_code == 201
+    assert create.status_code == status.HTTP_201_CREATED
     book_id: str = create.json()["id"]
     enable = await client.put(
         f"{CAMPAIGNS}/{campaign_id}/books/{book_id}",
         headers=_csrf_header(client),
     )
-    assert enable.status_code == 201
+    assert enable.status_code == status.HTTP_201_CREATED
     return book_id
 
 
@@ -267,7 +272,7 @@ async def _invite(client: AsyncClient, campaign_id: str, handle: str) -> str:
         json={"handle": handle},
         headers=_csrf_header(client),
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     invite_id: str = resp.json()["id"]
     return invite_id
 
@@ -278,7 +283,7 @@ async def _join(client: AsyncClient, campaign_id: str, invite_id: str) -> None:
         json={"inviteId": invite_id},
         headers=_csrf_header(client),
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
 
 
 async def _lapse(db_session: AsyncSession, invite_id: str) -> None:
@@ -324,7 +329,7 @@ async def test_export_carries_the_campaigns_the_user_runs(
         await _lapse(db_session, await _invite(db_client, campaign_id, "bard"))
 
     resp = await db_client.get(f"{ACCOUNT}/export")
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     body = resp.json()
 
     [campaign] = body["campaigns"]
@@ -376,7 +381,7 @@ async def test_export_carries_the_campaigns_the_user_plays_in(
         )
 
     resp = await db_client.get(f"{ACCOUNT}/export")
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     body = resp.json()
 
     [membership] = body["campaignMemberships"]
@@ -415,7 +420,7 @@ async def test_export_carries_the_invites_waiting_for_the_user(
         )
 
     resp = await db_client.get(f"{ACCOUNT}/export")
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     body = resp.json()
 
     invites = {
@@ -448,19 +453,19 @@ async def test_change_password_updates_credentials(
         json={"currentPassword": PASSWORD, "newPassword": NEW_PASSWORD},
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 204
+    assert resp.status_code == status.HTTP_204_NO_CONTENT
 
     db_client.cookies.clear()
     old = await db_client.post(
         "/v1/auth/login",
         json={"identifier": "rotator", "password": PASSWORD},
     )
-    assert old.status_code == 401
+    assert old.status_code == status.HTTP_401_UNAUTHORIZED
     new = await db_client.post(
         "/v1/auth/login",
         json={"identifier": "rotator", "password": NEW_PASSWORD},
     )
-    assert new.status_code == 200
+    assert new.status_code == status.HTTP_200_OK
 
 
 async def test_change_password_keeps_current_revokes_other_sessions(
@@ -475,7 +480,7 @@ async def test_change_password_keeps_current_revokes_other_sessions(
         "/v1/auth/login",
         json={"identifier": "multi", "password": PASSWORD},
     )
-    assert login.status_code == 200
+    assert login.status_code == status.HTTP_200_OK
     session_b = db_client.cookies[settings.session_cookie_name]
     assert session_b != session_a
 
@@ -484,16 +489,22 @@ async def test_change_password_keeps_current_revokes_other_sessions(
         json={"currentPassword": PASSWORD, "newPassword": NEW_PASSWORD},
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 204
+    assert resp.status_code == status.HTTP_204_NO_CONTENT
 
     # The current browser was re-issued a fresh session and stays signed in.
-    assert (await db_client.get("/v1/auth/me")).status_code == 200
+    assert (
+        await db_client.get("/v1/auth/me")
+    ).status_code == status.HTTP_200_OK
 
     # Both sessions that existed before the change no longer authenticate.
     db_client.cookies.set(settings.session_cookie_name, session_a)
-    assert (await db_client.get("/v1/auth/me")).status_code == 401
+    assert (
+        await db_client.get("/v1/auth/me")
+    ).status_code == status.HTTP_401_UNAUTHORIZED
     db_client.cookies.set(settings.session_cookie_name, session_b)
-    assert (await db_client.get("/v1/auth/me")).status_code == 401
+    assert (
+        await db_client.get("/v1/auth/me")
+    ).status_code == status.HTTP_401_UNAUTHORIZED
 
 
 async def test_change_password_wrong_current_is_forbidden(
@@ -510,7 +521,7 @@ async def test_change_password_wrong_current_is_forbidden(
         },
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN
     assert resp.json()["errorCode"] == "INVALID_PASSWORD"
 
     # The original password still works.
@@ -519,7 +530,7 @@ async def test_change_password_wrong_current_is_forbidden(
         "/v1/auth/login",
         json={"identifier": "careful", "password": PASSWORD},
     )
-    assert login.status_code == 200
+    assert login.status_code == status.HTTP_200_OK
 
 
 async def test_change_password_requires_csrf(db_client: AsyncClient) -> None:
@@ -529,7 +540,7 @@ async def test_change_password_requires_csrf(db_client: AsyncClient) -> None:
         f"{ACCOUNT}/password",
         json={"currentPassword": PASSWORD, "newPassword": NEW_PASSWORD},
     )
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN
     assert resp.json()["errorCode"] == "CSRF_FAILED"
 
 
@@ -543,7 +554,7 @@ async def test_change_password_requires_authentication(
         json={"currentPassword": PASSWORD, "newPassword": NEW_PASSWORD},
         headers={"X-CSRF-Token": "anon-token"},
     )
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 async def test_change_password_rejects_short_password(
@@ -556,7 +567,7 @@ async def test_change_password_rejects_short_password(
         json={"currentPassword": PASSWORD, "newPassword": "short"},
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 PREFERENCES = f"{ACCOUNT}/preferences"
@@ -565,7 +576,7 @@ MERGE_PATCH = {"Content-Type": "application/merge-patch+json"}
 
 async def _patch_preferences(
     client: AsyncClient, body: dict[str, Any], **headers: str
-) -> Any:
+) -> Response:
     return await client.patch(
         PREFERENCES,
         json=body,
@@ -580,7 +591,7 @@ async def test_new_accounts_have_no_preferred_edition(
     account = await _signup(db_client, "freshprefs")
     assert account["preferences"] == {"preferredEdition": None}
     resp = await db_client.get(PREFERENCES)
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json() == {"preferredEdition": None}
     assert resp.headers["accept-patch"] == "application/merge-patch+json"
 
@@ -592,7 +603,7 @@ async def test_preferences_merge_patch_sets_and_clears(
     await _signup(db_client, "prefsetter")
 
     resp = await _patch_preferences(db_client, {"preferredEdition": "2024"})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json() == {"preferredEdition": "2024"}
     assert resp.headers["content-location"] == "/v1/account/preferences"
     stored = await db_session.scalar(
@@ -607,11 +618,11 @@ async def test_preferences_merge_patch_sets_and_clears(
     }
 
     untouched = await _patch_preferences(db_client, {})
-    assert untouched.status_code == 200
+    assert untouched.status_code == status.HTTP_200_OK
     assert untouched.json() == {"preferredEdition": "2024"}
 
     cleared = await _patch_preferences(db_client, {"preferredEdition": None})
-    assert cleared.status_code == 200
+    assert cleared.status_code == status.HTTP_200_OK
     assert cleared.json() == {"preferredEdition": None}
 
 
@@ -625,7 +636,7 @@ async def test_preferences_update_is_committed(
     """
     await _signup(db_client, "prefcommit")
     resp = await _patch_preferences(db_client, {"preferredEdition": "2024"})
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     await db_session.rollback()
     stored = await db_session.scalar(
         select(User.preferred_edition).where(User.username == "prefcommit")
@@ -643,7 +654,7 @@ async def test_preferences_patch_requires_a_merge_patch(
         json={"preferredEdition": "2024"},
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 415
+    assert resp.status_code == status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
     assert resp.headers["accept-patch"] == "application/merge-patch+json"
     assert resp.json()["errorCode"] == "UNSUPPORTED_MEDIA_TYPE"
 
@@ -654,7 +665,7 @@ async def test_preferences_reject_unknown_members(
     """A typo is a 422, not a silent no-op."""
     await _signup(db_client, "preftypo")
     resp = await _patch_preferences(db_client, {"preferedEdition": "2024"})
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 async def test_preferences_reject_an_unknown_edition(
@@ -662,7 +673,7 @@ async def test_preferences_reject_an_unknown_edition(
 ) -> None:
     await _signup(db_client, "prefbogus")
     resp = await _patch_preferences(db_client, {"preferredEdition": "2030"})
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 async def test_preferences_cannot_be_replaced_with_put(
@@ -675,7 +686,7 @@ async def test_preferences_cannot_be_replaced_with_put(
         json={"preferredEdition": "2024"},
         headers=_csrf_header(db_client),
     )
-    assert resp.status_code == 405
+    assert resp.status_code == status.HTTP_405_METHOD_NOT_ALLOWED
     assert resp.headers["Allow"] == "GET, HEAD, OPTIONS, PATCH"
 
 
@@ -684,25 +695,26 @@ async def test_preferences_require_csrf(db_client: AsyncClient) -> None:
     resp = await db_client.patch(
         PREFERENCES, json={"preferredEdition": "2024"}, headers=MERGE_PATCH
     )
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN
 
 
 async def test_preferences_require_authentication(
     db_client: AsyncClient,
 ) -> None:
     """With CSRF satisfied but no session, both methods are unauthenticated."""
-    assert (await db_client.get(PREFERENCES)).status_code == 401
+    assert (
+        await db_client.get(PREFERENCES)
+    ).status_code == status.HTTP_401_UNAUTHORIZED
     db_client.cookies.set(settings.csrf_cookie_name, "anon-token")
     resp = await db_client.patch(
         PREFERENCES,
         json={"preferredEdition": "2024"},
         headers={"X-CSRF-Token": "anon-token", **MERGE_PATCH},
     )
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 def test_the_public_author_projection_never_carries_preferences() -> None:
     # other users only ever see the Author projection
-    from app.schemas.auth import Author
 
     assert set(Author.model_fields) == {"username"}

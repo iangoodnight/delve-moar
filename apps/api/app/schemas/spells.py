@@ -1,7 +1,6 @@
 """Spell schemas for list and detail endpoints."""
 
 import uuid
-from typing import Any
 
 from pydantic import Field, field_validator
 
@@ -10,6 +9,10 @@ from app.schemas.book_membership import BookMembership
 from app.schemas.content_source import ContentSource
 from app.schemas.edition import EditionField
 from app.schemas.spell_content import SrdSpellContent
+
+# 1st, 2nd, 3rd, and th for the rest, the teens included (11th, 12th, 13th)
+_ORDINAL_SUFFIXES = {1: "st", 2: "nd", 3: "rd"}
+_TEENS = range(11, 14)
 
 
 class SpellSummary(AppSchema):
@@ -36,7 +39,7 @@ class SpellSummary(AppSchema):
 
     @field_validator("level", mode="before")
     @classmethod
-    def format_level(cls, value: Any) -> str:
+    def format_level(cls, value: object) -> str:
         """Format the raw integer spell level as a display string.
 
         Args:
@@ -54,18 +57,15 @@ class SpellSummary(AppSchema):
             case 0:
                 return "Cantrip"
             case int() as n if n > 0:
-                suffix = "th"
-                if n % 10 == 1 and n % 100 != 11:
-                    suffix = "st"
-                elif n % 10 == 2 and n % 100 != 12:
-                    suffix = "nd"
-                elif n % 10 == 3 and n % 100 != 13:
-                    suffix = "rd"
+                suffix = _ORDINAL_SUFFIXES.get(n % 10, "th")
+                if n % 100 in _TEENS:
+                    suffix = "th"
                 return f"{n}{suffix}"
             case None:
                 return "Unknown"
             case _:
-                raise ValueError(f"Invalid spell level: {value!r}")
+                msg = f"Invalid spell level: {value!r}"
+                raise ValueError(msg)
 
 
 class SpellDetail(SpellSummary):

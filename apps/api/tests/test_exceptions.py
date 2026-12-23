@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from fastapi import status
 from httpx import AsyncClient
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.requests import Request
@@ -29,9 +30,9 @@ async def test_app_error_handler_returns_correct_shape(
 ) -> None:
     """AppError raised in a route produces a correctly shaped JSON response."""
     response = await error_test_client.get("/test-app-error")
-    assert response.status_code == 418
+    assert response.status_code == status.HTTP_418_IM_A_TEAPOT
     body = response.json()
-    assert body["status"] == 418
+    assert body["status"] == status.HTTP_418_IM_A_TEAPOT
     assert "developerMessage" in body
     assert "userMessage" in body
     assert "errorCode" in body
@@ -60,7 +61,7 @@ async def test_app_error_handler_propagates_custom_headers() -> None:
         headers={"Retry-After": "30"},
     )
     response = await _handle_app_error(_bare_request(), exc)
-    assert response.status_code == 429
+    assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
     assert response.headers["Retry-After"] == "30"
 
 
@@ -77,7 +78,7 @@ def _unauthenticated(headers: dict[str, str] | None = None) -> AppError:
 async def test_app_error_handler_adds_challenge_to_401() -> None:
     """Every 401 carries a WWW-Authenticate challenge (RFC 9110 15.5.2)."""
     response = await _handle_app_error(_bare_request(), _unauthenticated())
-    assert response.status_code == 401
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
     assert response.headers["WWW-Authenticate"] == session_challenge()
 
 
@@ -116,9 +117,9 @@ async def test_validation_error_handler_returns_correct_shape(
 ) -> None:
     """Invalid query params produce a 422 in the standard ErrorResponse."""
     response = await error_test_client.get("/test-validation-error")
-    assert response.status_code == 422
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     body = response.json()
-    assert body["status"] == 422
+    assert body["status"] == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert body["errorCode"] == "VALIDATION_ERROR"
     assert "developerMessage" in body
     assert "userMessage" in body
@@ -142,7 +143,7 @@ def test_get_or_404_raises_app_error_on_none() -> None:
     """get_or_404 raises AppError with status 404 when result is None."""
     with pytest.raises(AppError) as exc_info:
         get_or_404(None, resource="monster", identifier="tarrasque")
-    assert exc_info.value.status == 404
+    assert exc_info.value.status == status.HTTP_404_NOT_FOUND
     assert exc_info.value.error_code == "RESOURCE_NOT_FOUND"
 
 
@@ -177,10 +178,10 @@ ENVELOPE = {
 
 async def test_unknown_route_uses_the_envelope(client: AsyncClient) -> None:
     resp = await client.get("/v1/no-such-route")
-    assert resp.status_code == 404
+    assert resp.status_code == status.HTTP_404_NOT_FOUND
     body = resp.json()
     assert set(body) >= ENVELOPE
-    assert body["status"] == 404
+    assert body["status"] == status.HTTP_404_NOT_FOUND
     assert body["errorCode"] == "NOT_FOUND"
     # the old shape stays alongside until its deprecation window ends
     assert body["detail"] == "Not Found"
@@ -194,7 +195,7 @@ async def test_wrong_method_uses_the_envelope_and_keeps_allow(
     client: AsyncClient,
 ) -> None:
     resp = await client.post("/health")
-    assert resp.status_code == 405
+    assert resp.status_code == status.HTTP_405_METHOD_NOT_ALLOWED
     assert resp.headers["allow"]
     body = resp.json()
     assert body["errorCode"] == "METHOD_NOT_ALLOWED"
@@ -205,14 +206,14 @@ async def test_wrong_method_uses_the_envelope_and_keeps_allow(
 async def test_other_framework_errors_get_a_generic_code() -> None:
     exc = StarletteHTTPException(status_code=409, detail="Clash")
     response = await _handle_http_exception(_bare_request(), exc)
-    assert response.status_code == 409
+    assert response.status_code == status.HTTP_409_CONFLICT
     assert b'"errorCode":"HTTP_409"' in bytes(response.body)
 
 
 async def test_bodyless_framework_status_stays_empty() -> None:
     exc = StarletteHTTPException(status_code=304, headers={"ETag": '"x"'})
     response = await _handle_http_exception(_bare_request(), exc)
-    assert response.status_code == 304
+    assert response.status_code == status.HTTP_304_NOT_MODIFIED
     assert bytes(response.body) == b""
     assert response.headers["ETag"] == '"x"'
     # no body, so no deprecated detail field to signal
@@ -227,7 +228,7 @@ async def test_app_errors_carry_no_deprecation_headers() -> None:
         error_code="NOT_FOUND",
     )
     response = await _handle_app_error(_bare_request(), exc)
-    assert response.status_code == 404
+    assert response.status_code == status.HTTP_404_NOT_FOUND
     assert "Deprecation" not in response.headers
 
 

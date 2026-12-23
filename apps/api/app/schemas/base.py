@@ -24,10 +24,11 @@ def reject_null[T](value: T | None) -> T:
         ValueError: If the value is ``None``.
     """
     if value is None:
-        raise ValueError(
+        msg = (
             "cannot be null: the field is required; leave it out of the "
             "patch to keep its current value"
         )
+        raise ValueError(msg)
     return value
 
 

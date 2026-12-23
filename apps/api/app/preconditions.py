@@ -122,14 +122,16 @@ class Preconditions:
         if self.if_match is not None and not if_match_holds(
             self.if_match, current
         ):
+            msg = "If-Match"
             raise _precondition_failed(
-                "If-Match", "no listed tag matches the current representation."
+                msg, "no listed tag matches the current representation."
             )
         if self.if_none_match is not None and not if_none_match_holds(
             self.if_none_match, current
         ):
+            msg = "If-None-Match"
             raise _precondition_failed(
-                "If-None-Match",
+                msg,
                 "the resource exists, or a listed tag matches it.",
             )
 

@@ -21,7 +21,7 @@ class HealthResponse(BaseModel):
     )
 
 
-@router.get("/health", response_model=HealthResponse)
+@router.get("/health")
 async def health_check() -> HealthResponse:
     """Return API status and the running build's release version and commit."""
     return HealthResponse(

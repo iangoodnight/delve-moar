@@ -101,7 +101,6 @@ _BOOK_LINK = BookLink(model=BookSpell, key=BookSpell.spell_id)
 
 @router.get(
     "",
-    response_model=PaginatedResultset[SpellSummary],
     summary="List spells",
     responses={
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
@@ -167,7 +166,6 @@ async def list_spells(
 
 @router.get(
     "/{slug}",
-    response_model=SpellDetail,
     summary="Get spell",
     responses={
         status.HTTP_422_UNPROCESSABLE_CONTENT: {

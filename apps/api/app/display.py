@@ -13,7 +13,7 @@ _CR_DISPLAY: dict[Decimal, str] = {
 }
 
 
-def cr_display(value: float | int) -> str:
+def cr_display(value: float) -> str:
     """Convert a numeric CR value to a human-friendly display string.
 
     Uses fractional notation for common fractional CRs (1/8, 1/4, 1/2) and

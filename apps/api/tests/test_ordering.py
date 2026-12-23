@@ -5,11 +5,12 @@ server needed. Route-level tests use the mocked session fixture pattern
 established in test_monsters.py.
 """
 
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Callable
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from fastapi import status
 from httpx import ASGITransport, AsyncClient
 
 from app.db import get_session
@@ -23,12 +24,16 @@ from app.models import Monster
 # ---------------------------------------------------------------------------
 
 
-def _make_dep(columns: dict[str, Any], default: str = "name:asc") -> Any:
+def _make_dep(
+    columns: dict[str, Any], default: str = "name:asc"
+) -> Callable[..., list[Any]]:
     """Return the inner dependency callable produced by ordering_dep."""
     return ordering_dep(columns=columns, default=default)
 
 
-def _call(dep: Any, order_by: str | None = None) -> list[Any]:
+def _call(
+    dep: Callable[..., list[Any]], order_by: str | None = None
+) -> list[Any]:
     """Invoke the inner dependency function synchronously."""
     result: list[Any] = dep(order_by=order_by)
     return result
@@ -85,15 +90,13 @@ class TestOrderingDepDefaults:
 
     def test_multi_column_default_returns_multiple_expressions(self) -> None:
         """A two-column default produces two ordering expressions."""
-        dep = _make_dep(
-            {
-                "challenge_rating": Monster.challenge_rating,
-                "name": Monster.name,
-            },
-            default="challenge_rating:asc,name:asc",
-        )
+        columns = {
+            "challenge_rating": Monster.challenge_rating,
+            "name": Monster.name,
+        }
+        dep = _make_dep(columns, default="challenge_rating:asc,name:asc")
         result = _call(dep)
-        assert len(result) == 2
+        assert len(result) == len(columns)
 
     def test_default_used_when_order_by_is_none(self) -> None:
         """Passing order_by=None falls back to the factory default."""
@@ -142,14 +145,13 @@ class TestOrderingDepParsing:
 
     def test_multiple_columns_comma_separated(self) -> None:
         """Two comma-separated tokens produce two expressions."""
-        dep = _make_dep(
-            {
-                "challenge_rating": Monster.challenge_rating,
-                "name": Monster.name,
-            }
-        )
+        columns = {
+            "challenge_rating": Monster.challenge_rating,
+            "name": Monster.name,
+        }
+        dep = _make_dep(columns)
         result = _call(dep, order_by="challenge_rating:asc,name:asc")
-        assert len(result) == 2
+        assert len(result) == len(columns)
 
     def test_whitespace_around_tokens_is_stripped(self) -> None:
         """Extra spaces around column names and directions are ignored."""
@@ -171,7 +173,7 @@ class TestOrderingDepValidation:
         dep = _make_dep({"name": Monster.name})
         with pytest.raises(AppError) as exc_info:
             _call(dep, order_by="bogus:asc")
-        assert exc_info.value.status == 422
+        assert exc_info.value.status == status.HTTP_422_UNPROCESSABLE_CONTENT
         assert exc_info.value.error_code == "VALIDATION_ERROR"
 
     def test_unknown_column_message_names_the_bad_column(self) -> None:
@@ -186,7 +188,7 @@ class TestOrderingDepValidation:
         dep = _make_dep({"name": Monster.name})
         with pytest.raises(AppError) as exc_info:
             _call(dep, order_by="name:sideways")
-        assert exc_info.value.status == 422
+        assert exc_info.value.status == status.HTTP_422_UNPROCESSABLE_CONTENT
         assert exc_info.value.error_code == "VALIDATION_ERROR"
 
     def test_invalid_direction_message_names_the_bad_value(self) -> None:
@@ -214,48 +216,48 @@ class TestOrderByOnRoutes:
     """Verify order_by is accepted and invalid values return 422."""
 
     async def test_valid_order_by_returns_200(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """A recognised column:direction pair returns 200."""
         response = await monsters_client.get("/v1/monsters?order_by=name:asc")
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_multi_column_order_by_returns_200(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """Multiple comma-separated columns return 200."""
         response = await monsters_client.get(
             "/v1/monsters?order_by=challenge_rating:asc,name:desc"
         )
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_omitting_order_by_returns_200(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """Omitting order_by uses the default and returns 200."""
         response = await monsters_client.get("/v1/monsters")
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK
 
     async def test_unknown_column_returns_422(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """An unknown order_by column returns 422 with app error shape."""
         response = await monsters_client.get(
             "/v1/monsters?order_by=hit_points:asc"
         )
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
         body = response.json()
         assert body["errorCode"] == "VALIDATION_ERROR"
         assert "detail" not in body
 
     async def test_invalid_direction_returns_422(
-        self, monsters_client: AsyncClient, mock_session: MagicMock
+        self, monsters_client: AsyncClient
     ) -> None:
         """An invalid direction in order_by returns 422."""
         response = await monsters_client.get(
             "/v1/monsters?order_by=name:random"
         )
-        assert response.status_code == 422
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
         assert response.json()["errorCode"] == "VALIDATION_ERROR"
 
     @pytest.mark.parametrize(
@@ -283,4 +285,4 @@ class TestOrderByOnRoutes:
         finally:
             app.dependency_overrides.pop(get_session, None)
 
-        assert response.status_code == 200
+        assert response.status_code == status.HTTP_200_OK

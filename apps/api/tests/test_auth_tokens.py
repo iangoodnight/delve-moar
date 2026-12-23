@@ -1,8 +1,12 @@
 """Unit tests for opaque session tokens."""
 
+import math
 import re
 
 from app.auth.tokens import generate_token, hash_token
+
+# the bytes of randomness a token carries
+_TOKEN_BYTES = 32
 
 
 def test_generate_token_is_unique() -> None:
@@ -11,7 +15,7 @@ def test_generate_token_is_unique() -> None:
 
 def test_generate_token_is_urlsafe_and_long() -> None:
     token = generate_token()
-    assert len(token) >= 43  # 32 bytes, base64url, unpadded
+    assert len(token) >= math.ceil(_TOKEN_BYTES * 4 / 3)  # base64url, unpadded
     assert re.fullmatch(r"[A-Za-z0-9_-]+", token)
 
 

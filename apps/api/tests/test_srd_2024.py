@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 import pytest
@@ -18,7 +19,7 @@ def _categories(*indexes: str) -> list[dict[str, str]]:
     return [{"index": i, "name": i.title(), "url": f"/c/{i}"} for i in indexes]
 
 
-def _equipment(*categories: str, **overrides: Any) -> dict[str, Any]:
+def _equipment(*categories: str, **overrides: object) -> dict[str, Any]:
     return {
         "index": "longsword",
         "name": "Longsword",
@@ -155,7 +156,7 @@ def test_equipment_without_a_known_category_is_rejected() -> None:
 # ── Magic items ──────────────────────────────────────────────────────────────
 
 
-def _magic_item(**overrides: Any) -> dict[str, Any]:
+def _magic_item(**overrides: object) -> dict[str, Any]:
     return {
         "index": "holy-avenger",
         "name": "Holy Avenger",
@@ -167,9 +168,10 @@ def _magic_item(**overrides: Any) -> dict[str, Any]:
 
 def test_magic_item_drops_the_category_line() -> None:
     record = _magic_item()
+    original = copy.deepcopy(record)
     content = convert_magic_item(record)
     assert content["desc"] == ["You gain a +3 bonus."]
-    assert len(record["desc"]) == 2
+    assert record == original
 
 
 def test_magic_item_keeps_a_first_line_that_is_prose() -> None:

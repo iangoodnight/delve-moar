@@ -30,7 +30,7 @@ async def test_smtp_transport_sends_built_message(
     monkeypatch.setattr(settings, "mailer_transport", "smtp")
     sent: list[EmailMessage] = []
 
-    async def _fake_send(message: EmailMessage, **kwargs: object) -> None:
+    async def _fake_send(message: EmailMessage, **_kwargs: object) -> None:
         sent.append(message)
 
     monkeypatch.setattr(aiosmtplib, "send", _fake_send)

@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-import app.db as db
+from app import db
 from app.config import settings
 
 
@@ -13,20 +13,21 @@ def test_init_db_configures_connection_liveness() -> None:
     ``.flycast`` proxy) or by a DB restart, so the engine needs pre-ping to
     detect and replace it instead of surfacing asyncpg "connection is closed".
     """
-    original_factory = db._factory
+    recycle_seconds = 123
+    original_factory = db.sessions.current
     try:
         with patch.object(db, "create_async_engine") as mock_create:
             db.init_db(
                 "postgresql+asyncpg://u:p@localhost:5432/db",
                 pool_pre_ping=True,
-                pool_recycle_seconds=123,
+                pool_recycle_seconds=recycle_seconds,
             )
         mock_create.assert_called_once()
         kwargs = mock_create.call_args.kwargs
         assert kwargs["pool_pre_ping"] is True
-        assert kwargs["pool_recycle"] == 123
+        assert kwargs["pool_recycle"] == recycle_seconds
     finally:
-        db._factory = original_factory
+        db.sessions.current = original_factory
 
 
 def test_init_db_hides_bound_parameters() -> None:
@@ -37,14 +38,14 @@ def test_init_db_hides_bound_parameters() -> None:
     the logs and Sentry. Creating the engine does not connect, so no database
     is needed here.
     """
-    original_factory = db._factory
+    original_factory = db.sessions.current
     try:
         db.init_db("postgresql+asyncpg://u:p@localhost:5432/db")
-        assert db._factory is not None
-        engine = db._factory.kw["bind"]
+        assert db.sessions.current is not None
+        engine = db.sessions.current.kw["bind"]
         assert engine.sync_engine.hide_parameters is True
     finally:
-        db._factory = original_factory
+        db.sessions.current = original_factory
 
 
 def test_pool_defaults_keep_pre_ping_on() -> None:

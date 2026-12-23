@@ -7,6 +7,7 @@ CSRF cookies set at signup/login carry into later requests automatically.
 
 import pytest
 import sqlalchemy as sa
+from fastapi import status
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -41,7 +42,7 @@ async def test_signup_creates_user_and_sets_cookies(
     resp = await db_client.post(
         SIGNUP, json=_signup("newdm", "New@Example.com")
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     body = resp.json()
     assert body["username"] == "newdm"
     assert body["email"] == "new@example.com"  # lowercased
@@ -75,7 +76,7 @@ async def test_signup_requires_username(db_client: AsyncClient) -> None:
     resp = await db_client.post(
         SIGNUP, json={"email": "nouser@example.com", "password": PASSWORD}
     )
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 @pytest.mark.parametrize(
@@ -96,7 +97,7 @@ async def test_signup_rejects_invalid_username(
     resp = await db_client.post(
         SIGNUP, json=_signup(username, "valid@example.com")
     )
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 async def test_signup_duplicate_email_conflicts(
@@ -105,12 +106,12 @@ async def test_signup_duplicate_email_conflicts(
     first = await db_client.post(
         SIGNUP, json=_signup("dmone", "dupe@example.com")
     )
-    assert first.status_code == 201
+    assert first.status_code == status.HTTP_201_CREATED
     # Same email, different username -> the email constraint is the one hit.
     second = await db_client.post(
         SIGNUP, json=_signup("dmtwo", "dupe@example.com")
     )
-    assert second.status_code == 409
+    assert second.status_code == status.HTTP_409_CONFLICT
     assert second.json()["errorCode"] == "EMAIL_TAKEN"
 
 
@@ -120,12 +121,12 @@ async def test_signup_duplicate_username_conflicts(
     first = await db_client.post(
         SIGNUP, json=_signup("samedm", "one@example.com")
     )
-    assert first.status_code == 201
+    assert first.status_code == status.HTTP_201_CREATED
     # Same username, different email -> the username constraint is the one hit.
     second = await db_client.post(
         SIGNUP, json=_signup("samedm", "two@example.com")
     )
-    assert second.status_code == 409
+    assert second.status_code == status.HTTP_409_CONFLICT
     assert second.json()["errorCode"] == "USERNAME_TAKEN"
 
 
@@ -133,12 +134,12 @@ async def test_signup_rejects_short_password(db_client: AsyncClient) -> None:
     resp = await db_client.post(
         SIGNUP, json=_signup("shortpw", "short@example.com", password="tiny")
     )
-    assert resp.status_code == 422
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 async def test_me_requires_authentication(db_client: AsyncClient) -> None:
     resp = await db_client.get(ME)
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
     assert resp.json()["errorCode"] == "UNAUTHENTICATED"
 
 
@@ -146,7 +147,7 @@ async def test_unauthenticated_401_carries_challenge(
     db_client: AsyncClient,
 ) -> None:
     resp = await db_client.get(ME)
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
     assert resp.headers["WWW-Authenticate"] == (
         'Cookie realm="DelveMoar", form-action="/v1/auth/login", '
         f"cookie-name={settings.session_cookie_name}"
@@ -158,7 +159,7 @@ async def test_me_returns_current_user_after_signup(
 ) -> None:
     await db_client.post(SIGNUP, json=_signup("medm", "me@example.com"))
     resp = await db_client.get(ME)
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     body = resp.json()
     assert body["username"] == "medm"
     assert body["email"] == "me@example.com"
@@ -171,10 +172,10 @@ async def test_login_by_email_succeeds(db_client: AsyncClient) -> None:
     resp = await db_client.post(
         LOGIN, json={"identifier": "LOG@example.com", "password": PASSWORD}
     )
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json()["email"] == "log@example.com"
     me = await db_client.get(ME)
-    assert me.status_code == 200
+    assert me.status_code == status.HTTP_200_OK
 
 
 async def test_login_by_username_succeeds(db_client: AsyncClient) -> None:
@@ -185,10 +186,10 @@ async def test_login_by_username_succeeds(db_client: AsyncClient) -> None:
     resp = await db_client.post(
         LOGIN, json={"identifier": "NameDM", "password": PASSWORD}
     )
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
     assert resp.json()["username"] == "namedm"
     me = await db_client.get(ME)
-    assert me.status_code == 200
+    assert me.status_code == status.HTTP_200_OK
 
 
 async def test_login_rejects_wrong_password(db_client: AsyncClient) -> None:
@@ -197,7 +198,7 @@ async def test_login_rejects_wrong_password(db_client: AsyncClient) -> None:
         LOGIN,
         json={"identifier": "wp@example.com", "password": "wrongpassword"},
     )
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
     assert resp.json()["errorCode"] == "INVALID_CREDENTIALS"
 
 
@@ -205,7 +206,7 @@ async def test_login_rejects_unknown_identifier(db_client: AsyncClient) -> None:
     resp = await db_client.post(
         LOGIN, json={"identifier": "ghost@example.com", "password": PASSWORD}
     )
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
     assert resp.json()["errorCode"] == "INVALID_CREDENTIALS"
     assert resp.headers["WWW-Authenticate"].startswith("Cookie ")
 
@@ -214,7 +215,7 @@ async def test_login_rejects_unknown_username(db_client: AsyncClient) -> None:
     resp = await db_client.post(
         LOGIN, json={"identifier": "ghostdm", "password": PASSWORD}
     )
-    assert resp.status_code == 401
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
     assert resp.json()["errorCode"] == "INVALID_CREDENTIALS"
 
 
@@ -223,17 +224,17 @@ async def test_logout_revokes_session_and_clears_cookies(
 ) -> None:
     await db_client.post(SIGNUP, json=_signup("outdm", "out@example.com"))
     resp = await db_client.post(LOGOUT, headers=_csrf_header(db_client))
-    assert resp.status_code == 204
+    assert resp.status_code == status.HTTP_204_NO_CONTENT
 
     # Cookies cleared; a follow-up authenticated call is rejected.
     me = await db_client.get(ME)
-    assert me.status_code == 401
+    assert me.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 async def test_logout_requires_csrf(db_client: AsyncClient) -> None:
     await db_client.post(SIGNUP, json=_signup("csrfdm", "csrf@example.com"))
     resp = await db_client.post(LOGOUT)  # no X-CSRF-Token header
-    assert resp.status_code == 403
+    assert resp.status_code == status.HTTP_403_FORBIDDEN
     assert resp.json()["errorCode"] == "CSRF_FAILED"
 
 
@@ -251,7 +252,7 @@ async def test_logout_everywhere_revokes_all_sessions(
     resp = await db_client.post(
         f"{LOGOUT}?everywhere=true", headers=_csrf_header(db_client)
     )
-    assert resp.status_code == 204
+    assert resp.status_code == status.HTTP_204_NO_CONTENT
 
     remaining = await db_session.scalar(
         sa.select(sa.func.count()).select_from(Session)
@@ -279,7 +280,7 @@ async def test_login_upgrades_hash_when_params_change(
     resp = await db_client.post(
         LOGIN, json={"identifier": "rehash@example.com", "password": PASSWORD}
     )
-    assert resp.status_code == 200
+    assert resp.status_code == status.HTTP_200_OK
 
     await db_session.refresh(user)
     assert user.password_hash != old_hash
@@ -302,9 +303,9 @@ async def test_signup_points_location_at_the_account(
     resp = await db_client.post(
         SIGNUP, json=_signup("located", "located@example.com")
     )
-    assert resp.status_code == 201
+    assert resp.status_code == status.HTTP_201_CREATED
     assert resp.headers["Location"] == ME
     assert resp.headers["Content-Location"] == ME
     read = await db_client.get(ME)
-    assert read.status_code == 200
+    assert read.status_code == status.HTTP_200_OK
     assert read.json() == resp.json()
