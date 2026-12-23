@@ -1,16 +1,28 @@
 import { HttpStatus } from '@goodnight-dev/http';
 import { once } from 'node:events';
+import type { Server } from 'node:http';
 import { createServer, request } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createApp } from './app.js';
 
-const server = createServer(createApp());
+const app = createApp();
+const server = createServer((incoming, response) => {
+  app(incoming, response);
+});
 
 function baseUrl(): string {
-  const { port } = server.address() as AddressInfo;
-  return `http://127.0.0.1:${String(port)}`;
+  return serverUrl(server);
+}
+
+// where a listening server took its port, as a URL; node reports a TCP
+// server's address as an object
+function serverUrl(listener: Server): string {
+  const address = listener.address();
+  if (address === null || typeof address === 'string') {
+    throw new TypeError('expected the server to listen on a TCP port');
+  }
+  return `http://127.0.0.1:${String(address.port)}`;
 }
 
 beforeAll(async () => {

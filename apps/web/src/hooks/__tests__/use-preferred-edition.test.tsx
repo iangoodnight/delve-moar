@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { apiClient } from '@/lib/api-client';
 import { USER_QUERY_KEY } from '@/lib/auth';
 import { TestAuthProviders } from '@/testing/auth-providers';
-import { createTestQueryClient } from '@/testing/setup';
+import { createTestQueryClient, sentJson } from '@/testing/setup';
 
 import {
   EDITION_STORAGE_KEY,
@@ -103,7 +103,7 @@ describe('useRememberEdition', () => {
     await waitFor(() => {
       expect(result.current.edition).toBe('2024');
     });
-    expect(JSON.parse(mock.history.patch[0]?.data as string)).toStrictEqual({
+    expect(sentJson(mock.history.patch[0])).toStrictEqual({
       preferredEdition: '2024',
     });
     expect(localStorage.getItem(EDITION_STORAGE_KEY)).toBeNull();

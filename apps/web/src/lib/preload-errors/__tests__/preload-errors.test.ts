@@ -61,13 +61,11 @@ describe('claimReload', () => {
   });
 
   it('never reloads without storage', () => {
-    const broken = {
-      getItem: () => {
-        throw new Error('storage is off');
-      },
-    } as unknown as Storage;
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('storage is off');
+    });
 
-    expect(tryClaimReload(broken, FIRST_CLAIM)).toBe(false);
+    expect(tryClaimReload(sessionStorage, FIRST_CLAIM)).toBe(false);
   });
 
   it('never reloads where the browser blocks site storage', () => {

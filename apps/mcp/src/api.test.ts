@@ -22,22 +22,18 @@ function requireDefined<T>(value: T | undefined): T {
   return value;
 }
 
-function stubFetch(
-  payload: unknown,
-  isOk = true,
-  status: HttpStatus = HttpStatus.OK,
-) {
+// a fetch that answers every request with the payload as JSON, at the status
+// given, and records what it was asked for
+function stubFetch(payload: unknown, status: HttpStatus = HttpStatus.OK) {
   const calls: FetchCall[] = [];
   const fetchMock = vi.fn<typeof fetch>(
     async (input: Request | string | URL, init?: RequestInit) => {
       calls.push({ init, url: urlOf(input) });
       await Promise.resolve();
-      return {
-        json: async () => await payload,
-        ok: isOk,
+      return Response.json(payload, {
         status,
         statusText: 'Status',
-      } as unknown as Response;
+      });
     },
   );
   vi.stubGlobal('fetch', fetchMock);
@@ -194,13 +190,13 @@ describe('getMonster', () => {
   });
 
   it('throws the API error message on a non-ok response', async () => {
-    stubFetch({ userMessage: 'Not found.' }, false, HttpStatus.NOT_FOUND);
+    stubFetch({ userMessage: 'Not found.' }, HttpStatus.NOT_FOUND);
 
     await expect(getMonster('nope')).rejects.toThrow('API 404: Not found.');
   });
 
   it('carries the upstream status on the error', async () => {
-    stubFetch({ userMessage: 'Not found.' }, false, HttpStatus.NOT_FOUND);
+    stubFetch({ userMessage: 'Not found.' }, HttpStatus.NOT_FOUND);
 
     await expect(getMonster('nope')).rejects.toBeInstanceOf(ApiError);
     await expect(getMonster('nope')).rejects.toMatchObject({

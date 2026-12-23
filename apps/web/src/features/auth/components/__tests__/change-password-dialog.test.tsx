@@ -8,7 +8,7 @@ import { axe } from 'vitest-axe';
 
 import { Button } from '@/components/ui/button';
 import { apiClient } from '@/lib/api-client';
-import { renderWithProvider } from '@/testing/setup';
+import { renderWithProvider, sentJson } from '@/testing/setup';
 
 import { ChangePasswordDialog } from '../change-password-dialog';
 
@@ -66,7 +66,7 @@ describe('ChangePasswordDialog', () => {
         (entry) => entry.url === '/v1/account/password',
       );
       expect(request).toBeDefined();
-      expect(JSON.parse(request?.data as string)).toStrictEqual({
+      expect(sentJson(request)).toStrictEqual({
         currentPassword: 'oldpassword',
         newPassword: 'newpassword1',
       });

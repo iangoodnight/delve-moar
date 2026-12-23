@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { apiClient, ApiError } from '@/lib/api-client';
-import { createTestQueryClient } from '@/testing/setup';
+import { createTestQueryClient, sentJson } from '@/testing/setup';
 
 import {
   CAMPAIGN_ID,
@@ -136,9 +136,7 @@ describe('useUpdateCampaign', () => {
       name: RENAMED.name,
     });
     expect(mock.history.patch[1]?.headers?.['If-Match']).toBe('"v2"');
-    expect(JSON.parse(mock.history.patch[1]?.data as string)).toStrictEqual(
-      CHANGES,
-    );
+    expect(sentJson(mock.history.patch[1])).toStrictEqual(CHANGES);
   });
 
   it('reports a conflict, with the latest version, when a written field changed', async () => {

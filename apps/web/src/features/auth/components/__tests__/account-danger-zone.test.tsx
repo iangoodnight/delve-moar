@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
-import { renderWithProvider } from '@/testing/setup';
+import { renderWithProvider, sentJson } from '@/testing/setup';
 
 import { AccountDangerZone } from '../account-danger-zone';
 
@@ -81,7 +81,7 @@ describe('AccountDangerZone', () => {
         (entry) => entry.url === '/v1/account',
       );
       expect(request).toBeDefined();
-      expect(JSON.parse(request?.data as string)).toStrictEqual({
+      expect(sentJson(request)).toStrictEqual({
         password: 'hunter2',
       });
     });

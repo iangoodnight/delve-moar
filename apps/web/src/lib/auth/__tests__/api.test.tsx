@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { apiClient } from '@/lib/api-client';
+import { sentJson } from '@/testing/setup';
 
 import type { User } from '../api';
 import {
@@ -65,7 +66,7 @@ describe('lib/auth api hooks', () => {
       expect(result.current.isSuccess).toBe(true);
     });
     expect(queryClient.getQueryData(USER_QUERY_KEY)).toStrictEqual(USER);
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
+    expect(sentJson(mock.history.post[0])).toStrictEqual({
       identifier: 'mara',
       password: 'correct horse',
     });
@@ -112,7 +113,7 @@ describe('lib/auth api hooks', () => {
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
-    expect(JSON.parse(mock.history.post[0]?.data as string)).toStrictEqual({
+    expect(sentJson(mock.history.post[0])).toStrictEqual({
       token: 'verify-token',
     });
   });
@@ -275,7 +276,7 @@ describe('useUpdatePreferences', () => {
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
-    expect(JSON.parse(mock.history.patch[0]?.data as string)).toStrictEqual({
+    expect(sentJson(mock.history.patch[0])).toStrictEqual({
       preferredEdition: '2024',
     });
     expect(mock.history.patch[0]?.headers?.['Content-Type']).toBe(

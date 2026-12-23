@@ -4,7 +4,6 @@ import * as Sentry from '@sentry/node';
 import { once } from 'node:events';
 import type { Server } from 'node:http';
 import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import {
   afterAll,
   beforeAll,
@@ -82,18 +81,29 @@ const upstream = createServer((request, response) => {
   );
   response.writeHead(status, { 'Content-Type': type }).end(body);
 });
-const app = createServer(createApp());
+const handler = createApp();
+const app = createServer((request, response) => {
+  handler(request, response);
+});
 
 function appUrl(): string {
-  const { port } = app.address() as AddressInfo;
-  return `http://127.0.0.1:${String(port)}`;
+  return serverUrl(app);
 }
 
 async function listen(server: Server): Promise<string> {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  const { port } = server.address() as AddressInfo;
-  return `http://127.0.0.1:${String(port)}`;
+  return serverUrl(server);
+}
+
+// where a listening server took its port, as a URL; node reports a TCP
+// server's address as an object
+function serverUrl(listener: Server): string {
+  const address = listener.address();
+  if (address === null || typeof address === 'string') {
+    throw new TypeError('expected the server to listen on a TCP port');
+  }
+  return `http://127.0.0.1:${String(address.port)}`;
 }
 
 beforeAll(async () => {
@@ -141,6 +151,15 @@ async function callTool(
   return text;
 }
 
+// an error event as the SDK sends one: an object whose type is unset
+function isErrorEvent(value: unknown): value is ErrorEvent {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (!('type' in value) || value.type === undefined)
+  );
+}
+
 function onlyEvent(): ErrorEvent {
   const events = sentEvents();
   const [event] = events;
@@ -155,10 +174,14 @@ function sentEvents(): ErrorEvent[] {
   for (const envelope of envelopes) {
     const [, ...items] = envelope.split('\n');
     for (let index = 0; index + 1 < items.length; index += LINES_PER_ITEM) {
-      const header = JSON.parse(items[index] ?? '{}') as { type?: string };
-      if (header.type === 'event') {
-        events.push(JSON.parse(items[index + 1] ?? '{}') as ErrorEvent);
-      }
+      const header: unknown = JSON.parse(items[index] ?? '{}');
+      const payload: unknown = JSON.parse(items[index + 1] ?? '{}');
+      const isEvent =
+        typeof header === 'object' &&
+        header !== null &&
+        'type' in header &&
+        header.type === 'event';
+      if (isEvent && isErrorEvent(payload)) events.push(payload);
     }
   }
   return events;

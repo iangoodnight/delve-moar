@@ -50,9 +50,10 @@ describe('monitoring (DSN set)', () => {
     expect(config?.dsn).toBe('https://key@example.test/1');
     expect(config?.tracesSampleRate).toBe(0);
 
-    const event = {
+    const event: ErrorEvent = {
       request: { url: 'https://delvemoar.com/verify-email?token=secret' },
-    } as ErrorEvent;
+      type: undefined,
+    };
     expect(config?.beforeSend?.(event, {})).toMatchObject({
       request: { url: 'https://delvemoar.com/verify-email' },
     });

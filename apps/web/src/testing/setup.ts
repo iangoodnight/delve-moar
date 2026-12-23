@@ -35,3 +35,15 @@ export function requireQueryFunction<T>(queryFunction: T | undefined): T {
   }
   return queryFunction;
 }
+
+// the JSON body of a request the mock adapter saw, so a test can check what
+// the code sent
+export function sentJson(
+  request: Readonly<{ data?: unknown }> | undefined,
+): unknown {
+  const data = request?.data;
+  if (typeof data !== 'string') {
+    throw new TypeError('expected a request with a JSON body');
+  }
+  return JSON.parse(data);
+}

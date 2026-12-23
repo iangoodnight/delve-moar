@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { apiClient } from '@/lib/api-client';
-import { renderWithProvider } from '@/testing/setup';
+import { renderWithProvider, sentJson } from '@/testing/setup';
 
 import { EmailChangeConfirmPanel } from '../email-change-confirm-panel';
 
@@ -35,7 +35,7 @@ describe('EmailChangeConfirmPanel', () => {
     const request = mock.history.post.find(
       (entry) => entry.url === '/v1/auth/email-change/confirm',
     );
-    expect(JSON.parse(request?.data as string)).toStrictEqual({
+    expect(sentJson(request)).toStrictEqual({
       token: 'good-token',
     });
   });

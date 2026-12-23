@@ -3,7 +3,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { apiClient } from '@/lib/api-client';
-import { requireQueryFunction } from '@/testing/setup';
+import { createTestQueryClient, requireQueryFunction } from '@/testing/setup';
 
 import { getItemQueryOptions } from '../get-item';
 
@@ -48,7 +48,7 @@ describe('getItemQueryOptions', () => {
     mock.onGet('/v1/items/iron-spike').reply(HttpStatus.OK, minimalResponse);
     const options = getItemQueryOptions('iron-spike', '2014');
     const item = await requireQueryFunction(options.queryFn)({
-      client: undefined as never,
+      client: createTestQueryClient(),
       meta: undefined,
       queryKey: options.queryKey,
       signal: new AbortController().signal,
@@ -63,7 +63,7 @@ describe('getItemQueryOptions', () => {
     mock.onGet('/v1/items/iron-spike').reply(HttpStatus.OK, minimalResponse);
     const options = getItemQueryOptions('iron-spike', '2024');
     await requireQueryFunction(options.queryFn)({
-      client: undefined as never,
+      client: createTestQueryClient(),
       meta: undefined,
       queryKey: options.queryKey,
       signal: new AbortController().signal,

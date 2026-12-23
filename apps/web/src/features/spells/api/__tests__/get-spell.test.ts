@@ -3,7 +3,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { apiClient } from '@/lib/api-client';
-import { requireQueryFunction } from '@/testing/setup';
+import { createTestQueryClient, requireQueryFunction } from '@/testing/setup';
 
 import { getSpellQueryOptions } from '../get-spell';
 
@@ -58,7 +58,7 @@ describe('getSpellQueryOptions', () => {
     mock.onGet('/v1/spells/light').reply(HttpStatus.OK, minimalResponse);
     const options = getSpellQueryOptions('light', '2014');
     const spell = await requireQueryFunction(options.queryFn)({
-      client: undefined as never,
+      client: createTestQueryClient(),
       meta: undefined,
       queryKey: options.queryKey,
       signal: new AbortController().signal,
@@ -73,7 +73,7 @@ describe('getSpellQueryOptions', () => {
     mock.onGet('/v1/spells/light').reply(HttpStatus.OK, minimalResponse);
     const options = getSpellQueryOptions('light', '2024');
     await requireQueryFunction(options.queryFn)({
-      client: undefined as never,
+      client: createTestQueryClient(),
       meta: undefined,
       queryKey: options.queryKey,
       signal: new AbortController().signal,
