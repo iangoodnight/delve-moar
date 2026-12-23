@@ -1,5 +1,5 @@
 import type { Icon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { Card } from '@/components/ui/card';
 import { Box, Column } from '@/components/ui/layout';
@@ -17,7 +17,7 @@ export function EmptyState({
   description,
   icon: StateIcon,
   title,
-}: Readonly<EmptyStateProps>) {
+}: Readonly<EmptyStateProps>): ReactElement {
   return (
     <Card size="4">
       <Column align="center" gap="3" py="6">

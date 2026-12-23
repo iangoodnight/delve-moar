@@ -1,5 +1,5 @@
 import { BookIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { FormTextArea, FormTextField } from '@/components/ui/form';
 import { FormDialog } from '@/components/ui/form-dialog';
@@ -23,7 +23,7 @@ export function BookFormDialog({
   book,
   children,
   tooltip,
-}: Readonly<BookFormDialogProps>) {
+}: Readonly<BookFormDialogProps>): ReactElement {
   const bookCreation = useCreateBook();
   const bookUpdate = useUpdateBook();
   const isEdit = book !== undefined;

@@ -3,7 +3,7 @@ import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { useState } from 'react';
 
 import { AuthProvider } from '@/lib/auth';
@@ -13,7 +13,9 @@ interface StoryProvidersProps {
   readonly children: ReactNode;
 }
 
-export function StoryProviders({ children }: Readonly<StoryProvidersProps>) {
+export function StoryProviders({
+  children,
+}: Readonly<StoryProvidersProps>): ReactElement {
   const [queryClient] = useState(createStoryQueryClient);
   return (
     <QueryClientProvider client={queryClient}>

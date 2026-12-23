@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { joinMarkdownBlocks, Markdown } from '@/components/markdown';
 import { EditionBadge } from '@/components/srd';
@@ -23,7 +23,7 @@ interface SpellDetailRowProps {
 export function SpellDetailBlock({
   headerAction,
   spell,
-}: Readonly<SpellDetailBlockProps>) {
+}: Readonly<SpellDetailBlockProps>): ReactElement {
   const { content } = spell;
   const classes = content.classes ?? [];
 

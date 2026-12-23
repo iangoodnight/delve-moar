@@ -1,5 +1,5 @@
 import { UserMinusIcon } from '@phosphor-icons/react';
-import type { Ref } from 'react';
+import type { ReactElement, Ref } from 'react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,7 @@ export function RemovePlayerDialog({
   handle,
   onConfirm,
   triggerRef,
-}: Readonly<RemovePlayerDialogProps>) {
+}: Readonly<RemovePlayerDialogProps>): ReactElement {
   const [open, setOpen] = useState(false);
   const playerRemoval = useRemovePlayer();
 

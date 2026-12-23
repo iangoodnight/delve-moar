@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react';
+
 import { Column, Grid, Row, Section } from '@/components/ui/layout';
 import { Skeleton } from '@/components/ui/loading';
 
@@ -8,7 +10,7 @@ const ACTION_COUNT = 2;
 // Decorative placeholder; the loading announcement lives on the page wrapper
 // via aria-busy.  Mirrors the rough shape of MonsterStatBlock so the layout
 // doesn't shift when the real content lands.
-export function MonsterDetailSkeleton() {
+export function MonsterDetailSkeleton(): ReactElement {
   return (
     <Column aria-hidden="true">
       <Row align="end" gap="2" justify="between" wrap="wrap">

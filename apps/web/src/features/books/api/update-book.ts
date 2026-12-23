@@ -1,4 +1,5 @@
 import type { components } from '@delvemoar/api-types';
+import type { UseMutationResult } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
@@ -16,7 +17,11 @@ interface UpdateBookArgs {
 // the API takes PATCH bodies as JSON Merge Patch; plain JSON is deprecated
 const MERGE_PATCH = 'application/merge-patch+json';
 
-export function useUpdateBook() {
+export function useUpdateBook(): UseMutationResult<
+  Book,
+  Error,
+  UpdateBookArgs
+> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateBook,

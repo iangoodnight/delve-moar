@@ -1,7 +1,9 @@
+import type { ReactElement } from 'react';
+
 import { Head } from '@/components/seo/head';
 import { EmailChangeConfirmPanel } from '@/features/auth';
 
-export default function ConfirmEmailChange() {
+export default function ConfirmEmailChange(): ReactElement {
   return (
     <>
       <Head

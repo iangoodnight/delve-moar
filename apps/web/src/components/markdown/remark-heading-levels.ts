@@ -7,7 +7,7 @@ import type { Heading, Parent, Root } from 'mdast';
 const TOP_DEPTH = 3;
 const SMALLEST_DEPTH = 4;
 
-export function remarkHeadingLevels() {
+export function remarkHeadingLevels(): (tree: Root) => void {
   return setHeadingLevels;
 }
 

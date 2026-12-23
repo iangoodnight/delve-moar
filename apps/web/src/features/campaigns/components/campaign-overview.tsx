@@ -1,4 +1,5 @@
 import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Column, Row } from '@/components/ui/layout';
@@ -20,7 +21,7 @@ interface CampaignOverviewProps {
 export function CampaignOverview({
   campaign: version,
   viewerHandle,
-}: Readonly<CampaignOverviewProps>) {
+}: Readonly<CampaignOverviewProps>): ReactElement {
   const campaign = version.body;
   const isOwner = campaign.role === 'owner';
 

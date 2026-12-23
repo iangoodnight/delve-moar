@@ -4,6 +4,7 @@ import { infiniteQueryOptions } from '@tanstack/react-query';
 
 import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
+import type { InfiniteQueryOptionsOf } from '@/lib/react-query';
 
 // `| undefined` on each optional field is required for
 // `exactOptionalPropertyTypes: true`
@@ -21,7 +22,12 @@ export type SpellSummary = components['schemas']['SpellSummary'];
 
 const LIMIT = 20;
 
-export function getSpellsInfiniteQueryOptions(filters: SpellFilters) {
+export function getSpellsInfiniteQueryOptions(
+  filters: SpellFilters,
+): InfiniteQueryOptionsOf<
+  SpellListResponse,
+  readonly ['spells', 'list', SpellFilters]
+> {
   return infiniteQueryOptions({
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => await getSpells(filters, pageParam),

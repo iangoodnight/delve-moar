@@ -4,6 +4,7 @@ import {
   WarningIcon,
   XCircleIcon,
 } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 import { Toaster } from 'sonner';
 
 import { classNames } from '@/utils/style/class-names';
@@ -16,7 +17,7 @@ const ICON_SIZE = 20;
 // CSS module references are in scope. notify (lib/notifications) is the seam
 // callers use to raise toasts. Phosphor icons keep the iconography consistent
 // with the rest of the app; they inherit the per-type color via .icon.
-export function AppToaster() {
+export function AppToaster(): ReactElement {
   return (
     <Toaster
       icons={{

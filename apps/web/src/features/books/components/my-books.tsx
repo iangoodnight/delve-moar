@@ -1,6 +1,7 @@
 import { useRemovalFocus } from '@goodnight-dev/react-hooks';
 import { PlusIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 import { useRef } from 'react';
 
 import { AddCard } from '@/components/ui/add-card';
@@ -20,7 +21,7 @@ import { SharedBooks } from './shared-books';
 
 const SKELETON_COUNT = 3;
 
-export function MyBooks() {
+export function MyBooks(): ReactElement {
   const { data, error, isError, isLoading } = useQuery(
     getOwnedBooksQueryOptions(),
   );

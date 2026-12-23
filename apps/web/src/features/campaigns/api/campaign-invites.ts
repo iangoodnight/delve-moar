@@ -1,3 +1,4 @@
+import type { UseMutationResult } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
@@ -20,7 +21,11 @@ export async function deleteInvite(inviteId: string): Promise<void> {
   await apiClient.delete(`/v1/campaign-invites/${inviteId}`);
 }
 
-export function useInvitePlayer() {
+export function useInvitePlayer(): UseMutationResult<
+  CampaignInvite,
+  Error,
+  InvitePlayerArgs
+> {
   const queryClient = useQueryClient();
   return useMutation({
     // every refusal (no such handle, already in, already invited) reads best
@@ -35,7 +40,11 @@ export function useInvitePlayer() {
   });
 }
 
-export function useRevokeInvite() {
+export function useRevokeInvite(): UseMutationResult<
+  void,
+  Error,
+  RevokeInviteArgs
+> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ inviteId }: RevokeInviteArgs) => {

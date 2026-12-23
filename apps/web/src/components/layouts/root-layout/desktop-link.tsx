@@ -1,5 +1,6 @@
 import { useHoverPrefetch } from '@goodnight-dev/react-hooks';
 import * as NavigationMenu from '@radix-ui/react-navigation-menu';
+import type { ReactElement } from 'react';
 import type { LinkProps } from 'react-router-dom';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -8,7 +9,11 @@ import { classNames } from '@/utils/style/class-names';
 
 import styles from './desktop-link.module.css';
 
-export function DesktopLink({ className, to, ...props }: Readonly<LinkProps>) {
+export function DesktopLink({
+  className,
+  to,
+  ...props
+}: Readonly<LinkProps>): ReactElement {
   const { pathname } = useLocation();
   const isActive = pathname === to;
   // only a string `to` can key the registry

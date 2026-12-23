@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
 import { Head } from '@/components/seo/head';
@@ -18,7 +19,7 @@ import {
   MonsterStatBlock,
 } from '@/features/monsters/components';
 
-export default function MonsterDetail() {
+export default function MonsterDetail(): ReactElement {
   const { slug = '' } = useParams<{ slug: string }>();
   const safeSlug = slug;
   // a bare detail URL is the API default edition, not the viewer's preference

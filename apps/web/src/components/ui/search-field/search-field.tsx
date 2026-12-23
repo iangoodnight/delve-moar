@@ -1,5 +1,5 @@
 import { MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react';
-import type { ComponentPropsWithoutRef, Ref } from 'react';
+import type { ComponentPropsWithoutRef, ReactElement, Ref } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { IconButton } from '@/components/ui/button';
@@ -37,7 +37,7 @@ export function SearchField({
   ref,
   value,
   ...props
-}: Readonly<SearchFieldProps>) {
+}: Readonly<SearchFieldProps>): ReactElement {
   const innerRef = useRef<HTMLInputElement>(null);
   const [uncontrolled, setUncontrolled] = useState(defaultValue);
   const isControlled = value !== undefined;

@@ -1,3 +1,4 @@
+import type { UseMutationResult } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
@@ -11,7 +12,7 @@ interface MemberArgs {
   readonly handle: string;
 }
 
-export function useLeaveCampaign() {
+export function useLeaveCampaign(): UseMutationResult<void, Error, MemberArgs> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: removeMember,
@@ -29,7 +30,7 @@ export function useLeaveCampaign() {
   });
 }
 
-export function useRemovePlayer() {
+export function useRemovePlayer(): UseMutationResult<void, Error, MemberArgs> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: removeMember,

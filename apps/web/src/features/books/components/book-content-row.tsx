@@ -1,5 +1,5 @@
 import { XIcon } from '@phosphor-icons/react';
-import type { ComponentProps, Ref } from 'react';
+import type { ComponentProps, ReactElement, Ref } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { IconButton } from '@/components/ui/button';
@@ -35,7 +35,7 @@ export function BookContentRow({
   name,
   onRemove,
   removeRef,
-}: Readonly<BookContentRowProps>) {
+}: Readonly<BookContentRowProps>): ReactElement {
   return (
     <Card>
       <Row align="center" gap="3" justify="between">

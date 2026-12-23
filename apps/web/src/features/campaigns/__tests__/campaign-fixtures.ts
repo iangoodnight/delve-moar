@@ -1,3 +1,4 @@
+import type { components } from '@delvemoar/api-types';
 import { HttpStatus } from '@goodnight-dev/http';
 
 import type {
@@ -107,7 +108,10 @@ export const MY_INVITES: readonly MyCampaignInvite[] = [
 ];
 
 // the API's ErrorResponse envelope, as the interceptor expects it
-export function errorBody(status: number, errorCode: string) {
+export function errorBody(
+  status: number,
+  errorCode: string,
+): components['schemas']['ErrorResponse'] {
   return {
     developerMessage: `${errorCode} (test)`,
     errorCode,
@@ -120,7 +124,10 @@ export function errorBody(status: number, errorCode: string) {
   };
 }
 
-export function page<T>(data: readonly T[]) {
+export function page<T>(data: readonly T[]): {
+  readonly data: readonly T[];
+  readonly metadata: components['schemas']['MetadataEnvelope'];
+} {
   return {
     data: [...data],
     metadata: {

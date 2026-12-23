@@ -1,3 +1,4 @@
+import type { UseMutationResult } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
@@ -15,14 +16,29 @@ export interface CampaignBookArgs {
   readonly campaignId: string;
 }
 
+// the list before an optimistic toggle, to roll back to if it fails
+interface CampaignBookContext {
+  readonly previous: CampaignBookListResponse | undefined;
+}
+
 // shared by enable and disable, so one settles only after both are idle
 const CAMPAIGN_BOOK_MUTATION_KEY = [...CAMPAIGNS_QUERY_KEY, 'books'] as const;
 
-export function useDisableCampaignBook() {
+export function useDisableCampaignBook(): UseMutationResult<
+  void,
+  Error,
+  CampaignBookArgs,
+  CampaignBookContext
+> {
   return useCampaignBookMutation(disableBook, withoutBook);
 }
 
-export function useEnableCampaignBook() {
+export function useEnableCampaignBook(): UseMutationResult<
+  void,
+  Error,
+  CampaignBookArgs,
+  CampaignBookContext
+> {
   return useCampaignBookMutation(enableBook, withBook);
 }
 

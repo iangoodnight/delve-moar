@@ -1,5 +1,5 @@
 import { ArrowRightIcon, ProhibitIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { useId } from 'react';
 
 import { Column } from '@/components/ui/layout';
@@ -33,7 +33,7 @@ export function FieldWrapper({
   helpText,
   id,
   label,
-}: Readonly<FieldWrapperProps>) {
+}: Readonly<FieldWrapperProps>): ReactElement {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   const messageId = `${fieldId}-message`;

@@ -4,6 +4,7 @@ import { infiniteQueryOptions } from '@tanstack/react-query';
 
 import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
+import type { InfiniteQueryOptionsOf } from '@/lib/react-query';
 
 // `| undefined` on each optional field is required for
 // `exactOptionalPropertyTypes: true`
@@ -20,7 +21,12 @@ export type ItemSummary = components['schemas']['ItemSummary'];
 
 const LIMIT = 20;
 
-export function getItemsInfiniteQueryOptions(filters: ItemFilters) {
+export function getItemsInfiniteQueryOptions(
+  filters: ItemFilters,
+): InfiniteQueryOptionsOf<
+  ItemListResponse,
+  readonly ['items', 'list', ItemFilters]
+> {
   return infiniteQueryOptions({
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => await getItems(filters, pageParam),

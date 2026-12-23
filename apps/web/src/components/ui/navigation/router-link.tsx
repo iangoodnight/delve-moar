@@ -1,5 +1,5 @@
 import { Link as RadixLink } from '@radix-ui/themes';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 import { Link as ReactRouterLink } from 'react-router-dom';
 
 type RouterLinkProps = Omit<
@@ -19,7 +19,7 @@ export function RouterLink({
   underline,
   weight,
   ...props
-}: Readonly<RouterLinkProps>) {
+}: Readonly<RouterLinkProps>): ReactElement {
   const radixProps = {
     ...(className !== undefined && { className }),
     ...(color !== undefined && { color }),

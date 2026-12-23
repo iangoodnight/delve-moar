@@ -1,5 +1,6 @@
 import { PlusIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 import { useRef } from 'react';
 
 import { AddCard } from '@/components/ui/add-card';
@@ -19,7 +20,7 @@ import { MyInvites } from './my-invites';
 const GRID_COLUMNS = { initial: '1', xs: '2', md: '3' } as const;
 const SKELETON_COUNT = 3;
 
-export function MyCampaigns() {
+export function MyCampaigns(): ReactElement {
   const { data, error, isError, isLoading } = useQuery(
     getCampaignsQueryOptions(),
   );

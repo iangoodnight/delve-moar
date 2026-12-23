@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useEffect } from 'react';
 import { Outlet, useRouteError } from 'react-router-dom';
 
@@ -11,7 +12,7 @@ import {
   tryClaimReload,
 } from '@/lib/preload-errors';
 
-export default function AppRoot() {
+export default function AppRoot(): ReactElement {
   const { status } = useAuth();
   // the navs can't reach the campaigns feature, so the root counts for them
   const { data: invites } = useMyInvites({
@@ -27,7 +28,7 @@ export default function AppRoot() {
   );
 }
 
-export function ErrorBoundary() {
+export function ErrorBoundary(): ReactElement {
   const isStale = isPreloadError(useRouteError());
 
   // a chunk a newer deploy replaced: reload this page onto the new deploy

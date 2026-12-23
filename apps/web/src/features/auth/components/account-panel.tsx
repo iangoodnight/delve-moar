@@ -3,7 +3,7 @@ import {
   PaperPlaneTiltIcon,
   PencilSimpleIcon,
 } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { EditionToggle } from '@/components/srd';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +26,7 @@ import { AccountDangerZone } from './account-danger-zone';
 import { ChangeEmailDialog } from './change-email-dialog';
 import { ChangePasswordDialog } from './change-password-dialog';
 
-export function AccountPanel() {
+export function AccountPanel(): ReactElement | null {
   const { user } = useAuth();
   const resendVerification = useResendVerification();
   const updatePreferences = useUpdatePreferences();

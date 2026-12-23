@@ -1,4 +1,5 @@
 import type { components } from '@delvemoar/api-types';
+import type { ReactElement } from 'react';
 
 import { Text } from '@/components/ui/typography';
 
@@ -8,7 +9,9 @@ interface SrdAttributionProps {
   readonly contentSource: ContentSource;
 }
 
-export function SrdAttribution({ contentSource }: SrdAttributionProps) {
+export function SrdAttribution({
+  contentSource,
+}: SrdAttributionProps): ReactElement {
   return (
     <Text as="p" color="gray" size="1">
       Content from {contentSource.attribution},{' '}

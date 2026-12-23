@@ -1,11 +1,12 @@
 import { BookOpenIcon, PlusIcon } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 
 import { BookFormDialog } from './book-form-dialog';
 
-export function BooksEmptyState() {
+export function BooksEmptyState(): ReactElement {
   return (
     <EmptyState
       action={

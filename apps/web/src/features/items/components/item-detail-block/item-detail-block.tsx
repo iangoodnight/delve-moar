@@ -1,5 +1,5 @@
 import type { components } from '@delvemoar/api-types';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { joinMarkdownBlocks, Markdown } from '@/components/markdown';
 import { EditionBadge } from '@/components/srd';
@@ -27,7 +27,7 @@ type SrdItemContent = components['schemas']['SrdItemContent'];
 export function ItemDetailBlock({
   headerAction,
   item,
-}: Readonly<ItemDetailBlockProps>) {
+}: Readonly<ItemDetailBlockProps>): ReactElement {
   const { content } = item;
   const rarity = getRarityOption(item.rarity);
   const stats = buildStats(content);

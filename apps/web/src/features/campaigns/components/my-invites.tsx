@@ -1,6 +1,6 @@
 import { useRemovalFocus } from '@goodnight-dev/react-hooks';
 import { CheckIcon } from '@phosphor-icons/react';
-import type { RefObject } from 'react';
+import type { ReactElement, RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
@@ -32,7 +32,9 @@ interface MyInvitesProps {
 }
 
 // invites waiting on the reader, above their campaigns; quiet when none are
-export function MyInvites({ fallbackRef }: Readonly<MyInvitesProps>) {
+export function MyInvites({
+  fallbackRef,
+}: Readonly<MyInvitesProps>): ReactElement | null {
   const { data: invites = [], error, isError } = useMyInvites();
   const focus = useRemovalFocus(
     invites.map(({ id }) => id),

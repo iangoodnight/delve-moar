@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react';
+
 import { Text } from '@/components/ui/typography';
 
 import type { BookSummary } from '../api/get-books';
@@ -7,7 +9,9 @@ interface SharedByProps {
 }
 
 // a system book has no owner to name
-export function SharedBy({ book }: Readonly<SharedByProps>) {
+export function SharedBy({
+  book,
+}: Readonly<SharedByProps>): ReactElement | null {
   if (book.role === 'owner' || book.owner === null) {
     return null;
   }

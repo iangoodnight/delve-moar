@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useRef, useState } from 'react';
 
 import { Box } from '@/components/ui/layout';
@@ -41,7 +42,9 @@ interface BookContentsProps {
   readonly book: Book;
 }
 
-export function BookContents({ book }: Readonly<BookContentsProps>) {
+export function BookContents({
+  book,
+}: Readonly<BookContentsProps>): ReactElement {
   // a book shared with you reads the same, minus the remove buttons
   const canRemove = book.role === 'owner';
   const [tab, setTab] = useHashTab(TABS, 'monsters');

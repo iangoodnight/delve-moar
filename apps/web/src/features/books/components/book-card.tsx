@@ -1,7 +1,7 @@
 import { useHoverPrefetch } from '@goodnight-dev/react-hooks';
 import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { Ref } from 'react';
+import type { ReactElement, Ref } from 'react';
 
 import { IconButton } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -33,7 +33,7 @@ export function BookCard({
   book,
   deleteRef,
   onDeleteConfirm,
-}: Readonly<BookCardProps>) {
+}: Readonly<BookCardProps>): ReactElement {
   const deletionLabel = `Delete ${book.name}`;
   const editLabel = `Edit ${book.name}`;
   const queryClient = useQueryClient();

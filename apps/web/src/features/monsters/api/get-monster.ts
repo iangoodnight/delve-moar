@@ -1,10 +1,10 @@
 import type { components } from '@delvemoar/api-types';
-import type { QueryClient } from '@tanstack/react-query';
+import type { QueryClient, UseQueryResult } from '@tanstack/react-query';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
-import type { QueryConfig } from '@/lib/react-query';
+import type { QueryConfig, QueryOptionsOf } from '@/lib/react-query';
 
 // Monster is the codegenned MonsterDetail shape verbatim. The API
 // validates the payload at the boundary via Pydantic; the FE no longer
@@ -19,7 +19,10 @@ interface UseMonsterOptions {
   readonly slug: string;
 }
 
-export function getMonsterQueryOptions(slug: string, edition: Edition) {
+export function getMonsterQueryOptions(
+  slug: string,
+  edition: Edition,
+): QueryOptionsOf<Monster, readonly ['monsters', 'detail', string, Edition]> {
   return queryOptions({
     queryFn: async () => await getMonster(slug, edition),
     queryKey: ['monsters', 'detail', slug, edition] as const,
@@ -36,7 +39,11 @@ export function prefetchMonster(
   queryClient.prefetchQuery(getMonsterQueryOptions(slug, edition));
 }
 
-export function useMonster({ edition, queryConfig, slug }: UseMonsterOptions) {
+export function useMonster({
+  edition,
+  queryConfig,
+  slug,
+}: UseMonsterOptions): UseQueryResult<Monster> {
   return useQuery({
     ...getMonsterQueryOptions(slug, edition),
     ...queryConfig,

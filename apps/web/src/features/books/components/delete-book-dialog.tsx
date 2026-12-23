@@ -1,5 +1,5 @@
 import { TrashIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { useState } from 'react';
 
 import { ConfirmDestructive } from '@/components/ui/confirm-destructive';
@@ -24,7 +24,7 @@ export function DeleteBookDialog({
   children,
   onConfirm,
   tooltip,
-}: Readonly<DeleteBookDialogProps>) {
+}: Readonly<DeleteBookDialogProps>): ReactElement {
   const [open, setOpen] = useState(false);
   const bookDeletion = useDeleteBook();
 

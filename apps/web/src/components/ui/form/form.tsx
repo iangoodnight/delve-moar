@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import type {
   DefaultValues,
   FieldValues,
@@ -46,7 +46,7 @@ export function Form<TOutput extends FieldValues, TInput extends FieldValues>({
   id,
   onSubmit,
   schema,
-}: Readonly<FormProps<TOutput, TInput>>) {
+}: Readonly<FormProps<TOutput, TInput>>): ReactElement {
   const methods = useForm<TInput, unknown, TOutput>({
     resolver: zodResolver(schema),
     ...(defaultValues !== undefined && { defaultValues }),

@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react';
+
 import { Column } from '@/components/ui/layout';
 import {
   Code,
@@ -8,7 +10,7 @@ import {
   Text,
 } from '@/components/ui/typography';
 
-export function PairingExample() {
+export function PairingExample(): ReactElement {
   return (
     <article
       style={{

@@ -9,13 +9,13 @@ type NotifyOptions = ExternalToast;
 // pass through here.
 export const notify = {
   // with no id, dismisses every toast
-  dismiss: (id?: number | string) => toast.dismiss(id),
-  error: (message: ReactNode, options?: NotifyOptions) =>
+  dismiss: (id?: number | string): number | string => toast.dismiss(id),
+  error: (message: ReactNode, options?: NotifyOptions): number | string =>
     toast.error(message, options),
-  info: (message: ReactNode, options?: NotifyOptions) =>
+  info: (message: ReactNode, options?: NotifyOptions): number | string =>
     toast.info(message, options),
-  success: (message: ReactNode, options?: NotifyOptions) =>
+  success: (message: ReactNode, options?: NotifyOptions): number | string =>
     toast.success(message, options),
-  warning: (message: ReactNode, options?: NotifyOptions) =>
+  warning: (message: ReactNode, options?: NotifyOptions): number | string =>
     toast.warning(message, options),
 };

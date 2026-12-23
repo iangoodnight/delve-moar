@@ -1,6 +1,7 @@
 import { usePrevious } from '@goodnight-dev/react-hooks';
 import { UserPlusIcon } from '@phosphor-icons/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 import { useEffect, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 
@@ -37,7 +38,7 @@ interface RosterRefusal {
 
 export function InvitePlayerForm({
   campaignId,
-}: Readonly<InvitePlayerFormProps>) {
+}: Readonly<InvitePlayerFormProps>): ReactElement {
   const invitePlayer = useInvitePlayer();
   const queryClient = useQueryClient();
   const [refusal, setRefusal] = useState<RosterRefusal | null>(null);

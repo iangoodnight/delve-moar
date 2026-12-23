@@ -8,7 +8,7 @@ import type { Processor } from 'unified';
 
 // remark-gfm with only its table syntax: strikethrough, autolinks,
 // footnotes and task lists stay plain text
-export function remarkGfmTable(this: Processor) {
+export function remarkGfmTable(this: Processor): void {
   const data = this.data();
   (data.micromarkExtensions ??= []).push(gfmTable());
   (data.fromMarkdownExtensions ??= []).push(gfmTableFromMarkdown());

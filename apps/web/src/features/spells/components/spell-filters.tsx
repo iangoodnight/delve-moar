@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useEffect, useState } from 'react';
 
 import { EditionToggle } from '@/components/srd';
@@ -22,7 +23,7 @@ import styles from './spell-filters.module.css';
 const ALL_VALUE = '__all__';
 const SEARCH_DEBOUNCE_MS = 300;
 
-export function SpellFilters() {
+export function SpellFilters(): ReactElement {
   const {
     filters,
     setEdition,

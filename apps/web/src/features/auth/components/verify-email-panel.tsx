@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -10,7 +11,7 @@ import { useVerifyEmail } from '@/lib/auth';
 
 import { StatusCallout } from './status-callout';
 
-export function VerifyEmailPanel() {
+export function VerifyEmailPanel(): ReactElement {
   type VerificationPhase = 'invalid' | 'verified' | 'verifying';
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
