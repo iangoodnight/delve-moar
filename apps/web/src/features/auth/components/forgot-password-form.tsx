@@ -1,4 +1,5 @@
 import { PaperPlaneTiltIcon } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 
 import { FormButton } from '@/components/ui/button';
 import { Form, FormTextField } from '@/components/ui/form';
@@ -12,7 +13,7 @@ import { forgotPasswordSchema } from '../schemas';
 
 import { StatusCallout } from './status-callout';
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm(): ReactElement {
   const requestReset = useRequestPasswordReset();
 
   // The API responds identically whether or not the account exists, so the

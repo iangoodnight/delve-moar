@@ -4,7 +4,7 @@ import {
   SortDescendingIcon,
   XIcon,
 } from '@phosphor-icons/react';
-import type { RefObject } from 'react';
+import type { ReactElement, RefObject } from 'react';
 import { useState } from 'react';
 
 import { IconButton } from '@/components/ui/button';
@@ -85,7 +85,7 @@ export function BookContentSection({
   search,
   sort,
   title,
-}: Readonly<BookContentSectionProps>) {
+}: Readonly<BookContentSectionProps>): ReactElement {
   const [pendingRemoval, setPendingRemoval] = useState<{
     id: string;
     key: string;

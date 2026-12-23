@@ -4,6 +4,7 @@ import { infiniteQueryOptions } from '@tanstack/react-query';
 
 import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
+import type { InfiniteQueryOptionsOf } from '@/lib/react-query';
 
 // `| undefined` on each optional field is required for
 // `exactOptionalPropertyTypes: true`. It lets callers pass either an absent
@@ -23,7 +24,12 @@ export type MonsterSummary = components['schemas']['MonsterSummary'];
 
 const LIMIT = 20;
 
-export function getMonstersInfiniteQueryOptions(filters: MonsterFilters) {
+export function getMonstersInfiniteQueryOptions(
+  filters: MonsterFilters,
+): InfiniteQueryOptionsOf<
+  MonsterListResponse,
+  readonly ['monsters', 'list', MonsterFilters]
+> {
   return infiniteQueryOptions({
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => await getMonsters(filters, pageParam),

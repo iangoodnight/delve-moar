@@ -1,95 +1,95 @@
 export const paths = {
   account: {
     displayName: 'Account',
-    getHref: () => '/account',
+    getHref: (): string => '/account',
     path: '/account',
   },
   accountBookDetail: {
     displayName: 'Book',
-    getHref: (bookId: string) => `/account/books/${bookId}`,
+    getHref: (bookId: string): string => `/account/books/${bookId}`,
     path: '/account/books/:bookId',
   },
   accountBooks: {
     displayName: 'My Books',
-    getHref: () => '/account/books',
+    getHref: (): string => '/account/books',
     path: '/account/books',
   },
   accountCampaignDetail: {
     displayName: 'Campaign',
-    getHref: (campaignId: string) => `/account/campaigns/${campaignId}`,
+    getHref: (campaignId: string): string => `/account/campaigns/${campaignId}`,
     path: '/account/campaigns/:campaignId',
   },
   accountCampaigns: {
     displayName: 'Campaigns',
-    getHref: () => '/account/campaigns',
+    getHref: (): string => '/account/campaigns',
     path: '/account/campaigns',
   },
   // Target of the email-change confirmation link; reads the token from ?token=.
   confirmEmailChange: {
     displayName: 'Confirm email change',
-    getHref: () => '/confirm-email-change',
+    getHref: (): string => '/confirm-email-change',
     path: '/confirm-email-change',
   },
   forgotPassword: {
     displayName: 'Forgot password',
-    getHref: () => '/forgot-password',
+    getHref: (): string => '/forgot-password',
     path: '/forgot-password',
   },
   home: {
     displayName: 'Home',
-    getHref: () => '/',
+    getHref: (): string => '/',
     path: '/',
   },
   itemDetail: {
     displayName: 'Item Detail',
-    getHref: (slug: string) => `/items/${slug}`,
+    getHref: (slug: string): string => `/items/${slug}`,
     path: '/items/:slug',
   },
   items: {
     displayName: 'Items',
-    getHref: () => '/items',
+    getHref: (): string => '/items',
     path: '/items',
   },
   login: {
     displayName: 'Log in',
-    getHref: () => '/login',
+    getHref: (): string => '/login',
     path: '/login',
   },
   monsterDetail: {
     displayName: 'Monster Detail',
-    getHref: (slug: string) => `/monsters/${slug}`,
+    getHref: (slug: string): string => `/monsters/${slug}`,
     path: '/monsters/:slug',
   },
   monsters: {
     displayName: 'Monsters',
-    getHref: () => '/monsters',
+    getHref: (): string => '/monsters',
     path: '/monsters',
   },
   // Target of the password-reset email link; reads the token from ?token=.
   resetPassword: {
     displayName: 'Reset password',
-    getHref: () => '/reset-password',
+    getHref: (): string => '/reset-password',
     path: '/reset-password',
   },
   signup: {
     displayName: 'Sign up',
-    getHref: () => '/signup',
+    getHref: (): string => '/signup',
     path: '/signup',
   },
   spellDetail: {
     displayName: 'Spell Detail',
-    getHref: (slug: string) => `/spells/${slug}`,
+    getHref: (slug: string): string => `/spells/${slug}`,
     path: '/spells/:slug',
   },
   spells: {
     displayName: 'Spells',
-    getHref: () => '/spells',
+    getHref: (): string => '/spells',
     path: '/spells',
   },
   // Target of the verification email link; reads the token from ?token=.
   verifyEmail: {
     displayName: 'Verify email',
-    getHref: () => '/verify-email',
+    getHref: (): string => '/verify-email',
     path: '/verify-email',
   },
 };

@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 
 import { Callout } from '@/components/ui/callout';
 import { Column, Grid, Row } from '@/components/ui/layout';
@@ -14,7 +15,7 @@ import { ItemCardSkeleton } from './item-card-skeleton';
 const GRID_COLUMNS = 'repeat(auto-fill, minmax(28rem, 1fr))';
 const SKELETON_COUNT = 8;
 
-export function ItemGrid() {
+export function ItemGrid(): ReactElement {
   const { filters } = useItemFilters();
 
   const {

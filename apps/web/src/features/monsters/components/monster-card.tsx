@@ -1,5 +1,6 @@
 import { useHoverPrefetch } from '@goodnight-dev/react-hooks';
 import { useQueryClient } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 import { Link as ReactRouterLink } from 'react-router-dom';
 
 import { EditionBadge } from '@/components/srd';
@@ -17,7 +18,9 @@ interface MonsterCardProps {
   readonly monster: MonsterSummary;
 }
 
-export function MonsterCard({ monster }: Readonly<MonsterCardProps>) {
+export function MonsterCard({
+  monster,
+}: Readonly<MonsterCardProps>): ReactElement {
   const queryClient = useQueryClient();
   const edition = monster.edition ?? DEFAULT_EDITION;
   const hover = useHoverPrefetch(() => {

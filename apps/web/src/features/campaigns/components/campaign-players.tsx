@@ -1,5 +1,6 @@
 import { useRemovalFocus } from '@goodnight-dev/react-hooks';
 import { useQuery } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 import { useRef } from 'react';
 
 import { Callout } from '@/components/ui/callout';
@@ -35,7 +36,7 @@ interface PlayersStatusProps {
 export function CampaignPlayers({
   campaignId,
   canManage = false,
-}: Readonly<CampaignPlayersProps>) {
+}: Readonly<CampaignPlayersProps>): ReactElement {
   const {
     data: members = [],
     error,

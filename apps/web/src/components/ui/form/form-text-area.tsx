@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from 'react';
 import { useController, useFormContext } from 'react-hook-form';
 
 import { TextArea } from './text-area';
@@ -18,7 +18,7 @@ export function FormTextArea({
   label,
   name,
   ...props
-}: Readonly<FormTextAreaProps>) {
+}: Readonly<FormTextAreaProps>): ReactElement {
   const { control } = useFormContext();
   const { field, fieldState } = useController({
     control,

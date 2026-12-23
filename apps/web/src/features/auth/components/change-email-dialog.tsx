@@ -1,5 +1,5 @@
 import { EnvelopeIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { FormTextField } from '@/components/ui/form';
 import { FormDialog } from '@/components/ui/form-dialog';
@@ -17,7 +17,7 @@ interface ChangeEmailDialogProps {
 
 export function ChangeEmailDialog({
   children,
-}: Readonly<ChangeEmailDialogProps>) {
+}: Readonly<ChangeEmailDialogProps>): ReactElement {
   const changeEmail = useChangeEmail();
 
   return (

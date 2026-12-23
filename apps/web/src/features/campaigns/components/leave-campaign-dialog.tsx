@@ -1,4 +1,5 @@
 import { SignOutIcon } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -22,7 +23,7 @@ export function LeaveCampaignDialog({
   campaignId,
   campaignName,
   handle,
-}: Readonly<LeaveCampaignDialogProps>) {
+}: Readonly<LeaveCampaignDialogProps>): ReactElement {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const leaveCampaign = useLeaveCampaign();

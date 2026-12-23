@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import type { PrefetchRegistry } from './prefetch-context';
 import { PrefetchRegistryContext } from './prefetch-context';
@@ -11,7 +11,7 @@ interface PrefetchRegistryProviderProps {
 export function PrefetchRegistryProvider({
   children,
   registry,
-}: Readonly<PrefetchRegistryProviderProps>) {
+}: Readonly<PrefetchRegistryProviderProps>): ReactElement {
   return (
     <PrefetchRegistryContext value={registry}>
       {children}

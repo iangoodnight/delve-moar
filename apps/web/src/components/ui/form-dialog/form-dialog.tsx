@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { useState } from 'react';
 import type { DefaultValues, FieldValues } from 'react-hook-form';
 import type { z } from 'zod';
@@ -54,7 +54,7 @@ export function FormDialog<
   title,
   trigger,
   triggerTooltip,
-}: Readonly<FormDialogProps<TOutput, TInput>>) {
+}: Readonly<FormDialogProps<TOutput, TInput>>): ReactElement {
   const [open, setOpen] = useState(false);
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);

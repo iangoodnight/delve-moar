@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import { Column, Row } from '@/components/ui/layout';
 import { Label } from '@/components/ui/typography';
@@ -15,7 +15,7 @@ export function SpecimenBlock({
   label,
   meta,
   style,
-}: Readonly<SpecimenBlockProps>) {
+}: Readonly<SpecimenBlockProps>): ReactElement {
   return (
     <Column
       asChild

@@ -1,3 +1,4 @@
+import type { UseMutationResult } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
@@ -9,7 +10,11 @@ import { getCampaignsQueryOptions } from './get-campaigns';
 import type { MyCampaignInvite } from './get-my-invites';
 import { getMyInvitesQueryOptions } from './get-my-invites';
 
-export function useAcceptInvite() {
+export function useAcceptInvite(): UseMutationResult<
+  CampaignMember,
+  Error,
+  MyCampaignInvite
+> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: acceptInvite,
@@ -31,7 +36,11 @@ export function useAcceptInvite() {
   });
 }
 
-export function useDeclineInvite() {
+export function useDeclineInvite(): UseMutationResult<
+  void,
+  Error,
+  MyCampaignInvite
+> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id }: MyCampaignInvite) => {

@@ -1,3 +1,4 @@
+import type { UseMutationResult } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
@@ -18,7 +19,11 @@ export interface ContentMembershipArgs {
   readonly contentType: ContentType;
 }
 
-export function useAddContentToBook() {
+export function useAddContentToBook(): UseMutationResult<
+  void,
+  Error,
+  ContentMembershipArgs
+> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: addContentToBook,
@@ -28,7 +33,11 @@ export function useAddContentToBook() {
   });
 }
 
-export function useRemoveContentFromBook() {
+export function useRemoveContentFromBook(): UseMutationResult<
+  void,
+  Error,
+  ContentMembershipArgs
+> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: removeContentFromBook,

@@ -8,6 +8,7 @@ import {
   UserIcon,
   UsersThreeIcon,
 } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { IconButton } from '@/components/ui/button';
@@ -25,7 +26,7 @@ import {
 
 import styles from './auth-menu.module.css';
 
-export function AuthMenu() {
+export function AuthMenu(): ReactElement {
   const navigate = useNavigate();
   const { status, user } = useAuth();
   const logout = useLogout();

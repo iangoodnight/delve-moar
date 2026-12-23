@@ -1,5 +1,5 @@
 import type { components } from '@delvemoar/api-types';
-import type { QueryClient } from '@tanstack/react-query';
+import type { QueryClient, UseMutationResult } from '@tanstack/react-query';
 import {
   hashKey,
   queryOptions,
@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
+import type { QueryOptionsOf } from '@/lib/react-query';
 
 export type AccountDeleteRequest =
   components['schemas']['AccountDeleteRequest'];
@@ -71,7 +72,10 @@ export async function getCurrentUser(): Promise<User | null> {
     : await Promise.resolve(null);
 }
 
-export function getCurrentUserQueryOptions() {
+export function getCurrentUserQueryOptions(): QueryOptionsOf<
+  User | null | undefined,
+  typeof USER_QUERY_KEY
+> {
   return queryOptions({
     // Settle synchronously as signed-out with no cookie, so anonymous loads
     // never flash a loading state and make no request.
@@ -124,7 +128,11 @@ export async function updatePreferences(
   );
 }
 
-export function useChangeEmail() {
+export function useChangeEmail(): UseMutationResult<
+  User,
+  Error,
+  ChangeEmailRequest
+> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: changeEmail,
@@ -135,11 +143,19 @@ export function useChangeEmail() {
   });
 }
 
-export function useChangePassword() {
+export function useChangePassword(): UseMutationResult<
+  void,
+  Error,
+  ChangePasswordRequest
+> {
   return useMutation({ mutationFn: changePassword });
 }
 
-export function useConfirmEmailChange() {
+export function useConfirmEmailChange(): UseMutationResult<
+  void,
+  Error,
+  EmailChangeConfirmRequest
+> {
   const queryClient = useQueryClient();
   return useMutation({
     // The confirm panel renders success/failure inline, so suppress the
@@ -153,7 +169,11 @@ export function useConfirmEmailChange() {
   });
 }
 
-export function useDeleteAccount() {
+export function useDeleteAccount(): UseMutationResult<
+  void,
+  Error,
+  AccountDeleteRequest
+> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteAccount,
@@ -166,11 +186,11 @@ export function useDeleteAccount() {
   });
 }
 
-export function useExportAccount() {
+export function useExportAccount(): UseMutationResult<AccountExport> {
   return useMutation({ mutationFn: exportAccount });
 }
 
-export function useLogin() {
+export function useLogin(): UseMutationResult<User, Error, LoginRequest> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: login,
@@ -181,7 +201,7 @@ export function useLogin() {
   });
 }
 
-export function useLogout() {
+export function useLogout(): UseMutationResult<void> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: logout,
@@ -196,15 +216,23 @@ export function useLogout() {
   });
 }
 
-export function useRequestPasswordReset() {
+export function useRequestPasswordReset(): UseMutationResult<
+  MessageResponse,
+  Error,
+  PasswordResetRequest
+> {
   return useMutation({ mutationFn: requestPasswordReset });
 }
 
-export function useResendVerification() {
+export function useResendVerification(): UseMutationResult<void> {
   return useMutation({ mutationFn: resendVerification });
 }
 
-export function useResetPassword() {
+export function useResetPassword(): UseMutationResult<
+  void,
+  Error,
+  PasswordResetConfirmRequest
+> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: resetPassword,
@@ -216,7 +244,7 @@ export function useResetPassword() {
   });
 }
 
-export function useSignup() {
+export function useSignup(): UseMutationResult<User, Error, SignupRequest> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: signup,
@@ -227,7 +255,12 @@ export function useSignup() {
   });
 }
 
-export function useUpdatePreferences() {
+export function useUpdatePreferences(): UseMutationResult<
+  AccountPreferences,
+  Error,
+  AccountPreferencesPatch,
+  { readonly previous: User | null | undefined }
+> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updatePreferences,
@@ -256,7 +289,11 @@ export function useUpdatePreferences() {
   });
 }
 
-export function useVerifyEmail() {
+export function useVerifyEmail(): UseMutationResult<
+  void,
+  Error,
+  VerifyEmailRequest
+> {
   const queryClient = useQueryClient();
   return useMutation({
     // The panel renders the result (verifying/verified/invalid) inline, so the

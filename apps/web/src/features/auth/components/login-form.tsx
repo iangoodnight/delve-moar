@@ -1,5 +1,6 @@
 import { isRecord } from '@goodnight-dev/predicate';
 import { SignInIcon } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { FormButton } from '@/components/ui/button';
@@ -12,7 +13,7 @@ import { useLogin } from '@/lib/auth';
 
 import { loginSchema } from '../schemas';
 
-export function LoginForm() {
+export function LoginForm(): ReactElement {
   const navigate = useNavigate();
   const location = useLocation();
   const loginMutation = useLogin();

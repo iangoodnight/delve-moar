@@ -1,8 +1,10 @@
+import type { ReactElement } from 'react';
+
 import { Card } from '@/components/ui/card';
 import { Column, Row } from '@/components/ui/layout';
 import { Skeleton } from '@/components/ui/loading';
 
-export function MonsterCardSkeleton() {
+export function MonsterCardSkeleton(): ReactElement {
   return (
     <Card aria-hidden="true">
       <Row gap="3" justify="between">

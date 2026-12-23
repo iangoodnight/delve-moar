@@ -1,5 +1,5 @@
 import type { components } from '@delvemoar/api-types';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { EditionBadge } from '@/components/srd';
 import { Column, Flex, Grid, Row, Section } from '@/components/ui/layout';
@@ -31,7 +31,7 @@ type SrdMonsterContent = components['schemas']['SrdMonsterContent'];
 export function MonsterStatBlock({
   headerAction,
   monster,
-}: Readonly<MonsterStatBlockProps>) {
+}: Readonly<MonsterStatBlockProps>): ReactElement {
   const { content } = monster;
   return (
     <Column>

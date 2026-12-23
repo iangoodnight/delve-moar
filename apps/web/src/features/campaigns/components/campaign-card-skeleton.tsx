@@ -1,8 +1,10 @@
+import type { ReactElement } from 'react';
+
 import { Card } from '@/components/ui/card';
 import { Column, Row } from '@/components/ui/layout';
 import { Skeleton } from '@/components/ui/loading';
 
-export function CampaignCardSkeleton() {
+export function CampaignCardSkeleton(): ReactElement {
   return (
     <Card aria-hidden="true" size="3">
       <Column gap="2">

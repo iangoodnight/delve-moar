@@ -1,4 +1,5 @@
 import type { components } from '@delvemoar/api-types';
+import type { UseMutationResult } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from '@/lib/api-client';
@@ -8,7 +9,7 @@ import { BOOKS_QUERY_KEY } from './get-books';
 
 export type BookCreate = components['schemas']['BookCreate'];
 
-export function useCreateBook() {
+export function useCreateBook(): UseMutationResult<Book, Error, BookCreate> {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createBook,

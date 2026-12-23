@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useEffect, useState } from 'react';
 
 import { EditionToggle } from '@/components/srd';
@@ -20,7 +21,7 @@ import styles from './item-filters.module.css';
 const ALL_VALUE = '__all__';
 const SEARCH_DEBOUNCE_MS = 300;
 
-export function ItemFilters() {
+export function ItemFilters(): ReactElement {
   const { filters, setCategory, setEdition, setRarity, setSearch } =
     useItemFilters();
   const rememberEdition = useRememberEdition();

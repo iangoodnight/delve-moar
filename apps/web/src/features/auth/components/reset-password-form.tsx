@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,7 @@ import { resetPasswordSchema } from '../schemas';
 
 import { StatusCallout } from './status-callout';
 
-export function ResetPasswordForm() {
+export function ResetPasswordForm(): ReactElement {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const resetPassword = useResetPassword();

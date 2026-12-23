@@ -1,6 +1,11 @@
 import type {
   DefaultOptions,
+  InfiniteData,
   MutationCacheConfig,
+  QueryKey,
+  QueryKeyWithDataTag,
+  UnusedSkipTokenInfiniteOptions,
+  UnusedSkipTokenOptions,
   UseMutationOptions,
 } from '@tanstack/react-query';
 
@@ -54,6 +59,21 @@ export type ApiFunctionReturnType<
   FunctionType extends (...args: readonly never[]) => Promise<unknown>,
 > = Awaited<ReturnType<FunctionType>>;
 
+// what infiniteQueryOptions() hands back for a query paged by offset:
+// tanstack's own options, with the key tagged so the cache reads the pages
+// back typed
+export type InfiniteQueryOptionsOf<
+  TPage,
+  TKey extends QueryKey,
+> = QueryKeyWithDataTag<TKey, InfiniteData<TPage, number>> &
+  UnusedSkipTokenInfiniteOptions<
+    TPage,
+    Error,
+    InfiniteData<TPage, number>,
+    TKey,
+    number
+  >;
+
 export type MutationConfig<
   MutationFunctionType extends (...args: readonly never[]) => Promise<unknown>,
 > = UseMutationOptions<
@@ -64,3 +84,11 @@ export type MutationConfig<
 
 export type QueryConfig<T extends (...args: readonly never[]) => unknown> =
   Omit<ReturnType<T>, 'queryFn' | 'queryKey'>;
+
+// what queryOptions() hands back for a query with a queryFn: tanstack's own
+// options, with the key tagged so the cache reads the data back typed
+export type QueryOptionsOf<TData, TKey extends QueryKey> = QueryKeyWithDataTag<
+  TKey,
+  TData
+> &
+  UnusedSkipTokenOptions<TData, Error, TData, TKey>;

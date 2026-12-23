@@ -1,5 +1,5 @@
 import { XCircleIcon } from '@phosphor-icons/react';
-import type { Ref } from 'react';
+import type { ReactElement, Ref } from 'react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,7 @@ export function RevokeInviteDialog({
   invite,
   onConfirm,
   triggerRef,
-}: Readonly<RevokeInviteDialogProps>) {
+}: Readonly<RevokeInviteDialogProps>): ReactElement {
   const [open, setOpen] = useState(false);
   const revokeInvite = useRevokeInvite();
   const handle = invite.invitee.username;

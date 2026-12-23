@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { Helmet, HelmetData } from 'react-helmet-async';
 
 import { environment } from '@/config/environment';
@@ -9,7 +10,10 @@ interface HeadProps {
 
 const helmetData = new HelmetData({});
 
-export function Head({ description, title }: Readonly<HeadProps>) {
+export function Head({
+  description,
+  title,
+}: Readonly<HeadProps>): ReactElement {
   const siteTitle = environment.TITLE;
 
   return (

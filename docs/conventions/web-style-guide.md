@@ -86,6 +86,14 @@ markdown conventions in
 - A callback typed to return nothing returns nothing
   (`strict-void-return`): `() => { notify.success('Saved.'); }`, not
   `() => notify.success('Saved.')`.
+- An exported function says what it returns
+  (`explicit-module-boundary-types`). A component returns
+  `ReactElement`, or `ReactElement | null` when it can render nothing;
+  a hook returns TanStack Query's `UseQueryResult` or
+  `UseMutationResult`, or an interface for what it hands back; and a
+  query factory returns `QueryOptionsOf<Data, Key>` or
+  `InfiniteQueryOptionsOf<Page, Key>` from `lib/react-query.ts`, so
+  its key keeps the data type the cache reads back.
 - Types come in through `import type`, a statement of its own (see
   [Imports](#imports)).
 - A function cannot change what its caller passed it
@@ -383,6 +391,7 @@ reports.
 | no `any`                           | `no-explicit-any` (strict preset)              |
 | no casts but `as const`            | `consistent-type-assertions` (`never`)         |
 | a void callback returns nothing    | `strict-void-return`                           |
+| an export says what it returns     | `explicit-module-boundary-types`               |
 | no unhandled promise, `void` too   | `no-floating-promises`, safe calls named       |
 | `async` for a promise, awaited     | `promise-function-async`, `return-await`       |
 | three parameters at most           | `@typescript-eslint/max-params`                |

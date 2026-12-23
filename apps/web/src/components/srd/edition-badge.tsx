@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react';
+
 import { Badge } from '@/components/ui/badge';
 import { VisuallyHidden } from '@/components/ui/utils';
 import type { Edition } from '@/constants/editions';
@@ -8,7 +10,9 @@ interface EditionBadgeProps {
 }
 
 // homebrew carries no edition, so it gets no badge
-export function EditionBadge({ edition }: Readonly<EditionBadgeProps>) {
+export function EditionBadge({
+  edition,
+}: Readonly<EditionBadgeProps>): ReactElement | null {
   const option = getEditionOption(edition);
   if (option === undefined) return null;
   return (

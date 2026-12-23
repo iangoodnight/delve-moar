@@ -1,4 +1,5 @@
 import { BooksIcon, UserIcon, UsersThreeIcon } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 import { NavLink } from 'react-router-dom';
 
 import { Flex } from '@/components/ui/layout';
@@ -9,7 +10,7 @@ import { PendingInvitesBadge, useNavCounts } from '../nav-counts';
 
 import styles from './account-nav.module.css';
 
-export function AccountNav() {
+export function AccountNav(): ReactElement {
   const { pendingInvites } = useNavCounts();
 
   return (

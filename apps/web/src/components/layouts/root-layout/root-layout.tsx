@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { Container, Grid } from '@/components/ui/layout';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -14,7 +14,9 @@ interface RootLayoutProps {
   readonly children: Readonly<ReactNode>;
 }
 
-export function RootLayout({ children }: Readonly<RootLayoutProps>) {
+export function RootLayout({
+  children,
+}: Readonly<RootLayoutProps>): ReactElement {
   return (
     <Grid rows="auto 1fr">
       <SiteHeader />

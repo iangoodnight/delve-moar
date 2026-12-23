@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 
 import { paths } from '@/config/paths';
@@ -9,7 +9,9 @@ interface ProtectedRouteProps {
   readonly children: ReactNode;
 }
 
-export function ProtectedRoute({ children }: Readonly<ProtectedRouteProps>) {
+export function ProtectedRoute({
+  children,
+}: Readonly<ProtectedRouteProps>): ReactElement | null {
   const { status } = useAuth();
   const location = useLocation();
 

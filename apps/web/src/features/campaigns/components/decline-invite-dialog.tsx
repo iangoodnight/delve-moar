@@ -1,5 +1,5 @@
 import { XIcon } from '@phosphor-icons/react';
-import type { Ref } from 'react';
+import type { ReactElement, Ref } from 'react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,7 @@ export function DeclineInviteDialog({
   invite,
   onConfirm,
   triggerRef,
-}: Readonly<DeclineInviteDialogProps>) {
+}: Readonly<DeclineInviteDialogProps>): ReactElement {
   const [open, setOpen] = useState(false);
   const declineInvite = useDeclineInvite();
 

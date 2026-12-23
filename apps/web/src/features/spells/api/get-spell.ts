@@ -1,10 +1,10 @@
 import type { components } from '@delvemoar/api-types';
-import type { QueryClient } from '@tanstack/react-query';
+import type { QueryClient, UseQueryResult } from '@tanstack/react-query';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import type { Edition } from '@/constants/editions';
 import { apiClient } from '@/lib/api-client';
-import type { QueryConfig } from '@/lib/react-query';
+import type { QueryConfig, QueryOptionsOf } from '@/lib/react-query';
 
 // Spell is the codegenned SpellDetail shape verbatim. The API validates
 // the payload at the boundary via Pydantic; the FE no longer parses
@@ -19,7 +19,10 @@ interface UseSpellOptions {
   readonly slug: string;
 }
 
-export function getSpellQueryOptions(slug: string, edition: Edition) {
+export function getSpellQueryOptions(
+  slug: string,
+  edition: Edition,
+): QueryOptionsOf<Spell, readonly ['spells', 'detail', string, Edition]> {
   return queryOptions({
     queryFn: async () => await getSpell(slug, edition),
     queryKey: ['spells', 'detail', slug, edition] as const,
@@ -36,7 +39,11 @@ export function prefetchSpell(
   queryClient.prefetchQuery(getSpellQueryOptions(slug, edition));
 }
 
-export function useSpell({ edition, queryConfig, slug }: UseSpellOptions) {
+export function useSpell({
+  edition,
+  queryConfig,
+  slug,
+}: UseSpellOptions): UseQueryResult<Spell> {
   return useQuery({
     ...getSpellQueryOptions(slug, edition),
     ...queryConfig,

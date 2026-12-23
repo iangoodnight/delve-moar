@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import type { Components } from 'react-markdown';
 import ReactMarkdown from 'react-markdown';
 
@@ -76,7 +77,10 @@ export interface MarkdownProps {
   readonly className?: string;
 }
 
-export function Markdown({ children, className }: Readonly<MarkdownProps>) {
+export function Markdown({
+  children,
+  className,
+}: Readonly<MarkdownProps>): ReactElement {
   return (
     <div className={classNames(styles['markdown'], className)}>
       <ReactMarkdown

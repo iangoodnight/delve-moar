@@ -1,6 +1,6 @@
 import type { ButtonProps } from '@radix-ui/themes';
 import { Button, Spinner } from '@radix-ui/themes';
-import type { ReactNode, Ref } from 'react';
+import type { ReactElement, ReactNode, Ref } from 'react';
 
 import { Row } from '@/components/ui/layout';
 import { classNames } from '@/utils/style/class-names';
@@ -22,7 +22,7 @@ export function FormButton({
   loading = false,
   ref,
   ...props
-}: Readonly<FormButtonProps>) {
+}: Readonly<FormButtonProps>): ReactElement {
   const classNamesList = [styles['form-button'], className];
 
   const hasIcon = icon !== undefined;

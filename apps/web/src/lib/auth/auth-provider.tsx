@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { getCurrentUserQueryOptions } from './api';
 import type { AuthContextValue, AuthStatus } from './auth-context';
@@ -9,7 +9,9 @@ interface AuthProviderProps {
   readonly children: ReactNode;
 }
 
-export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
+export function AuthProvider({
+  children,
+}: Readonly<AuthProviderProps>): ReactElement {
   const query = useQuery(getCurrentUserQueryOptions());
 
   // The cached /me result is the single source of truth, kept current by the

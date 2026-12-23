@@ -1,4 +1,5 @@
 import { BooksIcon, CaretDownIcon } from '@phosphor-icons/react';
+import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,7 @@ export function ManageCampaignBooks({
   campaignId,
   enabledBooks,
   ownedBooks,
-}: Readonly<ManageCampaignBooksProps>) {
+}: Readonly<ManageCampaignBooksProps>): ReactElement {
   const enableBook = useEnableCampaignBook();
   const disableBook = useDisableCampaignBook();
   const enabledIds = new Set(enabledBooks.map(({ id }) => id));

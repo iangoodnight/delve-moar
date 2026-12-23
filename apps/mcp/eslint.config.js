@@ -147,6 +147,9 @@ export default tseslint.config(
         'error',
         { fixStyle: 'separate-type-imports', prefer: 'type-imports' },
       ],
+      // an exported function says what it returns, so a change inside it that
+      // changes what callers get fails where it is declared
+      '@typescript-eslint/explicit-module-boundary-types': 'error',
       // three parameters at most: a function that needs more takes an options
       // object, which counts as one
       '@typescript-eslint/max-params': ['error', { max: 3 }],

@@ -7,7 +7,16 @@ import { isRarityCapable } from '@/constants/item-categories';
 import type { ItemFilters } from '@/features/items/api';
 import { usePreferredEdition } from '@/hooks/use-preferred-edition';
 
-export function useItemFilters() {
+// the filters the URL holds, and the setters that change them
+interface UseItemFiltersResult {
+  readonly filters: ItemFilters;
+  readonly setCategory: (category: string) => void;
+  readonly setEdition: (edition: Edition) => void;
+  readonly setRarity: (rarity: string) => void;
+  readonly setSearch: (search: string) => void;
+}
+
+export function useItemFilters(): UseItemFiltersResult {
   const [searchParams, setSearchParams] = useSearchParams();
   const preferredEdition = usePreferredEdition();
 

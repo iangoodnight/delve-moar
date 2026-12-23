@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { Box } from '@/components/ui/layout';
@@ -17,7 +17,7 @@ interface BrandMarkProps {
 export function BrandMark({
   asLink = false,
   short = false,
-}: Readonly<BrandMarkProps>) {
+}: Readonly<BrandMarkProps>): ReactElement {
   // "DM" alone can't name the link, and hidden letters space it out (#647)
   const wordmark = (
     <>

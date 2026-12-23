@@ -1,6 +1,6 @@
 import { useRemovalFocus } from '@goodnight-dev/react-hooks';
 import { useQuery } from '@tanstack/react-query';
-import type { RefObject } from 'react';
+import type { ReactElement, RefObject } from 'react';
 
 import { Callout } from '@/components/ui/callout';
 import { Column, Row } from '@/components/ui/layout';
@@ -26,7 +26,7 @@ interface PendingInvitesProps {
 export function PendingInvites({
   campaignId,
   fallbackRef,
-}: Readonly<PendingInvitesProps>) {
+}: Readonly<PendingInvitesProps>): ReactElement | null {
   const {
     data: invites = [],
     error,

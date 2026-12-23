@@ -1,6 +1,11 @@
 import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react';
 import { IconButton, TextField as RadixTextField } from '@radix-ui/themes';
-import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react';
+import type {
+  ComponentPropsWithoutRef,
+  ReactElement,
+  ReactNode,
+  Ref,
+} from 'react';
 import { useState } from 'react';
 
 import { FieldWrapper } from './field-wrapper';
@@ -25,7 +30,7 @@ export function TextField({
   ref,
   type,
   ...props
-}: Readonly<TextFieldProps>) {
+}: Readonly<TextFieldProps>): ReactElement {
   const [revealed, setRevealed] = useState(false);
   const isPassword = type === 'password';
   // A password field swaps to a plain text input while revealed.

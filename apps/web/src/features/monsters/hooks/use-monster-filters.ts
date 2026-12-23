@@ -6,7 +6,17 @@ import { parseEdition } from '@/constants/editions';
 import type { MonsterFilters } from '@/features/monsters/api';
 import { usePreferredEdition } from '@/hooks/use-preferred-edition';
 
-export function useMonsterFilters() {
+// the filters the URL holds, and the setters that change them
+interface UseMonsterFiltersResult {
+  readonly filters: MonsterFilters;
+  readonly setCrMax: (crMax: number | undefined) => void;
+  readonly setCrMin: (crMin: number | undefined) => void;
+  readonly setEdition: (edition: Edition) => void;
+  readonly setSearch: (search: string) => void;
+  readonly setType: (type: string) => void;
+}
+
+export function useMonsterFilters(): UseMonsterFiltersResult {
   const [searchParams, setSearchParams] = useSearchParams();
   const preferredEdition = usePreferredEdition();
 

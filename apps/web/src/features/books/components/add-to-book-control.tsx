@@ -1,6 +1,7 @@
 import type { components } from '@delvemoar/api-types';
 import { BookmarkSimpleIcon, CaretDownIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -32,7 +33,9 @@ type BookMembership = components['schemas']['BookMembership'];
 
 // Splits on auth so each branch keeps a stable hook order. Mount this keyed by
 // contentId so the optimistic state resets when the content changes.
-export function AddToBookControl(props: Readonly<AddToBookControlProps>) {
+export function AddToBookControl(
+  props: Readonly<AddToBookControlProps>,
+): ReactElement {
   const { status } = useAuth();
   return status === 'authenticated' ? (
     <AddToBookMenu {...props} />

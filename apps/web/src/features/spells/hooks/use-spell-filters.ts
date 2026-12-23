@@ -6,7 +6,17 @@ import { parseEdition } from '@/constants/editions';
 import type { SpellFilters } from '@/features/spells/api';
 import { usePreferredEdition } from '@/hooks/use-preferred-edition';
 
-export function useSpellFilters() {
+// the filters the URL holds, and the setters that change them
+interface UseSpellFiltersResult {
+  readonly filters: SpellFilters;
+  readonly setEdition: (edition: Edition) => void;
+  readonly setLevelMax: (levelMax: number | undefined) => void;
+  readonly setLevelMin: (levelMin: number | undefined) => void;
+  readonly setSchool: (school: string) => void;
+  readonly setSearch: (search: string) => void;
+}
+
+export function useSpellFilters(): UseSpellFiltersResult {
   const [searchParams, setSearchParams] = useSearchParams();
   const preferredEdition = usePreferredEdition();
 

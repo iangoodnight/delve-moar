@@ -1,5 +1,5 @@
 import { PlusIcon } from '@phosphor-icons/react';
-import type { ComponentPropsWithRef } from 'react';
+import type { ComponentPropsWithRef, ReactElement } from 'react';
 
 import { Column } from '@/components/ui/layout';
 import { Text } from '@/components/ui/typography';
@@ -16,7 +16,7 @@ export function AddCard({
   className,
   label,
   ...props
-}: Readonly<AddCardProps>) {
+}: Readonly<AddCardProps>): ReactElement {
   return (
     <button
       className={classNames(styles['add-card'], className)}

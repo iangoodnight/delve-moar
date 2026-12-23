@@ -1,5 +1,6 @@
 import { useHoverPrefetch } from '@goodnight-dev/react-hooks';
 import { useQueryClient } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 
 import { Card } from '@/components/ui/card';
 import { Column, Row } from '@/components/ui/layout';
@@ -22,7 +23,9 @@ interface CampaignCardProps {
 }
 
 // a doorway: editing, deleting, and books live on the campaign's own page
-export function CampaignCard({ campaign }: Readonly<CampaignCardProps>) {
+export function CampaignCard({
+  campaign,
+}: Readonly<CampaignCardProps>): ReactElement {
   const queryClient = useQueryClient();
   const hover = useHoverPrefetch(() => {
     prefetchCampaign(queryClient, campaign.id);

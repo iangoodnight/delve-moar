@@ -1,5 +1,5 @@
 import { TrashIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -21,7 +21,7 @@ export function DeleteCampaignDialog({
   campaignId,
   campaignName,
   children,
-}: Readonly<DeleteCampaignDialogProps>) {
+}: Readonly<DeleteCampaignDialogProps>): ReactElement {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const campaignDeletion = useDeleteCampaign();
