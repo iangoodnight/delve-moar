@@ -21,7 +21,6 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.caching import entity_tag, if_none_match_holds
-from app.config import settings
 from app.exceptions import AppError
 from app.schemas.errors import ErrorResponse
 
@@ -97,7 +96,6 @@ def _precondition_failed(field: str, developer_message: str) -> AppError:
             "This was changed since you loaded it. Reload it and try again."
         ),
         error_code="PRECONDITION_FAILED",
-        more_info=f"{settings.public_url}/docs",
     )
 
 
@@ -185,6 +183,33 @@ async def _preconditions(
 
 
 WritePreconditions = Annotated[Preconditions, Depends(_preconditions)]
+
+
+@dataclass(frozen=True)
+class ConditionalWrite:
+    """An update's preconditions, and the exchange it answers on.
+
+    An update route takes it as one dependency: it checks the preconditions
+    before the write and sends the new validators after it.
+
+    Attributes:
+        preconditions: The ``If-Match`` and ``If-None-Match`` the request sent.
+        request: The update request.
+        response: The response that carries the new ``ETag``.
+    """
+
+    preconditions: WritePreconditions
+    request: Request
+    response: Response
+
+    def send_validators(self, representation: BaseModel) -> None:
+        """Send the updated representation's ``ETag`` and ``Content-Location``.
+
+        Args:
+            representation: The updated representation being returned.
+        """
+        set_updated_validators(self.request, self.response, representation)
+
 
 # OpenAPI docs for the 412 every conditional write can answer.
 PRECONDITION_FAILED_RESPONSE: dict[int | str, dict[str, Any]] = {

@@ -21,7 +21,7 @@ class AppError(Exception):
         developer_message: Detailed message for developers.
         user_message: User-friendly message for end users.
         error_code: Machine-readable error code (SCREAMING_SNAKE_CASE).
-        more_info: Absolute URL pointing to relevant API documentation.
+        more_info: The API's documentation, the same for every error.
         headers: Optional extra response headers (e.g. ``Retry-After``).
 
     Usage:
@@ -30,7 +30,6 @@ class AppError(Exception):
             developer_message="Invalid input: 'name' field is missing.",
             user_message="Please provide a name.",
             error_code="MISSING_FIELD",
-            more_info=f"{settings.public_url}/docs",
         )
     """
 
@@ -41,7 +40,6 @@ class AppError(Exception):
         developer_message: str,
         user_message: str,
         error_code: str,
-        more_info: str,
         headers: dict[str, str] | None = None,
     ) -> None:
         """Initialize AppError with all required fields."""
@@ -49,7 +47,7 @@ class AppError(Exception):
         self.developer_message = developer_message
         self.user_message = user_message
         self.error_code = error_code
-        self.more_info = more_info
+        self.more_info = f"{settings.public_url}/docs"
         self.headers = headers
         super().__init__(developer_message)
 
@@ -229,6 +227,5 @@ def get_or_404[T](
             ),
             user_message=f"{resource.capitalize()} not found.",
             error_code="RESOURCE_NOT_FOUND",
-            more_info=f"{settings.public_url}/docs",
         )
     return result

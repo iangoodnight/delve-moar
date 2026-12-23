@@ -19,6 +19,7 @@ from app.models import EmailToken, EmailTokenPurpose, User
 async def issue_token(
     db: AsyncSession,
     user_id: uuid.UUID,
+    *,
     purpose: EmailTokenPurpose,
     ttl_seconds: int,
 ) -> str:

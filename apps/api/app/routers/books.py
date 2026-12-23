@@ -8,14 +8,15 @@ belong to); writes are owner-only and never touch system books.
 
 import uuid
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Body, Depends, Query, Request, Response, status
 from sqlalchemy import func, select
-from sqlalchemy.orm import InstrumentedAttribute
 
 from app.auth.dependencies import CurrentUser, require_csrf
 from app.authz import (
+    BookLink,
     get_readable_book,
     get_writable_book,
     readable_books_predicate,
@@ -23,7 +24,7 @@ from app.authz import (
 )
 from app.db import DbSession
 from app.dependencies import (
-    Pagination,
+    Listing,
     SearchFilter,
     ordering_dep,
     search_dep,
@@ -54,8 +55,8 @@ from app.models import (
 from app.preconditions import (
     PATCHED_RESPONSE,
     PRECONDITION_FAILED_RESPONSE,
+    ConditionalWrite,
     WritePreconditions,
-    set_updated_validators,
 )
 from app.schemas.books import BookCreate, BookDetail, BookSummary, BookUpdate
 from app.schemas.errors import ErrorResponse
@@ -121,10 +122,84 @@ _BOOK_ITEM_SEARCH = search_dep([Item.name, Item.item_category])
 BookItemSearch = Annotated[SearchFilter, Depends(_BOOK_ITEM_SEARCH)]
 
 
+@dataclass(frozen=True)
+class BookListing(Listing):
+    """Paging, ordering, and search for the list of books."""
+
+    ordering: BookOrdering
+    search: BookSearch
+
+
+@dataclass(frozen=True)
+class BookMonsterListing(Listing):
+    """Paging, ordering, and search for a book's monsters."""
+
+    ordering: BookMonsterOrdering
+    search: BookMonsterSearch
+
+
+@dataclass(frozen=True)
+class BookSpellListing(Listing):
+    """Paging, ordering, and search for a book's spells."""
+
+    ordering: BookSpellOrdering
+    search: BookSpellSearch
+
+
+@dataclass(frozen=True)
+class BookItemListing(Listing):
+    """Paging, ordering, and search for a book's items."""
+
+    ordering: BookItemOrdering
+    search: BookItemSearch
+
+
+@dataclass(frozen=True)
+class _ContentKind:
+    """One kind of content a book holds.
+
+    Attributes:
+        model: The content's model (``Monster``, ``Spell``, ``Item``).
+        link: How the content joins to books.
+        summary: The schema a list of the content returns.
+        resource: The content's name in a 404 (``"monster"``, ...).
+    """
+
+    model: Any
+    link: BookLink
+    summary: type[Any]
+    resource: str
+
+
+_MONSTERS = _ContentKind(
+    model=Monster,
+    link=BookLink(model=BookMonster, key=BookMonster.monster_id),
+    summary=MonsterSummary,
+    resource="monster",
+)
+
+
+_SPELLS = _ContentKind(
+    model=Spell,
+    link=BookLink(model=BookSpell, key=BookSpell.spell_id),
+    summary=SpellSummary,
+    resource="spell",
+)
+
+
+_ITEMS = _ContentKind(
+    model=Item,
+    link=BookLink(model=BookItem, key=BookItem.item_id),
+    summary=ItemSummary,
+    resource="item",
+)
+
+
 def _detail(
     book: Book,
     user: User,
     handles: Mapping[uuid.UUID, str],
+    *,
     counts: tuple[int, int, int],
 ) -> BookDetail:
     """Project a book to its detail view with per-resource content counts."""
@@ -140,7 +215,9 @@ def _detail(
 async def _load_detail(db: DbSession, book: Book, user: User) -> BookDetail:
     """Build the detail view a GET of this book returns."""
     handles = await owner_handles(db, [book.owner_id], user)
-    return _detail(book, user, handles, await _content_counts(db, book.id))
+    return _detail(
+        book, user, handles, counts=await _content_counts(db, book.id)
+    )
 
 
 async def _content_counts(
@@ -164,12 +241,11 @@ async def _content_counts(
     summary="List books",
 )
 async def list_books(
+    *,
     request: Request,
     db: DbSession,
     user: CurrentUser,
-    params: Pagination,
-    ordering: BookOrdering,
-    search: BookSearch,
+    listing: Annotated[BookListing, Depends()],
     scope: Annotated[
         Literal["all", "owned", "shared"],
         Query(
@@ -189,20 +265,25 @@ async def list_books(
         stmt = select(Book).where(shared_books_predicate(user))
     else:
         stmt = select(Book).where(readable_books_predicate(user))
-    if search.where is not None:
-        stmt = stmt.where(search.where)
+    if listing.search.where is not None:
+        stmt = stmt.where(listing.search.where)
     total, rows = await fetch_page(
         db,
         stmt,
-        ordering=[*search.order_priority, *ordering],
-        params=params,
+        ordering=[*listing.search.order_priority, *listing.ordering],
+        params=listing.params,
     )
     handles = await owner_handles(db, (book.owner_id for book in rows), user)
     return paginate(
         data=[BookSummary.from_book(book, user, handles) for book in rows],
         total=total,
-        params=params,
-        links=build_links(request, total, params.offset, params.limit),
+        params=listing.params,
+        links=build_links(
+            request,
+            total,
+            offset=listing.params.offset,
+            limit=listing.params.limit,
+        ),
     )
 
 
@@ -216,6 +297,7 @@ async def list_books(
 )
 async def create_book(
     payload: BookCreate,
+    *,
     request: Request,
     response: Response,
     db: DbSession,
@@ -234,7 +316,7 @@ async def create_book(
     await db.commit()
     set_created_location(request, response, "get_book", book_id=book.id)
     handles = await owner_handles(db, [book.owner_id], user)
-    return _detail(book, user, handles, (0, 0, 0))
+    return _detail(book, user, handles, counts=(0, 0, 0))
 
 
 @router.get(
@@ -286,9 +368,8 @@ async def get_book(
 async def update_book(
     book_id: uuid.UUID,
     payload: Annotated[BookUpdate, Body(media_type=MERGE_PATCH)],
-    preconditions: WritePreconditions,
-    request: Request,
-    response: Response,
+    *,
+    write: Annotated[ConditionalWrite, Depends()],
     db: DbSession,
     user: CurrentUser,
 ) -> BookDetail:
@@ -301,13 +382,15 @@ async def update_book(
     response carries the new one.
     """
     book = await get_writable_book(db, book_id, user)
-    await preconditions.check(db, book, lambda: _load_detail(db, book, user))
+    await write.preconditions.check(
+        db, book, lambda: _load_detail(db, book, user)
+    )
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(book, field, value)
     await db.commit()
     await db.refresh(book)
     detail = await _load_detail(db, book, user)
-    set_updated_validators(request, response, detail)
+    write.send_validators(detail)
     return detail
 
 
@@ -330,6 +413,7 @@ async def update_book(
 )
 async def delete_book(
     book_id: uuid.UUID,
+    *,
     preconditions: WritePreconditions,
     db: DbSession,
     user: CurrentUser,
@@ -350,72 +434,68 @@ async def _list_content(
     request: Request,
     db: DbSession,
     book_id: uuid.UUID,
-    params: Pagination,
-    ordering: list[Any],
-    search: SearchFilter,
-    content_model: Any,
-    join_model: Any,
-    join_fk: InstrumentedAttribute[Any],
-    summary_cls: type[Any],
+    *,
+    listing: Listing,
+    kind: _ContentKind,
 ) -> PaginatedResultset[Any]:
     """List a book's content of one resource type, paged and filtered."""
     stmt = (
-        select(content_model)
-        .join(join_model, join_fk == content_model.id)
-        .where(join_model.book_id == book_id)
+        select(kind.model)
+        .join(kind.link.model, kind.link.key == kind.model.id)
+        .where(kind.link.model.book_id == book_id)
     )
-    if search.where is not None:
-        stmt = stmt.where(search.where)
+    if listing.search.where is not None:
+        stmt = stmt.where(listing.search.where)
     total, rows = await fetch_page(
         db,
         stmt,
-        ordering=[*search.order_priority, *ordering],
-        params=params,
+        ordering=[*listing.search.order_priority, *listing.ordering],
+        params=listing.params,
     )
     return paginate(
-        data=[summary_cls.model_validate(row) for row in rows],
+        data=[kind.summary.model_validate(row) for row in rows],
         total=total,
-        params=params,
-        links=build_links(request, total, params.offset, params.limit),
+        params=listing.params,
+        links=build_links(
+            request,
+            total,
+            offset=listing.params.offset,
+            limit=listing.params.limit,
+        ),
     )
 
 
 async def _add_content(
     db: DbSession,
     book_id: uuid.UUID,
-    content_model: Any,
-    join_model: Any,
-    join_fk: InstrumentedAttribute[Any],
+    *,
+    kind: _ContentKind,
     content_id: uuid.UUID,
-    resource: str,
 ) -> bool:
     """Add a content row to a book (idempotent); 404 if content is missing.
 
     Args:
         db: The request's database session.
         book_id: The book to add the content to.
-        content_model: The content's model (``Monster``, ``Spell``, ...).
-        join_model: The book-to-content join model.
-        join_fk: The join model's foreign key to the content.
+        kind: The kind of content.
         content_id: The content to add.
-        resource: The content's name for a 404 (``"monster"``, ...).
 
     Returns:
         True if this call created the link, False if it already existed.
     """
     get_or_404(
-        await db.get(content_model, content_id),
-        resource=resource,
+        await db.get(kind.model, content_id),
+        resource=kind.resource,
         identifier=str(content_id),
     )
     existing = await db.scalar(
-        select(join_model).where(
-            join_model.book_id == book_id, join_fk == content_id
+        select(kind.link.model).where(
+            kind.link.model.book_id == book_id, kind.link.key == content_id
         )
     )
     if existing is not None:
         return False
-    db.add(join_model(book_id=book_id, **{join_fk.key: content_id}))
+    db.add(kind.link.model(book_id=book_id, **{kind.link.key.key: content_id}))
     await db.commit()
     return True
 
@@ -423,19 +503,19 @@ async def _add_content(
 async def _assert_content_linked(
     db: DbSession,
     book_id: uuid.UUID,
-    join_model: Any,
-    join_fk: InstrumentedAttribute[Any],
+    *,
+    kind: _ContentKind,
     content_id: uuid.UUID,
-    resource: str,
 ) -> None:
     """404 unless the content is in the book (a link's GET)."""
     get_or_404(
         await db.scalar(
-            select(join_model).where(
-                join_model.book_id == book_id, join_fk == content_id
+            select(kind.link.model).where(
+                kind.link.model.book_id == book_id,
+                kind.link.key == content_id,
             )
         ),
-        resource=resource,
+        resource=kind.resource,
         identifier=str(content_id),
     )
 
@@ -443,14 +523,14 @@ async def _assert_content_linked(
 async def _remove_content(
     db: DbSession,
     book_id: uuid.UUID,
-    join_model: Any,
-    join_fk: InstrumentedAttribute[Any],
+    *,
+    kind: _ContentKind,
     content_id: uuid.UUID,
 ) -> None:
     """Remove a content row from a book (idempotent)."""
     existing = await db.scalar(
-        select(join_model).where(
-            join_model.book_id == book_id, join_fk == content_id
+        select(kind.link.model).where(
+            kind.link.model.book_id == book_id, kind.link.key == content_id
         )
     )
     if existing is not None:
@@ -509,26 +589,16 @@ _LINK_PUT_RESPONSES = with_deprecation_headers(
 )
 async def list_book_monsters(
     book_id: uuid.UUID,
+    *,
     request: Request,
     db: DbSession,
     user: CurrentUser,
-    params: Pagination,
-    ordering: BookMonsterOrdering,
-    search: BookMonsterSearch,
+    listing: Annotated[BookMonsterListing, Depends()],
 ) -> PaginatedResultset[MonsterSummary]:
     """List the monsters in a readable book."""
     await get_readable_book(db, book_id, user)
     return await _list_content(
-        request,
-        db,
-        book_id,
-        params,
-        ordering,
-        search,
-        Monster,
-        BookMonster,
-        BookMonster.monster_id,
-        MonsterSummary,
+        request, db, book_id, listing=listing, kind=_MONSTERS
     )
 
 
@@ -541,6 +611,7 @@ async def list_book_monsters(
 async def get_book_monster(
     book_id: uuid.UUID,
     monster_id: uuid.UUID,
+    *,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
@@ -550,7 +621,7 @@ async def get_book_monster(
     """
     await get_readable_book(db, book_id, user)
     await _assert_content_linked(
-        db, book_id, BookMonster, BookMonster.monster_id, monster_id, "monster"
+        db, book_id, kind=_MONSTERS, content_id=monster_id
     )
 
 
@@ -564,6 +635,7 @@ async def get_book_monster(
 async def add_book_monster(
     book_id: uuid.UUID,
     monster_id: uuid.UUID,
+    *,
     response: Response,
     db: DbSession,
     user: CurrentUser,
@@ -576,13 +648,7 @@ async def add_book_monster(
     """
     book = await get_writable_book(db, book_id, user)
     created = await _add_content(
-        db,
-        book.id,
-        Monster,
-        BookMonster,
-        BookMonster.monster_id,
-        monster_id,
-        "monster",
+        db, book.id, kind=_MONSTERS, content_id=monster_id
     )
     if created:
         mark_deprecated(response, LINK_PUT_CREATED_204)
@@ -598,14 +664,13 @@ async def add_book_monster(
 async def remove_book_monster(
     book_id: uuid.UUID,
     monster_id: uuid.UUID,
+    *,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
     """Remove a monster from a book the user owns (idempotent)."""
     book = await get_writable_book(db, book_id, user)
-    await _remove_content(
-        db, book.id, BookMonster, BookMonster.monster_id, monster_id
-    )
+    await _remove_content(db, book.id, kind=_MONSTERS, content_id=monster_id)
 
 
 @router.get(
@@ -616,26 +681,16 @@ async def remove_book_monster(
 )
 async def list_book_spells(
     book_id: uuid.UUID,
+    *,
     request: Request,
     db: DbSession,
     user: CurrentUser,
-    params: Pagination,
-    ordering: BookSpellOrdering,
-    search: BookSpellSearch,
+    listing: Annotated[BookSpellListing, Depends()],
 ) -> PaginatedResultset[SpellSummary]:
     """List the spells in a readable book."""
     await get_readable_book(db, book_id, user)
     return await _list_content(
-        request,
-        db,
-        book_id,
-        params,
-        ordering,
-        search,
-        Spell,
-        BookSpell,
-        BookSpell.spell_id,
-        SpellSummary,
+        request, db, book_id, listing=listing, kind=_SPELLS
     )
 
 
@@ -648,6 +703,7 @@ async def list_book_spells(
 async def get_book_spell(
     book_id: uuid.UUID,
     spell_id: uuid.UUID,
+    *,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
@@ -656,9 +712,7 @@ async def get_book_spell(
     A link has no content of its own, so a found link answers 204.
     """
     await get_readable_book(db, book_id, user)
-    await _assert_content_linked(
-        db, book_id, BookSpell, BookSpell.spell_id, spell_id, "spell"
-    )
+    await _assert_content_linked(db, book_id, kind=_SPELLS, content_id=spell_id)
 
 
 @router.put(
@@ -671,6 +725,7 @@ async def get_book_spell(
 async def add_book_spell(
     book_id: uuid.UUID,
     spell_id: uuid.UUID,
+    *,
     response: Response,
     db: DbSession,
     user: CurrentUser,
@@ -682,9 +737,7 @@ async def add_book_spell(
     has passed, so accept both.
     """
     book = await get_writable_book(db, book_id, user)
-    created = await _add_content(
-        db, book.id, Spell, BookSpell, BookSpell.spell_id, spell_id, "spell"
-    )
+    created = await _add_content(db, book.id, kind=_SPELLS, content_id=spell_id)
     if created:
         mark_deprecated(response, LINK_PUT_CREATED_204)
 
@@ -699,12 +752,13 @@ async def add_book_spell(
 async def remove_book_spell(
     book_id: uuid.UUID,
     spell_id: uuid.UUID,
+    *,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
     """Remove a spell from a book the user owns (idempotent)."""
     book = await get_writable_book(db, book_id, user)
-    await _remove_content(db, book.id, BookSpell, BookSpell.spell_id, spell_id)
+    await _remove_content(db, book.id, kind=_SPELLS, content_id=spell_id)
 
 
 @router.get(
@@ -715,26 +769,16 @@ async def remove_book_spell(
 )
 async def list_book_items(
     book_id: uuid.UUID,
+    *,
     request: Request,
     db: DbSession,
     user: CurrentUser,
-    params: Pagination,
-    ordering: BookItemOrdering,
-    search: BookItemSearch,
+    listing: Annotated[BookItemListing, Depends()],
 ) -> PaginatedResultset[ItemSummary]:
     """List the items in a readable book."""
     await get_readable_book(db, book_id, user)
     return await _list_content(
-        request,
-        db,
-        book_id,
-        params,
-        ordering,
-        search,
-        Item,
-        BookItem,
-        BookItem.item_id,
-        ItemSummary,
+        request, db, book_id, listing=listing, kind=_ITEMS
     )
 
 
@@ -747,6 +791,7 @@ async def list_book_items(
 async def get_book_item(
     book_id: uuid.UUID,
     item_id: uuid.UUID,
+    *,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
@@ -755,9 +800,7 @@ async def get_book_item(
     A link has no content of its own, so a found link answers 204.
     """
     await get_readable_book(db, book_id, user)
-    await _assert_content_linked(
-        db, book_id, BookItem, BookItem.item_id, item_id, "item"
-    )
+    await _assert_content_linked(db, book_id, kind=_ITEMS, content_id=item_id)
 
 
 @router.put(
@@ -770,6 +813,7 @@ async def get_book_item(
 async def add_book_item(
     book_id: uuid.UUID,
     item_id: uuid.UUID,
+    *,
     response: Response,
     db: DbSession,
     user: CurrentUser,
@@ -781,9 +825,7 @@ async def add_book_item(
     has passed, so accept both.
     """
     book = await get_writable_book(db, book_id, user)
-    created = await _add_content(
-        db, book.id, Item, BookItem, BookItem.item_id, item_id, "item"
-    )
+    created = await _add_content(db, book.id, kind=_ITEMS, content_id=item_id)
     if created:
         mark_deprecated(response, LINK_PUT_CREATED_204)
 
@@ -798,9 +840,10 @@ async def add_book_item(
 async def remove_book_item(
     book_id: uuid.UUID,
     item_id: uuid.UUID,
+    *,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
     """Remove an item from a book the user owns (idempotent)."""
     book = await get_writable_book(db, book_id, user)
-    await _remove_content(db, book.id, BookItem, BookItem.item_id, item_id)
+    await _remove_content(db, book.id, kind=_ITEMS, content_id=item_id)

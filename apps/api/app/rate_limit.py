@@ -108,7 +108,6 @@ async def _enforce(request: Request, *, scope: str, limit: str) -> None:
         developer_message=f"Rate limit exceeded for scope '{scope}'.",
         user_message="Too many attempts. Please wait a moment and try again.",
         error_code="RATE_LIMITED",
-        more_info=f"{settings.public_url}/docs",
         headers={"Retry-After": str(retry_after)},
     )
 

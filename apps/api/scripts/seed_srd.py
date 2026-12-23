@@ -409,6 +409,7 @@ async def upsert_rows(
     session: AsyncSession,
     model: CatalogModel,
     rows: Sequence[Row],
+    *,
     columns: Sequence[str],
 ) -> tuple[int, int]:
     """Insert new rows and update changed ones, leaving the rest untouched.
@@ -453,6 +454,7 @@ async def load_resource(
     session: AsyncSession,
     edition: Edition,
     resource: str,
+    *,
     root: Path = SNAPSHOT_ROOT,
 ) -> LoadResult:
     """Load one vendored resource of one edition into its catalog table.
@@ -470,7 +472,7 @@ async def load_resource(
     records = read_snapshot(resource, snapshot_dir(edition, root))
     rows = build_rows(edition, resource, records)
     inserted, updated = await upsert_rows(
-        session, source.model, rows, source.columns
+        session, source.model, rows, columns=source.columns
     )
     return LoadResult(edition, resource, len(rows), inserted, updated)
 
@@ -560,7 +562,7 @@ async def seed(
     for edition in editions:
         results.extend(
             [
-                await load_resource(session, edition, resource, root)
+                await load_resource(session, edition, resource, root=root)
                 for target in targets
                 for resource in TARGETS[target]
             ]

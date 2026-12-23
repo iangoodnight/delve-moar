@@ -16,7 +16,6 @@ from typing import Any
 
 from fastapi import Request, Response, status
 
-from app.config import settings
 from app.deprecations import Deprecation, mark_deprecated
 from app.exceptions import AppError
 from app.schemas.errors import ErrorResponse
@@ -57,7 +56,6 @@ def require_merge_patch(
                 ),
                 user_message="The update was sent in an unsupported format.",
                 error_code="UNSUPPORTED_MEDIA_TYPE",
-                more_info=f"{settings.public_url}/docs",
                 headers={"Accept-Patch": MERGE_PATCH},
             )
         if media_type == JSON and deprecated_json is not None:
