@@ -134,7 +134,11 @@ async def _new_book(db_client: AsyncClient, name: str) -> str:
 
 
 async def _add(
-    db_client: AsyncClient, book_id: str, resource: str, content_id: uuid.UUID
+    db_client: AsyncClient,
+    book_id: str,
+    *,
+    resource: str,
+    content_id: uuid.UUID,
 ) -> None:
     resp = await db_client.put(
         f"{BOOKS}/{book_id}/{resource}/{content_id}",
@@ -168,8 +172,8 @@ async def test_book_filter_unions_selected_books(
     await _signup(db_client, f"unioner{resource[:1]}")
     book_a = await _new_book(db_client, "A")
     book_b = await _new_book(db_client, "B")
-    await _add(db_client, book_a, resource, first)
-    await _add(db_client, book_b, resource, second)
+    await _add(db_client, book_a, resource=resource, content_id=first)
+    await _add(db_client, book_b, resource=resource, content_id=second)
 
     both = await db_client.get(
         f"/v1/{resource}", params={"book": [book_a, book_b]}
@@ -240,7 +244,7 @@ async def test_include_annotates_owned_books_only(
     await _seed_content(db_session, resource, 2)
     await _signup(db_client, f"annot{resource[:1]}")
     book_id = await _new_book(db_client, "Mine")
-    await _add(db_client, book_id, resource, in_book)
+    await _add(db_client, book_id, resource=resource, content_id=in_book)
 
     resp = await db_client.get(
         f"/v1/{resource}", params={"include": "book_memberships"}
@@ -309,7 +313,7 @@ async def test_detail_include_book_memberships(
     content_id = await _seed_content(db_session, resource, 1)
     await _signup(db_client, f"detail{resource[:1]}")
     book_id = await _new_book(db_client, "Mine")
-    await _add(db_client, book_id, resource, content_id)
+    await _add(db_client, book_id, resource=resource, content_id=content_id)
     slug = _slug(resource, 1)
 
     annotated = await db_client.get(

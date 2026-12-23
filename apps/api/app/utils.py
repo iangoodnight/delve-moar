@@ -72,6 +72,7 @@ def set_created_location(
 def build_links(
     request: Request,
     count: int,
+    *,
     offset: int,
     limit: int,
 ) -> Links:
@@ -118,6 +119,7 @@ def build_links(
 async def fetch_page(
     session: AsyncSession,
     stmt: Select[Any],
+    *,
     ordering: Sequence[Any],
     params: PaginationParams,
 ) -> tuple[int, list[Any]]:
@@ -186,6 +188,7 @@ async def owner_handles(
 
 def paginate[T](
     data: list[T],
+    *,
     total: int,
     params: PaginationParams,
     links: Links,

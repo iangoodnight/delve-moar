@@ -56,6 +56,11 @@ select = [
     "ERA",  # eradicate — no commented-out code
     "C90",  # mccabe — cyclomatic complexity
     "PIE",  # flake8-pie — miscellaneous best practices
+    # a function takes five parameters at most, and three positionally: a
+    # route's dependencies are keyword-only, and more go in one dependency
+    # class or an options object
+    "PLR0913", # too many arguments
+    "PLR0917", # too many positional arguments
 ]
 ignore = [
     "B008",  # FastAPI Depends pattern uses function calls in default args
@@ -73,6 +78,9 @@ ban-relative-imports = "all"
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-positional-args = 3
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [

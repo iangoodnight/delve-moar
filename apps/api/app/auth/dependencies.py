@@ -57,7 +57,6 @@ async def get_current_user(request: Request, db: DbSession) -> User:
             developer_message="Missing or invalid session.",
             user_message="You are not signed in.",
             error_code="UNAUTHENTICATED",
-            more_info=f"{settings.public_url}/docs",
         )
     return user
 
@@ -86,7 +85,6 @@ async def require_csrf(request: Request) -> None:
             developer_message="CSRF token missing or invalid.",
             user_message="Your session could not be verified. Please retry.",
             error_code="CSRF_FAILED",
-            more_info=f"{settings.public_url}/docs",
         )
 
 

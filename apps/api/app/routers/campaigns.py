@@ -13,6 +13,7 @@ lives in ``app.routers.campaign_invites``.
 
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
@@ -32,7 +33,8 @@ from app.authz import (
 from app.config import settings
 from app.db import DbSession
 from app.dependencies import (
-    Pagination,
+    Exchange,
+    Listing,
     SearchFilter,
     ordering_dep,
     search_dep,
@@ -54,8 +56,8 @@ from app.models import (
 from app.preconditions import (
     PATCHED_RESPONSE,
     PRECONDITION_FAILED_RESPONSE,
+    ConditionalWrite,
     WritePreconditions,
-    set_updated_validators,
 )
 from app.rate_limit import enforce_campaign_invite_rate_limit
 from app.schemas.auth import Author
@@ -99,6 +101,23 @@ _CAMPAIGN_BOOK_ORDERING = ordering_dep({"name": Book.name}, default="name:asc")
 CampaignBookOrdering = Annotated[list[Any], Depends(_CAMPAIGN_BOOK_ORDERING)]
 _CAMPAIGN_BOOK_SEARCH = search_dep([Book.name, Book.description])
 CampaignBookSearch = Annotated[SearchFilter, Depends(_CAMPAIGN_BOOK_SEARCH)]
+
+
+@dataclass(frozen=True)
+class CampaignListing(Listing):
+    """Paging, ordering, and search for the list of campaigns."""
+
+    ordering: CampaignOrdering
+    search: CampaignSearch
+
+
+@dataclass(frozen=True)
+class CampaignBookListing(Listing):
+    """Paging, ordering, and search for a campaign's books."""
+
+    ordering: CampaignBookOrdering
+    search: CampaignBookSearch
+
 
 _NOT_FOUND: dict[int | str, dict[str, Any]] = {
     status.HTTP_404_NOT_FOUND: {
@@ -174,7 +193,11 @@ def _summary(
 
 
 def _detail(
-    campaign: Campaign, owner_handle: str, user: User, counts: tuple[int, int]
+    campaign: Campaign,
+    owner_handle: str,
+    user: User,
+    *,
+    counts: tuple[int, int],
 ) -> CampaignDetail:
     """Project a campaign to its detail view with member + book counts."""
     members, books = counts
@@ -190,7 +213,7 @@ async def _owned_detail(
 ) -> CampaignDetail:
     """Build the detail view a GET returns to the campaign's owner."""
     return _detail(
-        campaign, owner.username, owner, await _counts(db, campaign.id)
+        campaign, owner.username, owner, counts=await _counts(db, campaign.id)
     )
 
 
@@ -213,29 +236,33 @@ async def _counts(db: DbSession, campaign_id: uuid.UUID) -> tuple[int, int]:
     summary="List campaigns",
 )
 async def list_campaigns(
+    *,
     request: Request,
     db: DbSession,
     user: CurrentUser,
-    params: Pagination,
-    ordering: CampaignOrdering,
-    search: CampaignSearch,
+    listing: Annotated[CampaignListing, Depends()],
 ) -> PaginatedResultset[CampaignSummary]:
     """List the campaigns the user owns or is a member of."""
     stmt = select(Campaign).where(readable_campaigns_predicate(user))
-    if search.where is not None:
-        stmt = stmt.where(search.where)
+    if listing.search.where is not None:
+        stmt = stmt.where(listing.search.where)
     total, rows = await fetch_page(
         db,
         stmt,
-        ordering=[*search.order_priority, *ordering],
-        params=params,
+        ordering=[*listing.search.order_priority, *listing.ordering],
+        params=listing.params,
     )
     handles = await _owner_handles(db, rows)
     return paginate(
         data=[_summary(c, handles[c.owner_id], user) for c in rows],
         total=total,
-        params=params,
-        links=build_links(request, total, params.offset, params.limit),
+        params=listing.params,
+        links=build_links(
+            request,
+            total,
+            offset=listing.params.offset,
+            limit=listing.params.limit,
+        ),
     )
 
 
@@ -249,6 +276,7 @@ async def list_campaigns(
 )
 async def create_campaign(
     payload: CampaignCreate,
+    *,
     request: Request,
     response: Response,
     db: DbSession,
@@ -268,7 +296,7 @@ async def create_campaign(
     set_created_location(
         request, response, "get_campaign", campaign_id=campaign.id
     )
-    return _detail(campaign, user.username, user, (0, 0))
+    return _detail(campaign, user.username, user, counts=(0, 0))
 
 
 @router.get(
@@ -283,7 +311,9 @@ async def get_campaign(
     """Get a campaign the user owns or is a member of, with its counts."""
     campaign = await get_readable_campaign(db, campaign_id, user)
     handle = await _owner_handle(db, campaign.owner_id)
-    return _detail(campaign, handle, user, await _counts(db, campaign_id))
+    return _detail(
+        campaign, handle, user, counts=await _counts(db, campaign_id)
+    )
 
 
 @router.patch(
@@ -301,9 +331,8 @@ async def get_campaign(
 async def update_campaign(
     campaign_id: uuid.UUID,
     payload: Annotated[CampaignUpdate, Body(media_type=MERGE_PATCH)],
-    preconditions: WritePreconditions,
-    request: Request,
-    response: Response,
+    *,
+    write: Annotated[ConditionalWrite, Depends()],
     db: DbSession,
     user: CurrentUser,
 ) -> CampaignDetail:
@@ -316,7 +345,7 @@ async def update_campaign(
     the new one.
     """
     campaign = await get_writable_campaign(db, campaign_id, user)
-    await preconditions.check(
+    await write.preconditions.check(
         db, campaign, lambda: _owned_detail(db, campaign, user)
     )
     for field, value in payload.model_dump(exclude_unset=True).items():
@@ -324,7 +353,7 @@ async def update_campaign(
     await db.commit()
     await db.refresh(campaign)
     detail = await _owned_detail(db, campaign, user)
-    set_updated_validators(request, response, detail)
+    write.send_validators(detail)
     return detail
 
 
@@ -337,6 +366,7 @@ async def update_campaign(
 )
 async def delete_campaign(
     campaign_id: uuid.UUID,
+    *,
     preconditions: WritePreconditions,
     db: DbSession,
     user: CurrentUser,
@@ -363,12 +393,11 @@ async def delete_campaign(
 )
 async def list_campaign_books(
     campaign_id: uuid.UUID,
+    *,
     request: Request,
     db: DbSession,
     user: CurrentUser,
-    params: Pagination,
-    ordering: CampaignBookOrdering,
-    search: CampaignBookSearch,
+    listing: Annotated[CampaignBookListing, Depends()],
 ) -> PaginatedResultset[BookSummary]:
     """List the books enabled on a campaign the user can read."""
     await get_readable_campaign(db, campaign_id, user)
@@ -377,20 +406,25 @@ async def list_campaign_books(
         .join(CampaignBook, CampaignBook.book_id == Book.id)
         .where(CampaignBook.campaign_id == campaign_id)
     )
-    if search.where is not None:
-        stmt = stmt.where(search.where)
+    if listing.search.where is not None:
+        stmt = stmt.where(listing.search.where)
     total, rows = await fetch_page(
         db,
         stmt,
-        ordering=[*search.order_priority, *ordering],
-        params=params,
+        ordering=[*listing.search.order_priority, *listing.ordering],
+        params=listing.params,
     )
     handles = await owner_handles(db, (book.owner_id for book in rows), user)
     return paginate(
         data=[BookSummary.from_book(book, user, handles) for book in rows],
         total=total,
-        params=params,
-        links=build_links(request, total, params.offset, params.limit),
+        params=listing.params,
+        links=build_links(
+            request,
+            total,
+            offset=listing.params.offset,
+            limit=listing.params.limit,
+        ),
     )
 
 
@@ -403,6 +437,7 @@ async def list_campaign_books(
 async def get_campaign_book(
     campaign_id: uuid.UUID,
     book_id: uuid.UUID,
+    *,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
@@ -447,6 +482,7 @@ async def get_campaign_book(
 async def enable_book(
     campaign_id: uuid.UUID,
     book_id: uuid.UUID,
+    *,
     request: Request,
     db: DbSession,
     user: CurrentUser,
@@ -489,6 +525,7 @@ async def enable_book(
 async def disable_book(
     campaign_id: uuid.UUID,
     book_id: uuid.UUID,
+    *,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
@@ -515,7 +552,6 @@ def _cannot_invite_self() -> AppError:
         developer_message="A campaign owner cannot invite themselves.",
         user_message="You cannot invite yourself to your own campaign.",
         error_code="CANNOT_INVITE_SELF",
-        more_info=f"{settings.public_url}/docs",
     )
 
 
@@ -526,7 +562,6 @@ def _already_member() -> AppError:
         developer_message="The user is already a member of the campaign.",
         user_message="That user is already a member of this campaign.",
         error_code="ALREADY_MEMBER",
-        more_info=f"{settings.public_url}/docs",
     )
 
 
@@ -537,7 +572,6 @@ def _already_invited() -> AppError:
         developer_message="The user already has a pending invite.",
         user_message="That user has already been invited.",
         error_code="ALREADY_INVITED",
-        more_info=f"{settings.public_url}/docs",
     )
 
 
@@ -568,8 +602,8 @@ def _invite_schema(
 async def invite_member(
     campaign_id: uuid.UUID,
     payload: CampaignInviteCreate,
-    request: Request,
-    response: Response,
+    *,
+    exchange: Annotated[Exchange, Depends()],
     db: DbSession,
     user: CurrentUser,
 ) -> CampaignInviteSummary:
@@ -627,7 +661,9 @@ async def invite_member(
         raise _already_invited() from exc
     await db.refresh(invite)
     await db.commit()
-    set_created_location(request, response, "get_invite", invite_id=invite.id)
+    set_created_location(
+        exchange.request, exchange.response, "get_invite", invite_id=invite.id
+    )
     return _invite_schema(invite, invitee.username)
 
 
@@ -698,8 +734,8 @@ async def list_members(
 async def join_campaign(
     campaign_id: uuid.UUID,
     payload: CampaignMemberCreate,
-    request: Request,
-    response: Response,
+    *,
+    exchange: Annotated[Exchange, Depends()],
     db: DbSession,
     user: CurrentUser,
 ) -> CampaignMemberSummary:
@@ -726,17 +762,17 @@ async def join_campaign(
         await db.flush()
         await db.refresh(membership)
         set_created_location(
-            request,
-            response,
+            exchange.request,
+            exchange.response,
             "get_member",
             campaign_id=campaign_id,
             handle=user.username,
         )
     else:
         # already a member: the invite is spent, but nothing new exists
-        response.status_code = status.HTTP_200_OK
-        response.headers["Content-Location"] = str(
-            request.app.url_path_for(
+        exchange.response.status_code = status.HTTP_200_OK
+        exchange.response.headers["Content-Location"] = str(
+            exchange.request.app.url_path_for(
                 "get_member", campaign_id=str(campaign_id), handle=user.username
             )
         )
@@ -754,7 +790,7 @@ async def join_campaign(
     responses=_NOT_FOUND,
 )
 async def get_member(
-    campaign_id: uuid.UUID, handle: str, db: DbSession, user: CurrentUser
+    campaign_id: uuid.UUID, handle: str, *, db: DbSession, user: CurrentUser
 ) -> CampaignMemberSummary:
     """Get one member of a campaign you can read (owner or member).
 
@@ -785,6 +821,7 @@ async def get_member(
 async def remove_member(
     campaign_id: uuid.UUID,
     handle: str,
+    *,
     db: DbSession,
     user: CurrentUser,
 ) -> None:
@@ -795,7 +832,9 @@ async def remove_member(
     read access their membership granted. Removing a non-member (or an unknown
     handle) is a no-op.
     """
-    await authorize_member_removal(db, campaign_id, handle, user)
+    await authorize_member_removal(
+        db, campaign_id, target_handle=handle, user=user
+    )
     existing = await db.scalar(
         select(CampaignMember)
         .join(User, User.id == CampaignMember.user_id)

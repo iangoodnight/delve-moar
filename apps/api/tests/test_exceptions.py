@@ -57,7 +57,6 @@ async def test_app_error_handler_propagates_custom_headers() -> None:
         developer_message="Rate limit exceeded.",
         user_message="Too many attempts.",
         error_code="RATE_LIMITED",
-        more_info="http://test/docs",
         headers={"Retry-After": "30"},
     )
     response = await _handle_app_error(_bare_request(), exc)
@@ -71,7 +70,6 @@ def _unauthenticated(headers: dict[str, str] | None = None) -> AppError:
         developer_message="Missing or invalid session.",
         user_message="You are not signed in.",
         error_code="UNAUTHENTICATED",
-        more_info="http://test/docs",
         headers=headers,
     )
 
@@ -97,7 +95,6 @@ async def test_app_error_handler_challenge_only_on_401() -> None:
         developer_message="Forbidden.",
         user_message="Forbidden.",
         error_code="FORBIDDEN",
-        more_info="http://test/docs",
     )
     response = await _handle_app_error(_bare_request(), exc)
     assert "WWW-Authenticate" not in response.headers
@@ -228,7 +225,6 @@ async def test_app_errors_carry_no_deprecation_headers() -> None:
         developer_message="No such spell.",
         user_message="Not found.",
         error_code="NOT_FOUND",
-        more_info="http://test/docs",
     )
     response = await _handle_app_error(_bare_request(), exc)
     assert response.status_code == 404

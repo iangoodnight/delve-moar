@@ -83,8 +83,8 @@ async def _issue_and_send_verification(
     token = await issue_token(
         db,
         user.id,
-        EmailTokenPurpose.EMAIL_VERIFICATION,
-        settings.email_verification_ttl_seconds,
+        purpose=EmailTokenPurpose.EMAIL_VERIFICATION,
+        ttl_seconds=settings.email_verification_ttl_seconds,
     )
     background_tasks.add_task(mailer.send_verification_email, user.email, token)
 
@@ -96,7 +96,6 @@ def _invalid_credentials() -> AppError:
         developer_message="Identifier or password is incorrect.",
         user_message="Invalid username/email or password.",
         error_code="INVALID_CREDENTIALS",
-        more_info=f"{settings.public_url}/docs",
     )
 
 
@@ -113,7 +112,6 @@ def _invalid_token() -> AppError:
             "This link is invalid or has expired. Please request a new one."
         ),
         error_code="INVALID_TOKEN",
-        more_info=f"{settings.public_url}/docs",
     )
 
 
@@ -131,7 +129,6 @@ def _email_change_conflict() -> AppError:
         ),
         user_message="That email is already registered.",
         error_code="EMAIL_TAKEN",
-        more_info=f"{settings.public_url}/docs",
     )
 
 
@@ -167,14 +164,12 @@ async def _signup_conflict(
             ),
             user_message="That username is taken.",
             error_code="USERNAME_TAKEN",
-            more_info=f"{settings.public_url}/docs",
         )
     return AppError(
         status=status.HTTP_409_CONFLICT,
         developer_message=f"Email '{payload.email}' is already registered.",
         user_message="That email is already registered.",
         error_code="EMAIL_TAKEN",
-        more_info=f"{settings.public_url}/docs",
     )
 
 
@@ -198,6 +193,7 @@ async def _signup_conflict(
 )
 async def signup(
     payload: SignupRequest,
+    *,
     request: Request,
     response: Response,
     db: DbSession,
@@ -279,11 +275,12 @@ async def login(
     dependencies=[Depends(require_csrf)],
 )
 async def logout(
+    *,
     request: Request,
     response: Response,
     db: DbSession,
     user: CurrentUser,
-    everywhere: Annotated[  # noqa: FBT002
+    everywhere: Annotated[
         bool,
         Query(description="Revoke all of this user's sessions, not just this."),
     ] = False,
@@ -427,6 +424,7 @@ async def confirm_email_change(
     ),
 )
 async def resend_verification(
+    *,
     response: Response,
     db: DbSession,
     user: CurrentUser,
@@ -477,8 +475,8 @@ async def request_password_reset(
         token = await issue_token(
             db,
             user.id,
-            EmailTokenPurpose.PASSWORD_RESET,
-            settings.password_reset_ttl_seconds,
+            purpose=EmailTokenPurpose.PASSWORD_RESET,
+            ttl_seconds=settings.password_reset_ttl_seconds,
         )
         background_tasks.add_task(
             mailer.send_password_reset_email, user.email, token

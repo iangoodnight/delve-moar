@@ -120,7 +120,6 @@ async def error_test_client() -> AsyncGenerator[AsyncClient, None]:
             developer_message="This is a test AppError.",
             user_message="Something went wrong.",
             error_code="TEST_ERROR",
-            more_info="http://localhost:8000/docs",
         )
 
     @test_app.get("/test-validation-error")

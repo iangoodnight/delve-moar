@@ -4,11 +4,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated, Any
 
-from fastapi import Depends, Query, status
+from fastapi import Depends, Query, Request, Response, status
 from sqlalchemy import case, or_
 from sqlalchemy.orm import InstrumentedAttribute
 
-from app.config import settings
 from app.editions import DEFAULT_EDITION, EDITIONS, Edition
 
 
@@ -56,6 +55,38 @@ def _pagination(
 
 
 Pagination = Annotated[PaginationParams, Depends(_pagination)]
+
+
+@dataclass(frozen=True)
+class Listing:
+    """A list route's paging, ordering, and search, as one dependency.
+
+    Each list route subclasses it with its own ordering and search
+    dependencies, so the route takes one parameter for all three.
+
+    Attributes:
+        params: The page's limit and offset.
+        ordering: The ``order_by`` the client asked for, as expressions.
+        search: The search filter and its relevance ordering.
+    """
+
+    params: Pagination
+    ordering: list[Any]
+    search: SearchFilter
+
+
+@dataclass(frozen=True)
+class Exchange:
+    """The request a route answers, and the response FastAPI sends.
+
+    Attributes:
+        request: The incoming request.
+        response: The response whose status and headers the route sets.
+    """
+
+    request: Request
+    response: Response
+
 
 # Optional response expansions requested via ``?include=a,b``. Each route
 # decides which keys it honours; unknown keys are ignored.
@@ -123,7 +154,6 @@ def _source_namespace(
                 "SRD content, namespace selects homebrew."
             ),
             user_message="Invalid content source.",
-            more_info=f"{settings.public_url}/docs",
         )
     return namespace
 
@@ -221,7 +251,6 @@ def ordering_dep(
                         f"Valid columns: {col_list}."
                     ),
                     user_message="Invalid sort field.",
-                    more_info=f"{settings.public_url}/docs",
                 )
 
             if direction not in ("asc", "desc"):
@@ -235,7 +264,6 @@ def ordering_dep(
                         "Use 'asc' or 'desc'."
                     ),
                     user_message="Invalid sort direction.",
-                    more_info=f"{settings.public_url}/docs",
                 )
 
             col = columns[col_name]

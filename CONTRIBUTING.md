@@ -553,6 +553,16 @@ spells a name as it is written (`URL`, `TypeScript`), with a name that
 means code in backticks, and a TODO names its issue, as in
 `TODO(#123)`.
 
+In the API, a function takes five parameters at most, three of them
+positionally (Ruff's `PLR0913` and `PLR0917`). A route's injected
+dependencies come after a `*`, keyword-only, so only what a client
+sends is positional, and a route that needs more than five groups them
+in one dependency class: a list's paging, ordering, and search in a
+`Listing`, its filters in a dataclass of their own, and an update's
+preconditions, request, and response in a `ConditionalWrite`. A helper
+with more takes keyword-only arguments or an object that bundles them,
+as a book's content kinds do.
+
 ## Issues and labels
 
 - New work: open an issue using one of the templates in

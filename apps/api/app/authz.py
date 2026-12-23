@@ -38,6 +38,7 @@ than in the content routers.
 import uuid
 from collections import defaultdict
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
@@ -45,7 +46,6 @@ from fastapi import status
 from sqlalchemy import ColumnElement, Select, and_, or_, select
 from sqlalchemy.orm import InstrumentedAttribute
 
-from app.config import settings
 from app.db import DbSession
 from app.exceptions import AppError, get_or_404
 from app.models import (
@@ -142,7 +142,6 @@ async def get_writable_book(
             developer_message=f"Book '{book_id}' is not owned by the user.",
             user_message="You can only modify your own books.",
             error_code="FORBIDDEN",
-            more_info=f"{settings.public_url}/docs",
         )
     return book
 
@@ -200,7 +199,6 @@ async def get_writable_campaign(
             ),
             user_message="You can only modify campaigns you own.",
             error_code="FORBIDDEN",
-            more_info=f"{settings.public_url}/docs",
         )
     return campaign
 
@@ -252,6 +250,7 @@ async def get_readable_invite(
 async def authorize_member_removal(
     db: DbSession,
     campaign_id: uuid.UUID,
+    *,
     target_handle: str,
     user: User,
 ) -> Campaign:
@@ -276,7 +275,6 @@ async def authorize_member_removal(
             ),
             user_message="You can only remove yourself from this campaign.",
             error_code="FORBIDDEN",
-            more_info=f"{settings.public_url}/docs",
         )
     return campaign
 
@@ -302,12 +300,25 @@ async def assert_books_readable(
             get_or_404(None, resource="book", identifier=str(book_id))
 
 
+@dataclass(frozen=True)
+class BookLink:
+    """How one kind of content joins to the books that hold it.
+
+    Attributes:
+        model: The book-to-content join model (``BookMonster``, ...).
+        key: The join model's foreign key to the content.
+    """
+
+    model: Any
+    key: InstrumentedAttribute[Any]
+
+
 async def book_memberships_for(
     db: DbSession,
     user: User,
     content_ids: Sequence[uuid.UUID],
-    join_model: Any,
-    join_fk: InstrumentedAttribute[Any],
+    *,
+    link: BookLink,
 ) -> dict[uuid.UUID, list[BookMembership]]:
     """Map each content id to the user's own books that contain it.
 
@@ -317,9 +328,9 @@ async def book_memberships_for(
     if not content_ids:
         return {}
     rows = await db.execute(
-        select(join_fk, Book.id, Book.name, Book.slug)
-        .join(Book, Book.id == join_model.book_id)
-        .where(join_fk.in_(content_ids), Book.owner_id == user.id)
+        select(link.key, Book.id, Book.name, Book.slug)
+        .join(Book, Book.id == link.model.book_id)
+        .where(link.key.in_(content_ids), Book.owner_id == user.id)
         .order_by(Book.name.asc())
     )
     memberships: dict[uuid.UUID, list[BookMembership]] = defaultdict(list)
@@ -333,10 +344,10 @@ async def book_memberships_for(
 async def attach_book_memberships(
     db: DbSession,
     user: User,
+    *,
     rows: Sequence[Any],
     summaries: Sequence[Any],
-    join_model: Any,
-    join_fk: InstrumentedAttribute[Any],
+    link: BookLink,
 ) -> None:
     """Annotate each summary in place with the user's books containing its row.
 
@@ -345,7 +356,7 @@ async def attach_book_memberships(
     default.
     """
     memberships = await book_memberships_for(
-        db, user, [row.id for row in rows], join_model, join_fk
+        db, user, [row.id for row in rows], link=link
     )
     for row, summary in zip(rows, summaries, strict=True):
         summary.book_memberships = memberships.get(row.id, [])

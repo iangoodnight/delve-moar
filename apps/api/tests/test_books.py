@@ -705,7 +705,7 @@ async def test_create_book_points_location_at_the_new_book(
 
 
 async def _merge_patch(
-    client: AsyncClient, url: str, patch: object, content_type: str
+    client: AsyncClient, url: str, patch: object, *, content_type: str
 ) -> Any:
     return await client.patch(
         url,
@@ -726,7 +726,9 @@ async def _book_url(client: AsyncClient, username: str) -> str:
 
 async def test_merge_patch_updates_a_book(db_client: AsyncClient) -> None:
     url = await _book_url(db_client, "merger")
-    resp = await _merge_patch(db_client, url, {"name": "After"}, MERGE_PATCH)
+    resp = await _merge_patch(
+        db_client, url, {"name": "After"}, content_type=MERGE_PATCH
+    )
     assert resp.status_code == 200
     assert resp.json()["name"] == "After"
     assert resp.json()["description"] == "before"
@@ -738,7 +740,7 @@ async def test_merge_patch_null_clears_book_description(
 ) -> None:
     url = await _book_url(db_client, "eraser")
     resp = await _merge_patch(
-        db_client, url, {"description": None}, MERGE_PATCH
+        db_client, url, {"description": None}, content_type=MERGE_PATCH
     )
     assert resp.status_code == 200
     assert resp.json()["description"] is None
@@ -750,7 +752,9 @@ async def test_null_book_name_is_422_not_500(
 ) -> None:
     # used to reach the NOT NULL column and fail with an IntegrityError
     url = await _book_url(db_client, f"null{content_type[-4:]}")
-    resp = await _merge_patch(db_client, url, {"name": None}, content_type)
+    resp = await _merge_patch(
+        db_client, url, {"name": None}, content_type=content_type
+    )
     assert resp.status_code == 422
     assert (await db_client.get(url)).json()["name"] == "Patchable"
 
@@ -759,7 +763,7 @@ async def test_plain_json_still_updates_a_book(db_client: AsyncClient) -> None:
     # deprecated, but served until its removal window ends
     url = await _book_url(db_client, "legacy")
     resp = await _merge_patch(
-        db_client, url, {"name": "Legacy"}, "application/json"
+        db_client, url, {"name": "Legacy"}, content_type="application/json"
     )
     assert resp.status_code == 200
     assert resp.json()["name"] == "Legacy"
@@ -774,7 +778,9 @@ async def test_other_patch_types_are_415(
     db_client: AsyncClient, content_type: str
 ) -> None:
     url = await _book_url(db_client, f"wrong{content_type[-3:]}")
-    resp = await _merge_patch(db_client, url, {"name": "x"}, content_type)
+    resp = await _merge_patch(
+        db_client, url, {"name": "x"}, content_type=content_type
+    )
     assert resp.status_code == 415
     assert resp.headers["Accept-Patch"] == MERGE_PATCH
     assert (await db_client.get(url)).json()["name"] == "Patchable"

@@ -19,7 +19,6 @@ from fastapi import (
     BackgroundTasks,
     Body,
     Depends,
-    Request,
     Response,
     status,
 )
@@ -54,8 +53,7 @@ from app.models import (
 from app.preconditions import (
     PATCHED_RESPONSE,
     PRECONDITION_FAILED_RESPONSE,
-    WritePreconditions,
-    set_updated_validators,
+    ConditionalWrite,
 )
 from app.rate_limit import enforce_email_change_rate_limit
 from app.schemas.account import (
@@ -88,7 +86,6 @@ def _incorrect_password() -> AppError:
         developer_message="Re-authentication password is incorrect.",
         user_message="That password is incorrect.",
         error_code="INVALID_PASSWORD",
-        more_info=f"{settings.public_url}/docs",
     )
 
 
@@ -103,7 +100,6 @@ def _email_taken(email: str) -> AppError:
         developer_message=f"Email '{email}' is already registered.",
         user_message="That email is already registered.",
         error_code="EMAIL_TAKEN",
-        more_info=f"{settings.public_url}/docs",
     )
 
 
@@ -114,7 +110,6 @@ def _email_unchanged() -> AppError:
         developer_message="Requested email matches the current address.",
         user_message="That is already your email address.",
         error_code="EMAIL_UNCHANGED",
-        more_info=f"{settings.public_url}/docs",
     )
 
 
@@ -376,6 +371,7 @@ async def export_account(db: DbSession, user: CurrentUser) -> AccountExport:
 )
 async def delete_account(
     payload: AccountDeleteRequest,
+    *,
     response: Response,
     db: DbSession,
     user: CurrentUser,
@@ -414,6 +410,7 @@ async def delete_account(
 )
 async def change_password(
     payload: ChangePasswordRequest,
+    *,
     response: Response,
     db: DbSession,
     user: CurrentUser,
@@ -463,6 +460,7 @@ async def change_password(
 )
 async def change_email(
     payload: ChangeEmailRequest,
+    *,
     db: DbSession,
     user: CurrentUser,
     background_tasks: BackgroundTasks,
@@ -488,8 +486,8 @@ async def change_email(
     token = await issue_token(
         db,
         user.id,
-        EmailTokenPurpose.EMAIL_CHANGE,
-        settings.email_change_ttl_seconds,
+        purpose=EmailTokenPurpose.EMAIL_CHANGE,
+        ttl_seconds=settings.email_change_ttl_seconds,
     )
     background_tasks.add_task(mailer.send_email_change_email, new_email, token)
     await db.refresh(user)
@@ -552,9 +550,8 @@ async def get_preferences(
 )
 async def update_preferences(
     payload: Annotated[AccountPreferencesPatch, Body(media_type=MERGE_PATCH)],
-    preconditions: WritePreconditions,
-    request: Request,
-    response: Response,
+    *,
+    write: Annotated[ConditionalWrite, Depends()],
     db: DbSession,
     user: CurrentUser,
 ) -> AccountPreferences:
@@ -566,11 +563,11 @@ async def update_preferences(
     no edition. Send the preferences' `ETag` in `If-Match` to update only
     the version you loaded; the response carries the new one.
     """
-    await preconditions.check(db, user, lambda: _load_preferences(user))
+    await write.preconditions.check(db, user, lambda: _load_preferences(user))
     for field in payload.model_fields_set:
         setattr(user, field, getattr(payload, field))
     await db.commit()
     await db.refresh(user)
     preferences = _preferences(user)
-    set_updated_validators(request, response, preferences)
+    write.send_validators(preferences)
     return preferences
