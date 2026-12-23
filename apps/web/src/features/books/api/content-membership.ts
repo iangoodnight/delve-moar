@@ -13,9 +13,9 @@ const PATH_SEGMENT: Record<ContentType, string> = {
 };
 
 export interface ContentMembershipArgs {
-  bookId: string;
-  contentId: string;
-  contentType: ContentType;
+  readonly bookId: string;
+  readonly contentId: string;
+  readonly contentType: ContentType;
 }
 
 export function useAddContentToBook() {

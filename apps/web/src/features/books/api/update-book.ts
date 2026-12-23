@@ -9,8 +9,8 @@ import { BOOKS_QUERY_KEY } from './get-books';
 export type BookUpdate = components['schemas']['BookUpdate'];
 
 interface UpdateBookArgs {
-  bookId: string;
-  data: BookUpdate;
+  readonly bookId: string;
+  readonly data: BookUpdate;
 }
 
 // the API takes PATCH bodies as JSON Merge Patch; plain JSON is deprecated

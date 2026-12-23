@@ -10,11 +10,11 @@ import { apiClient } from '@/lib/api-client';
 // property or an explicit undefined, which matches how the URL-derived hook
 // assigns each field.
 export interface MonsterFilters {
-  crMax?: number | undefined;
-  crMin?: number | undefined;
-  edition: Edition;
-  search?: string | undefined;
-  type?: string | undefined;
+  readonly crMax?: number | undefined;
+  readonly crMin?: number | undefined;
+  readonly edition: Edition;
+  readonly search?: string | undefined;
+  readonly type?: string | undefined;
 }
 
 export type MonsterListResponse =

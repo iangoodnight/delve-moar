@@ -6,8 +6,8 @@ import { apiClient } from '@/lib/api-client';
 import { BOOKS_QUERY_KEY } from './get-books';
 
 export interface BookContentFilters {
-  orderBy?: string | undefined;
-  search?: string | undefined;
+  readonly orderBy?: string | undefined;
+  readonly search?: string | undefined;
 }
 export type BookItem = components['schemas']['ItemSummary'];
 export type BookMonster = components['schemas']['MonsterSummary'];

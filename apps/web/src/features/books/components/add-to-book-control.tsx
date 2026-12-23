@@ -25,7 +25,7 @@ import styles from './add-to-book-control.module.css';
 interface AddToBookControlProps {
   readonly contentId: string;
   readonly contentType: ContentType;
-  readonly memberships: BookMembership[] | null | undefined;
+  readonly memberships: readonly BookMembership[] | null | undefined;
 }
 
 type BookMembership = components['schemas']['BookMembership'];

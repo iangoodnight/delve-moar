@@ -8,11 +8,11 @@ import { apiClient } from '@/lib/api-client';
 // `| undefined` on each optional field is required for
 // `exactOptionalPropertyTypes: true`
 export interface SpellFilters {
-  edition: Edition;
-  levelMax?: number | undefined;
-  levelMin?: number | undefined;
-  school?: string | undefined;
-  search?: string | undefined;
+  readonly edition: Edition;
+  readonly levelMax?: number | undefined;
+  readonly levelMin?: number | undefined;
+  readonly school?: string | undefined;
+  readonly search?: string | undefined;
 }
 
 export type SpellListResponse =

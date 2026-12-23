@@ -51,7 +51,9 @@ flowchart LR
 3. **Generate TypeScript types.** `pnpm dlx openapi-typescript` reads
    the server's `/openapi.json` and writes
    `packages/api-types/src/index.ts`. The web app imports from
-   `@delvemoar/api-types`, which is a workspace package.
+   `@delvemoar/api-types`, which is a workspace package. `--immutable`
+   makes every property and array `readonly`, so the apps read a body
+   and copy it, never change it in place.
 4. **Generate the Zod schemas.** Kubb (configured in
    `packages/api-types/kubb.config.ts`) reads the same document, from
    the URL the script passes in `OPENAPI_URL`, and writes the schemas
@@ -109,16 +111,20 @@ parameters read from a URL converts them first.
 
 FastAPI builds an OpenAPI 3.1 document from the routes and the
 Pydantic schemas, and the API serves it as built
-([ADR 0020](../decisions/0020-openapi-31-native.md)). The one addition
-is documentation the routes leave out: `apps/api/app/openapi.py` adds
-the `WWW-Authenticate` challenge to every documented 401. It is wired
-up at the bottom of `apps/api/app/main.py`:
+([ADR 0020](../decisions/0020-openapi-31-native.md)). The additions
+are documentation the routes and FastAPI leave out:
+`apps/api/app/openapi.py` adds the `WWW-Authenticate` challenge to
+every documented 401, and `additionalProperties` to a validation
+error's `ctx`. FastAPI describes `ctx` as a bare object, which the
+generators read as an empty one, though Pydantic fills it with the
+failed rule's values. Both are wired up at the bottom of
+`apps/api/app/main.py`:
 
 ```python
 _base_openapi = app.openapi
 
 def _openapi() -> dict[str, Any]:
-    return document_401_challenge(_base_openapi())
+    return document_validation_context(document_401_challenge(_base_openapi()))
 
 app.openapi = _openapi  # type: ignore[method-assign]
 ```

@@ -180,6 +180,39 @@ const REACT_HOOKS_RULES = Object.fromEntries(
     .map(([name]) => [`react-hooks/${name}`, 'error']),
 );
 
+// types a parameter may take as they are, though they are not readonly all the
+// way down: the platform's (an error's options, storage, search params), and
+// what a library hands over or takes back (a react node, a query client, axios'
+// config and response, toast options, the tree a remark plugin edits in place,
+// the events sentry's hooks scrub in place)
+const READONLY_ALLOWED = [
+  // our own: the query options a use* hook passes on to tanstack, less the key
+  // and the fetch. a bare name, as the alias is an Omit, which TypeScript
+  // declares in its lib
+  'QueryConfig',
+  { from: 'lib', name: ['ErrorOptions', 'Storage', 'URLSearchParams'] },
+  { from: 'package', name: ['ReactElement', 'ReactNode'], package: 'react' },
+  { from: 'package', name: 'QueryClient', package: '@tanstack/query-core' },
+  {
+    from: 'package',
+    name: [
+      'AxiosError',
+      'AxiosRequestConfig',
+      'AxiosResponse',
+      'InternalAxiosRequestConfig',
+    ],
+    package: 'axios',
+  },
+  { from: 'package', name: 'ExternalToast', package: 'sonner' },
+  { from: 'package', name: ['Parent', 'Root'], package: 'mdast' },
+  { from: 'package', name: 'Processor', package: 'unified' },
+  {
+    from: 'package',
+    name: ['Breadcrumb', 'ErrorEvent'],
+    package: '@sentry/core',
+  },
+];
+
 // every rule of @vitest/eslint-plugin that is not deprecated, at error, read
 // from the plugin, so a rule an update adds is on from that update. the tests
 // block turns off by name the ones that do not fit, each with its reason
@@ -267,6 +300,21 @@ export default tseslint.config(
       // a callback typed to return nothing returns nothing, so a promise or a
       // value is never dropped where a void is expected
       '@typescript-eslint/strict-void-return': 'error',
+    },
+  },
+  {
+    // a function cannot change what its caller passed it: a parameter's type
+    // is readonly all the way down, but for the types named in
+    // READONLY_ALLOWED. an inferred type is left to what infers it. .tsx files
+    // are left out: react's and radix's props types are mutable in nested
+    // places no allow entry can name, so a component types its props
+    // Readonly<Props>, readonly at the top
+    files: ['**/*.ts'],
+    rules: {
+      '@typescript-eslint/prefer-readonly-parameter-types': [
+        'error',
+        { allow: READONLY_ALLOWED, ignoreInferredTypes: true },
+      ],
     },
   }, // REACT
   {

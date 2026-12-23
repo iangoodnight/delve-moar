@@ -26,16 +26,14 @@ function requireDefined<T>(value: T | undefined): T {
 // given, and records what it was asked for
 function stubFetch(payload: unknown, status: HttpStatus = HttpStatus.OK) {
   const calls: FetchCall[] = [];
-  const fetchMock = vi.fn<typeof fetch>(
-    async (input: Request | string | URL, init?: RequestInit) => {
-      calls.push({ init, url: urlOf(input) });
-      await Promise.resolve();
-      return Response.json(payload, {
-        status,
-        statusText: 'Status',
-      });
-    },
-  );
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+    calls.push({ init, url: urlOf(input) });
+    await Promise.resolve();
+    return Response.json(payload, {
+      status,
+      statusText: 'Status',
+    });
+  });
   vi.stubGlobal('fetch', fetchMock);
   return calls;
 }

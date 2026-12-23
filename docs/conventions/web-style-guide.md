@@ -88,11 +88,22 @@ markdown conventions in
   `() => notify.success('Saved.')`.
 - Types come in through `import type`, a statement of its own (see
   [Imports](#imports)).
-- Readonly at the boundaries: wrap component props in `Readonly<>` at
-  the destructure site (even when the fields are already `readonly`),
-  mark object fields `readonly`, and type array params/returns
-  `readonly T[]` where mutation isn't part of the contract. Apply
-  going forward; don't sweep old code just to add modifiers.
+- A function cannot change what its caller passed it
+  (`prefer-readonly-parameter-types`, in `.ts` files): a parameter's
+  type is readonly all the way down, with `readonly` fields,
+  `readonly T[]`, and `Readonly<>` around an inline type or a
+  `Record`. A type a library hands over or takes back as it is (a
+  query client, axios' request config, the mdast tree a remark plugin
+  edits, the Sentry event a hook scrubs) is named once in the config's
+  `READONLY_ALLOWED`, which says why.
+- A component wraps its props in `Readonly<>` at the destructure site,
+  even when the fields are already `readonly`. React's and Radix's
+  props types are mutable deep inside, so the rule leaves `.tsx` files
+  to review.
+- The API's types are readonly as generated: openapi-typescript's
+  `--immutable` writes every property and array of
+  `@delvemoar/api-types` readonly, so a body is read and copied, never
+  changed in place.
 - With `exactOptionalPropertyTypes`, an optional a caller may set to
   `undefined` is typed `T | undefined`, not bare `T`
   (`features/monsters/api/get-monsters.ts` is the worked example).
@@ -364,6 +375,7 @@ reports.
 | no unhandled promise, `void` too   | `no-floating-promises`, safe calls named       |
 | `async` for a promise, awaited     | `promise-function-async`, `return-await`       |
 | three parameters at most           | `@typescript-eslint/max-params`                |
+| readonly parameters, in `.ts`      | `prefer-readonly-parameter-types`              |
 | one naming scheme                  | `naming-convention`                            |
 | names in comments as written       | `unicorn/comment-content`                      |
 | a TODO names its issue             | `unicorn/expiring-todo-comments`               |

@@ -19,6 +19,8 @@ export interface StoryParameters {
 
 // storybook types parameters as a record of any, which takes this shape as it
 // is: the stories set the ones named here
-export function storyParameters(parameters: Parameters): StoryParameters {
+export function storyParameters(
+  parameters: Readonly<Parameters>,
+): StoryParameters {
   return parameters;
 }

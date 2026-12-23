@@ -51,18 +51,16 @@ export const mutationCacheConfig = {
 } satisfies MutationCacheConfig;
 
 export type ApiFunctionReturnType<
-  FunctionType extends (...args: never[]) => Promise<unknown>,
+  FunctionType extends (...args: readonly never[]) => Promise<unknown>,
 > = Awaited<ReturnType<FunctionType>>;
 
 export type MutationConfig<
-  MutationFunctionType extends (...args: never[]) => Promise<unknown>,
+  MutationFunctionType extends (...args: readonly never[]) => Promise<unknown>,
 > = UseMutationOptions<
   ApiFunctionReturnType<MutationFunctionType>,
   Error,
   Parameters<MutationFunctionType>[0]
 >;
 
-export type QueryConfig<T extends (...args: never[]) => unknown> = Omit<
-  ReturnType<T>,
-  'queryFn' | 'queryKey'
->;
+export type QueryConfig<T extends (...args: readonly never[]) => unknown> =
+  Omit<ReturnType<T>, 'queryFn' | 'queryKey'>;

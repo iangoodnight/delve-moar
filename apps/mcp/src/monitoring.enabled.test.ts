@@ -1,5 +1,5 @@
 import { HttpStatus } from '@goodnight-dev/http';
-import type { ErrorEvent, NodeOptions } from '@sentry/node';
+import type { ErrorEvent } from '@sentry/node';
 import * as Sentry from '@sentry/node';
 import { once } from 'node:events';
 import type { Server } from 'node:http';
@@ -28,7 +28,7 @@ vi.mock(import('@sentry/node'), async (importOriginal) => {
   const actual = await importOriginal<typeof Sentry>();
   return {
     ...actual,
-    init: (options?: NodeOptions) =>
+    init: (options) =>
       actual.init({
         ...options,
         transport: (transportOptions) =>
@@ -129,7 +129,7 @@ afterAll(async () => {
 
 async function callTool(
   name: string,
-  args: Record<string, unknown>,
+  args: Readonly<Record<string, unknown>>,
 ): Promise<string> {
   const response = await fetch(`${appUrl()}/mcp?probe=${secrets.param}`, {
     body: JSON.stringify({

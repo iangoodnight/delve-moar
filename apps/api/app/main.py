@@ -15,7 +15,7 @@ from app.db import init_db
 from app.exceptions import register_exception_handlers
 from app.http_methods import MethodSemanticsMiddleware
 from app.observability import init_observability
-from app.openapi import document_401_challenge
+from app.openapi import document_401_challenge, document_validation_context
 from app.routers import (
     account,
     auth,
@@ -127,14 +127,15 @@ app.include_router(spells.router, prefix=V1_PREFIX)
 
 
 # Serve the OpenAPI 3.1 document FastAPI builds (ADR 0020). The override only
-# adds what the routes leave out: the WWW-Authenticate challenge that the
-# AppError handler sends with every 401.
+# adds what the routes and FastAPI leave out: the WWW-Authenticate challenge
+# that the AppError handler sends with every 401, and the values a validation
+# error's context holds.
 _base_openapi = app.openapi
 
 
 def _openapi() -> dict[str, Any]:
-    """Return FastAPI's OpenAPI schema with every 401 challenge documented."""
-    return document_401_challenge(_base_openapi())
+    """Return FastAPI's OpenAPI schema with what it leaves out documented."""
+    return document_validation_context(document_401_challenge(_base_openapi()))
 
 
 app.openapi = _openapi  # type: ignore[method-assign]

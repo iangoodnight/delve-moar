@@ -17,24 +17,24 @@ export type Edition = NonNullable<
 // `| undefined` on each optional field is deliberate: exactOptionalPropertyTypes
 // otherwise rejects passing a possibly-undefined value through from a tool arg.
 export interface ItemListParams extends ListParams {
-  category?: string | undefined;
-  rarity?: string | undefined;
+  readonly category?: string | undefined;
+  readonly rarity?: string | undefined;
 }
 export interface ListParams {
-  edition?: Edition | undefined;
-  limit?: number | undefined;
-  offset?: number | undefined;
-  search?: string | undefined;
+  readonly edition?: Edition | undefined;
+  readonly limit?: number | undefined;
+  readonly offset?: number | undefined;
+  readonly search?: string | undefined;
 }
 export interface MonsterListParams extends ListParams {
-  crMax?: number | undefined;
-  crMin?: number | undefined;
-  type?: string | undefined;
+  readonly crMax?: number | undefined;
+  readonly crMin?: number | undefined;
+  readonly type?: string | undefined;
 }
 export interface SpellListParams extends ListParams {
-  levelMax?: number | undefined;
-  levelMin?: number | undefined;
-  school?: string | undefined;
+  readonly levelMax?: number | undefined;
+  readonly levelMin?: number | undefined;
+  readonly school?: string | undefined;
 }
 
 // response shapes are what the API's generated schemas let through, so the
@@ -178,7 +178,10 @@ function baseUrl(): string {
   return process.env['DELVEMOAR_API_URL'] ?? DEFAULT_BASE_URL;
 }
 
-function buildUrl(path: string, query: Record<string, QueryValue>): string {
+function buildUrl(
+  path: string,
+  query: Readonly<Record<string, QueryValue>>,
+): string {
   const url = new URL(path, baseUrl());
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined) url.searchParams.set(key, String(value));
@@ -238,7 +241,7 @@ async function errorFrom(response: Response): Promise<ApiError> {
 // an API that drifted fails here rather than answering a client wrongly
 async function getJson<T>(
   path: string,
-  query: Record<string, QueryValue>,
+  query: Readonly<Record<string, QueryValue>>,
   schema: z.ZodType<T>,
 ): Promise<T> {
   const key = buildUrl(path, query);

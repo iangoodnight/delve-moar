@@ -15,9 +15,9 @@ export type Item = ItemDetailResponse;
 export type ItemDetailResponse = components['schemas']['ItemDetail'];
 
 interface UseItemOptions {
-  edition: Edition;
-  queryConfig?: QueryConfig<typeof getItemQueryOptions>;
-  slug: string;
+  readonly edition: Edition;
+  readonly queryConfig?: QueryConfig<typeof getItemQueryOptions>;
+  readonly slug: string;
 }
 
 export function getItemQueryOptions(slug: string, edition: Edition) {

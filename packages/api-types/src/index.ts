@@ -4,32 +4,32 @@
  */
 
 export interface paths {
-    "/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/health": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Health Check
          * @description Return API status and the running build's release version and commit.
          */
-        get: operations["health_check_health_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["health_check_health_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/account/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/account/export": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Export the current account's data
@@ -42,25 +42,25 @@ export interface paths {
          *     the user collected rather than a copy of the catalog. Other users appear
          *     only by their public handle, never by email or id.
          */
-        get: operations["export_account_v1_account_export_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["export_account_v1_account_export_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/account": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/account": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        get?: never;
-        put?: never;
-        post?: never;
+        readonly get?: never;
+        readonly put?: never;
+        readonly post?: never;
         /**
          * Delete the current account
          * @description Permanently delete the current account after a password re-check.
@@ -72,20 +72,20 @@ export interface paths {
          *     untouched. The session and CSRF cookies are cleared, signing the
          *     browser out. This is irreversible.
          */
-        delete: operations["delete_account_v1_account_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly delete: operations["delete_account_v1_account_delete"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/account/password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/account/password": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        get?: never;
+        readonly get?: never;
         /**
          * Change the current account's password
          * @description Change the password after re-authenticating with the current one.
@@ -95,22 +95,22 @@ export interface paths {
          *     stays signed in on a fresh session. Any outstanding password-reset
          *     tokens are retired too.
          */
-        put: operations["change_password_v1_account_password_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly put: operations["change_password_v1_account_password_put"];
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/account/email": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/account/email": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        get?: never;
+        readonly get?: never;
         /**
          * Request a change to the current account's email
          * @description Stage a new email address and email it a confirmation link.
@@ -121,20 +121,20 @@ export interface paths {
          *     a mistyped address cannot capture the account. Requires the current
          *     password.
          */
-        put: operations["change_email_v1_account_email_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly put: operations["change_email_v1_account_email_put"];
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/account/preferences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/account/preferences": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Get the current account's preferences
@@ -143,12 +143,12 @@ export interface paths {
          *     The response advertises the patch format PATCH accepts in
          *     ``Accept-Patch``.
          */
-        get: operations["get_preferences_v1_account_preferences_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
+        readonly get: operations["get_preferences_v1_account_preferences_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
         /**
          * Update the current account's preferences
          * @description Apply a JSON Merge Patch (RFC 7396) and return the updated preferences.
@@ -159,40 +159,40 @@ export interface paths {
          *     no edition. Send the preferences' `ETag` in `If-Match` to update only
          *     the version you loaded; the response carries the new one.
          */
-        patch: operations["update_preferences_v1_account_preferences_patch"];
-        trace?: never;
+        readonly patch: operations["update_preferences_v1_account_preferences_patch"];
+        readonly trace?: never;
     };
-    "/v1/auth/signup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/auth/signup": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        get?: never;
-        put?: never;
+        readonly get?: never;
+        readonly put?: never;
         /**
          * Create an account
          * @description Create an account, start a session, and email a verification link.
          *
          *     `Location` points at `/v1/auth/me`, where the new account reads back.
          */
-        post: operations["signup_v1_auth_signup_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly post: operations["signup_v1_auth_signup_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/auth/login": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        get?: never;
-        put?: never;
+        readonly get?: never;
+        readonly put?: never;
         /**
          * Log in
          * @description Log in with a username or email and password.
@@ -201,62 +201,62 @@ export interface paths {
          *     otherwise; both are case-insensitive. Sets the session and CSRF
          *     cookies.
          */
-        post: operations["login_v1_auth_login_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly post: operations["login_v1_auth_login_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/auth/logout": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        get?: never;
-        put?: never;
+        readonly get?: never;
+        readonly put?: never;
         /**
          * Log out
          * @description Revoke the current session (or all sessions) and clear the cookies.
          */
-        post: operations["logout_v1_auth_logout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly post: operations["logout_v1_auth_logout_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/auth/me": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Get the current user
          * @description Return the currently authenticated user.
          */
-        get: operations["me_v1_auth_me_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["me_v1_auth_me_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/auth/verify-email": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/auth/verify-email": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        get?: never;
-        put?: never;
+        readonly get?: never;
+        readonly put?: never;
         /**
          * Confirm an email address
          * @description Mark a user's email as verified using a verification token.
@@ -264,22 +264,22 @@ export interface paths {
          *     Unauthenticated: possession of the emailed token is the proof, and
          *     the token is single-use.
          */
-        post: operations["verify_email_v1_auth_verify_email_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly post: operations["verify_email_v1_auth_verify_email_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/auth/email-change/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/auth/email-change/confirm": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        get?: never;
-        put?: never;
+        readonly get?: never;
+        readonly put?: never;
         /**
          * Confirm a pending email change
          * @description Apply a pending email change using its confirmation token.
@@ -289,22 +289,22 @@ export interface paths {
          *     ``email`` (marked verified) and the pending slot clears. If another
          *     account registered the address in the meantime, the swap is rejected.
          */
-        post: operations["confirm_email_change_v1_auth_email_change_confirm_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly post: operations["confirm_email_change_v1_auth_email_change_confirm_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/auth/resend-verification": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/auth/resend-verification": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        get?: never;
-        put?: never;
+        readonly get?: never;
+        readonly put?: never;
         /**
          * Resend the verification email
          * @description Send a fresh verification email to the signed-in user.
@@ -315,22 +315,22 @@ export interface paths {
          *     sent. Takes no email input, so it cannot be used to probe account
          *     existence.
          */
-        post: operations["resend_verification_v1_auth_resend_verification_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly post: operations["resend_verification_v1_auth_resend_verification_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/auth/password-reset": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/auth/password-reset": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        get?: never;
-        put?: never;
+        readonly get?: never;
+        readonly put?: never;
         /**
          * Request a password reset
          * @description Email a password-reset link if the identifier matches an account.
@@ -338,22 +338,22 @@ export interface paths {
          *     The response is identical whether or not an account matched, so it
          *     never discloses which usernames or emails are registered.
          */
-        post: operations["request_password_reset_v1_auth_password_reset_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly post: operations["request_password_reset_v1_auth_password_reset_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/auth/password-reset/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/auth/password-reset/confirm": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        get?: never;
-        put?: never;
+        readonly get?: never;
+        readonly put?: never;
         /**
          * Set a new password with a reset token
          * @description Set a new password using a reset token and sign the user out.
@@ -364,53 +364,53 @@ export interface paths {
          *     the address, so an unverified account is verified at the same time.
          *     The user is not logged in; they sign in fresh with the new password.
          */
-        post: operations["confirm_password_reset_v1_auth_password_reset_confirm_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly post: operations["confirm_password_reset_v1_auth_password_reset_confirm_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/books": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/books": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * List books
          * @description List readable books, or only your own, or only those shared with you.
          */
-        get: operations["list_books_v1_books_get"];
-        put?: never;
+        readonly get: operations["list_books_v1_books_get"];
+        readonly put?: never;
         /**
          * Create a book
          * @description Create a new, empty book owned by the current user.
          *
          *     The new book's path is in `Location`.
          */
-        post: operations["create_book_v1_books_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly post: operations["create_book_v1_books_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/books/{book_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/books/{book_id}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Get a book
          * @description Get a book you can read (yours, public, or shared) with its counts.
          */
-        get: operations["get_book_v1_books__book_id__get"];
-        put?: never;
-        post?: never;
+        readonly get: operations["get_book_v1_books__book_id__get"];
+        readonly put?: never;
+        readonly post?: never;
         /**
          * Delete a book
          * @description Delete a book and its content memberships (owner-only).
@@ -419,9 +419,9 @@ export interface paths {
          *     join rows are removed. Send the book's `ETag` in `If-Match` to delete
          *     only the version you loaded.
          */
-        delete: operations["delete_book_v1_books__book_id__delete"];
-        options?: never;
-        head?: never;
+        readonly delete: operations["delete_book_v1_books__book_id__delete"];
+        readonly options?: never;
+        readonly head?: never;
         /**
          * Update a book
          * @description Update a book's name and/or description with a JSON Merge Patch.
@@ -432,35 +432,35 @@ export interface paths {
          *     book's `ETag` in `If-Match` to update only the version you loaded; the
          *     response carries the new one.
          */
-        patch: operations["update_book_v1_books__book_id__patch"];
-        trace?: never;
+        readonly patch: operations["update_book_v1_books__book_id__patch"];
+        readonly trace?: never;
     };
-    "/v1/books/{book_id}/monsters": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/books/{book_id}/monsters": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * List a book's monsters
          * @description List the monsters in a readable book.
          */
-        get: operations["list_book_monsters_v1_books__book_id__monsters_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["list_book_monsters_v1_books__book_id__monsters_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/books/{book_id}/monsters/{monster_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/books/{book_id}/monsters/{monster_id}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Check whether a monster is in a book
@@ -468,7 +468,7 @@ export interface paths {
          *
          *     A link has no content of its own, so a found link answers 204.
          */
-        get: operations["get_book_monster_v1_books__book_id__monsters__monster_id__get"];
+        readonly get: operations["get_book_monster_v1_books__book_id__monsters__monster_id__get"];
         /**
          * Add a monster to a book
          * @description Add a monster to a book the user owns (idempotent).
@@ -477,44 +477,44 @@ export interface paths {
          *     A create will answer 201 with `Location` once the deprecation window
          *     has passed, so accept both.
          */
-        put: operations["add_book_monster_v1_books__book_id__monsters__monster_id__put"];
-        post?: never;
+        readonly put: operations["add_book_monster_v1_books__book_id__monsters__monster_id__put"];
+        readonly post?: never;
         /**
          * Remove a monster from a book
          * @description Remove a monster from a book the user owns (idempotent).
          */
-        delete: operations["remove_book_monster_v1_books__book_id__monsters__monster_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly delete: operations["remove_book_monster_v1_books__book_id__monsters__monster_id__delete"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/books/{book_id}/spells": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/books/{book_id}/spells": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * List a book's spells
          * @description List the spells in a readable book.
          */
-        get: operations["list_book_spells_v1_books__book_id__spells_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["list_book_spells_v1_books__book_id__spells_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/books/{book_id}/spells/{spell_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/books/{book_id}/spells/{spell_id}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Check whether a spell is in a book
@@ -522,7 +522,7 @@ export interface paths {
          *
          *     A link has no content of its own, so a found link answers 204.
          */
-        get: operations["get_book_spell_v1_books__book_id__spells__spell_id__get"];
+        readonly get: operations["get_book_spell_v1_books__book_id__spells__spell_id__get"];
         /**
          * Add a spell to a book
          * @description Add a spell to a book the user owns (idempotent).
@@ -531,44 +531,44 @@ export interface paths {
          *     A create will answer 201 with `Location` once the deprecation window
          *     has passed, so accept both.
          */
-        put: operations["add_book_spell_v1_books__book_id__spells__spell_id__put"];
-        post?: never;
+        readonly put: operations["add_book_spell_v1_books__book_id__spells__spell_id__put"];
+        readonly post?: never;
         /**
          * Remove a spell from a book
          * @description Remove a spell from a book the user owns (idempotent).
          */
-        delete: operations["remove_book_spell_v1_books__book_id__spells__spell_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly delete: operations["remove_book_spell_v1_books__book_id__spells__spell_id__delete"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/books/{book_id}/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/books/{book_id}/items": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * List a book's items
          * @description List the items in a readable book.
          */
-        get: operations["list_book_items_v1_books__book_id__items_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["list_book_items_v1_books__book_id__items_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/books/{book_id}/items/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/books/{book_id}/items/{item_id}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Check whether a item is in a book
@@ -576,7 +576,7 @@ export interface paths {
          *
          *     A link has no content of its own, so a found link answers 204.
          */
-        get: operations["get_book_item_v1_books__book_id__items__item_id__get"];
+        readonly get: operations["get_book_item_v1_books__book_id__items__item_id__get"];
         /**
          * Add an item to a book
          * @description Add an item to a book the user owns (idempotent).
@@ -585,58 +585,58 @@ export interface paths {
          *     A create will answer 201 with `Location` once the deprecation window
          *     has passed, so accept both.
          */
-        put: operations["add_book_item_v1_books__book_id__items__item_id__put"];
-        post?: never;
+        readonly put: operations["add_book_item_v1_books__book_id__items__item_id__put"];
+        readonly post?: never;
         /**
          * Remove an item from a book
          * @description Remove an item from a book the user owns (idempotent).
          */
-        delete: operations["remove_book_item_v1_books__book_id__items__item_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly delete: operations["remove_book_item_v1_books__book_id__items__item_id__delete"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/campaigns": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/campaigns": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * List campaigns
          * @description List the campaigns the user owns or is a member of.
          */
-        get: operations["list_campaigns_v1_campaigns_get"];
-        put?: never;
+        readonly get: operations["list_campaigns_v1_campaigns_get"];
+        readonly put?: never;
         /**
          * Create a campaign
          * @description Create a new campaign owned by the current user.
          *
          *     The new campaign's path is in `Location`.
          */
-        post: operations["create_campaign_v1_campaigns_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly post: operations["create_campaign_v1_campaigns_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/campaigns/{campaign_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/campaigns/{campaign_id}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Get a campaign
          * @description Get a campaign the user owns or is a member of, with its counts.
          */
-        get: operations["get_campaign_v1_campaigns__campaign_id__get"];
-        put?: never;
-        post?: never;
+        readonly get: operations["get_campaign_v1_campaigns__campaign_id__get"];
+        readonly put?: never;
+        readonly post?: never;
         /**
          * Delete a campaign
          * @description Delete a campaign (owner-only).
@@ -645,9 +645,9 @@ export interface paths {
          *     their owned content are untouched. Send the campaign's `ETag` in
          *     `If-Match` to delete only the version you loaded.
          */
-        delete: operations["delete_campaign_v1_campaigns__campaign_id__delete"];
-        options?: never;
-        head?: never;
+        readonly delete: operations["delete_campaign_v1_campaigns__campaign_id__delete"];
+        readonly options?: never;
+        readonly head?: never;
         /**
          * Update a campaign
          * @description Update a campaign's name and/or description with a JSON Merge Patch.
@@ -658,35 +658,35 @@ export interface paths {
          *     `If-Match` to update only the version you loaded; the response carries
          *     the new one.
          */
-        patch: operations["update_campaign_v1_campaigns__campaign_id__patch"];
-        trace?: never;
+        readonly patch: operations["update_campaign_v1_campaigns__campaign_id__patch"];
+        readonly trace?: never;
     };
-    "/v1/campaigns/{campaign_id}/books": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/campaigns/{campaign_id}/books": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * List a campaign's enabled books
          * @description List the books enabled on a campaign the user can read.
          */
-        get: operations["list_campaign_books_v1_campaigns__campaign_id__books_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["list_campaign_books_v1_campaigns__campaign_id__books_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/campaigns/{campaign_id}/books/{book_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/campaigns/{campaign_id}/books/{book_id}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Check whether a book is enabled on a campaign
@@ -694,7 +694,7 @@ export interface paths {
          *
          *     A link has no content of its own, so a found link answers 204.
          */
-        get: operations["get_campaign_book_v1_campaigns__campaign_id__books__book_id__get"];
+        readonly get: operations["get_campaign_book_v1_campaigns__campaign_id__books__book_id__get"];
         /**
          * Enable a book on a campaign
          * @description Enable a book you own on a campaign you own (idempotent).
@@ -706,31 +706,31 @@ export interface paths {
          *     ``get_writable_book`` enforces owner-only (404 if you can't read it, 403
          *     if you can read but do not own it).
          */
-        put: operations["enable_book_v1_campaigns__campaign_id__books__book_id__put"];
-        post?: never;
+        readonly put: operations["enable_book_v1_campaigns__campaign_id__books__book_id__put"];
+        readonly post?: never;
         /**
          * Disable a book on a campaign
          * @description Disable a book on a campaign you own (idempotent).
          */
-        delete: operations["disable_book_v1_campaigns__campaign_id__books__book_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly delete: operations["disable_book_v1_campaigns__campaign_id__books__book_id__delete"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/campaigns/{campaign_id}/invites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/campaigns/{campaign_id}/invites": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * List a campaign's pending invites
          * @description List a campaign's pending, unexpired invites (owner-only).
          */
-        get: operations["list_invites_v1_campaigns__campaign_id__invites_get"];
-        put?: never;
+        readonly get: operations["list_invites_v1_campaigns__campaign_id__invites_get"];
+        readonly put?: never;
         /**
          * Invite a user to a campaign
          * @description Invite a user to a campaign by their public handle (owner-only).
@@ -741,19 +741,19 @@ export interface paths {
          *     grants nothing until the invitee accepts it. Its path, readable by the
          *     owner and the invitee, is in `Location`.
          */
-        post: operations["invite_member_v1_campaigns__campaign_id__invites_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly post: operations["invite_member_v1_campaigns__campaign_id__invites_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/campaigns/{campaign_id}/members": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/campaigns/{campaign_id}/members": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * List a campaign's members
@@ -762,8 +762,8 @@ export interface paths {
          *     The roster carries public handles only. The owner is not a membership
          *     row, so they are not listed here.
          */
-        get: operations["list_members_v1_campaigns__campaign_id__members_get"];
-        put?: never;
+        readonly get: operations["list_members_v1_campaigns__campaign_id__members_get"];
+        readonly put?: never;
         /**
          * Join a campaign with an invite
          * @description Accept an invite addressed to you, becoming a member of the campaign.
@@ -774,19 +774,19 @@ export interface paths {
          *     else, or for another campaign is a 404, so this never confirms that a
          *     campaign or an invite exists.
          */
-        post: operations["join_campaign_v1_campaigns__campaign_id__members_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly post: operations["join_campaign_v1_campaigns__campaign_id__members_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/campaigns/{campaign_id}/members/{handle}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/campaigns/{campaign_id}/members/{handle}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Get a campaign member
@@ -794,9 +794,9 @@ export interface paths {
          *
          *     A handle that is not a member, or a campaign you cannot read, is a 404.
          */
-        get: operations["get_member_v1_campaigns__campaign_id__members__handle__get"];
-        put?: never;
-        post?: never;
+        readonly get: operations["get_member_v1_campaigns__campaign_id__members__handle__get"];
+        readonly put?: never;
+        readonly post?: never;
         /**
          * Remove a member, or leave a campaign
          * @description Remove a member from a campaign, or leave one (idempotent).
@@ -806,18 +806,18 @@ export interface paths {
          *     read access their membership granted. Removing a non-member (or an unknown
          *     handle) is a no-op.
          */
-        delete: operations["remove_member_v1_campaigns__campaign_id__members__handle__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly delete: operations["remove_member_v1_campaigns__campaign_id__members__handle__delete"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/campaign-invites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/campaign-invites": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * List my pending invites
@@ -827,21 +827,21 @@ export interface paths {
          *     invitee knows who invited them and to what; no data about other members
          *     is exposed.
          */
-        get: operations["list_my_invites_v1_campaign_invites_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["list_my_invites_v1_campaign_invites_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/campaign-invites/{invite_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/campaign-invites/{invite_id}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Get an invite
@@ -850,9 +850,9 @@ export interface paths {
          *     The same view the owner gets when creating the invite. Anyone else, or
          *     an expired or unknown invite, is a 404.
          */
-        get: operations["get_invite_v1_campaign_invites__invite_id__get"];
-        put?: never;
-        post?: never;
+        readonly get: operations["get_invite_v1_campaign_invites__invite_id__get"];
+        readonly put?: never;
+        readonly post?: never;
         /**
          * Decline or revoke an invite
          * @description Delete a pending invite: the invitee declines it, the owner revokes it.
@@ -860,131 +860,131 @@ export interface paths {
          *     Anyone else, or an unknown or expired invite, is a 404, so deleting
          *     never confirms another user's invite exists.
          */
-        delete: operations["delete_invite_v1_campaign_invites__invite_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly delete: operations["delete_invite_v1_campaign_invites__invite_id__delete"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/items": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * List items
          * @description List one SRD edition's items, with category, rarity, and book filters.
          */
-        get: operations["list_items_v1_items_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["list_items_v1_items_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/items/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/items/{slug}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Get item details
          * @description Get a single item by slug, from an SRD edition or homebrew.
          */
-        get: operations["get_item_v1_items__slug__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["get_item_v1_items__slug__get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/monsters": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/monsters": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * List monsters
          * @description List one SRD edition's monsters, with type, CR, and book filters.
          */
-        get: operations["list_monsters_v1_monsters_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["list_monsters_v1_monsters_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/monsters/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/monsters/{slug}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Get monster
          * @description Get a single monster by slug, from an SRD edition or homebrew.
          */
-        get: operations["get_monster_v1_monsters__slug__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["get_monster_v1_monsters__slug__get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/spells": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/spells": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * List spells
          * @description List one SRD edition's spells, with school, level, and book filters.
          */
-        get: operations["list_spells_v1_spells_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["list_spells_v1_spells_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
-    "/v1/spells/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly "/v1/spells/{slug}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
         /**
          * Get spell
          * @description Get a single spell by slug, from an SRD edition or homebrew.
          */
-        get: operations["get_spell_v1_spells__slug__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+        readonly get: operations["get_spell_v1_spells__slug__get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
     };
 }
 export type webhooks = Record<string, never>;
@@ -998,12 +998,12 @@ export interface components {
          *     stolen session alone cannot destroy the account. Deletion is
          *     irreversible.
          */
-        AccountDeleteRequest: {
+        readonly AccountDeleteRequest: {
             /**
              * Password
              * @description The account's current password, for re-authentication.
              */
-            password: string;
+            readonly password: string;
         };
         /**
          * AccountExport
@@ -1011,35 +1011,35 @@ export interface components {
          *
          *     Other users appear only by their public handle, never by email or id.
          */
-        AccountExport: {
+        readonly AccountExport: {
             /**
              * Exportedat
              * Format: date-time
              * @description When this export was generated.
              */
-            exportedAt: string;
+            readonly exportedAt: string;
             /** @description The account record (the owner's own view). */
-            account: components["schemas"]["UserResponse"];
+            readonly account: components["schemas"]["UserResponse"];
             /**
              * Books
              * @description The books the account owns, with their content ids.
              */
-            books: components["schemas"]["AccountExportBook"][];
+            readonly books: readonly components["schemas"]["AccountExportBook"][];
             /**
              * Campaigns
              * @description The campaigns the account runs.
              */
-            campaigns: components["schemas"]["AccountExportCampaign"][];
+            readonly campaigns: readonly components["schemas"]["AccountExportCampaign"][];
             /**
              * Campaignmemberships
              * @description The campaigns the account plays in.
              */
-            campaignMemberships: components["schemas"]["AccountExportMembership"][];
+            readonly campaignMemberships: readonly components["schemas"]["AccountExportMembership"][];
             /**
              * Campaigninvites
              * @description Invites to the account not yet answered, including any that have lapsed.
              */
-            campaignInvites: components["schemas"]["AccountExportReceivedInvite"][];
+            readonly campaignInvites: readonly components["schemas"]["AccountExportReceivedInvite"][];
         };
         /**
          * AccountExportBook
@@ -1048,65 +1048,65 @@ export interface components {
          *     Content is referenced by id rather than inlined: the export is a record
          *     of what the user has collected, not a copy of the SRD catalog.
          */
-        AccountExportBook: {
+        readonly AccountExportBook: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the book.
              */
-            id: string;
+            readonly id: string;
             /**
              * Name
              * @description Display name of the book.
              */
-            name: string;
+            readonly name: string;
             /**
              * Slug
              * @description Stable handle for system books; null for user books.
              */
-            slug: string | null;
+            readonly slug: string | null;
             /**
              * Description
              * @description Longer description, if any.
              */
-            description: string | null;
+            readonly description: string | null;
             /**
              * Ispublic
              * @description Whether the book is readable by anyone.
              */
-            isPublic: boolean;
+            readonly isPublic: boolean;
             /**
              * Issystem
              * @description Whether this is a read-only system book.
              */
-            isSystem: boolean;
+            readonly isSystem: boolean;
             /**
              * Createdat
              * Format: date-time
              * @description When the book was created.
              */
-            createdAt: string;
+            readonly createdAt: string;
             /**
              * Updatedat
              * Format: date-time
              * @description When the book was last updated.
              */
-            updatedAt: string;
+            readonly updatedAt: string;
             /**
              * Monsterids
              * @description Ids of the monsters collected in this book.
              */
-            monsterIds: string[];
+            readonly monsterIds: readonly string[];
             /**
              * Spellids
              * @description Ids of the spells collected in this book.
              */
-            spellIds: string[];
+            readonly spellIds: readonly string[];
             /**
              * Itemids
              * @description Ids of the items collected in this book.
              */
-            itemIds: string[];
+            readonly itemIds: readonly string[];
         };
         /**
          * AccountExportCampaign
@@ -1115,55 +1115,55 @@ export interface components {
          *     Books are listed by id, like a book's content. Members and invites
          *     carry the other user's public handle only, never their email or id.
          */
-        AccountExportCampaign: {
+        readonly AccountExportCampaign: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the campaign.
              */
-            id: string;
+            readonly id: string;
             /**
              * Name
              * @description Display name of the campaign.
              */
-            name: string;
+            readonly name: string;
             /**
              * Slug
              * @description Reserved for a stable handle; null, since campaigns are addressed by id.
              */
-            slug: string | null;
+            readonly slug: string | null;
             /**
              * Description
              * @description Longer description, if any.
              */
-            description: string | null;
+            readonly description: string | null;
             /**
              * Createdat
              * Format: date-time
              * @description When the campaign was created.
              */
-            createdAt: string;
+            readonly createdAt: string;
             /**
              * Updatedat
              * Format: date-time
              * @description When the campaign was last updated.
              */
-            updatedAt: string;
+            readonly updatedAt: string;
             /**
              * Bookids
              * @description Ids of the books enabled on the campaign.
              */
-            bookIds: string[];
+            readonly bookIds: readonly string[];
             /**
              * Members
              * @description The campaign's members, by public handle.
              */
-            members: components["schemas"]["CampaignMemberSummary"][];
+            readonly members: readonly components["schemas"]["CampaignMemberSummary"][];
             /**
              * Invites
              * @description Invites not yet answered, including any that have lapsed.
              */
-            invites: components["schemas"]["AccountExportSentInvite"][];
+            readonly invites: readonly components["schemas"]["AccountExportSentInvite"][];
         };
         /**
          * AccountExportMembership
@@ -1172,51 +1172,51 @@ export interface components {
          *     Only the campaign's name and its owner's public handle come with it,
          *     not the campaign's books or its other members.
          */
-        AccountExportMembership: {
+        readonly AccountExportMembership: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the campaign.
              */
-            id: string;
+            readonly id: string;
             /**
              * Name
              * @description Display name of the campaign.
              */
-            name: string;
+            readonly name: string;
             /** @description Public author projection of the campaign's owner. */
-            owner: components["schemas"]["Author"];
+            readonly owner: components["schemas"]["Author"];
             /**
              * Joinedat
              * Format: date-time
              * @description When the user joined (accepted their invite).
              */
-            joinedAt: string;
+            readonly joinedAt: string;
         };
         /**
          * AccountExportReceivedInvite
          * @description An invite waiting for the user, not yet answered.
          */
-        AccountExportReceivedInvite: {
+        readonly AccountExportReceivedInvite: {
             /**
              * Campaignname
              * @description Name of the campaign.
              */
-            campaignName: string;
+            readonly campaignName: string;
             /** @description Public author projection of the campaign's owner. */
-            owner: components["schemas"]["Author"];
+            readonly owner: components["schemas"]["Author"];
             /**
              * Createdat
              * Format: date-time
              * @description When the invite was created.
              */
-            createdAt: string;
+            readonly createdAt: string;
             /**
              * Expiresat
              * Format: date-time
              * @description When the invite lapses if not accepted (past if it has).
              */
-            expiresAt: string;
+            readonly expiresAt: string;
         };
         /**
          * AccountExportSentInvite
@@ -1224,32 +1224,32 @@ export interface components {
          *
          *     Carries the invitee's public handle only, never their email or id.
          */
-        AccountExportSentInvite: {
+        readonly AccountExportSentInvite: {
             /** @description Public author projection of the invited user. */
-            invitee: components["schemas"]["Author"];
+            readonly invitee: components["schemas"]["Author"];
             /**
              * Createdat
              * Format: date-time
              * @description When the invite was created.
              */
-            createdAt: string;
+            readonly createdAt: string;
             /**
              * Expiresat
              * Format: date-time
              * @description When the invite lapses if not accepted (past if it has).
              */
-            expiresAt: string;
+            readonly expiresAt: string;
         };
         /**
          * AccountPreferences
          * @description The account's preferences. Owner-only.
          */
-        AccountPreferences: {
+        readonly AccountPreferences: {
             /**
              * Preferrededition
              * @description The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
              */
-            preferredEdition: ("2014" | "2024") | null;
+            readonly preferredEdition: ("2014" | "2024") | null;
         };
         /**
          * AccountPreferencesPatch
@@ -1259,12 +1259,12 @@ export interface components {
          *     its default. Unknown members are rejected rather than ignored, so a
          *     typo cannot silently do nothing.
          */
-        AccountPreferencesPatch: {
+        readonly AccountPreferencesPatch: {
             /**
              * Preferrededition
              * @description The SRD edition to browse by default: '2014' or '2024'. Null means no choice was made, and clients then use 2014.
              */
-            preferredEdition?: ("2014" | "2024") | null;
+            readonly preferredEdition?: ("2014" | "2024") | null;
         };
         /**
          * ActionEntry
@@ -1273,40 +1273,40 @@ export interface components {
          *     We render `name` + `desc`; everything else (damage, dc, usage,
          *     attack_bonus, ...) flows through via extra='allow'.
          */
-        ActionEntry: {
+        readonly ActionEntry: {
             /** Name */
-            name: string;
+            readonly name: string;
             /** Desc */
-            desc: string;
+            readonly desc: string;
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * ArmorClass
          * @description Armor's base AC plus Dex-bonus rules.
          */
-        ArmorClass: {
+        readonly ArmorClass: {
             /** Base */
-            base: number;
+            readonly base: number;
             /** Dexbonus */
-            dexBonus: boolean;
+            readonly dexBonus: boolean;
             /** Maxbonus */
-            maxBonus?: number | null;
+            readonly maxBonus?: number | null;
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * ArmorClassEntry
          * @description One element of the AC array (monsters carry multiple AC sources).
          */
-        ArmorClassEntry: {
+        readonly ArmorClassEntry: {
             /** Type */
-            type: string;
+            readonly type: string;
             /** Value */
-            value: number;
-            condition?: components["schemas"]["SrdReference"] | null;
+            readonly value: number;
+            readonly condition?: components["schemas"]["SrdReference"] | null;
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * Author
@@ -1319,179 +1319,179 @@ export interface components {
          *     Adding fields later (e.g. a stable public id, should usernames ever
          *     become mutable) is an additive, non-breaking change.
          */
-        Author: {
+        readonly Author: {
             /**
              * Username
              * @description The user's public handle.
              */
-            username: string;
+            readonly username: string;
         };
         /**
          * BookCreate
          * @description Payload to create a book.
          */
-        BookCreate: {
+        readonly BookCreate: {
             /**
              * Name
              * @description Display name for the book.
              */
-            name: string;
+            readonly name: string;
             /**
              * Description
              * @description Optional longer description of the book.
              */
-            description?: string | null;
+            readonly description?: string | null;
         };
         /**
          * BookDetail
          * @description A single book with the count of content it holds, by resource type.
          */
-        BookDetail: {
+        readonly BookDetail: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the book.
              */
-            id: string;
+            readonly id: string;
             /**
              * Name
              * @description Display name of the book.
              */
-            name: string;
+            readonly name: string;
             /**
              * Slug
              * @description Stable handle for system books; null for user books.
              */
-            slug: string | null;
+            readonly slug: string | null;
             /**
              * Description
              * @description Longer description, if any.
              */
-            description: string | null;
+            readonly description: string | null;
             /**
              * Ispublic
              * @description Whether the book is readable by anyone.
              */
-            isPublic: boolean;
+            readonly isPublic: boolean;
             /**
              * Issystem
              * @description Whether this is a read-only system book (e.g. the SRD).
              */
-            isSystem: boolean;
+            readonly isSystem: boolean;
             /** @description Public author projection, or null for a system book. */
-            owner: components["schemas"]["Author"] | null;
+            readonly owner: components["schemas"]["Author"] | null;
             /**
              * Role
              * @description Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
              * @enum {string}
              */
-            role: "owner" | "reader";
+            readonly role: "owner" | "reader";
             /**
              * Createdat
              * Format: date-time
              * @description When the book was created.
              */
-            createdAt: string;
+            readonly createdAt: string;
             /**
              * Updatedat
              * Format: date-time
              * @description When the book was last updated.
              */
-            updatedAt: string;
+            readonly updatedAt: string;
             /**
              * Monstercount
              * @description Number of monsters in the book.
              */
-            monsterCount: number;
+            readonly monsterCount: number;
             /**
              * Spellcount
              * @description Number of spells in the book.
              */
-            spellCount: number;
+            readonly spellCount: number;
             /**
              * Itemcount
              * @description Number of items in the book.
              */
-            itemCount: number;
+            readonly itemCount: number;
         };
         /**
          * BookMembership
          * @description A book owned by the requesting user that contains this content.
          */
-        BookMembership: {
+        readonly BookMembership: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the book.
              */
-            id: string;
+            readonly id: string;
             /**
              * Name
              * @description Display name of the book.
              */
-            name: string;
+            readonly name: string;
             /**
              * Slug
              * @description Stable handle for system books; null for user books.
              */
-            slug: string | null;
+            readonly slug: string | null;
         };
         /**
          * BookSummary
          * @description A book as shown in list views.
          */
-        BookSummary: {
+        readonly BookSummary: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the book.
              */
-            id: string;
+            readonly id: string;
             /**
              * Name
              * @description Display name of the book.
              */
-            name: string;
+            readonly name: string;
             /**
              * Slug
              * @description Stable handle for system books; null for user books.
              */
-            slug: string | null;
+            readonly slug: string | null;
             /**
              * Description
              * @description Longer description, if any.
              */
-            description: string | null;
+            readonly description: string | null;
             /**
              * Ispublic
              * @description Whether the book is readable by anyone.
              */
-            isPublic: boolean;
+            readonly isPublic: boolean;
             /**
              * Issystem
              * @description Whether this is a read-only system book (e.g. the SRD).
              */
-            isSystem: boolean;
+            readonly isSystem: boolean;
             /** @description Public author projection, or null for a system book. */
-            owner: components["schemas"]["Author"] | null;
+            readonly owner: components["schemas"]["Author"] | null;
             /**
              * Role
              * @description Your relationship to this book: 'owner' if you created it and can change it, 'reader' if you can only read it (a system book, a public book, or one shared with you through a campaign).
              * @enum {string}
              */
-            role: "owner" | "reader";
+            readonly role: "owner" | "reader";
             /**
              * Createdat
              * Format: date-time
              * @description When the book was created.
              */
-            createdAt: string;
+            readonly createdAt: string;
             /**
              * Updatedat
              * Format: date-time
              * @description When the book was last updated.
              */
-            updatedAt: string;
+            readonly updatedAt: string;
         };
         /**
          * BookUpdate
@@ -1501,85 +1501,85 @@ export interface components {
          *     description. `name` cannot be removed, so `name: null` is a 422.
          *     Members a book does not have are ignored.
          */
-        BookUpdate: {
+        readonly BookUpdate: {
             /**
              * Name
              * @description New display name for the book. Cannot be null.
              */
-            name?: string;
+            readonly name?: string;
             /**
              * Description
              * @description New description for the book, or null to clear it.
              */
-            description?: string | null;
+            readonly description?: string | null;
         };
         /**
          * CampaignCreate
          * @description Payload to create a campaign.
          */
-        CampaignCreate: {
+        readonly CampaignCreate: {
             /**
              * Name
              * @description Display name for the campaign.
              */
-            name: string;
+            readonly name: string;
             /**
              * Description
              * @description Optional longer description of the campaign.
              */
-            description?: string | null;
+            readonly description?: string | null;
         };
         /**
          * CampaignDetail
          * @description A single campaign with its member and enabled-book counts.
          */
-        CampaignDetail: {
+        readonly CampaignDetail: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the campaign.
              */
-            id: string;
+            readonly id: string;
             /**
              * Name
              * @description Display name of the campaign.
              */
-            name: string;
+            readonly name: string;
             /**
              * Description
              * @description Longer description, if any.
              */
-            description: string | null;
+            readonly description: string | null;
             /** @description Public author projection of the campaign's owner. */
-            owner: components["schemas"]["Author"];
+            readonly owner: components["schemas"]["Author"];
             /**
              * Role
              * @description The viewer's relationship to this campaign.
              * @enum {string}
              */
-            role: "owner" | "member";
+            readonly role: "owner" | "member";
             /**
              * Createdat
              * Format: date-time
              * @description When the campaign was created.
              */
-            createdAt: string;
+            readonly createdAt: string;
             /**
              * Updatedat
              * Format: date-time
              * @description When the campaign was last updated.
              */
-            updatedAt: string;
+            readonly updatedAt: string;
             /**
              * Membercount
              * @description Number of members, excluding the owner.
              */
-            memberCount: number;
+            readonly memberCount: number;
             /**
              * Bookcount
              * @description Number of books enabled on the campaign.
              */
-            bookCount: number;
+            readonly bookCount: number;
         };
         /**
          * CampaignInviteCreate
@@ -1588,12 +1588,12 @@ export interface components {
          *     Invites go by handle, never email: the username is the public identity
          *     (#185), so this never discloses which private email addresses exist.
          */
-        CampaignInviteCreate: {
+        readonly CampaignInviteCreate: {
             /**
              * Handle
              * @description Public handle. Lowercase letters, digits, hyphen, and underscore only; 3-30 characters.
              */
-            handle: string;
+            readonly handle: string;
         };
         /**
          * CampaignInviteSummary
@@ -1601,101 +1601,101 @@ export interface components {
          *
          *     Carries the invitee's public handle only -- never their email or id.
          */
-        CampaignInviteSummary: {
+        readonly CampaignInviteSummary: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the invite.
              */
-            id: string;
+            readonly id: string;
             /**
              * Campaignid
              * Format: uuid
              * @description The campaign the invite is for.
              */
-            campaignId: string;
+            readonly campaignId: string;
             /** @description Public author projection of the invited user. */
-            invitee: components["schemas"]["Author"];
+            readonly invitee: components["schemas"]["Author"];
             /**
              * Expiresat
              * Format: date-time
              * @description When the invite lapses if not accepted.
              */
-            expiresAt: string;
+            readonly expiresAt: string;
             /**
              * Createdat
              * Format: date-time
              * @description When the invite was created.
              */
-            createdAt: string;
+            readonly createdAt: string;
         };
         /**
          * CampaignMemberCreate
          * @description Payload to join a campaign: the pending invite addressed to you.
          */
-        CampaignMemberCreate: {
+        readonly CampaignMemberCreate: {
             /**
              * Inviteid
              * Format: uuid
              * @description The invite to accept.
              */
-            inviteId: string;
+            readonly inviteId: string;
         };
         /**
          * CampaignMemberSummary
          * @description A member of a campaign, as shown in the roster.
          */
-        CampaignMemberSummary: {
+        readonly CampaignMemberSummary: {
             /** @description Public author projection of the member. */
-            user: components["schemas"]["Author"];
+            readonly user: components["schemas"]["Author"];
             /**
              * Joinedat
              * Format: date-time
              * @description When the member joined (accepted their invite).
              */
-            joinedAt: string;
+            readonly joinedAt: string;
         };
         /**
          * CampaignSummary
          * @description A campaign as shown in list views.
          */
-        CampaignSummary: {
+        readonly CampaignSummary: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the campaign.
              */
-            id: string;
+            readonly id: string;
             /**
              * Name
              * @description Display name of the campaign.
              */
-            name: string;
+            readonly name: string;
             /**
              * Description
              * @description Longer description, if any.
              */
-            description: string | null;
+            readonly description: string | null;
             /** @description Public author projection of the campaign's owner. */
-            owner: components["schemas"]["Author"];
+            readonly owner: components["schemas"]["Author"];
             /**
              * Role
              * @description The viewer's relationship to this campaign.
              * @enum {string}
              */
-            role: "owner" | "member";
+            readonly role: "owner" | "member";
             /**
              * Createdat
              * Format: date-time
              * @description When the campaign was created.
              */
-            createdAt: string;
+            readonly createdAt: string;
             /**
              * Updatedat
              * Format: date-time
              * @description When the campaign was last updated.
              */
-            updatedAt: string;
+            readonly updatedAt: string;
         };
         /**
          * CampaignUpdate
@@ -1705,17 +1705,17 @@ export interface components {
          *     description. `name` cannot be removed, so `name: null` is a 422.
          *     A member a campaign does not have is a 422.
          */
-        CampaignUpdate: {
+        readonly CampaignUpdate: {
             /**
              * Name
              * @description New display name for the campaign. Cannot be null.
              */
-            name?: string;
+            readonly name?: string;
             /**
              * Description
              * @description New description for the campaign, or null to clear it.
              */
-            description?: string | null;
+            readonly description?: string | null;
         };
         /**
          * ChangeEmailRequest
@@ -1724,18 +1724,18 @@ export interface components {
          *     The new address is staged, not applied, until it is confirmed via the
          *     emailed link. The current password re-authenticates the request.
          */
-        ChangeEmailRequest: {
+        readonly ChangeEmailRequest: {
             /**
              * Newemail
              * Format: email
              * @description The address to move the account to (kept private).
              */
-            newEmail: string;
+            readonly newEmail: string;
             /**
              * Currentpassword
              * @description The account's current password, for re-authentication.
              */
-            currentPassword: string;
+            readonly currentPassword: string;
         };
         /**
          * ChangePasswordRequest
@@ -1745,17 +1745,17 @@ export interface components {
          *     alone cannot rotate it. ``new_password`` follows the shared account
          *     password rules.
          */
-        ChangePasswordRequest: {
+        readonly ChangePasswordRequest: {
             /**
              * Currentpassword
              * @description The account's current password, for re-authentication.
              */
-            currentPassword: string;
+            readonly currentPassword: string;
             /**
              * Newpassword
              * @description Account password (8-128 characters).
              */
-            newPassword: string;
+            readonly newPassword: string;
         };
         /**
          * ContentSource
@@ -1769,200 +1769,200 @@ export interface components {
          *         data_provider: Origin of the seed data (e.g. "5e-bits/5e-database").
          *         data_provider_url: URL to the data provider's source repo.
          */
-        ContentSource: {
+        readonly ContentSource: {
             /** Type */
-            type: string;
+            readonly type: string;
             /** License */
-            license: string;
+            readonly license: string;
             /** Licenseurl */
-            licenseUrl: string;
+            readonly licenseUrl: string;
             /** Attribution */
-            attribution: string;
+            readonly attribution: string;
             /** Dataprovider */
-            dataProvider: string;
+            readonly dataProvider: string;
             /** Dataproviderurl */
-            dataProviderUrl: string;
+            readonly dataProviderUrl: string;
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * Cost
          * @description Item cost as a quantity + currency unit (gp, sp, cp, pp, ep).
          */
-        Cost: {
+        readonly Cost: {
             /** Quantity */
-            quantity: number;
+            readonly quantity: number;
             /** Unit */
-            unit: string;
+            readonly unit: string;
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * Damage
          * @description Weapon damage roll (dice + optional flat bonus + damage type).
          */
-        Damage: {
+        readonly Damage: {
             /** Damagedice */
-            damageDice: string;
+            readonly damageDice: string;
             /** Damagebonus */
-            damageBonus?: number | null;
-            damageType: components["schemas"]["SrdReference"];
+            readonly damageBonus?: number | null;
+            readonly damageType: components["schemas"]["SrdReference"];
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * EmailChangeConfirmRequest
          * @description Payload to confirm a pending email change with its token.
          */
-        EmailChangeConfirmRequest: {
+        readonly EmailChangeConfirmRequest: {
             /**
              * Token
              * @description Email-change token from the confirmation link.
              */
-            token: string;
+            readonly token: string;
         };
         /**
          * ErrorResponse
          * @description Standard error response schema.
          */
-        ErrorResponse: {
+        readonly ErrorResponse: {
             /** Status */
-            status: number;
+            readonly status: number;
             /** Developermessage */
-            developerMessage: string;
+            readonly developerMessage: string;
             /** Usermessage */
-            userMessage: string;
+            readonly userMessage: string;
             /** Errorcode */
-            errorCode: string;
+            readonly errorCode: string;
             /** Moreinfo */
-            moreInfo: string;
+            readonly moreInfo: string;
         };
         /** HTTPValidationError */
-        HTTPValidationError: {
+        readonly HTTPValidationError: {
             /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
+            readonly detail?: readonly components["schemas"]["ValidationError"][];
         };
         /**
          * HealthResponse
          * @description Response schema for the health check endpoint.
          */
-        HealthResponse: {
+        readonly HealthResponse: {
             /** Status */
-            status: string;
+            readonly status: string;
             /**
              * Version
              * @description Release version of the running build.
              */
-            version: string;
+            readonly version: string;
             /**
              * Commit
              * @description Full git commit SHA the running build was made from, or null when the build did not record one (local runs).
              */
-            commit: string | null;
+            readonly commit: string | null;
         };
         /**
          * ItemDetail
          * @description Full item details, used in detail endpoints.
          */
-        ItemDetail: {
+        readonly ItemDetail: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the item.
              */
-            id: string;
+            readonly id: string;
             /**
              * Slug
              * @description URL-safe unique identifier.
              */
-            slug: string;
+            readonly slug: string;
             /**
              * Name
              * @description The item's name.
              */
-            name: string;
+            readonly name: string;
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
              */
-            edition: ("2014" | "2024") | null;
+            readonly edition: ("2014" | "2024") | null;
             /**
              * Itemcategory
              * @description Category (e.g. 'weapon', 'potion'), if available.
              */
-            itemCategory: string | null;
+            readonly itemCategory: string | null;
             /**
              * Rarity
              * @description Rarity (e.g. 'rare'); null for mundane items.
              */
-            rarity: string | null;
+            readonly rarity: string | null;
             /**
              * Bookmemberships
              * @description The signed-in user's own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.
              */
-            bookMemberships?: components["schemas"]["BookMembership"][] | null;
+            readonly bookMemberships?: readonly components["schemas"]["BookMembership"][] | null;
             /** @description Full source payload, with all original fields preserved. */
-            content: components["schemas"]["SrdItemContent"];
+            readonly content: components["schemas"]["SrdItemContent"];
             /** @description Provenance and licensing metadata for the entry. */
-            contentSource: components["schemas"]["ContentSource"];
+            readonly contentSource: components["schemas"]["ContentSource"];
         };
         /**
          * ItemSummary
          * @description Summary info for an item, used in list endpoints.
          */
-        ItemSummary: {
+        readonly ItemSummary: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the item.
              */
-            id: string;
+            readonly id: string;
             /**
              * Slug
              * @description URL-safe unique identifier.
              */
-            slug: string;
+            readonly slug: string;
             /**
              * Name
              * @description The item's name.
              */
-            name: string;
+            readonly name: string;
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
              */
-            edition: ("2014" | "2024") | null;
+            readonly edition: ("2014" | "2024") | null;
             /**
              * Itemcategory
              * @description Category (e.g. 'weapon', 'potion'), if available.
              */
-            itemCategory: string | null;
+            readonly itemCategory: string | null;
             /**
              * Rarity
              * @description Rarity (e.g. 'rare'); null for mundane items.
              */
-            rarity: string | null;
+            readonly rarity: string | null;
             /**
              * Bookmemberships
              * @description The signed-in user's own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.
              */
-            bookMemberships?: components["schemas"]["BookMembership"][] | null;
+            readonly bookMemberships?: readonly components["schemas"]["BookMembership"][] | null;
         };
         /**
          * Links
          * @description Prev/next navigation links for a paginated resultset.
          */
-        Links: {
+        readonly Links: {
             /**
              * Prev
              * @description URL of the previous page, or null on the first page.
              */
-            prev: string | null;
+            readonly prev: string | null;
             /**
              * Next
              * @description URL of the next page, or null on the last page.
              */
-            next: string | null;
+            readonly next: string | null;
         };
         /**
          * LoginRequest
@@ -1971,126 +1971,126 @@ export interface components {
          *     ``identifier`` accepts either the account's username or its email; the
          *     presence of ``@`` disambiguates (usernames cannot contain ``@``).
          */
-        LoginRequest: {
+        readonly LoginRequest: {
             /**
              * Identifier
              * @description Account username or email.
              */
-            identifier: string;
+            readonly identifier: string;
             /**
              * Password
              * @description Account password.
              */
-            password: string;
+            readonly password: string;
         };
         /**
          * MessageResponse
          * @description A generic, non-revealing acknowledgement message.
          */
-        MessageResponse: {
+        readonly MessageResponse: {
             /**
              * Message
              * @description Human-readable acknowledgement message.
              */
-            message: string;
+            readonly message: string;
         };
         /**
          * MetadataEnvelope
          * @description Envelopes a paginated resultset with metadata.
          */
-        MetadataEnvelope: {
+        readonly MetadataEnvelope: {
             /** @description Pagination counters. */
-            resultset: components["schemas"]["ResultsetMeta"];
+            readonly resultset: components["schemas"]["ResultsetMeta"];
             /** @description Prev/next navigation links. */
-            links: components["schemas"]["Links"];
+            readonly links: components["schemas"]["Links"];
         };
         /**
          * MonsterDetail
          * @description Full monster details, used in detail endpoints.
          */
-        MonsterDetail: {
+        readonly MonsterDetail: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the monster.
              */
-            id: string;
+            readonly id: string;
             /**
              * Slug
              * @description URL-safe unique identifier.
              */
-            slug: string;
+            readonly slug: string;
             /**
              * Name
              * @description The monster's name.
              */
-            name: string;
+            readonly name: string;
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
              */
-            edition: ("2014" | "2024") | null;
+            readonly edition: ("2014" | "2024") | null;
             /**
              * Monstertype
              * @description Type or category (e.g. 'dragon').
              */
-            monsterType: string | null;
+            readonly monsterType: string | null;
             /**
              * Challengerating
              * @description Challenge rating as a display string (e.g. '1/2', '5').
              */
-            challengeRating: string;
+            readonly challengeRating: string;
             /**
              * Bookmemberships
              * @description The signed-in user's own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.
              */
-            bookMemberships?: components["schemas"]["BookMembership"][] | null;
+            readonly bookMemberships?: readonly components["schemas"]["BookMembership"][] | null;
             /** @description Full source payload, with all original fields preserved. */
-            content: components["schemas"]["SrdMonsterContent"];
+            readonly content: components["schemas"]["SrdMonsterContent"];
             /** @description Provenance and licensing metadata for the entry. */
-            contentSource: components["schemas"]["ContentSource"];
+            readonly contentSource: components["schemas"]["ContentSource"];
         };
         /**
          * MonsterSummary
          * @description Summary info for a monster, used in list endpoints.
          */
-        MonsterSummary: {
+        readonly MonsterSummary: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the monster.
              */
-            id: string;
+            readonly id: string;
             /**
              * Slug
              * @description URL-safe unique identifier.
              */
-            slug: string;
+            readonly slug: string;
             /**
              * Name
              * @description The monster's name.
              */
-            name: string;
+            readonly name: string;
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
              */
-            edition: ("2014" | "2024") | null;
+            readonly edition: ("2014" | "2024") | null;
             /**
              * Monstertype
              * @description Type or category (e.g. 'dragon').
              */
-            monsterType: string | null;
+            readonly monsterType: string | null;
             /**
              * Challengerating
              * @description Challenge rating as a display string (e.g. '1/2', '5').
              */
-            challengeRating: string;
+            readonly challengeRating: string;
             /**
              * Bookmemberships
              * @description The signed-in user's own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.
              */
-            bookMemberships?: components["schemas"]["BookMembership"][] | null;
+            readonly bookMemberships?: readonly components["schemas"]["BookMembership"][] | null;
         };
         /**
          * MyCampaignInvite
@@ -2099,104 +2099,104 @@ export interface components {
          *     Shows the campaign and its owner's public handle so the invitee knows who
          *     invited them and to what; no data about other members is exposed.
          */
-        MyCampaignInvite: {
+        readonly MyCampaignInvite: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the invite.
              */
-            id: string;
+            readonly id: string;
             /**
              * Campaignid
              * Format: uuid
              * @description The campaign the invite is for.
              */
-            campaignId: string;
+            readonly campaignId: string;
             /**
              * Campaignname
              * @description Name of the campaign.
              */
-            campaignName: string;
+            readonly campaignName: string;
             /** @description Public author projection of the campaign's owner. */
-            owner: components["schemas"]["Author"];
+            readonly owner: components["schemas"]["Author"];
             /**
              * Expiresat
              * Format: date-time
              * @description When the invite lapses if not accepted.
              */
-            expiresAt: string;
+            readonly expiresAt: string;
             /**
              * Createdat
              * Format: date-time
              * @description When the invite was created.
              */
-            createdAt: string;
+            readonly createdAt: string;
         };
         /** PaginatedResultset[BookSummary] */
-        PaginatedResultset_BookSummary_: {
+        readonly PaginatedResultset_BookSummary_: {
             /** @description Pagination metadata and links. */
-            metadata: components["schemas"]["MetadataEnvelope"];
+            readonly metadata: components["schemas"]["MetadataEnvelope"];
             /**
              * Data
              * @description The records on this page.
              */
-            data: components["schemas"]["BookSummary"][];
+            readonly data: readonly components["schemas"]["BookSummary"][];
         };
         /** PaginatedResultset[CampaignSummary] */
-        PaginatedResultset_CampaignSummary_: {
+        readonly PaginatedResultset_CampaignSummary_: {
             /** @description Pagination metadata and links. */
-            metadata: components["schemas"]["MetadataEnvelope"];
+            readonly metadata: components["schemas"]["MetadataEnvelope"];
             /**
              * Data
              * @description The records on this page.
              */
-            data: components["schemas"]["CampaignSummary"][];
+            readonly data: readonly components["schemas"]["CampaignSummary"][];
         };
         /** PaginatedResultset[ItemSummary] */
-        PaginatedResultset_ItemSummary_: {
+        readonly PaginatedResultset_ItemSummary_: {
             /** @description Pagination metadata and links. */
-            metadata: components["schemas"]["MetadataEnvelope"];
+            readonly metadata: components["schemas"]["MetadataEnvelope"];
             /**
              * Data
              * @description The records on this page.
              */
-            data: components["schemas"]["ItemSummary"][];
+            readonly data: readonly components["schemas"]["ItemSummary"][];
         };
         /** PaginatedResultset[MonsterSummary] */
-        PaginatedResultset_MonsterSummary_: {
+        readonly PaginatedResultset_MonsterSummary_: {
             /** @description Pagination metadata and links. */
-            metadata: components["schemas"]["MetadataEnvelope"];
+            readonly metadata: components["schemas"]["MetadataEnvelope"];
             /**
              * Data
              * @description The records on this page.
              */
-            data: components["schemas"]["MonsterSummary"][];
+            readonly data: readonly components["schemas"]["MonsterSummary"][];
         };
         /** PaginatedResultset[SpellSummary] */
-        PaginatedResultset_SpellSummary_: {
+        readonly PaginatedResultset_SpellSummary_: {
             /** @description Pagination metadata and links. */
-            metadata: components["schemas"]["MetadataEnvelope"];
+            readonly metadata: components["schemas"]["MetadataEnvelope"];
             /**
              * Data
              * @description The records on this page.
              */
-            data: components["schemas"]["SpellSummary"][];
+            readonly data: readonly components["schemas"]["SpellSummary"][];
         };
         /**
          * PasswordResetConfirmRequest
          * @description Payload to set a new password using a reset token.
          */
-        PasswordResetConfirmRequest: {
+        readonly PasswordResetConfirmRequest: {
             /**
              * Token
              * @description Password-reset token from the email link.
              */
-            token: string;
+            readonly token: string;
             /**
              * Password
              * @description Account password (8-128 characters).
              */
-            password: string;
+            readonly password: string;
         };
         /**
          * PasswordResetRequest
@@ -2206,351 +2206,351 @@ export interface components {
          *     login). The response is identical whether or not an account matches, so
          *     it never reveals which addresses are registered.
          */
-        PasswordResetRequest: {
+        readonly PasswordResetRequest: {
             /**
              * Identifier
              * @description Account username or email.
              */
-            identifier: string;
+            readonly identifier: string;
         };
         /**
          * Proficiency
          * @description A saving-throw or skill proficiency; index on `proficiency.index`.
          */
-        Proficiency: {
+        readonly Proficiency: {
             /** Value */
-            value: number;
-            proficiency: components["schemas"]["SrdReference"];
+            readonly value: number;
+            readonly proficiency: components["schemas"]["SrdReference"];
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * Range
          * @description Weapon range in feet. `long` is omitted on melee weapons.
          */
-        Range: {
+        readonly Range: {
             /** Normal */
-            normal: number;
+            readonly normal: number;
             /** Long */
-            long?: number | null;
+            readonly long?: number | null;
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * ResultsetMeta
          * @description Metadata about a paginated resultset.
          */
-        ResultsetMeta: {
+        readonly ResultsetMeta: {
             /**
              * Count
              * @description Total records matching the query, across all pages.
              */
-            count: number;
+            readonly count: number;
             /**
              * Offset
              * @description Offset of this page.
              */
-            offset: number;
+            readonly offset: number;
             /**
              * Limit
              * @description Number of records in this page.
              */
-            limit: number;
+            readonly limit: number;
         };
         /**
          * Senses
          * @description Passive perception (required) plus optional special senses.
          */
-        Senses: {
+        readonly Senses: {
             /** Passiveperception */
-            passivePerception: number;
+            readonly passivePerception: number;
             /** Blindsight */
-            blindsight?: string | null;
+            readonly blindsight?: string | null;
             /** Darkvision */
-            darkvision?: string | null;
+            readonly darkvision?: string | null;
             /** Tremorsense */
-            tremorsense?: string | null;
+            readonly tremorsense?: string | null;
             /** Truesight */
-            truesight?: string | null;
+            readonly truesight?: string | null;
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * SignupRequest
          * @description Payload to create a new account.
          */
-        SignupRequest: {
+        readonly SignupRequest: {
             /**
              * Username
              * @description Public handle. Lowercase letters, digits, hyphen, and underscore only; 3-30 characters.
              */
-            username: string;
+            readonly username: string;
             /**
              * Email
              * Format: email
              * @description Account email address (kept private).
              */
-            email: string;
+            readonly email: string;
             /**
              * Password
              * @description Account password (8-128 characters).
              */
-            password: string;
+            readonly password: string;
         };
         /**
          * Speed
          * @description Movement speeds. Strings like '40 ft.' verbatim from the SRD.
          */
-        Speed: {
+        readonly Speed: {
             /** Walk */
-            walk?: string | null;
+            readonly walk?: string | null;
             /** Fly */
-            fly?: string | null;
+            readonly fly?: string | null;
             /** Swim */
-            swim?: string | null;
+            readonly swim?: string | null;
             /** Climb */
-            climb?: string | null;
+            readonly climb?: string | null;
             /** Burrow */
-            burrow?: string | null;
+            readonly burrow?: string | null;
             /** Hover */
-            hover?: boolean | null;
+            readonly hover?: boolean | null;
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * SpellDetail
          * @description Full spell details, used in the detail endpoint.
          */
-        SpellDetail: {
+        readonly SpellDetail: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the spell.
              */
-            id: string;
+            readonly id: string;
             /**
              * Slug
              * @description URL-safe unique identifier.
              */
-            slug: string;
+            readonly slug: string;
             /**
              * Name
              * @description The spell's name.
              */
-            name: string;
+            readonly name: string;
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
              */
-            edition: ("2014" | "2024") | null;
+            readonly edition: ("2014" | "2024") | null;
             /**
              * Level
              * @description Level as a display string (e.g. 'Cantrip', '1st').
              */
-            level: string;
+            readonly level: string;
             /**
              * School
              * @description School of magic (e.g. 'evocation').
              */
-            school: string | null;
+            readonly school: string | null;
             /**
              * Bookmemberships
              * @description The signed-in user's own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.
              */
-            bookMemberships?: components["schemas"]["BookMembership"][] | null;
+            readonly bookMemberships?: readonly components["schemas"]["BookMembership"][] | null;
             /** @description Full source payload, with all original fields preserved. */
-            content: components["schemas"]["SrdSpellContent"];
+            readonly content: components["schemas"]["SrdSpellContent"];
             /** @description Provenance and licensing metadata for the entry. */
-            contentSource: components["schemas"]["ContentSource"];
+            readonly contentSource: components["schemas"]["ContentSource"];
         };
         /**
          * SpellSummary
          * @description Summary info for a spell, used in list endpoints.
          */
-        SpellSummary: {
+        readonly SpellSummary: {
             /**
              * Id
              * Format: uuid
              * @description Unique identifier for the spell.
              */
-            id: string;
+            readonly id: string;
             /**
              * Slug
              * @description URL-safe unique identifier.
              */
-            slug: string;
+            readonly slug: string;
             /**
              * Name
              * @description The spell's name.
              */
-            name: string;
+            readonly name: string;
             /**
              * Edition
              * @description SRD edition of the entry: '2014' (SRD 5.1) or '2024' (SRD 5.2). Null for homebrew content.
              */
-            edition: ("2014" | "2024") | null;
+            readonly edition: ("2014" | "2024") | null;
             /**
              * Level
              * @description Level as a display string (e.g. 'Cantrip', '1st').
              */
-            level: string;
+            readonly level: string;
             /**
              * School
              * @description School of magic (e.g. 'evocation').
              */
-            school: string | null;
+            readonly school: string | null;
             /**
              * Bookmemberships
              * @description The signed-in user's own books that contain this entry. Present only when requested via include=book_memberships; omitted for anonymous requests.
              */
-            bookMemberships?: components["schemas"]["BookMembership"][] | null;
+            readonly bookMemberships?: readonly components["schemas"]["BookMembership"][] | null;
         };
         /**
          * SrdItemContent
          * @description SRD item content payload.
          */
-        SrdItemContent: {
+        readonly SrdItemContent: {
             /** Name */
-            name: string;
+            readonly name: string;
             /** Desc */
-            desc?: string[] | null;
-            cost?: components["schemas"]["Cost"] | null;
+            readonly desc?: readonly string[] | null;
+            readonly cost?: components["schemas"]["Cost"] | null;
             /** Weight */
-            weight?: number | null;
+            readonly weight?: number | null;
             /** Weaponcategory */
-            weaponCategory?: string | null;
+            readonly weaponCategory?: string | null;
             /** Weaponrange */
-            weaponRange?: string | null;
-            damage?: components["schemas"]["Damage"] | null;
-            twoHandedDamage?: components["schemas"]["Damage"] | null;
+            readonly weaponRange?: string | null;
+            readonly damage?: components["schemas"]["Damage"] | null;
+            readonly twoHandedDamage?: components["schemas"]["Damage"] | null;
             /** Properties */
-            properties?: components["schemas"]["SrdReference"][] | null;
-            range?: components["schemas"]["Range"] | null;
-            mastery?: components["schemas"]["SrdReference"] | null;
+            readonly properties?: readonly components["schemas"]["SrdReference"][] | null;
+            readonly range?: components["schemas"]["Range"] | null;
+            readonly mastery?: components["schemas"]["SrdReference"] | null;
             /** Armorcategory */
-            armorCategory?: string | null;
-            armorClass?: components["schemas"]["ArmorClass"] | null;
+            readonly armorCategory?: string | null;
+            readonly armorClass?: components["schemas"]["ArmorClass"] | null;
             /** Strminimum */
-            strMinimum?: number | null;
+            readonly strMinimum?: number | null;
             /** Stealthdisadvantage */
-            stealthDisadvantage?: boolean | null;
+            readonly stealthDisadvantage?: boolean | null;
             /** Requiresattunement */
-            requiresAttunement?: string | null;
+            readonly requiresAttunement?: string | null;
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * SrdMonsterContent
          * @description SRD monster content payload.
          */
-        SrdMonsterContent: {
+        readonly SrdMonsterContent: {
             /** Name */
-            name: string;
+            readonly name: string;
             /** Size */
-            size: string;
+            readonly size: string;
             /** Type */
-            type: string;
+            readonly type: string;
             /** Alignment */
-            alignment: string;
+            readonly alignment: string;
             /** Armorclass */
-            armorClass: components["schemas"]["ArmorClassEntry"][];
+            readonly armorClass: readonly components["schemas"]["ArmorClassEntry"][];
             /** Hitpoints */
-            hitPoints: number;
+            readonly hitPoints: number;
             /** Hitdice */
-            hitDice: string;
+            readonly hitDice: string;
             /** Hitpointsroll */
-            hitPointsRoll?: string | null;
-            speed: components["schemas"]["Speed"];
+            readonly hitPointsRoll?: string | null;
+            readonly speed: components["schemas"]["Speed"];
             /** Strength */
-            strength: number;
+            readonly strength: number;
             /** Dexterity */
-            dexterity: number;
+            readonly dexterity: number;
             /** Constitution */
-            constitution: number;
+            readonly constitution: number;
             /** Intelligence */
-            intelligence: number;
+            readonly intelligence: number;
             /** Wisdom */
-            wisdom: number;
+            readonly wisdom: number;
             /** Charisma */
-            charisma: number;
+            readonly charisma: number;
             /** Proficiencies */
-            proficiencies: components["schemas"]["Proficiency"][];
+            readonly proficiencies: readonly components["schemas"]["Proficiency"][];
             /** Damageimmunities */
-            damageImmunities: string[];
+            readonly damageImmunities: readonly string[];
             /** Damageresistances */
-            damageResistances: string[];
+            readonly damageResistances: readonly string[];
             /** Damagevulnerabilities */
-            damageVulnerabilities: string[];
+            readonly damageVulnerabilities: readonly string[];
             /** Conditionimmunities */
-            conditionImmunities: components["schemas"]["SrdReference"][];
-            senses: components["schemas"]["Senses"];
+            readonly conditionImmunities: readonly components["schemas"]["SrdReference"][];
+            readonly senses: components["schemas"]["Senses"];
             /** Languages */
-            languages: string;
+            readonly languages: string;
             /** Challengerating */
-            challengeRating: number;
+            readonly challengeRating: number;
             /** Xp */
-            xp: number;
+            readonly xp: number;
             /** Proficiencybonus */
-            proficiencyBonus?: number | null;
+            readonly proficiencyBonus?: number | null;
             /** Actions */
-            actions: components["schemas"]["ActionEntry"][];
+            readonly actions: readonly components["schemas"]["ActionEntry"][];
             /** Specialabilities */
-            specialAbilities: components["schemas"]["ActionEntry"][];
+            readonly specialAbilities: readonly components["schemas"]["ActionEntry"][];
             /** Reactions */
-            reactions?: components["schemas"]["ActionEntry"][] | null;
+            readonly reactions?: readonly components["schemas"]["ActionEntry"][] | null;
             /** Legendaryactions */
-            legendaryActions?: components["schemas"]["ActionEntry"][] | null;
+            readonly legendaryActions?: readonly components["schemas"]["ActionEntry"][] | null;
             /** Bonusactions */
-            bonusActions?: components["schemas"]["ActionEntry"][] | null;
+            readonly bonusActions?: readonly components["schemas"]["ActionEntry"][] | null;
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * SrdReference
          * @description An SRD reference link.
          */
-        SrdReference: {
+        readonly SrdReference: {
             /** Index */
-            index: string;
+            readonly index: string;
             /** Name */
-            name: string;
+            readonly name: string;
             /** Url */
-            url?: string | null;
+            readonly url?: string | null;
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * SrdSpellContent
          * @description SRD spell content payload.
          */
-        SrdSpellContent: {
+        readonly SrdSpellContent: {
             /** Name */
-            name: string;
+            readonly name: string;
             /** Level */
-            level: number;
-            school: components["schemas"]["SrdReference"];
+            readonly level: number;
+            readonly school: components["schemas"]["SrdReference"];
             /** Castingtime */
-            castingTime: string;
+            readonly castingTime: string;
             /** Range */
-            range: string;
+            readonly range: string;
             /** Components */
-            components: string[];
+            readonly components: readonly string[];
             /** Material */
-            material?: string | null;
+            readonly material?: string | null;
             /** Duration */
-            duration: string;
+            readonly duration: string;
             /** Concentration */
-            concentration: boolean;
+            readonly concentration: boolean;
             /** Ritual */
-            ritual?: boolean | null;
+            readonly ritual?: boolean | null;
             /** Desc */
-            desc: string[];
+            readonly desc: readonly string[];
             /** Higherlevel */
-            higherLevel?: string[] | null;
+            readonly higherLevel?: readonly string[] | null;
             /** Classes */
-            classes?: components["schemas"]["SrdReference"][] | null;
+            readonly classes?: readonly components["schemas"]["SrdReference"][] | null;
         } & {
-            [key: string]: unknown;
+            readonly [key: string]: unknown;
         };
         /**
          * UserResponse
@@ -2560,66 +2560,68 @@ export interface components {
          *     ``/me``). ``email`` appears here and nowhere else; other users see the
          *     ``Author`` projection instead.
          */
-        UserResponse: {
+        readonly UserResponse: {
             /**
              * Id
              * Format: uuid
              * @description The account's unique identifier.
              */
-            id: string;
+            readonly id: string;
             /**
              * Username
              * @description The account's public handle.
              */
-            username: string;
+            readonly username: string;
             /**
              * Email
              * Format: email
              * @description The account's private email address.
              */
-            email: string;
+            readonly email: string;
             /**
              * Pendingemail
              * @description A requested new address awaiting confirmation, if any. Owner-only, like ``email``.
              */
-            pendingEmail?: string | null;
+            readonly pendingEmail?: string | null;
             /**
              * Emailverified
              * @description Whether the email has been verified.
              */
-            emailVerified: boolean;
+            readonly emailVerified: boolean;
             /** @description The account's preferences. Owner-only, like ``email``. */
-            preferences: components["schemas"]["AccountPreferences"];
+            readonly preferences: components["schemas"]["AccountPreferences"];
             /**
              * Createdat
              * Format: date-time
              * @description When the account was created.
              */
-            createdAt: string;
+            readonly createdAt: string;
         };
         /** ValidationError */
-        ValidationError: {
+        readonly ValidationError: {
             /** Location */
-            loc: (string | number)[];
+            readonly loc: readonly (string | number)[];
             /** Message */
-            msg: string;
+            readonly msg: string;
             /** Error Type */
-            type: string;
+            readonly type: string;
             /** Input */
-            input?: unknown;
+            readonly input?: unknown;
             /** Context */
-            ctx?: Record<string, never>;
+            readonly ctx?: {
+                readonly [key: string]: unknown;
+            };
         };
         /**
          * VerifyEmailRequest
          * @description Payload to confirm an email address with a verification token.
          */
-        VerifyEmailRequest: {
+        readonly VerifyEmailRequest: {
             /**
              * Token
              * @description Verification token from the email link.
              */
-            token: string;
+            readonly token: string;
         };
     };
     responses: never;
@@ -2630,2735 +2632,2735 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_check_health_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly health_check_health_get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HealthResponse"];
+                    readonly "application/json": components["schemas"]["HealthResponse"];
                 };
             };
         };
     };
-    export_account_v1_account_export_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly export_account_v1_account_export_get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccountExport"];
+                    readonly "application/json": components["schemas"]["AccountExport"];
                 };
             };
             /** @description Not authenticated */
-            401: {
+            readonly 401: {
                 headers: {
                     /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
+                    readonly "WWW-Authenticate"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    delete_account_v1_account_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly delete_account_v1_account_delete: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AccountDeleteRequest"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["AccountDeleteRequest"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not authenticated */
-            401: {
+            readonly 401: {
                 headers: {
                     /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
+                    readonly "WWW-Authenticate"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description CSRF token or re-auth password invalid */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    change_password_v1_account_password_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly change_password_v1_account_password_put: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangePasswordRequest"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ChangePasswordRequest"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not authenticated */
-            401: {
+            readonly 401: {
                 headers: {
                     /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
+                    readonly "WWW-Authenticate"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description CSRF token or current password invalid */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    change_email_v1_account_email_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly change_email_v1_account_email_put: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangeEmailRequest"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ChangeEmailRequest"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponse"];
+                    readonly "application/json": components["schemas"]["UserResponse"];
                 };
             };
             /** @description Not authenticated */
-            401: {
+            readonly 401: {
                 headers: {
                     /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
+                    readonly "WWW-Authenticate"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description CSRF token or current password invalid */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Email already registered or unchanged */
-            409: {
+            readonly 409: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Too many change-email requests */
-            429: {
+            readonly 429: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    get_preferences_v1_account_preferences_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly get_preferences_v1_account_preferences_get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccountPreferences"];
+                    readonly "application/json": components["schemas"]["AccountPreferences"];
                 };
             };
             /** @description Not authenticated */
-            401: {
+            readonly 401: {
                 headers: {
                     /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
+                    readonly "WWW-Authenticate"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    update_preferences_v1_account_preferences_patch: {
-        parameters: {
-            query?: never;
-            header?: {
+    readonly update_preferences_v1_account_preferences_patch: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: {
                 /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
-                "If-Match"?: string | null;
+                readonly "If-Match"?: string | null;
                 /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
-                "If-None-Match"?: string | null;
+                readonly "If-None-Match"?: string | null;
             };
-            path?: never;
-            cookie?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/merge-patch+json": components["schemas"]["AccountPreferencesPatch"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/merge-patch+json": components["schemas"]["AccountPreferencesPatch"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
                     /** @description The updated representation's entity tag, the same one a GET now returns. */
-                    ETag?: string;
+                    readonly ETag?: string;
                     /** @description The target's own path: the body is its updated representation. */
-                    "Content-Location"?: string;
-                    [name: string]: unknown;
+                    readonly "Content-Location"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccountPreferences"];
+                    readonly "application/json": components["schemas"]["AccountPreferences"];
                 };
             };
             /** @description Not authenticated */
-            401: {
+            readonly 401: {
                 headers: {
                     /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
+                    readonly "WWW-Authenticate"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description CSRF token invalid */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description An If-Match or If-None-Match condition was false */
-            412: {
+            readonly 412: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Content is not application/merge-patch+json */
-            415: {
+            readonly 415: {
                 headers: {
                     /** @description The patch media type this route takes. */
-                    "Accept-Patch"?: string;
-                    [name: string]: unknown;
+                    readonly "Accept-Patch"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    signup_v1_auth_signup_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly signup_v1_auth_signup_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SignupRequest"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["SignupRequest"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            201: {
+            readonly 201: {
                 headers: {
                     /** @description Path of the resource this request created. */
-                    Location?: string;
+                    readonly Location?: string;
                     /** @description The same path: the body is that resource's representation. */
-                    "Content-Location"?: string;
-                    [name: string]: unknown;
+                    readonly "Content-Location"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponse"];
+                    readonly "application/json": components["schemas"]["UserResponse"];
                 };
             };
             /** @description Username or email already registered */
-            409: {
+            readonly 409: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Too many signup attempts */
-            429: {
+            readonly 429: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    login_v1_auth_login_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly login_v1_auth_login_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginRequest"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["LoginRequest"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponse"];
+                    readonly "application/json": components["schemas"]["UserResponse"];
                 };
             };
             /** @description Invalid credentials */
-            401: {
+            readonly 401: {
                 headers: {
                     /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
+                    readonly "WWW-Authenticate"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Too many login attempts */
-            429: {
+            readonly 429: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    logout_v1_auth_logout_post: {
-        parameters: {
-            query?: {
+    readonly logout_v1_auth_logout_post: {
+        readonly parameters: {
+            readonly query?: {
                 /** @description Revoke all of this user's sessions, not just this. */
-                everywhere?: boolean;
+                readonly everywhere?: boolean;
             };
-            header?: never;
-            path?: never;
-            cookie?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    me_v1_auth_me_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly me_v1_auth_me_get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponse"];
+                    readonly "application/json": components["schemas"]["UserResponse"];
                 };
             };
             /** @description Not authenticated */
-            401: {
+            readonly 401: {
                 headers: {
                     /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
+                    readonly "WWW-Authenticate"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    verify_email_v1_auth_verify_email_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly verify_email_v1_auth_verify_email_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VerifyEmailRequest"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["VerifyEmailRequest"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Token is invalid or expired */
-            400: {
+            readonly 400: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    confirm_email_change_v1_auth_email_change_confirm_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly confirm_email_change_v1_auth_email_change_confirm_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EmailChangeConfirmRequest"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["EmailChangeConfirmRequest"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Token is invalid or expired */
-            400: {
+            readonly 400: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Email already registered by another account */
-            409: {
+            readonly 409: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    resend_verification_v1_auth_resend_verification_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly resend_verification_v1_auth_resend_verification_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description The email is queued. Not sent yet: a resend answers 204 until the deprecation window ends, then 202. */
-            202: {
+            readonly 202: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MessageResponse"];
+                    readonly "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Already verified, so nothing was sent. Until the deprecation window ends, a queued resend answers 204 too (deprecated). */
-            204: {
+            readonly 204: {
                 headers: {
                     /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the resend queued an email, which will answer 202 once the deprecation window ends. */
-                    Deprecation?: string;
+                    readonly Deprecation?: string;
                     /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the resend queued an email, which will answer 202 once the deprecation window ends. */
-                    Sunset?: string;
+                    readonly Sunset?: string;
                     /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the resend queued an email, which will answer 202 once the deprecation window ends. */
-                    Link?: string;
-                    [name: string]: unknown;
+                    readonly Link?: string;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not authenticated */
-            401: {
+            readonly 401: {
                 headers: {
                     /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
-                    "WWW-Authenticate"?: string;
-                    [name: string]: unknown;
+                    readonly "WWW-Authenticate"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description CSRF token missing or invalid */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Too many resend attempts */
-            429: {
+            readonly 429: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    request_password_reset_v1_auth_password_reset_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly request_password_reset_v1_auth_password_reset_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasswordResetRequest"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PasswordResetRequest"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            202: {
+            readonly 202: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MessageResponse"];
+                    readonly "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Too many reset requests */
-            429: {
+            readonly 429: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    confirm_password_reset_v1_auth_password_reset_confirm_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly confirm_password_reset_v1_auth_password_reset_confirm_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasswordResetConfirmRequest"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PasswordResetConfirmRequest"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Token is invalid or expired */
-            400: {
+            readonly 400: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    list_books_v1_books_get: {
-        parameters: {
-            query?: {
+    readonly list_books_v1_books_get: {
+        readonly parameters: {
+            readonly query?: {
                 /** @description Which books to include: 'all' (every book you can read: yours, public books, and books shared with you), 'owned' (only books you created), or 'shared' (only books shared with you through a campaign you belong to). */
-                scope?: "all" | "owned" | "shared";
-                limit?: number;
-                offset?: number;
+                readonly scope?: "all" | "owned" | "shared";
+                readonly limit?: number;
+                readonly offset?: number;
                 /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: created_at, name, updated_at. */
-                order_by?: string | null;
+                readonly order_by?: string | null;
                 /** @description Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones. */
-                search?: string | null;
+                readonly search?: string | null;
             };
-            header?: never;
-            path?: never;
-            cookie?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResultset_BookSummary_"];
+                    readonly "application/json": components["schemas"]["PaginatedResultset_BookSummary_"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    create_book_v1_books_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly create_book_v1_books_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BookCreate"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["BookCreate"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            201: {
+            readonly 201: {
                 headers: {
                     /** @description Path of the resource this request created. */
-                    Location?: string;
+                    readonly Location?: string;
                     /** @description The same path: the body is that resource's representation. */
-                    "Content-Location"?: string;
-                    [name: string]: unknown;
+                    readonly "Content-Location"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookDetail"];
+                    readonly "application/json": components["schemas"]["BookDetail"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    get_book_v1_books__book_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: string;
+    readonly get_book_v1_books__book_id__get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookDetail"];
+                    readonly "application/json": components["schemas"]["BookDetail"];
                 };
             };
             /** @description Book not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    delete_book_v1_books__book_id__delete: {
-        parameters: {
-            query?: never;
-            header?: {
+    readonly delete_book_v1_books__book_id__delete: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: {
                 /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
-                "If-Match"?: string | null;
+                readonly "If-Match"?: string | null;
                 /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
-                "If-None-Match"?: string | null;
+                readonly "If-None-Match"?: string | null;
             };
-            path: {
-                book_id: string;
+            readonly path: {
+                readonly book_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not the book's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Book not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description An If-Match or If-None-Match condition was false */
-            412: {
+            readonly 412: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    update_book_v1_books__book_id__patch: {
-        parameters: {
-            query?: never;
-            header?: {
+    readonly update_book_v1_books__book_id__patch: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: {
                 /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
-                "If-Match"?: string | null;
+                readonly "If-Match"?: string | null;
                 /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
-                "If-None-Match"?: string | null;
+                readonly "If-None-Match"?: string | null;
             };
-            path: {
-                book_id: string;
+            readonly path: {
+                readonly book_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/merge-patch+json": components["schemas"]["BookUpdate"];
-                "application/json": components["schemas"]["BookUpdate"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/merge-patch+json": components["schemas"]["BookUpdate"];
+                readonly "application/json": components["schemas"]["BookUpdate"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
                     /** @description The updated representation's entity tag, the same one a GET now returns. */
-                    ETag?: string;
+                    readonly ETag?: string;
                     /** @description The target's own path: the body is its updated representation. */
-                    "Content-Location"?: string;
+                    readonly "Content-Location"?: string;
                     /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the update was sent as the deprecated `application/json`. */
-                    Deprecation?: string;
+                    readonly Deprecation?: string;
                     /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the update was sent as the deprecated `application/json`. */
-                    Sunset?: string;
+                    readonly Sunset?: string;
                     /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the update was sent as the deprecated `application/json`. */
-                    Link?: string;
-                    [name: string]: unknown;
+                    readonly Link?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookDetail"];
+                    readonly "application/json": components["schemas"]["BookDetail"];
                 };
             };
             /** @description Not the book's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Book not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description An If-Match or If-None-Match condition was false */
-            412: {
+            readonly 412: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Content is not application/merge-patch+json */
-            415: {
+            readonly 415: {
                 headers: {
                     /** @description The patch media type this route takes. */
-                    "Accept-Patch"?: string;
-                    [name: string]: unknown;
+                    readonly "Accept-Patch"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    list_book_monsters_v1_books__book_id__monsters_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
+    readonly list_book_monsters_v1_books__book_id__monsters_get: {
+        readonly parameters: {
+            readonly query?: {
+                readonly limit?: number;
+                readonly offset?: number;
                 /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: challenge_rating, monster_type, name. */
-                order_by?: string | null;
+                readonly order_by?: string | null;
                 /** @description Case-insensitive substring search. Matches against name, monster_type. Results are relevance-ordered: earlier columns rank higher than later ones. */
-                search?: string | null;
+                readonly search?: string | null;
             };
-            header?: never;
-            path: {
-                book_id: string;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResultset_MonsterSummary_"];
+                    readonly "application/json": components["schemas"]["PaginatedResultset_MonsterSummary_"];
                 };
             };
             /** @description Book or content not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    get_book_monster_v1_books__book_id__monsters__monster_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: string;
-                monster_id: string;
+    readonly get_book_monster_v1_books__book_id__monsters__monster_id__get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
+                readonly monster_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Book or content not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    add_book_monster_v1_books__book_id__monsters__monster_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: string;
-                monster_id: string;
+    readonly add_book_monster_v1_books__book_id__monsters__monster_id__put: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
+                readonly monster_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description The link was created. Not sent yet: a create answers 204 until the deprecation window ends, then 201. */
-            201: {
+            readonly 201: {
                 headers: {
                     /** @description The link this request created: its own path, since a PUT creates its target. */
-                    Location?: string;
-                    [name: string]: unknown;
+                    readonly Location?: string;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
-            204: {
+            readonly 204: {
                 headers: {
                     /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
-                    Deprecation?: string;
+                    readonly Deprecation?: string;
                     /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
-                    Sunset?: string;
+                    readonly Sunset?: string;
                     /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
-                    Link?: string;
-                    [name: string]: unknown;
+                    readonly Link?: string;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not the book's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Book or content not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    remove_book_monster_v1_books__book_id__monsters__monster_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: string;
-                monster_id: string;
+    readonly remove_book_monster_v1_books__book_id__monsters__monster_id__delete: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
+                readonly monster_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not the book's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Book or content not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    list_book_spells_v1_books__book_id__spells_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
+    readonly list_book_spells_v1_books__book_id__spells_get: {
+        readonly parameters: {
+            readonly query?: {
+                readonly limit?: number;
+                readonly offset?: number;
                 /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: level, name, school. */
-                order_by?: string | null;
+                readonly order_by?: string | null;
                 /** @description Case-insensitive substring search. Matches against name. Results are relevance-ordered: earlier columns rank higher than later ones. */
-                search?: string | null;
+                readonly search?: string | null;
             };
-            header?: never;
-            path: {
-                book_id: string;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResultset_SpellSummary_"];
+                    readonly "application/json": components["schemas"]["PaginatedResultset_SpellSummary_"];
                 };
             };
             /** @description Book or content not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    get_book_spell_v1_books__book_id__spells__spell_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: string;
-                spell_id: string;
+    readonly get_book_spell_v1_books__book_id__spells__spell_id__get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
+                readonly spell_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Book or content not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    add_book_spell_v1_books__book_id__spells__spell_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: string;
-                spell_id: string;
+    readonly add_book_spell_v1_books__book_id__spells__spell_id__put: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
+                readonly spell_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description The link was created. Not sent yet: a create answers 204 until the deprecation window ends, then 201. */
-            201: {
+            readonly 201: {
                 headers: {
                     /** @description The link this request created: its own path, since a PUT creates its target. */
-                    Location?: string;
-                    [name: string]: unknown;
+                    readonly Location?: string;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
-            204: {
+            readonly 204: {
                 headers: {
                     /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
-                    Deprecation?: string;
+                    readonly Deprecation?: string;
                     /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
-                    Sunset?: string;
+                    readonly Sunset?: string;
                     /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
-                    Link?: string;
-                    [name: string]: unknown;
+                    readonly Link?: string;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not the book's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Book or content not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    remove_book_spell_v1_books__book_id__spells__spell_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: string;
-                spell_id: string;
+    readonly remove_book_spell_v1_books__book_id__spells__spell_id__delete: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
+                readonly spell_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not the book's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Book or content not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    list_book_items_v1_books__book_id__items_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
+    readonly list_book_items_v1_books__book_id__items_get: {
+        readonly parameters: {
+            readonly query?: {
+                readonly limit?: number;
+                readonly offset?: number;
                 /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: item_category, name, rarity. */
-                order_by?: string | null;
+                readonly order_by?: string | null;
                 /** @description Case-insensitive substring search. Matches against name, item_category. Results are relevance-ordered: earlier columns rank higher than later ones. */
-                search?: string | null;
+                readonly search?: string | null;
             };
-            header?: never;
-            path: {
-                book_id: string;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResultset_ItemSummary_"];
+                    readonly "application/json": components["schemas"]["PaginatedResultset_ItemSummary_"];
                 };
             };
             /** @description Book or content not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    get_book_item_v1_books__book_id__items__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: string;
-                item_id: string;
+    readonly get_book_item_v1_books__book_id__items__item_id__get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
+                readonly item_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Book or content not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    add_book_item_v1_books__book_id__items__item_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: string;
-                item_id: string;
+    readonly add_book_item_v1_books__book_id__items__item_id__put: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
+                readonly item_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description The link was created. Not sent yet: a create answers 204 until the deprecation window ends, then 201. */
-            201: {
+            readonly 201: {
                 headers: {
                     /** @description The link this request created: its own path, since a PUT creates its target. */
-                    Location?: string;
-                    [name: string]: unknown;
+                    readonly Location?: string;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description The link already existed. Until the deprecation window ends, a create answers 204 too (deprecated). */
-            204: {
+            readonly 204: {
                 headers: {
                     /** @description When the deprecation took effect, as `@` and Unix seconds (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
-                    Deprecation?: string;
+                    readonly Deprecation?: string;
                     /** @description The earliest date the deprecated behavior may stop, as an HTTP-date (RFC 8594). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
-                    Sunset?: string;
+                    readonly Sunset?: string;
                     /** @description The changelog entry for the deprecation, `rel="deprecation"` (RFC 9745). Sent only when the PUT created the link, which will answer 201 once the deprecation window ends. */
-                    Link?: string;
-                    [name: string]: unknown;
+                    readonly Link?: string;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not the book's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Book or content not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    remove_book_item_v1_books__book_id__items__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: string;
-                item_id: string;
+    readonly remove_book_item_v1_books__book_id__items__item_id__delete: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly book_id: string;
+                readonly item_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not the book's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Book or content not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    list_campaigns_v1_campaigns_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
+    readonly list_campaigns_v1_campaigns_get: {
+        readonly parameters: {
+            readonly query?: {
+                readonly limit?: number;
+                readonly offset?: number;
                 /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: created_at, name, updated_at. */
-                order_by?: string | null;
+                readonly order_by?: string | null;
                 /** @description Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones. */
-                search?: string | null;
+                readonly search?: string | null;
             };
-            header?: never;
-            path?: never;
-            cookie?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResultset_CampaignSummary_"];
+                    readonly "application/json": components["schemas"]["PaginatedResultset_CampaignSummary_"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    create_campaign_v1_campaigns_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly create_campaign_v1_campaigns_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CampaignCreate"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["CampaignCreate"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            201: {
+            readonly 201: {
                 headers: {
                     /** @description Path of the resource this request created. */
-                    Location?: string;
+                    readonly Location?: string;
                     /** @description The same path: the body is that resource's representation. */
-                    "Content-Location"?: string;
-                    [name: string]: unknown;
+                    readonly "Content-Location"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignDetail"];
+                    readonly "application/json": components["schemas"]["CampaignDetail"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    get_campaign_v1_campaigns__campaign_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                campaign_id: string;
+    readonly get_campaign_v1_campaigns__campaign_id__get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly campaign_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignDetail"];
+                    readonly "application/json": components["schemas"]["CampaignDetail"];
                 };
             };
             /** @description Campaign not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    delete_campaign_v1_campaigns__campaign_id__delete: {
-        parameters: {
-            query?: never;
-            header?: {
+    readonly delete_campaign_v1_campaigns__campaign_id__delete: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: {
                 /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
-                "If-Match"?: string | null;
+                readonly "If-Match"?: string | null;
                 /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
-                "If-None-Match"?: string | null;
+                readonly "If-None-Match"?: string | null;
             };
-            path: {
-                campaign_id: string;
+            readonly path: {
+                readonly campaign_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not the campaign's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Campaign not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description An If-Match or If-None-Match condition was false */
-            412: {
+            readonly 412: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    update_campaign_v1_campaigns__campaign_id__patch: {
-        parameters: {
-            query?: never;
-            header?: {
+    readonly update_campaign_v1_campaigns__campaign_id__patch: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: {
                 /** @description Act only if the resource's current ETag is one of these (strong comparison), or if it exists, for `*`. Otherwise the answer is a 412. */
-                "If-Match"?: string | null;
+                readonly "If-Match"?: string | null;
                 /** @description Act only if the resource's current ETag is none of these (weak comparison), or if it does not exist, for `*`. Otherwise the answer is a 412. */
-                "If-None-Match"?: string | null;
+                readonly "If-None-Match"?: string | null;
             };
-            path: {
-                campaign_id: string;
+            readonly path: {
+                readonly campaign_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/merge-patch+json": components["schemas"]["CampaignUpdate"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/merge-patch+json": components["schemas"]["CampaignUpdate"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
                     /** @description The updated representation's entity tag, the same one a GET now returns. */
-                    ETag?: string;
+                    readonly ETag?: string;
                     /** @description The target's own path: the body is its updated representation. */
-                    "Content-Location"?: string;
-                    [name: string]: unknown;
+                    readonly "Content-Location"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignDetail"];
+                    readonly "application/json": components["schemas"]["CampaignDetail"];
                 };
             };
             /** @description Not the campaign's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Campaign not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description An If-Match or If-None-Match condition was false */
-            412: {
+            readonly 412: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Content is not application/merge-patch+json */
-            415: {
+            readonly 415: {
                 headers: {
                     /** @description The patch media type this route takes. */
-                    "Accept-Patch"?: string;
-                    [name: string]: unknown;
+                    readonly "Accept-Patch"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    list_campaign_books_v1_campaigns__campaign_id__books_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
+    readonly list_campaign_books_v1_campaigns__campaign_id__books_get: {
+        readonly parameters: {
+            readonly query?: {
+                readonly limit?: number;
+                readonly offset?: number;
                 /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: name. */
-                order_by?: string | null;
+                readonly order_by?: string | null;
                 /** @description Case-insensitive substring search. Matches against name, description. Results are relevance-ordered: earlier columns rank higher than later ones. */
-                search?: string | null;
+                readonly search?: string | null;
             };
-            header?: never;
-            path: {
-                campaign_id: string;
+            readonly header?: never;
+            readonly path: {
+                readonly campaign_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResultset_BookSummary_"];
+                    readonly "application/json": components["schemas"]["PaginatedResultset_BookSummary_"];
                 };
             };
             /** @description Campaign not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    get_campaign_book_v1_campaigns__campaign_id__books__book_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                campaign_id: string;
-                book_id: string;
+    readonly get_campaign_book_v1_campaigns__campaign_id__books__book_id__get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly campaign_id: string;
+                readonly book_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Campaign not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    enable_book_v1_campaigns__campaign_id__books__book_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                campaign_id: string;
-                book_id: string;
+    readonly enable_book_v1_campaigns__campaign_id__books__book_id__put: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly campaign_id: string;
+                readonly book_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description The book was enabled */
-            201: {
+            readonly 201: {
                 headers: {
                     /** @description The link this request created: its own path, since a PUT creates its target. */
-                    Location?: string;
-                    [name: string]: unknown;
+                    readonly Location?: string;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Already enabled */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not the campaign's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Campaign not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    disable_book_v1_campaigns__campaign_id__books__book_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                campaign_id: string;
-                book_id: string;
+    readonly disable_book_v1_campaigns__campaign_id__books__book_id__delete: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly campaign_id: string;
+                readonly book_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not the campaign's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Campaign not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    list_invites_v1_campaigns__campaign_id__invites_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                campaign_id: string;
+    readonly list_invites_v1_campaigns__campaign_id__invites_get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly campaign_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignInviteSummary"][];
+                    readonly "application/json": readonly components["schemas"]["CampaignInviteSummary"][];
                 };
             };
             /** @description Not the campaign's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Campaign not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    invite_member_v1_campaigns__campaign_id__invites_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                campaign_id: string;
+    readonly invite_member_v1_campaigns__campaign_id__invites_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly campaign_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CampaignInviteCreate"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["CampaignInviteCreate"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            201: {
+            readonly 201: {
                 headers: {
                     /** @description Path of the resource this request created. */
-                    Location?: string;
+                    readonly Location?: string;
                     /** @description The same path: the body is that resource's representation. */
-                    "Content-Location"?: string;
-                    [name: string]: unknown;
+                    readonly "Content-Location"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignInviteSummary"];
+                    readonly "application/json": components["schemas"]["CampaignInviteSummary"];
                 };
             };
             /** @description Cannot invite yourself */
-            400: {
+            readonly 400: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Not the campaign's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Campaign or user not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description That user is already a member or already invited */
-            409: {
+            readonly 409: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Too many invites */
-            429: {
+            readonly 429: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    list_members_v1_campaigns__campaign_id__members_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                campaign_id: string;
+    readonly list_members_v1_campaigns__campaign_id__members_get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly campaign_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignMemberSummary"][];
+                    readonly "application/json": readonly components["schemas"]["CampaignMemberSummary"][];
                 };
             };
             /** @description Campaign not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    join_campaign_v1_campaigns__campaign_id__members_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                campaign_id: string;
+    readonly join_campaign_v1_campaigns__campaign_id__members_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly campaign_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CampaignMemberCreate"];
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["CampaignMemberCreate"];
             };
         };
-        responses: {
+        readonly responses: {
             /** @description Successful Response */
-            201: {
+            readonly 201: {
                 headers: {
                     /** @description Path of the resource this request created. */
-                    Location?: string;
+                    readonly Location?: string;
                     /** @description The same path: the body is that resource's representation. */
-                    "Content-Location"?: string;
-                    [name: string]: unknown;
+                    readonly "Content-Location"?: string;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignMemberSummary"];
+                    readonly "application/json": components["schemas"]["CampaignMemberSummary"];
                 };
             };
             /** @description Invite not found, expired, or not yours */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    get_member_v1_campaigns__campaign_id__members__handle__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                campaign_id: string;
-                handle: string;
+    readonly get_member_v1_campaigns__campaign_id__members__handle__get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly campaign_id: string;
+                readonly handle: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignMemberSummary"];
+                    readonly "application/json": components["schemas"]["CampaignMemberSummary"];
                 };
             };
             /** @description Campaign not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    remove_member_v1_campaigns__campaign_id__members__handle__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                campaign_id: string;
-                handle: string;
+    readonly remove_member_v1_campaigns__campaign_id__members__handle__delete: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly campaign_id: string;
+                readonly handle: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Not the campaign's owner */
-            403: {
+            readonly 403: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Campaign not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    list_my_invites_v1_campaign_invites_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    readonly list_my_invites_v1_campaign_invites_get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MyCampaignInvite"][];
+                    readonly "application/json": readonly components["schemas"]["MyCampaignInvite"][];
                 };
             };
         };
     };
-    get_invite_v1_campaign_invites__invite_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                invite_id: string;
+    readonly get_invite_v1_campaign_invites__invite_id__get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly invite_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignInviteSummary"];
+                    readonly "application/json": components["schemas"]["CampaignInviteSummary"];
                 };
             };
             /** @description Invite not found, expired, or not yours to see */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    delete_invite_v1_campaign_invites__invite_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                invite_id: string;
+    readonly delete_invite_v1_campaign_invites__invite_id__delete: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly invite_id: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            204: {
+            readonly 204: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Invite not found, expired, or not addressed to you */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    list_items_v1_items_get: {
-        parameters: {
-            query?: {
+    readonly list_items_v1_items_get: {
+        readonly parameters: {
+            readonly query?: {
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
-                edition?: "2014" | "2024";
+                readonly edition?: "2014" | "2024";
                 /** @description Exact match on item category (e.g. 'weapon'). This is not guaranteed to be present for all items, as it depends on the source data. */
-                item_category?: string | null;
+                readonly item_category?: string | null;
                 /** @description Exact match on item rarity (e.g. 'common'). This is not guaranteed to be present for all items, as it depends on the source data. Set to 'none' to filter for items with no rarity (equipment). */
-                rarity?: string | null;
+                readonly rarity?: string | null;
                 /** @description Filter to items in any of these books (repeat for multiple). Each must be a book you can read, else 404. */
-                book?: string[] | null;
-                limit?: number;
-                offset?: number;
+                readonly book?: readonly string[] | null;
+                readonly limit?: number;
+                readonly offset?: number;
                 /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: item_category, name, rarity. */
-                order_by?: string | null;
+                readonly order_by?: string | null;
                 /** @description Case-insensitive substring search. Matches against name, item_category. Results are relevance-ordered: earlier columns rank higher than later ones. */
-                search?: string | null;
+                readonly search?: string | null;
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
-                include?: string | null;
+                readonly include?: string | null;
             };
-            header?: never;
-            path?: never;
-            cookie?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResultset_ItemSummary_"];
+                    readonly "application/json": components["schemas"]["PaginatedResultset_ItemSummary_"];
                 };
             };
             /** @description Validation error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    get_item_v1_items__slug__get: {
-        parameters: {
-            query?: {
+    readonly get_item_v1_items__slug__get: {
+        readonly parameters: {
+            readonly query?: {
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
-                include?: string | null;
+                readonly include?: string | null;
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
-                edition?: ("2014" | "2024") | null;
+                readonly edition?: ("2014" | "2024") | null;
                 /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
-                namespace?: string | null;
+                readonly namespace?: string | null;
             };
-            header?: never;
-            path: {
-                slug: string;
+            readonly header?: never;
+            readonly path: {
+                readonly slug: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ItemDetail"];
+                    readonly "application/json": components["schemas"]["ItemDetail"];
                 };
             };
             /** @description Item not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error (e.g. both edition and namespace) */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    list_monsters_v1_monsters_get: {
-        parameters: {
-            query?: {
+    readonly list_monsters_v1_monsters_get: {
+        readonly parameters: {
+            readonly query?: {
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
-                edition?: "2014" | "2024";
+                readonly edition?: "2014" | "2024";
                 /** @description Exact match on monster type (e.g. 'undead'). */
-                type?: string | null;
+                readonly type?: string | null;
                 /** @description Inclusive minimum challenge rating. */
-                cr_min?: number | string | null;
+                readonly cr_min?: number | string | null;
                 /** @description Inclusive maximum challenge rating. */
-                cr_max?: number | string | null;
+                readonly cr_max?: number | string | null;
                 /** @description Filter to monsters in any of these books (repeat for multiple). Each must be a book you can read, else 404. */
-                book?: string[] | null;
-                limit?: number;
-                offset?: number;
+                readonly book?: readonly string[] | null;
+                readonly limit?: number;
+                readonly offset?: number;
                 /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: challenge_rating, monster_type, name. */
-                order_by?: string | null;
+                readonly order_by?: string | null;
                 /** @description Case-insensitive substring search. Matches against name, monster_type. Results are relevance-ordered: earlier columns rank higher than later ones. */
-                search?: string | null;
+                readonly search?: string | null;
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
-                include?: string | null;
+                readonly include?: string | null;
             };
-            header?: never;
-            path?: never;
-            cookie?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResultset_MonsterSummary_"];
+                    readonly "application/json": components["schemas"]["PaginatedResultset_MonsterSummary_"];
                 };
             };
             /** @description Validation error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    get_monster_v1_monsters__slug__get: {
-        parameters: {
-            query?: {
+    readonly get_monster_v1_monsters__slug__get: {
+        readonly parameters: {
+            readonly query?: {
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
-                include?: string | null;
+                readonly include?: string | null;
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
-                edition?: ("2014" | "2024") | null;
+                readonly edition?: ("2014" | "2024") | null;
                 /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
-                namespace?: string | null;
+                readonly namespace?: string | null;
             };
-            header?: never;
-            path: {
-                slug: string;
+            readonly header?: never;
+            readonly path: {
+                readonly slug: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MonsterDetail"];
+                    readonly "application/json": components["schemas"]["MonsterDetail"];
                 };
             };
             /** @description Monster not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error (e.g. both edition and namespace) */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    list_spells_v1_spells_get: {
-        parameters: {
-            query?: {
+    readonly list_spells_v1_spells_get: {
+        readonly parameters: {
+            readonly query?: {
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
-                edition?: "2014" | "2024";
+                readonly edition?: "2014" | "2024";
                 /** @description Exact match on spell school (e.g. 'evocation'). */
-                school?: string | null;
+                readonly school?: string | null;
                 /** @description Inclusive minimum spell level (0-9). */
-                level_min?: number | null;
+                readonly level_min?: number | null;
                 /** @description Inclusive maximum spell level (0-9). */
-                level_max?: number | null;
+                readonly level_max?: number | null;
                 /** @description Filter to spells in any of these books (repeat for multiple). Each must be a book you can read, else 404. */
-                book?: string[] | null;
-                limit?: number;
-                offset?: number;
+                readonly book?: readonly string[] | null;
+                readonly limit?: number;
+                readonly offset?: number;
                 /** @description Comma-separated sort fields in column:direction format. Direction is 'asc' or 'desc' (case-insensitive); omitting direction defaults to 'asc'. Valid columns: level, name, school. */
-                order_by?: string | null;
+                readonly order_by?: string | null;
                 /** @description Case-insensitive substring search. Matches against name. Results are relevance-ordered: earlier columns rank higher than later ones. */
-                search?: string | null;
+                readonly search?: string | null;
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
-                include?: string | null;
+                readonly include?: string | null;
             };
-            header?: never;
-            path?: never;
-            cookie?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResultset_SpellSummary_"];
+                    readonly "application/json": components["schemas"]["PaginatedResultset_SpellSummary_"];
                 };
             };
             /** @description Validation error */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    get_spell_v1_spells__slug__get: {
-        parameters: {
-            query?: {
+    readonly get_spell_v1_spells__slug__get: {
+        readonly parameters: {
+            readonly query?: {
                 /** @description Comma-separated optional response expansions. Supported: 'book_memberships' annotates each entry with the signed-in user's own books that contain it. */
-                include?: string | null;
+                readonly include?: string | null;
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
-                edition?: ("2014" | "2024") | null;
+                readonly edition?: ("2014" | "2024") | null;
                 /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
-                namespace?: string | null;
+                readonly namespace?: string | null;
             };
-            header?: never;
-            path: {
-                slug: string;
+            readonly header?: never;
+            readonly path: {
+                readonly slug: string;
             };
-            cookie?: never;
+            readonly cookie?: never;
         };
-        requestBody?: never;
-        responses: {
+        readonly requestBody?: never;
+        readonly responses: {
             /** @description Successful Response */
-            200: {
+            readonly 200: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SpellDetail"];
+                    readonly "application/json": components["schemas"]["SpellDetail"];
                 };
             };
             /** @description Spell not found */
-            404: {
+            readonly 404: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error (e.g. both edition and namespace) */
-            422: {
+            readonly 422: {
                 headers: {
-                    [name: string]: unknown;
+                    readonly [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

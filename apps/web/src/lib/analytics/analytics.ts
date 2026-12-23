@@ -12,7 +12,9 @@ declare global {
   var plausible:
     | ((
         event: string,
-        options?: { props?: Record<string, boolean | number | string> },
+        options?: Readonly<{
+          props?: Readonly<Record<string, boolean | number | string>>;
+        }>,
       ) => void)
     | undefined;
 }
@@ -51,7 +53,7 @@ export function initAnalytics(): void {
 // script has loaded (disabled, DNT, or not yet ready)
 export function trackEvent(
   name: string,
-  props?: Record<string, boolean | number | string>,
+  props?: Readonly<Record<string, boolean | number | string>>,
 ): void {
   globalThis.plausible?.(name, props ? { props } : undefined);
 }
