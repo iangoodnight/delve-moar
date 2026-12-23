@@ -13,7 +13,7 @@ import { FormDialog } from '../form-dialog';
 const schema = z.object({ name: z.string().min(1, 'Enter a name.') });
 
 interface RenderOptions {
-  readonly defaultValues?: { name: string };
+  readonly defaultValues?: { readonly name: string };
   readonly onOpenChange?: (isOpen: boolean) => void;
   readonly onSubmit?: (
     values: { name: string },

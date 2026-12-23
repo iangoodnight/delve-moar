@@ -4,11 +4,19 @@ import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import js from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
 import prettier from 'eslint-config-prettier';
+import functional from 'eslint-plugin-functional';
 import perfectionist from 'eslint-plugin-perfectionist';
 import regexp from 'eslint-plugin-regexp';
 import unicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+
+// is-immutable-type, which rates types for eslint-plugin-functional, keeps a
+// rating for the rest of a run, so a declaration's rating could depend on what
+// the run rated before it: a file linted alone and the same file in the whole
+// app got different answers. the plugin skips that cache under test, so every
+// run rates each declaration on its own, at no measured cost
+process.env.NODE_ENV = 'test';
 
 // Trimmed, node-flavored cousin of apps/web/eslint.config.js: same type-checked
 // strictness and house rules, without the React/browser/boundaries layers the
@@ -79,6 +87,17 @@ const READONLY_ALLOWED = [
   { from: 'package', name: 'McpServer', package: '@modelcontextprotocol/sdk' },
   { from: 'package', name: 'Breadcrumb', package: '@sentry/core' },
   { from: 'package', name: 'ZodType', package: 'zod' },
+];
+
+// how is-immutable-type rates the types it cannot see into: its own defaults,
+// which a list of overrides replaces (a Date, Map, Set, URL or URLSearchParams
+// is mutable)
+const IMMUTABILITY_OVERRIDES = [
+  { to: 'Mutable', type: { from: 'lib', name: 'Date' } },
+  { to: 'Mutable', type: { from: 'lib', name: 'Map' } },
+  { to: 'Mutable', type: { from: 'lib', name: 'Set' } },
+  { to: 'Mutable', type: { from: 'lib', name: 'URL' } },
+  { to: 'Mutable', type: { from: 'lib', name: 'URLSearchParams' } },
 ];
 
 // every rule of @vitest/eslint-plugin that is not deprecated, at error, read
@@ -170,6 +189,28 @@ export default tseslint.config(
       // value is never dropped where a void is expected
       '@typescript-eslint/strict-void-return': 'error',
     },
+  },
+  {
+    // a type declares its data immutable: every type and interface is
+    // readonly all the way down, rated by is-immutable-type with the types in
+    // IMMUTABILITY_OVERRIDES taken as given
+    files: ['**/*.ts'],
+    plugins: { functional },
+    rules: {
+      'functional/type-declaration-immutability': [
+        'error',
+        {
+          rules: [
+            {
+              comparator: 'AtLeast',
+              identifiers: ['.+'],
+              immutability: 'ReadonlyDeep',
+            },
+          ],
+        },
+      ],
+    },
+    settings: { immutability: { overrides: IMMUTABILITY_OVERRIDES } },
   },
   {
     extends: [perfectionist.configs['recommended-natural']],

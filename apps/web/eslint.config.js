@@ -4,6 +4,7 @@ import vitest from '@vitest/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import boundaries from 'eslint-plugin-boundaries';
 import checkFile from 'eslint-plugin-check-file';
+import functional from 'eslint-plugin-functional';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import perfectionist from 'eslint-plugin-perfectionist';
 import react from 'eslint-plugin-react';
@@ -15,6 +16,13 @@ import storybook from 'eslint-plugin-storybook';
 import unicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+
+// is-immutable-type, which rates types for eslint-plugin-functional, keeps a
+// rating for the rest of a run, so a declaration's rating could depend on what
+// the run rated before it: a file linted alone and the same file in the whole
+// app got different answers. the plugin skips that cache under test, so every
+// run rates each declaration on its own, at no measured cost
+process.env.NODE_ENV = 'test';
 
 // ---------------------------------------------------------------------------
 // Architectural boundary definitions
@@ -213,6 +221,41 @@ const READONLY_ALLOWED = [
   },
 ];
 
+// how is-immutable-type rates the types it cannot see into: its own defaults,
+// which a list of overrides replaces (a Date, Map, Set, URL or URLSearchParams
+// is mutable), and the live objects a library hands over or takes back, taken
+// as readonly all the way down. an intersection (sonner's ExternalToast) is
+// named bare, as an entry with a package never matches one
+const IMMUTABILITY_OVERRIDES = [
+  { to: 'Mutable', type: { from: 'lib', name: 'Date' } },
+  { to: 'Mutable', type: { from: 'lib', name: 'Map' } },
+  { to: 'Mutable', type: { from: 'lib', name: 'Set' } },
+  { to: 'Mutable', type: { from: 'lib', name: 'URL' } },
+  { to: 'Mutable', type: { from: 'lib', name: 'URLSearchParams' } },
+  // a component, which a union alias or an optional member splits into the
+  // class and the function component, printed with react's namespace
+  {
+    to: 'ReadonlyDeep',
+    type: /^(?:React\.)?(?:ComponentClass|ComponentType|FunctionComponent)(?:<|$)/v,
+  },
+  { to: 'ReadonlyDeep', type: 'ExternalToast' },
+  // our own: the query and mutation options a use* hook passes on to
+  // tanstack. a member's type prints with its module path, and an Omit's
+  // alias reads as Pick, so a pattern matches the name where it is printed
+  {
+    to: 'ReadonlyDeep',
+    type: /^(?:import\("[^"]+"\)\.)?(?:Mutation|Query)Config(?:<|$)/v,
+  },
+  {
+    to: 'ReadonlyDeep',
+    type: {
+      from: 'package',
+      name: 'UseFormReturn',
+      package: 'react-hook-form',
+    },
+  },
+];
+
 // every rule of @vitest/eslint-plugin that is not deprecated, at error, read
 // from the plugin, so a rule an update adds is on from that update. the tests
 // block turns off by name the ones that do not fit, each with its reason
@@ -316,6 +359,34 @@ export default tseslint.config(
         { allow: READONLY_ALLOWED, ignoreInferredTypes: true },
       ],
     },
+  },
+  {
+    // a type declares its data immutable: every type and interface is
+    // readonly all the way down, rated by is-immutable-type with the types in
+    // IMMUTABILITY_OVERRIDES taken as given. a component's props are left out,
+    // as react's and radix's props types are mutable deep inside, so a
+    // component types them Readonly<Props> at the destructure site. props are
+    // not held to ReadonlyShallow instead: is-immutable-type caches a type's
+    // rating at the level it was checked for, so two levels fail types by the
+    // order the files are linted in
+    files: ['**/*.{ts,tsx}'],
+    plugins: { functional },
+    rules: {
+      'functional/type-declaration-immutability': [
+        'error',
+        {
+          ignoreIdentifierPattern: ['Props$'],
+          rules: [
+            {
+              comparator: 'AtLeast',
+              identifiers: ['.+'],
+              immutability: 'ReadonlyDeep',
+            },
+          ],
+        },
+      ],
+    },
+    settings: { immutability: { overrides: IMMUTABILITY_OVERRIDES } },
   }, // REACT
   {
     extends: [

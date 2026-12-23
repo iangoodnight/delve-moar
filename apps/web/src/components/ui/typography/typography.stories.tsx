@@ -23,6 +23,11 @@ import {
 
 const SIZE_OPTIONS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 const WEIGHT_OPTIONS = ['light', 'regular', 'medium', 'bold'] as const;
+
+// a control offers these, where radix's own size and weight also take a value
+// per breakpoint
+type SizeOption = (typeof SIZE_OPTIONS)[number];
+type WeightOption = (typeof WEIGHT_OPTIONS)[number];
 const COLOR_OPTIONS = [
   undefined,
   'gray',
@@ -55,17 +60,17 @@ const COLOR_OPTIONS = [
 
 interface ShowcaseArgs {
   readonly headingColor?: HeadingProps['color'];
-  readonly headingSize: NonNullable<HeadingProps['size']>;
-  readonly headingWeight: NonNullable<HeadingProps['weight']>;
+  readonly headingSize: SizeOption;
+  readonly headingWeight: WeightOption;
   readonly labelColor?: TextProps['color'];
-  readonly labelSize: NonNullable<TextProps['size']>;
-  readonly labelWeight: NonNullable<TextProps['weight']>;
+  readonly labelSize: SizeOption;
+  readonly labelWeight: WeightOption;
   readonly paragraphColor?: TextProps['color'];
-  readonly paragraphSize: NonNullable<TextProps['size']>;
-  readonly paragraphWeight: NonNullable<TextProps['weight']>;
+  readonly paragraphSize: SizeOption;
+  readonly paragraphWeight: WeightOption;
   readonly textColor?: TextProps['color'];
-  readonly textSize: NonNullable<TextProps['size']>;
-  readonly textWeight: NonNullable<TextProps['weight']>;
+  readonly textSize: SizeOption;
+  readonly textWeight: WeightOption;
 }
 
 const meta = preview.type<{ args: ShowcaseArgs }>().meta({

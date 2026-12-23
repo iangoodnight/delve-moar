@@ -7,10 +7,10 @@ export type Edition = NonNullable<
 >;
 
 export interface EditionOption {
-  badgeColor: 'gray' | 'iris';
-  description: string;
-  label: string;
-  value: Edition;
+  readonly badgeColor: 'gray' | 'iris';
+  readonly description: string;
+  readonly label: string;
+  readonly value: Edition;
 }
 
 export const EDITIONS: readonly EditionOption[] = [

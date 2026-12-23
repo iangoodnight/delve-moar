@@ -31,8 +31,10 @@ describe('apiClient', () => {
     // Regression net for the axios.d.ts augmentation. If axios's original
     // overload wins again, this assertion fails at compile time. Uses
     // `declare` so the type is checked without firing an HTTP request.
-    type Resolved = Awaited<ReturnType<typeof apiClient.get<{ x: number }>>>;
-    expectTypeOf<Resolved>().toEqualTypeOf<{ x: number }>();
+    type Resolved = Awaited<
+      ReturnType<typeof apiClient.get<{ readonly x: number }>>
+    >;
+    expectTypeOf<Resolved>().toEqualTypeOf<{ readonly x: number }>();
   });
 
   it('uses env.API_URL as baseURL', () => {

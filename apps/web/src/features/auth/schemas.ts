@@ -35,7 +35,7 @@ export const loginSchema = z.object({
   identifier: z.string().min(1, 'Enter your username or email.'),
   password: z.string().min(1, 'Enter your password.'),
 });
-export type LoginValues = z.infer<typeof loginSchema>;
+export type LoginValues = Readonly<z.infer<typeof loginSchema>>;
 
 export const signupSchema = z
   .object({
@@ -45,12 +45,14 @@ export const signupSchema = z
     username: usernameSchema,
   })
   .refine(isPasswordConfirmed, PASSWORD_MISMATCH);
-export type SignupValues = z.infer<typeof signupSchema>;
+export type SignupValues = Readonly<z.infer<typeof signupSchema>>;
 
 export const forgotPasswordSchema = z.object({
   identifier: z.string().min(1, 'Enter your username or email.'),
 });
-export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
+export type ForgotPasswordValues = Readonly<
+  z.infer<typeof forgotPasswordSchema>
+>;
 
 export const resetPasswordSchema = z
   .object({
@@ -58,7 +60,7 @@ export const resetPasswordSchema = z
     password: newPassword,
   })
   .refine(isPasswordConfirmed, PASSWORD_MISMATCH);
-export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
+export type ResetPasswordValues = Readonly<z.infer<typeof resetPasswordSchema>>;
 
 // Changing the password re-authenticates with the current one (present-only;
 // the server verifies it), then applies the new password with the shared rules.
@@ -72,14 +74,16 @@ export const changePasswordSchema = z
     error: 'Passwords do not match.',
     path: ['confirmNewPassword'],
   });
-export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
+export type ChangePasswordValues = Readonly<
+  z.infer<typeof changePasswordSchema>
+>;
 
 // Changing the email re-authenticates with the current password (present-only).
 export const changeEmailSchema = z.object({
   currentPassword: z.string().min(1, 'Enter your current password.'),
   newEmail: z.email('Enter a valid email address.'),
 });
-export type ChangeEmailValues = z.infer<typeof changeEmailSchema>;
+export type ChangeEmailValues = Readonly<z.infer<typeof changeEmailSchema>>;
 
 // Deleting the account re-authenticates with the current password. It only
 // needs to be present; the server verifies it (no length rules here, since
@@ -87,4 +91,6 @@ export type ChangeEmailValues = z.infer<typeof changeEmailSchema>;
 export const accountDeletionSchema = z.object({
   password: z.string().min(1, 'Enter your password.'),
 });
-export type DeleteAccountValues = z.infer<typeof accountDeletionSchema>;
+export type DeleteAccountValues = Readonly<
+  z.infer<typeof accountDeletionSchema>
+>;

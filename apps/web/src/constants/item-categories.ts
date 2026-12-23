@@ -1,7 +1,7 @@
 export interface ItemCategoryOption {
-  label: string;
-  rarityCapable: boolean;
-  value: string;
+  readonly label: string;
+  readonly rarityCapable: boolean;
+  readonly value: string;
 }
 
 export const ITEM_CATEGORIES: ItemCategoryOption[] = [

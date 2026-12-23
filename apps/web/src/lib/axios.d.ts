@@ -7,6 +7,8 @@
 // before axios's originals, so TypeScript picks ours first when both match.
 // Inside the block, `AxiosRequestConfig` is axios's own, merged with ours.
 declare module 'axios' {
+  /* eslint-disable-next-line functional/type-declaration-immutability -- these
+     overloads merge into axios's own AxiosInstance, whose members are mutable */
   interface AxiosInstance {
     delete<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>;
     get<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>;
@@ -36,6 +38,8 @@ declare module 'axios' {
     ): Promise<T>;
   }
 
+  /* eslint-disable-next-line functional/type-declaration-immutability -- merges
+     into axios's own AxiosRequestConfig, whose members are mutable */
   interface AxiosRequestConfig {
     // resolve to { body, etag } (WithEtag) instead of the bare body
     withEtag?: boolean;

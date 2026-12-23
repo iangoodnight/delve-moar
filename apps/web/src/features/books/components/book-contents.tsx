@@ -23,7 +23,7 @@ interface ContentFilter {
 
 type ContentTab = (typeof TABS)[number];
 
-type FilterState = Record<ContentTab, ContentFilter>;
+type FilterState = Readonly<Record<ContentTab, ContentFilter>>;
 
 const INITIAL_FILTER: ContentFilter = {
   search: '',

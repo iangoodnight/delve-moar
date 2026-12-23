@@ -11,7 +11,7 @@ import { CAMPAIGNS_QUERY_KEY } from './get-campaigns';
 export type MyCampaignInvite = components['schemas']['MyCampaignInvite'];
 
 interface UseMyInvitesOptions {
-  queryConfig?: QueryConfig<typeof getMyInvitesQueryOptions>;
+  readonly queryConfig?: QueryConfig<typeof getMyInvitesQueryOptions>;
 }
 
 export function getMyInvitesQueryOptions() {

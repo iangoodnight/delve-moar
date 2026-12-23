@@ -24,7 +24,7 @@ export const campaignFormSchema = z.object({
       `Use at most ${String(CAMPAIGN_NAME_MAX_LENGTH)} characters.`,
     ),
 });
-export type CampaignFormValues = z.infer<typeof campaignFormSchema>;
+export type CampaignFormValues = Readonly<z.infer<typeof campaignFormSchema>>;
 
 export const invitePlayerSchema = z.object({
   // forgive how people write a handle: " @Sable " is sable
@@ -36,4 +36,4 @@ export const invitePlayerSchema = z.object({
     .min(1, "Enter your player's username.")
     .pipe(usernameSchema),
 });
-export type InvitePlayerValues = z.infer<typeof invitePlayerSchema>;
+export type InvitePlayerValues = Readonly<z.infer<typeof invitePlayerSchema>>;

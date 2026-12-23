@@ -4,8 +4,8 @@ import type { components } from '@delvemoar/api-types';
 
 type ArmorClassEntry = SrdMonsterContent['armorClass'][number];
 interface PartitionedProficiencies {
-  saves: Proficiency[];
-  skills: Proficiency[];
+  readonly saves: readonly Proficiency[];
+  readonly skills: readonly Proficiency[];
 }
 type Proficiency = SrdMonsterContent['proficiencies'][number];
 type Senses = SrdMonsterContent['senses'];

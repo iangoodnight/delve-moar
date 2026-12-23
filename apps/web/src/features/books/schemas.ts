@@ -22,4 +22,4 @@ export const bookFormSchema = z.object({
       `Use at most ${String(BOOK_NAME_MAX_LENGTH)} characters.`,
     ),
 });
-export type BookFormValues = z.infer<typeof bookFormSchema>;
+export type BookFormValues = Readonly<z.infer<typeof bookFormSchema>>;
