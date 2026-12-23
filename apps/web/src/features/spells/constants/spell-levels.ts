@@ -1,6 +1,6 @@
 export interface SpellLevelOption {
-  label: string;
-  value: number;
+  readonly label: string;
+  readonly value: number;
 }
 
 export const SPELL_LEVEL_OPTIONS: SpellLevelOption[] = [

@@ -96,10 +96,21 @@ markdown conventions in
   query client, axios' request config, the mdast tree a remark plugin
   edits, the Sentry event a hook scrubs) is named once in the config's
   `READONLY_ALLOWED`, which says why.
+- A type declares its data immutable
+  (`functional/type-declaration-immutability`): every type and
+  interface is readonly all the way down, with `readonly` members and
+  arrays, `Readonly<>` around a flat Zod-inferred shape, and
+  `ReadonlyDeep<>` from `@goodnight-dev/types` around a nested one, as
+  the MCP server's API types are. A library type a declaration holds
+  as it is (React Hook Form's form methods, sonner's toast options, a
+  component) is rated in the config's `IMMUTABILITY_OVERRIDES`, which
+  says why. A declaration that adds members to a library's own
+  interface (axios's, Vitest's) takes a disable comment that says so.
 - A component wraps its props in `Readonly<>` at the destructure site,
   even when the fields are already `readonly`. React's and Radix's
-  props types are mutable deep inside, so the rule leaves `.tsx` files
-  to review.
+  props types are mutable deep inside, so the parameter rule leaves
+  `.tsx` files, and the declaration rule types named `*Props`, to
+  review.
 - The API's types are readonly as generated: openapi-typescript's
   `--immutable` writes every property and array of
   `@delvemoar/api-types` readonly, so a body is read and copied, never
@@ -376,6 +387,7 @@ reports.
 | `async` for a promise, awaited     | `promise-function-async`, `return-await`       |
 | three parameters at most           | `@typescript-eslint/max-params`                |
 | readonly parameters, in `.ts`      | `prefer-readonly-parameter-types`              |
+| readonly types, but props          | `functional/type-declaration-immutability`     |
 | one naming scheme                  | `naming-convention`                            |
 | names in comments as written       | `unicorn/comment-content`                      |
 | a TODO names its issue             | `unicorn/expiring-todo-comments`               |

@@ -3,9 +3,10 @@
 // Shared across features (items browse, books contents).
 
 export interface ItemRarityOption {
-  badgeColor: 'amber' | 'blue' | 'gray' | 'green' | 'orange' | 'purple' | 'red';
-  label: string;
-  value: ItemRarityValue;
+  readonly badgeColor:
+    'amber' | 'blue' | 'gray' | 'green' | 'orange' | 'purple' | 'red';
+  readonly label: string;
+  readonly value: ItemRarityValue;
 }
 
 export type ItemRarityValue =

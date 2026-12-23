@@ -59,9 +59,9 @@ interface BookLists {
   readonly shared?: ListReply;
 }
 
-type ListReply = 'error' | BookSummary[];
+type ListReply = 'error' | readonly BookSummary[];
 
-function listResponse(books: BookSummary[]): BookListResponse {
+function listResponse(books: readonly BookSummary[]): BookListResponse {
   return {
     data: books,
     metadata: {

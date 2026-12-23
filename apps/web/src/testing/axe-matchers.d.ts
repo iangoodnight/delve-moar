@@ -4,8 +4,9 @@
 export {};
 
 declare module 'vitest' {
-  /* eslint-disable-next-line @typescript-eslint/no-unused-vars -- merging
-     needs the type parameters of Vitest's own Assertion<R, T> */
+  /* eslint-disable-next-line @typescript-eslint/no-unused-vars,
+     functional/type-declaration-immutability -- merging needs the type
+     parameters of Vitest's own Assertion<R, T>, whose members are mutable */
   interface Assertion<R, T> {
     toHaveNoViolations(): R;
   }

@@ -8,6 +8,7 @@ import {
   paginatedResultsetSpellSummarySchema,
   spellDetailSchema,
 } from '@delvemoar/api-types/zod';
+import type { ReadonlyDeep } from '@goodnight-dev/types';
 import type * as z from 'zod';
 
 export type Edition = NonNullable<
@@ -38,13 +39,20 @@ export interface SpellListParams extends ListParams {
 }
 
 // response shapes are what the API's generated schemas let through, so the
-// client never drifts from the contract the web app consumes
-type ItemDetail = z.infer<typeof itemDetailSchema>;
-type ItemList = z.infer<typeof paginatedResultsetItemSummarySchema>;
-type MonsterDetail = z.infer<typeof monsterDetailSchema>;
-type MonsterList = z.infer<typeof paginatedResultsetMonsterSummarySchema>;
-type SpellDetail = z.infer<typeof spellDetailSchema>;
-type SpellList = z.infer<typeof paginatedResultsetSpellSummarySchema>;
+// client never drifts from the contract the web app consumes. zod infers them
+// mutable, so they're made read-only all the way down
+type ItemDetail = ReadonlyDeep<z.infer<typeof itemDetailSchema>>;
+type ItemList = ReadonlyDeep<
+  z.infer<typeof paginatedResultsetItemSummarySchema>
+>;
+type MonsterDetail = ReadonlyDeep<z.infer<typeof monsterDetailSchema>>;
+type MonsterList = ReadonlyDeep<
+  z.infer<typeof paginatedResultsetMonsterSummarySchema>
+>;
+type SpellDetail = ReadonlyDeep<z.infer<typeof spellDetailSchema>>;
+type SpellList = ReadonlyDeep<
+  z.infer<typeof paginatedResultsetSpellSummarySchema>
+>;
 
 const DEFAULT_BASE_URL = 'https://api.delvemoar.com';
 const MS_PER_HOUR = 3_600_000;
@@ -52,8 +60,8 @@ const CACHE_TTL_MS = MS_PER_HOUR; // SRD content is static; an hour is plenty.
 export const CACHE_MAX_ENTRIES = 2_000; // hard cap so the cache can't grow forever.
 
 interface CacheEntry {
-  at: number;
-  body: unknown;
+  readonly at: number;
+  readonly body: unknown;
 }
 
 // The public SRD read endpoints are unauthenticated and not rate-limited, so

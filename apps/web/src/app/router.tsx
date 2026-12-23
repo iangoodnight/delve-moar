@@ -10,11 +10,11 @@ import { paths } from '@/config/paths';
 import AppRoot, { ErrorBoundary } from './routes/root';
 
 interface RouteModule {
-  clientAction?: (queryClient: QueryClientType) => ActionFunction;
-  clientLoader?: (queryClient: QueryClientType) => LoaderFunction;
-  default: ComponentType;
-  ErrorBoundary?: ComponentType;
-  HydrateFallback?: ComponentType;
+  readonly clientAction?: (queryClient: QueryClientType) => ActionFunction;
+  readonly clientLoader?: (queryClient: QueryClientType) => LoaderFunction;
+  readonly default: ComponentType;
+  readonly ErrorBoundary?: ComponentType;
+  readonly HydrateFallback?: ComponentType;
 }
 
 function createAppRouter(queryClient: QueryClientType) {

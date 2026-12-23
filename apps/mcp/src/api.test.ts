@@ -13,8 +13,8 @@ import {
 const QUERIES_PAST_THE_CAP = 200;
 
 interface FetchCall {
-  init: RequestInit | undefined;
-  url: string;
+  readonly init: RequestInit | undefined;
+  readonly url: string;
 }
 
 function requireDefined<T>(value: T | undefined): T {

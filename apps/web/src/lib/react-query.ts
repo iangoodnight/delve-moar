@@ -14,7 +14,7 @@ import { notify } from '@/lib/notifications';
 
 declare module '@tanstack/react-query' {
   interface Register {
-    mutationMeta: {
+    readonly mutationMeta: {
       // When true, the global error toast is skipped because the caller shows
       // the error itself (e.g. as a page state).
       readonly suppressErrorToast?: boolean;
