@@ -5,6 +5,7 @@ import logging
 import uuid
 from collections.abc import Iterator
 from email.message import EmailMessage
+from typing import override
 
 import aiosmtplib
 import pytest
@@ -36,6 +37,7 @@ class _RecordingTransport(Transport):
         super().__init__()
         self.envelopes: list[Envelope] = []
 
+    @override
     def capture_envelope(self, envelope: Envelope) -> None:
         self.envelopes.append(envelope)
 
