@@ -145,16 +145,42 @@ async def test_detail_of_a_2024_only_slug_needs_the_edition(
 
 
 @pytest.mark.parametrize("resource", RESOURCES)
-async def test_detail_namespace_still_reaches_homebrew(
+async def test_detail_namespace_selects_an_srd_edition(
     db_session: AsyncSession, db_client: AsyncClient, resource: str
 ) -> None:
     ids = await _seed(db_session, resource)
-    resp = await db_client.get(
-        f"/v1/{resource}/brew", params={"namespace": _HOMEBREW}
-    )
-    assert resp.status_code == status.HTTP_200_OK
-    assert resp.json()["id"] == str(ids["homebrew"])
-    assert resp.json()["edition"] is None
+    for namespace, key in (
+        ("srd-5.1", "shared-2014"),
+        ("srd-5.2", "shared-2024"),
+    ):
+        resp = await db_client.get(
+            f"/v1/{resource}/shared", params={"namespace": namespace}
+        )
+        assert resp.status_code == status.HTTP_200_OK
+        assert resp.json()["id"] == str(ids[key])
+
+
+@pytest.mark.parametrize(
+    "namespace",
+    [_HOMEBREW, "user:", "srd-9.9", ""],
+    ids=["homebrew", "no-user", "unknown", "empty"],
+)
+@pytest.mark.parametrize("resource", RESOURCES)
+async def test_detail_finds_nothing_in_any_other_namespace(
+    db_session: AsyncSession,
+    db_client: AsyncClient,
+    *,
+    resource: str,
+    namespace: str,
+) -> None:
+    # not even an entry that is there: homebrew gets no second way in
+    await _seed(db_session, resource)
+    for slug in ("brew", "shared"):
+        resp = await db_client.get(
+            f"/v1/{resource}/{slug}", params={"namespace": namespace}
+        )
+        assert resp.status_code == status.HTTP_404_NOT_FOUND
+        assert resp.json()["errorCode"] == "RESOURCE_NOT_FOUND"
 
 
 @pytest.mark.parametrize("resource", RESOURCES)

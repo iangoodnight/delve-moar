@@ -183,7 +183,7 @@ async def get_spell(
     include: Include,
     namespace: SourceNamespace,
 ) -> SpellDetail:
-    """Get a single spell by slug, from an SRD edition or homebrew."""
+    """Get a single spell by slug, from one SRD edition."""
     result = await session.scalar(
         select(Spell).where(
             Spell.slug == slug,

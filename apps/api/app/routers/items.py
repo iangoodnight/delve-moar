@@ -179,7 +179,7 @@ async def get_item(
     include: Include,
     namespace: SourceNamespace,
 ) -> ItemDetail:
-    """Get a single item by slug, from an SRD edition or homebrew."""
+    """Get a single item by slug, from one SRD edition."""
     result = await session.scalar(
         select(Item).where(
             Item.slug == slug,

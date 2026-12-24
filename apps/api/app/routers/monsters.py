@@ -177,7 +177,7 @@ async def get_monster(
     include: Include,
     namespace: SourceNamespace,
 ) -> MonsterDetail:
-    """Get a single monster by slug, from an SRD edition or homebrew."""
+    """Get a single monster by slug, from one SRD edition."""
     result = await session.scalar(
         select(Monster).where(
             Monster.slug == slug,

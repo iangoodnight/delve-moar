@@ -487,6 +487,23 @@ async def test_a_players_book_does_not_pass_the_entry_on(
     assert seen == {str(srd.id), str(game.entry)}
 
 
+async def test_nobody_reaches_the_entry_by_its_namespace(
+    game: Game, db_session: AsyncSession
+) -> None:
+    # not even its owner: homebrew is read by id, never through the SRD's
+    # detail routes, which check no one's access
+    owner_id = await db_session.scalar(
+        select(User.id).where(User.username == "gamemaster")
+    )
+    async with _client() as anonymous:
+        for client in (game.dm, game.player, anonymous):
+            resp = await client.get(
+                f"/v1/{game.resource}/homebrew",
+                params={"namespace": f"user:{owner_id}"},
+            )
+            assert resp.status_code == status.HTTP_404_NOT_FOUND
+
+
 async def test_catalog_lists_leave_homebrew_out(game: Game) -> None:
     # they list one SRD edition, whoever asks and whichever book they pick
     catalog = f"/v1/{game.resource}"

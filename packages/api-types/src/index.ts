@@ -895,7 +895,7 @@ export interface paths {
         };
         /**
          * Get item details
-         * @description Get a single item by slug, from an SRD edition or homebrew.
+         * @description Get a single item by slug, from one SRD edition.
          */
         readonly get: operations["get_item_v1_items__slug__get"];
         readonly put?: never;
@@ -935,7 +935,7 @@ export interface paths {
         };
         /**
          * Get monster
-         * @description Get a single monster by slug, from an SRD edition or homebrew.
+         * @description Get a single monster by slug, from one SRD edition.
          */
         readonly get: operations["get_monster_v1_monsters__slug__get"];
         readonly put?: never;
@@ -975,7 +975,7 @@ export interface paths {
         };
         /**
          * Get spell
-         * @description Get a single spell by slug, from an SRD edition or homebrew.
+         * @description Get a single spell by slug, from one SRD edition.
          */
         readonly get: operations["get_spell_v1_spells__slug__get"];
         readonly put?: never;
@@ -5279,7 +5279,7 @@ export interface operations {
                 readonly include?: string | null;
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
                 readonly edition?: ("2014" | "2024") | null;
-                /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
+                /** @description SRD source namespace: 'srd-5.1' or 'srd-5.2'. Any other answers 404. Prefer edition, which selects the same content; send one or the other, not both. */
                 readonly namespace?: string | null;
             };
             readonly header?: never;
@@ -5374,7 +5374,7 @@ export interface operations {
                 readonly include?: string | null;
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
                 readonly edition?: ("2014" | "2024") | null;
-                /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
+                /** @description SRD source namespace: 'srd-5.1' or 'srd-5.2'. Any other answers 404. Prefer edition, which selects the same content; send one or the other, not both. */
                 readonly namespace?: string | null;
             };
             readonly header?: never;
@@ -5469,7 +5469,7 @@ export interface operations {
                 readonly include?: string | null;
                 /** @description SRD edition: '2014' (SRD 5.1) or '2024' (SRD 5.2). Defaults to '2014'. */
                 readonly edition?: ("2014" | "2024") | null;
-                /** @description Source namespace, for homebrew content: 'user:{user_id}'. Use edition for SRD content; send one or the other, not both. */
+                /** @description SRD source namespace: 'srd-5.1' or 'srd-5.2'. Any other answers 404. Prefer edition, which selects the same content; send one or the other, not both. */
                 readonly namespace?: string | null;
             };
             readonly header?: never;
