@@ -214,6 +214,7 @@ from the RFC; the rest are our rules.
 | 405    | Method not supported on this path                   | `Allow` (MUST), listing every supported method, HEAD and OPTIONS too  |
 | 409    | Conflicts with the current state                    |                                                                       |
 | 412    | A precondition (`If-Match`, `If-None-Match`) failed |                                                                       |
+| 413    | Request body over the size limit                    |                                                                       |
 | 415    | Request content type not supported                  | `Accept-Patch` on PATCH routes                                        |
 | 422    | Well-formed content that fails validation           |                                                                       |
 | 429    | Rate limited                                        | `Retry-After`                                                         |
@@ -275,6 +276,14 @@ Notes on the ones that need more than a line:
   See [Conditional requests](#conditional-requests). We never require
   a precondition, so we never send 428
   ([RFC 6585 3](https://www.rfc-editor.org/rfc/rfc6585#section-3)).
+- **413 Content Too Large**
+  ([15.5.14](https://www.rfc-editor.org/rfc/rfc9110#section-15.5.14)).
+  No route takes a request body over 64 KiB. Middleware refuses a
+  larger one before the route runs, so a caller sees the 413 even
+  where a smaller body would get a 401, a 403, or a 404. The limit is
+  permanent, so there is no `Retry-After`. Routes never declare the
+  413 either: the OpenAPI document gains it on every operation that
+  takes a body.
 - **415 Unsupported Media Type**
   ([15.5.16](https://www.rfc-editor.org/rfc/rfc9110#section-15.5.16)).
   Content in a format the route does not take is a 415, not a 422: the

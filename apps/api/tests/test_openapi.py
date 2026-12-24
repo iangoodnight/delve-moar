@@ -12,7 +12,11 @@ import pytest
 
 from app.main import app
 from app.merge_patch import MERGE_PATCH
-from app.openapi import document_401_challenge, document_validation_context
+from app.openapi import (
+    document_401_challenge,
+    document_413_body_limit,
+    document_validation_context,
+)
 
 
 def _objects(node: object) -> Iterator[dict[str, Any]]:
@@ -105,6 +109,53 @@ class TestDocument401Challenge:
         ]
         assert responses
         assert all("WWW-Authenticate" in r["headers"] for r in responses)
+
+
+class TestDocument413BodyLimit:
+    """The body limit's 413 is documented wherever a body is taken."""
+
+    def test_adds_response_to_operations_with_a_body(self) -> None:
+        schema: dict[str, Any] = {
+            "paths": {
+                "/a": {
+                    "get": {"responses": {"200": {"description": "ok"}}},
+                    "post": {
+                        "requestBody": {},
+                        "responses": {"201": {"description": "created"}},
+                    },
+                    "parameters": [],
+                },
+            }
+        }
+        operations = document_413_body_limit(schema)["paths"]["/a"]
+        assert set(operations["post"]["responses"]) == {"201", "413"}
+        assert set(operations["get"]["responses"]) == {"200"}
+
+    def test_keeps_a_routes_own_413(self) -> None:
+        own = {"description": "a route with a smaller limit"}
+        schema: dict[str, Any] = {
+            "paths": {
+                "/a": {"post": {"requestBody": {}, "responses": {"413": own}}}
+            }
+        }
+        operations = document_413_body_limit(schema)["paths"]["/a"]
+        assert operations["post"]["responses"]["413"] == own
+
+    def test_served_schema_documents_it_with_every_body(self) -> None:
+        schema = app.openapi()
+        responses = [
+            operation["responses"].get("413")
+            for operations in schema["paths"].values()
+            for operation in operations.values()
+            if "requestBody" in operation
+        ]
+        assert responses
+        for response in responses:
+            assert response["description"] == "Request body over 64 KiB"
+            content = response["content"]["application/json"]
+            name = content["schema"]["$ref"].rpartition("/")[2]
+            assert name == "ErrorResponse"
+            assert name in schema["components"]["schemas"]
 
 
 class TestDocumentValidationContext:

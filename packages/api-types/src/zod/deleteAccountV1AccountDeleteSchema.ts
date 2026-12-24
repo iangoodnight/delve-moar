@@ -14,6 +14,8 @@ export const deleteAccountV1AccountDeleteStatus401Schema = errorResponseSchema.d
 
 export const deleteAccountV1AccountDeleteStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
+export const deleteAccountV1AccountDeleteStatus413Schema = errorResponseSchema.describe('Standard error response schema.')
+
 export const deleteAccountV1AccountDeleteStatus422Schema = HTTPValidationErrorSchema
 
 export const deleteAccountV1AccountDeleteStatus401HeadersSchema = z.object({
@@ -22,6 +24,6 @@ export const deleteAccountV1AccountDeleteStatus401HeadersSchema = z.object({
 
 export const deleteAccountV1AccountDeleteResponseSchema = deleteAccountV1AccountDeleteStatus204Schema
 
-export const deleteAccountV1AccountDeleteErrorSchema = z.union([deleteAccountV1AccountDeleteStatus401Schema, deleteAccountV1AccountDeleteStatus403Schema, deleteAccountV1AccountDeleteStatus422Schema])
+export const deleteAccountV1AccountDeleteErrorSchema = z.union([deleteAccountV1AccountDeleteStatus401Schema, deleteAccountV1AccountDeleteStatus403Schema, deleteAccountV1AccountDeleteStatus413Schema, deleteAccountV1AccountDeleteStatus422Schema])
 
 export const deleteAccountV1AccountDeleteBodySchema = accountDeleteRequestSchema.describe('Payload to delete the current account.\n\nThe current password is required as a re-authentication step, so a\nstolen session alone cannot destroy the account. Deletion is\nirreversible.')

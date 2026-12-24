@@ -7,8 +7,11 @@ import * as z from 'zod'
 import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
 import { campaignCreateSchema } from './campaignCreateSchema.ts'
 import { campaignDetailSchema } from './campaignDetailSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
 export const createCampaignV1CampaignsPostStatus201Schema = campaignDetailSchema.describe('A single campaign with its member and enabled-book counts.')
+
+export const createCampaignV1CampaignsPostStatus413Schema = errorResponseSchema.describe('Standard error response schema.')
 
 export const createCampaignV1CampaignsPostStatus422Schema = HTTPValidationErrorSchema
 
@@ -19,6 +22,6 @@ export const createCampaignV1CampaignsPostStatus201HeadersSchema = z.object({
 
 export const createCampaignV1CampaignsPostResponseSchema = createCampaignV1CampaignsPostStatus201Schema
 
-export const createCampaignV1CampaignsPostErrorSchema = createCampaignV1CampaignsPostStatus422Schema
+export const createCampaignV1CampaignsPostErrorSchema = z.union([createCampaignV1CampaignsPostStatus413Schema, createCampaignV1CampaignsPostStatus422Schema])
 
 export const createCampaignV1CampaignsPostBodySchema = campaignCreateSchema.describe('Payload to create a campaign.')

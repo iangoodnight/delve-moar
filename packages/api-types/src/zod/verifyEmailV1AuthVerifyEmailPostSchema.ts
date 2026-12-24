@@ -12,10 +12,12 @@ export const verifyEmailV1AuthVerifyEmailPostStatus204Schema = z.unknown()
 
 export const verifyEmailV1AuthVerifyEmailPostStatus400Schema = errorResponseSchema.describe('Standard error response schema.')
 
+export const verifyEmailV1AuthVerifyEmailPostStatus413Schema = errorResponseSchema.describe('Standard error response schema.')
+
 export const verifyEmailV1AuthVerifyEmailPostStatus422Schema = HTTPValidationErrorSchema
 
 export const verifyEmailV1AuthVerifyEmailPostResponseSchema = verifyEmailV1AuthVerifyEmailPostStatus204Schema
 
-export const verifyEmailV1AuthVerifyEmailPostErrorSchema = z.union([verifyEmailV1AuthVerifyEmailPostStatus400Schema, verifyEmailV1AuthVerifyEmailPostStatus422Schema])
+export const verifyEmailV1AuthVerifyEmailPostErrorSchema = z.union([verifyEmailV1AuthVerifyEmailPostStatus400Schema, verifyEmailV1AuthVerifyEmailPostStatus413Schema, verifyEmailV1AuthVerifyEmailPostStatus422Schema])
 
 export const verifyEmailV1AuthVerifyEmailPostBodySchema = verifyEmailRequestSchema.describe('Payload to confirm an email address with a verification token.')

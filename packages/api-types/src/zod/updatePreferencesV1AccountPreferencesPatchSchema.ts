@@ -20,6 +20,8 @@ export const updatePreferencesV1AccountPreferencesPatchStatus403Schema = errorRe
 
 export const updatePreferencesV1AccountPreferencesPatchStatus412Schema = errorResponseSchema.describe('Standard error response schema.')
 
+export const updatePreferencesV1AccountPreferencesPatchStatus413Schema = errorResponseSchema.describe('Standard error response schema.')
+
 export const updatePreferencesV1AccountPreferencesPatchStatus415Schema = errorResponseSchema.describe('Standard error response schema.')
 
 export const updatePreferencesV1AccountPreferencesPatchStatus422Schema = errorResponseSchema.describe('Standard error response schema.')
@@ -39,7 +41,7 @@ export const updatePreferencesV1AccountPreferencesPatchStatus415HeadersSchema = 
 
 export const updatePreferencesV1AccountPreferencesPatchResponseSchema = updatePreferencesV1AccountPreferencesPatchStatus200Schema
 
-export const updatePreferencesV1AccountPreferencesPatchErrorSchema = z.union([updatePreferencesV1AccountPreferencesPatchStatus401Schema, updatePreferencesV1AccountPreferencesPatchStatus403Schema, updatePreferencesV1AccountPreferencesPatchStatus412Schema, updatePreferencesV1AccountPreferencesPatchStatus415Schema, updatePreferencesV1AccountPreferencesPatchStatus422Schema])
+export const updatePreferencesV1AccountPreferencesPatchErrorSchema = z.union([updatePreferencesV1AccountPreferencesPatchStatus401Schema, updatePreferencesV1AccountPreferencesPatchStatus403Schema, updatePreferencesV1AccountPreferencesPatchStatus412Schema, updatePreferencesV1AccountPreferencesPatchStatus413Schema, updatePreferencesV1AccountPreferencesPatchStatus415Schema, updatePreferencesV1AccountPreferencesPatchStatus422Schema])
 
 export const updatePreferencesV1AccountPreferencesPatchBodySchema = accountPreferencesPatchSchema.describe('A JSON Merge Patch (RFC 7396) for the account\'s preferences.\n\nMembers left out stay unchanged and a member set to null is cleared to\nits default. Unknown members are rejected rather than ignored, so a\ntypo cannot silently do nothing.')
 

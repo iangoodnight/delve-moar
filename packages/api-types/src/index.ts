@@ -2723,6 +2723,15 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             readonly 422: {
                 headers: {
@@ -2767,6 +2776,15 @@ export interface operations {
             };
             /** @description CSRF token or current password invalid */
             readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -2829,6 +2847,15 @@ export interface operations {
             };
             /** @description Email already registered or unchanged */
             readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -2947,6 +2974,15 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Content is not application/merge-patch+json */
             readonly 415: {
                 headers: {
@@ -3004,6 +3040,15 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             readonly 422: {
                 headers: {
@@ -3051,6 +3096,15 @@ export interface operations {
                 headers: {
                     /** @description The session challenge: where to sign in and which cookie carries the session (RFC 9110 section 15.5.2). */
                     readonly "WWW-Authenticate"?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
+                headers: {
                     readonly [name: string]: unknown;
                 };
                 content: {
@@ -3167,6 +3221,15 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             readonly 422: {
                 headers: {
@@ -3209,6 +3272,15 @@ export interface operations {
             };
             /** @description Email already registered by another account */
             readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -3311,6 +3383,15 @@ export interface operations {
                     readonly "application/json": components["schemas"]["MessageResponse"];
                 };
             };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             readonly 422: {
                 headers: {
@@ -3353,6 +3434,15 @@ export interface operations {
             };
             /** @description Token is invalid or expired */
             readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -3433,6 +3523,15 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["BookDetail"];
+                };
+            };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
@@ -3607,6 +3706,15 @@ export interface operations {
             };
             /** @description An If-Match or If-None-Match condition was false */
             readonly 412: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -4289,6 +4397,15 @@ export interface operations {
                     readonly "application/json": components["schemas"]["CampaignDetail"];
                 };
             };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             readonly 422: {
                 headers: {
@@ -4454,6 +4571,15 @@ export interface operations {
             };
             /** @description An If-Match or If-None-Match condition was false */
             readonly 412: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -4787,6 +4913,15 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             readonly 422: {
                 headers: {
@@ -4877,6 +5012,15 @@ export interface operations {
             };
             /** @description Invite not found, expired, or not yours */
             readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body over 64 KiB */
+            readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
                 };

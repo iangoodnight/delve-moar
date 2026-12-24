@@ -23,6 +23,8 @@ export const updateBookV1BooksBookIdPatchStatus404Schema = errorResponseSchema.d
 
 export const updateBookV1BooksBookIdPatchStatus412Schema = errorResponseSchema.describe('Standard error response schema.')
 
+export const updateBookV1BooksBookIdPatchStatus413Schema = errorResponseSchema.describe('Standard error response schema.')
+
 export const updateBookV1BooksBookIdPatchStatus415Schema = errorResponseSchema.describe('Standard error response schema.')
 
 export const updateBookV1BooksBookIdPatchStatus422Schema = HTTPValidationErrorSchema
@@ -41,7 +43,7 @@ export const updateBookV1BooksBookIdPatchStatus415HeadersSchema = z.object({
 
 export const updateBookV1BooksBookIdPatchResponseSchema = updateBookV1BooksBookIdPatchStatus200Schema
 
-export const updateBookV1BooksBookIdPatchErrorSchema = z.union([updateBookV1BooksBookIdPatchStatus403Schema, updateBookV1BooksBookIdPatchStatus404Schema, updateBookV1BooksBookIdPatchStatus412Schema, updateBookV1BooksBookIdPatchStatus415Schema, updateBookV1BooksBookIdPatchStatus422Schema])
+export const updateBookV1BooksBookIdPatchErrorSchema = z.union([updateBookV1BooksBookIdPatchStatus403Schema, updateBookV1BooksBookIdPatchStatus404Schema, updateBookV1BooksBookIdPatchStatus412Schema, updateBookV1BooksBookIdPatchStatus413Schema, updateBookV1BooksBookIdPatchStatus415Schema, updateBookV1BooksBookIdPatchStatus422Schema])
 
 export const updateBookV1BooksBookIdPatchBodySchemaMergePatchJson = bookUpdateSchema.describe('A JSON Merge Patch for a book (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nMembers a book does not have are ignored.')
 

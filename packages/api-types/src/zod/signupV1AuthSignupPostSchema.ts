@@ -13,6 +13,8 @@ export const signupV1AuthSignupPostStatus201Schema = userResponseSchema.describe
 
 export const signupV1AuthSignupPostStatus409Schema = errorResponseSchema.describe('Standard error response schema.')
 
+export const signupV1AuthSignupPostStatus413Schema = errorResponseSchema.describe('Standard error response schema.')
+
 export const signupV1AuthSignupPostStatus422Schema = HTTPValidationErrorSchema
 
 export const signupV1AuthSignupPostStatus429Schema = errorResponseSchema.describe('Standard error response schema.')
@@ -24,6 +26,6 @@ export const signupV1AuthSignupPostStatus201HeadersSchema = z.object({
 
 export const signupV1AuthSignupPostResponseSchema = signupV1AuthSignupPostStatus201Schema
 
-export const signupV1AuthSignupPostErrorSchema = z.union([signupV1AuthSignupPostStatus409Schema, signupV1AuthSignupPostStatus422Schema, signupV1AuthSignupPostStatus429Schema])
+export const signupV1AuthSignupPostErrorSchema = z.union([signupV1AuthSignupPostStatus409Schema, signupV1AuthSignupPostStatus413Schema, signupV1AuthSignupPostStatus422Schema, signupV1AuthSignupPostStatus429Schema])
 
 export const signupV1AuthSignupPostBodySchema = signupRequestSchema.describe('Payload to create a new account.')

@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.body_limit import BodyLimitMiddleware
 from app.caching import ValidatorMiddleware
 from app.config import settings
 from app.cors import cors_options
@@ -15,7 +16,11 @@ from app.db import init_db
 from app.exceptions import register_exception_handlers
 from app.http_methods import MethodSemanticsMiddleware
 from app.observability import init_observability
-from app.openapi import document_401_challenge, document_validation_context
+from app.openapi import (
+    document_401_challenge,
+    document_413_body_limit,
+    document_validation_context,
+)
 from app.routers import (
     account,
     auth,
@@ -87,6 +92,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# The request body limit (ADR 0019). Registered first so it is the innermost
+# middleware, and a 413 leaves with the headers all the others add.
+app.add_middleware(BodyLimitMiddleware)
+
 
 @app.middleware("http")
 async def _add_x_robots_tag(
@@ -128,14 +137,16 @@ app.include_router(spells.router, prefix=V1_PREFIX)
 
 # Serve the OpenAPI 3.1 document FastAPI builds (ADR 0020). The override only
 # adds what the routes and FastAPI leave out: the WWW-Authenticate challenge
-# that the AppError handler sends with every 401, and the values a validation
-# error's context holds.
+# that the AppError handler sends with every 401, the 413 the body limit
+# answers, and the values a validation error's context holds.
 _base_openapi = app.openapi
 
 
 def _openapi() -> dict[str, Any]:
     """Return FastAPI's OpenAPI schema with what it leaves out documented."""
-    return document_validation_context(document_401_challenge(_base_openapi()))
+    schema = document_401_challenge(_base_openapi())
+    schema = document_413_body_limit(schema)
+    return document_validation_context(schema)
 
 
 app.openapi = _openapi  # type: ignore[method-assign]
