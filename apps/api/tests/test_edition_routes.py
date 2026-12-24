@@ -15,7 +15,7 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.models import Item, Monster, Spell
+from app.models import Item, Monster, Spell, User
 from tests.conftest import (
     MINIMAL_MONSTER_CONTENT_FIXTURE,
     MINIMAL_SPELL_CONTENT_FIXTURE,
@@ -24,13 +24,15 @@ from tests.conftest import (
 
 RESOURCES = ["monsters", "spells", "items"]
 
-_HOMEBREW = f"user:{uuid.uuid4()}"
+_BREWER = uuid.uuid4()
+_HOMEBREW = f"user:{_BREWER}"
 
 
 def _row(resource: str, slug: str, namespace: str) -> Monster | Spell | Item:
     common: dict[str, Any] = {
         "slug": slug,
         "source_namespace": namespace,
+        "owner_id": _BREWER if namespace == _HOMEBREW else None,
         "name": f"{slug} ({namespace})",
         "content_source": SRD_CONTENT_SOURCE_FIXTURE,
     }
@@ -65,6 +67,14 @@ async def _seed(
         "new-2024": _row(resource, "new-in-2024", "srd-5.2"),
         "homebrew": _row(resource, "brew", _HOMEBREW),
     }
+    brewer = User(
+        id=_BREWER,
+        username="brewer",
+        email="brewer@example.com",
+        password_hash="x",
+    )
+    db_session.add(brewer)
+    await db_session.flush()
     db_session.add_all(rows.values())
     await db_session.flush()
     return {key: row.id for key, row in rows.items()}

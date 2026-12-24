@@ -9,6 +9,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
+from app.models.ownership import owner_namespace_check
 
 
 class Spell(Base):
@@ -19,7 +20,8 @@ class Spell(Base):
 
     ``slug`` uniqueness is composite with ``source_namespace``, enforced
     at the DB level. Known namespace values: ``"srd-5.1"``, ``"srd-5.2"``,
-    ``"user:{user_id}"``.
+    ``"user:{user_id}"``. The last is homebrew, and ``owner_id`` is that
+    user; SRD entries have no owner (ADR 0019).
     """
 
     __tablename__ = "spells"
@@ -27,6 +29,7 @@ class Spell(Base):
         sa.UniqueConstraint(
             "slug", "source_namespace", name="uq_spells_slug_namespace"
         ),
+        owner_namespace_check("spells"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -36,6 +39,11 @@ class Spell(Base):
     )
     slug: Mapped[str] = mapped_column(sa.String(255))
     source_namespace: Mapped[str] = mapped_column(sa.String(50))
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(
+        sa.Uuid(native_uuid=True),
+        sa.ForeignKey("users.id", ondelete="CASCADE"),
+        index=True,
+    )
     name: Mapped[str] = mapped_column(sa.String(255))
     level: Mapped[int | None] = mapped_column(sa.SmallInteger())
     school: Mapped[str | None] = mapped_column(sa.String(100))

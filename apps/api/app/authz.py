@@ -13,12 +13,13 @@ The rules, per ADR 0011 (campaign model) and ADR 0014 (books):
 - Write / delete: owner-only, and system books (the SRD catalog) are never
   writable.
 
-Content (monsters, spells, items) reaches users through books (ADR 0014), so
-in Phase 1b the book is the unit access is decided on: the predicate below is
-applied to book queries directly, and to content queries via the ``book``
-filter. When homebrew content gains its own ``owner_id`` (#177-#179), the
-owner-only write rule generalizes to those rows; add that branch here rather
-than in the content routers.
+Content (monsters, spells, items) follows ADR 0019. SRD entries are for
+everyone. Homebrew belongs to its owner, who shares it through books: a user
+may read an entry they own, or one in a book its owner owns and the user may
+read. Every query that can reach homebrew filters with
+``readable_content_predicate``. The routes that will write homebrew (#178)
+are owner-only, as for books; their check belongs here too, not in the
+content routers.
 
 ## Extension points (kept here so read paths never drift apart)
 
@@ -47,13 +48,20 @@ from sqlalchemy import ColumnElement, Select, and_, or_, select
 from sqlalchemy.orm import InstrumentedAttribute
 
 from app.db import DbSession
+from app.editions import SRD_NAMESPACES
 from app.exceptions import AppError, get_or_404
 from app.models import (
     Book,
+    BookItem,
+    BookMonster,
+    BookSpell,
     Campaign,
     CampaignBook,
     CampaignInvite,
     CampaignMember,
+    Item,
+    Monster,
+    Spell,
     User,
 )
 from app.schemas.book_membership import BookMembership
@@ -305,12 +313,61 @@ class BookLink:
     """How one kind of content joins to the books that hold it.
 
     Attributes:
+        content: The content's model (``Monster``, ...).
         model: The book-to-content join model (``BookMonster``, ...).
         key: The join model's foreign key to the content.
     """
 
+    content: Any
     model: Any
     key: InstrumentedAttribute[Any]
+
+
+MONSTER_LINK = BookLink(
+    content=Monster, model=BookMonster, key=BookMonster.monster_id
+)
+SPELL_LINK = BookLink(content=Spell, model=BookSpell, key=BookSpell.spell_id)
+ITEM_LINK = BookLink(content=Item, model=BookItem, key=BookItem.item_id)
+
+
+def readable_content_predicate(
+    user: User | None, link: BookLink
+) -> ColumnElement[bool]:
+    """SQLAlchemy predicate for the catalog entries the user may read.
+
+    SRD content, the user's own homebrew, or homebrew in a book that its
+    owner owns and the user may read (ADR 0019). A book anyone else owns
+    grants nothing: a player's own book neither keeps the DM's entry readable
+    once the DM stops sharing it, nor passes it on to the player's own
+    campaign.
+
+    Args:
+        user: The reader, or None for an anonymous caller, who can only reach
+            homebrew through a public book.
+        link: The kind of content, and how it joins to books.
+
+    Returns:
+        A predicate over ``link.content``, for a query that selects from it.
+    """
+    content = link.content
+    # Keep the join explicit. With both tables listed in the WHERE clause
+    # instead, SQLAlchemy would leave the link table out of this subquery
+    # whenever the outer query joins it too, as a book's own lists do. It
+    # would then ask whether that one book shares the entry, not any book.
+    shared_by_its_owner = (
+        select(link.key)
+        .join(Book, Book.id == link.model.book_id)
+        .where(
+            link.key == content.id,
+            Book.owner_id == content.owner_id,
+            readable_books_predicate(user),
+        )
+        .exists()
+    )
+    is_srd = content.source_namespace.in_(SRD_NAMESPACES)
+    if user is None:
+        return or_(is_srd, shared_by_its_owner)
+    return or_(is_srd, content.owner_id == user.id, shared_by_its_owner)
 
 
 async def book_memberships_for(

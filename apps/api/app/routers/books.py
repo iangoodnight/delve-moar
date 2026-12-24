@@ -3,7 +3,9 @@
 CRUD for user-owned books plus read access to the public system books
 (the SRD catalog) and to books shared through a campaign. Reads follow the
 read rule in ``app.authz`` (yours, public, or enabled on a campaign you
-belong to); writes are owner-only and never touch system books.
+belong to); writes are owner-only and never touch system books. A book can
+hold homebrew its reader may not read, so its content is filtered by the
+rule for content there too (ADR 0019).
 """
 
 import uuid
@@ -12,14 +14,18 @@ from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Body, Depends, Query, Request, Response, status
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 
 from app.auth.dependencies import CurrentUser, require_csrf
 from app.authz import (
+    ITEM_LINK,
+    MONSTER_LINK,
+    SPELL_LINK,
     BookLink,
     get_readable_book,
     get_writable_book,
     readable_books_predicate,
+    readable_content_predicate,
     shared_books_predicate,
 )
 from app.db import DbSession
@@ -42,16 +48,7 @@ from app.merge_patch import (
     json_alias_request_body,
     require_merge_patch,
 )
-from app.models import (
-    Book,
-    BookItem,
-    BookMonster,
-    BookSpell,
-    Item,
-    Monster,
-    Spell,
-    User,
-)
+from app.models import Book, Item, Monster, Spell, User
 from app.preconditions import (
     PATCHED_RESPONSE,
     PRECONDITION_FAILED_RESPONSE,
@@ -159,40 +156,17 @@ class _ContentKind:
     """One kind of content a book holds.
 
     Attributes:
-        model: The content's model (``Monster``, ``Spell``, ``Item``).
-        link: How the content joins to books.
-        summary: The schema a list of the content returns.
+        link: The content's model, and how it joins to books.
         resource: The content's name in a 404 (``"monster"``, ...).
     """
 
-    model: Any
     link: BookLink
-    summary: type[Any]
     resource: str
 
 
-_MONSTERS = _ContentKind(
-    model=Monster,
-    link=BookLink(model=BookMonster, key=BookMonster.monster_id),
-    summary=MonsterSummary,
-    resource="monster",
-)
-
-
-_SPELLS = _ContentKind(
-    model=Spell,
-    link=BookLink(model=BookSpell, key=BookSpell.spell_id),
-    summary=SpellSummary,
-    resource="spell",
-)
-
-
-_ITEMS = _ContentKind(
-    model=Item,
-    link=BookLink(model=BookItem, key=BookItem.item_id),
-    summary=ItemSummary,
-    resource="item",
-)
+_MONSTERS = _ContentKind(link=MONSTER_LINK, resource="monster")
+_SPELLS = _ContentKind(link=SPELL_LINK, resource="spell")
+_ITEMS = _ContentKind(link=ITEM_LINK, resource="item")
 
 
 def _detail(
@@ -216,20 +190,41 @@ async def _load_detail(db: DbSession, book: Book, user: User) -> BookDetail:
     """Build the detail view a GET of this book returns."""
     handles = await owner_handles(db, [book.owner_id], user)
     return _detail(
-        book, user, handles, counts=await _content_counts(db, book.id)
+        book, user, handles, counts=await _content_counts(db, book.id, user)
+    )
+
+
+def _readable_content(
+    book_id: uuid.UUID, user: User, kind: _ContentKind
+) -> Select[Any]:
+    """Select a book's content of one kind, less what the user may not read.
+
+    A book can hold homebrew that its reader may not read, such as a DM's
+    entry in a player's book after the DM stops sharing it (ADR 0019). The
+    book's lists, counts, and link checks all start here, so they leave out
+    the same entries.
+    """
+    link = kind.link
+    return (
+        select(link.content)
+        .join(link.model, link.key == link.content.id)
+        .where(
+            link.model.book_id == book_id,
+            readable_content_predicate(user, link),
+        )
     )
 
 
 async def _content_counts(
-    db: DbSession, book_id: uuid.UUID
+    db: DbSession, book_id: uuid.UUID, user: User
 ) -> tuple[int, int, int]:
-    """Return the (monster, spell, item) counts for a book."""
+    """Return a book's (monster, spell, item) counts, as the user sees it."""
     counts: list[int] = []
-    for join in (BookMonster, BookSpell, BookItem):
+    for kind in (_MONSTERS, _SPELLS, _ITEMS):
         total = await db.scalar(
-            select(func.count())
-            .select_from(join)
-            .where(join.book_id == book_id)
+            _readable_content(book_id, user, kind).with_only_columns(
+                func.count(), maintain_column_froms=True
+            )
         )
         counts.append(total or 0)
     return counts[0], counts[1], counts[2]
@@ -429,17 +424,23 @@ async def delete_book(
 async def _list_content(
     request: Request,
     db: DbSession,
-    book_id: uuid.UUID,
+    stmt: Select[Any],
     *,
     listing: Listing,
-    kind: _ContentKind,
+    summary: type[Any],
 ) -> PaginatedResultset[Any]:
-    """List a book's content of one resource type, paged and filtered."""
-    stmt = (
-        select(kind.model)
-        .join(kind.link.model, kind.link.key == kind.model.id)
-        .where(kind.link.model.book_id == book_id)
-    )
+    """List the content ``stmt`` selects from a book, paged and filtered.
+
+    Args:
+        request: The request, for the links to other pages.
+        db: The request's database session.
+        stmt: The book's content, from ``_readable_content``.
+        listing: The page, order, and search the client asked for.
+        summary: The schema of each entry in the list.
+
+    Returns:
+        One page of entries, in the list envelope.
+    """
     if listing.search.where is not None:
         stmt = stmt.where(listing.search.where)
     total, rows = await fetch_page(
@@ -449,7 +450,7 @@ async def _list_content(
         params=listing.params,
     )
     return paginate(
-        data=[kind.summary.model_validate(row) for row in rows],
+        data=[summary.model_validate(row) for row in rows],
         total=total,
         params=listing.params,
         links=build_links(
@@ -464,23 +465,34 @@ async def _list_content(
 async def _add_content(
     db: DbSession,
     book_id: uuid.UUID,
+    user: User,
     *,
     kind: _ContentKind,
     content_id: uuid.UUID,
 ) -> bool:
-    """Add a content row to a book (idempotent); 404 if content is missing.
+    """Add a content row to a book (idempotent); 404 unless it is readable.
+
+    An entry the user may not read answers like one that does not exist, so
+    adding an id never reveals whether someone's homebrew is behind it.
 
     Args:
         db: The request's database session.
         book_id: The book to add the content to.
+        user: The user adding it, who owns the book.
         kind: The kind of content.
         content_id: The content to add.
 
     Returns:
         True if this call created the link, False if it already existed.
     """
+    content = kind.link.content
     get_or_404(
-        await db.get(kind.model, content_id),
+        await db.scalar(
+            select(content.id).where(
+                content.id == content_id,
+                readable_content_predicate(user, kind.link),
+            )
+        ),
         resource=kind.resource,
         identifier=str(content_id),
     )
@@ -499,17 +511,18 @@ async def _add_content(
 async def _assert_content_linked(
     db: DbSession,
     book_id: uuid.UUID,
+    user: User,
     *,
     kind: _ContentKind,
     content_id: uuid.UUID,
 ) -> None:
-    """404 unless the content is in the book (a link's GET)."""
+    """404 unless the user sees the content in the book (a link's GET)."""
+    content = kind.link.content
     get_or_404(
         await db.scalar(
-            select(kind.link.model).where(
-                kind.link.model.book_id == book_id,
-                kind.link.key == content_id,
-            )
+            _readable_content(book_id, user, kind)
+            .where(content.id == content_id)
+            .with_only_columns(content.id)
         ),
         resource=kind.resource,
         identifier=str(content_id),
@@ -523,7 +536,11 @@ async def _remove_content(
     kind: _ContentKind,
     content_id: uuid.UUID,
 ) -> None:
-    """Remove a content row from a book (idempotent)."""
+    """Remove a content row from a book (idempotent).
+
+    There is no read check, so a book's owner can clear out an entry that is
+    no longer shared with them.
+    """
     existing = await db.scalar(
         select(kind.link.model).where(
             kind.link.model.book_id == book_id, kind.link.key == content_id
@@ -593,7 +610,11 @@ async def list_book_monsters(
     """List the monsters in a readable book."""
     await get_readable_book(db, book_id, user)
     return await _list_content(
-        request, db, book_id, listing=listing, kind=_MONSTERS
+        request,
+        db,
+        _readable_content(book_id, user, _MONSTERS),
+        listing=listing,
+        summary=MonsterSummary,
     )
 
 
@@ -616,7 +637,7 @@ async def get_book_monster(
     """
     await get_readable_book(db, book_id, user)
     await _assert_content_linked(
-        db, book_id, kind=_MONSTERS, content_id=monster_id
+        db, book_id, user, kind=_MONSTERS, content_id=monster_id
     )
 
 
@@ -643,7 +664,7 @@ async def add_book_monster(
     """
     book = await get_writable_book(db, book_id, user)
     created = await _add_content(
-        db, book.id, kind=_MONSTERS, content_id=monster_id
+        db, book.id, user, kind=_MONSTERS, content_id=monster_id
     )
     if created:
         mark_deprecated(response, LINK_PUT_CREATED_204)
@@ -684,7 +705,11 @@ async def list_book_spells(
     """List the spells in a readable book."""
     await get_readable_book(db, book_id, user)
     return await _list_content(
-        request, db, book_id, listing=listing, kind=_SPELLS
+        request,
+        db,
+        _readable_content(book_id, user, _SPELLS),
+        listing=listing,
+        summary=SpellSummary,
     )
 
 
@@ -706,7 +731,9 @@ async def get_book_spell(
     A link has no content of its own, so a found link answers 204.
     """
     await get_readable_book(db, book_id, user)
-    await _assert_content_linked(db, book_id, kind=_SPELLS, content_id=spell_id)
+    await _assert_content_linked(
+        db, book_id, user, kind=_SPELLS, content_id=spell_id
+    )
 
 
 @router.put(
@@ -731,7 +758,9 @@ async def add_book_spell(
     has passed, so accept both.
     """
     book = await get_writable_book(db, book_id, user)
-    created = await _add_content(db, book.id, kind=_SPELLS, content_id=spell_id)
+    created = await _add_content(
+        db, book.id, user, kind=_SPELLS, content_id=spell_id
+    )
     if created:
         mark_deprecated(response, LINK_PUT_CREATED_204)
 
@@ -771,7 +800,11 @@ async def list_book_items(
     """List the items in a readable book."""
     await get_readable_book(db, book_id, user)
     return await _list_content(
-        request, db, book_id, listing=listing, kind=_ITEMS
+        request,
+        db,
+        _readable_content(book_id, user, _ITEMS),
+        listing=listing,
+        summary=ItemSummary,
     )
 
 
@@ -793,7 +826,9 @@ async def get_book_item(
     A link has no content of its own, so a found link answers 204.
     """
     await get_readable_book(db, book_id, user)
-    await _assert_content_linked(db, book_id, kind=_ITEMS, content_id=item_id)
+    await _assert_content_linked(
+        db, book_id, user, kind=_ITEMS, content_id=item_id
+    )
 
 
 @router.put(
@@ -818,7 +853,9 @@ async def add_book_item(
     has passed, so accept both.
     """
     book = await get_writable_book(db, book_id, user)
-    created = await _add_content(db, book.id, kind=_ITEMS, content_id=item_id)
+    created = await _add_content(
+        db, book.id, user, kind=_ITEMS, content_id=item_id
+    )
     if created:
         mark_deprecated(response, LINK_PUT_CREATED_204)
 
