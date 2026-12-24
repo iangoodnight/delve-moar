@@ -559,7 +559,11 @@ scripts, tests, or migrations, has its reason beside it. A rule that a
 Ruff update adds is on from that update. A status code is a
 `status.HTTP_*` name from FastAPI, tests included, and a test's other
 values take a name or come from what the test set up, such as a
-stubbed total or a fixture's own field.
+stubbed total or a fixture's own field. mypy runs in strict mode with
+`warn_unreachable` and the optional error codes that strict leaves
+off, which `pyproject.toml` lists: a method that overrides another
+says `@override`, a `type: ignore` names its code, and an awaitable is
+awaited.
 
 In the API, a function takes five parameters at most, three of them
 positionally (Ruff's `PLR0913` and `PLR0917`). A route's injected
