@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from app.auth.dependencies import OptionalCurrentUser
 from app.authz import (
-    BookLink,
+    ITEM_LINK,
     assert_books_readable,
     attach_book_memberships,
     book_memberships_for,
@@ -91,9 +91,6 @@ class ItemListing(Listing):
     include: Include
 
 
-_BOOK_LINK = BookLink(model=BookItem, key=BookItem.item_id)
-
-
 @router.get(
     "",
     summary="List items",
@@ -145,7 +142,7 @@ async def list_items(
     data = [ItemSummary.model_validate(row) for row in rows]
     if INCLUDE_BOOK_MEMBERSHIPS in listing.include and user is not None:
         await attach_book_memberships(
-            session, user, rows=rows, summaries=data, link=_BOOK_LINK
+            session, user, rows=rows, summaries=data, link=ITEM_LINK
         )
     return paginate(
         data=data,
@@ -182,7 +179,7 @@ async def get_item(
     include: Include,
     namespace: SourceNamespace,
 ) -> ItemDetail:
-    """Get a single item by slug, from an SRD edition or homebrew."""
+    """Get a single item by slug, from one SRD edition."""
     result = await session.scalar(
         select(Item).where(
             Item.slug == slug,
@@ -197,7 +194,7 @@ async def get_item(
     detail = ItemDetail.model_validate(item)
     if INCLUDE_BOOK_MEMBERSHIPS in include and user is not None:
         memberships = await book_memberships_for(
-            session, user, [item.id], link=_BOOK_LINK
+            session, user, [item.id], link=ITEM_LINK
         )
         detail.book_memberships = memberships.get(item.id, [])
     return detail

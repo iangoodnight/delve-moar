@@ -13,6 +13,8 @@ export const loginV1AuthLoginPostStatus200Schema = userResponseSchema.describe('
 
 export const loginV1AuthLoginPostStatus401Schema = errorResponseSchema.describe('Standard error response schema.')
 
+export const loginV1AuthLoginPostStatus413Schema = errorResponseSchema.describe('Standard error response schema.')
+
 export const loginV1AuthLoginPostStatus422Schema = HTTPValidationErrorSchema
 
 export const loginV1AuthLoginPostStatus429Schema = errorResponseSchema.describe('Standard error response schema.')
@@ -23,6 +25,6 @@ export const loginV1AuthLoginPostStatus401HeadersSchema = z.object({
 
 export const loginV1AuthLoginPostResponseSchema = loginV1AuthLoginPostStatus200Schema
 
-export const loginV1AuthLoginPostErrorSchema = z.union([loginV1AuthLoginPostStatus401Schema, loginV1AuthLoginPostStatus422Schema, loginV1AuthLoginPostStatus429Schema])
+export const loginV1AuthLoginPostErrorSchema = z.union([loginV1AuthLoginPostStatus401Schema, loginV1AuthLoginPostStatus413Schema, loginV1AuthLoginPostStatus422Schema, loginV1AuthLoginPostStatus429Schema])
 
 export const loginV1AuthLoginPostBodySchema = loginRequestSchema.describe('Payload to authenticate with a username-or-email and password.\n\n``identifier`` accepts either the account\'s username or its email; the\npresence of ``@`` disambiguates (usernames cannot contain ``@``).')

@@ -10,6 +10,7 @@ import pytest
 import sqlalchemy as sa
 
 from app.editions import EDITIONS
+from app.models import Monster, User
 from scripts.seed_srd import (
     SRD_CONTENT_SOURCES,
     build_rows,
@@ -319,6 +320,50 @@ async def test_seed_is_idempotent_and_updates_only_changed_rows(
         sa.text("SELECT content->>'hit_points' FROM monsters WHERE slug='orc'")
     )
     assert hit_points == "99"
+
+
+async def test_seed_leaves_homebrew_untouched(
+    db_session: AsyncSession, tmp_path: Path
+) -> None:
+    # homebrew can share an SRD entry's slug, in a namespace of its own
+    owner = User(username="brewer", email="b@example.com", password_hash="x")
+    db_session.add(owner)
+    await db_session.flush()
+    homebrew = Monster(
+        slug="goblin",
+        source_namespace=f"user:{owner.id}",
+        owner_id=owner.id,
+        name="Goblin of My Own",
+        content=_monster(name="Goblin of My Own"),
+        content_source={},
+    )
+    db_session.add(homebrew)
+    await db_session.flush()
+
+    async def stored() -> dict[str, Any]:
+        row = await db_session.execute(
+            sa.select(Monster.__table__).where(Monster.id == homebrew.id)
+        )
+        return dict(row.mappings().one())
+
+    before = await stored()
+    directory = snapshot_dir("2014", tmp_path)
+    for hit_points in (7, 99):  # a first load, then one with a change
+        write_snapshot("monsters", [_monster(hit_points=hit_points)], directory)
+        (load,) = await seed(
+            db_session, ["monsters"], editions=["2014"], root=tmp_path
+        )
+        assert load.inserted + load.updated == 1
+        assert await stored() == before
+
+    # nor does it join the public SRD book, which holds the SRD goblin
+    in_books = await db_session.scalars(
+        sa.text(
+            "SELECT m.source_namespace FROM book_monsters bm "
+            "JOIN monsters m ON m.id = bm.monster_id"
+        )
+    )
+    assert list(in_books) == ["srd-5.1"]
 
 
 async def test_seed_links_each_editions_content_into_its_own_book(

@@ -43,6 +43,7 @@ def test_monster_columns() -> None:
         "id",
         "slug",
         "source_namespace",
+        "owner_id",
         "name",
         "monster_type",
         "challenge_rating",
@@ -63,6 +64,7 @@ def test_spell_columns() -> None:
         "id",
         "slug",
         "source_namespace",
+        "owner_id",
         "name",
         "level",
         "school",
@@ -83,6 +85,7 @@ def test_item_columns() -> None:
         "id",
         "slug",
         "source_namespace",
+        "owner_id",
         "name",
         "item_category",
         "rarity",
@@ -195,6 +198,17 @@ def test_campaign_slug_is_unique() -> None:
     """campaigns.slug has a single-column UNIQUE constraint."""
     slug_col = Campaign.__table__.columns["slug"]
     assert slug_col.unique
+
+
+def test_catalog_owner_is_optional_and_indexed() -> None:
+    """SRD entries have no owner; homebrew goes when its owner does."""
+    for model in (Monster, Spell, Item):
+        owner = model.__table__.columns["owner_id"]
+        assert owner.nullable
+        assert owner.index
+        (reference,) = owner.foreign_keys
+        assert reference.target_fullname == "users.id"
+        assert reference.ondelete == "CASCADE"
 
 
 def test_catalog_slugs_have_source_namespace() -> None:

@@ -45,6 +45,11 @@ EDITIONS: dict[Edition, EditionInfo] = {
 
 ALL_EDITIONS: tuple[Edition, ...] = get_args(Edition)
 
+# The namespaces that hold SRD content, which anyone may read.
+SRD_NAMESPACES: tuple[str, ...] = tuple(
+    info.namespace for info in EDITIONS.values()
+)
+
 # Requests that name no edition get this one, so pre-edition clients keep
 # seeing exactly the catalog they always have.
 DEFAULT_EDITION: Edition = "2014"

@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from app.auth.dependencies import OptionalCurrentUser
 from app.authz import (
-    BookLink,
+    MONSTER_LINK,
     assert_books_readable,
     attach_book_memberships,
     book_memberships_for,
@@ -90,9 +90,6 @@ class MonsterListing(Listing):
     include: Include
 
 
-_BOOK_LINK = BookLink(model=BookMonster, key=BookMonster.monster_id)
-
-
 @router.get(
     "",
     summary="List monsters",
@@ -143,7 +140,7 @@ async def list_monsters(
     data = [MonsterSummary.model_validate(row) for row in rows]
     if INCLUDE_BOOK_MEMBERSHIPS in listing.include and user is not None:
         await attach_book_memberships(
-            session, user, rows=rows, summaries=data, link=_BOOK_LINK
+            session, user, rows=rows, summaries=data, link=MONSTER_LINK
         )
     return paginate(
         data=data,
@@ -180,7 +177,7 @@ async def get_monster(
     include: Include,
     namespace: SourceNamespace,
 ) -> MonsterDetail:
-    """Get a single monster by slug, from an SRD edition or homebrew."""
+    """Get a single monster by slug, from one SRD edition."""
     result = await session.scalar(
         select(Monster).where(
             Monster.slug == slug,
@@ -193,7 +190,7 @@ async def get_monster(
     detail = MonsterDetail.model_validate(monster)
     if INCLUDE_BOOK_MEMBERSHIPS in include and user is not None:
         memberships = await book_memberships_for(
-            session, user, [monster.id], link=_BOOK_LINK
+            session, user, [monster.id], link=MONSTER_LINK
         )
         detail.book_memberships = memberships.get(monster.id, [])
     return detail

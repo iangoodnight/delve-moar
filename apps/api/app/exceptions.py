@@ -70,24 +70,20 @@ def session_challenge() -> str:
     )
 
 
-async def _handle_app_error(_request: Request, exc: Exception) -> JSONResponse:
-    """Convert AppError exceptions into standardized JSON responses.
+def app_error_response(exc: AppError) -> JSONResponse:
+    """Render an AppError in the ``ErrorResponse`` envelope.
+
+    The exception handler uses it for an error a route raises. Middleware
+    calls it directly, because it runs outside the exception handlers.
 
     Args:
-        request: The incoming HTTP request that triggered the error.
-        exc: The exception instance -- must be an AppError.
+        exc: The error to answer with.
 
     Returns:
         JSONResponse with the ErrorResponse schema and the AppError's status.
         A 401 also carries the session challenge in ``WWW-Authenticate``
         unless the error set its own.
-
-    Raises:
-        TypeError: If exc is not an AppError instance.
     """
-    if not isinstance(exc, AppError):
-        msg = f"Expected AppError, got {type(exc).__name__}"
-        raise TypeError(msg)
     headers = dict(exc.headers or {})
     if exc.status == status.HTTP_401_UNAUTHORIZED:
         headers.setdefault("WWW-Authenticate", session_challenge())
@@ -102,6 +98,25 @@ async def _handle_app_error(_request: Request, exc: Exception) -> JSONResponse:
         ).model_dump(by_alias=True),
         headers=headers or None,
     )
+
+
+async def _handle_app_error(_request: Request, exc: Exception) -> JSONResponse:
+    """Convert AppError exceptions into standardized JSON responses.
+
+    Args:
+        request: The incoming HTTP request that triggered the error.
+        exc: The exception instance -- must be an AppError.
+
+    Returns:
+        The error as ``app_error_response`` renders it.
+
+    Raises:
+        TypeError: If exc is not an AppError instance.
+    """
+    if not isinstance(exc, AppError):
+        msg = f"Expected AppError, got {type(exc).__name__}"
+        raise TypeError(msg)
+    return app_error_response(exc)
 
 
 async def _handle_validation_error(

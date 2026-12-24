@@ -7,12 +7,23 @@ This module only documents what the routes and FastAPI leave out of it.
 
 from typing import Any
 
+from app.body_limit import MAX_REQUEST_BODY_BYTES
+
 _WWW_AUTHENTICATE_HEADER: dict[str, Any] = {
     "description": (
         "The session challenge: where to sign in and which cookie carries "
         "the session (RFC 9110 section 15.5.2)."
     ),
     "schema": {"type": "string"},
+}
+
+_BODY_LIMIT_RESPONSE: dict[str, Any] = {
+    "description": f"Request body over {MAX_REQUEST_BODY_BYTES // 1024} KiB",
+    "content": {
+        "application/json": {
+            "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+        }
+    },
 }
 
 
@@ -37,6 +48,29 @@ def document_401_challenge(schema: dict[str, Any]) -> dict[str, Any]:
             if response is not None:
                 response.setdefault("headers", {})["WWW-Authenticate"] = dict(
                     _WWW_AUTHENTICATE_HEADER
+                )
+    return schema
+
+
+def document_413_body_limit(schema: dict[str, Any]) -> dict[str, Any]:
+    """Document the body limit's 413 on every operation that takes a body.
+
+    ``BodyLimitMiddleware`` answers it before any route runs, so no route
+    declares it. The limit covers the other operations too, but a client
+    following the schema sends those no body to refuse.
+
+    Args:
+        schema: An OpenAPI schema dict, modified in place.
+
+    Returns:
+        The same dict, with a 413 on each operation with a request body
+        that does not already document one.
+    """
+    for operations in schema.get("paths", {}).values():
+        for operation in operations.values():
+            if isinstance(operation, dict) and "requestBody" in operation:
+                operation.setdefault("responses", {}).setdefault(
+                    "413", dict(_BODY_LIMIT_RESPONSE)
                 )
     return schema
 

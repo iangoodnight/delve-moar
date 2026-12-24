@@ -23,6 +23,8 @@ export const updateCampaignV1CampaignsCampaignIdPatchStatus404Schema = errorResp
 
 export const updateCampaignV1CampaignsCampaignIdPatchStatus412Schema = errorResponseSchema.describe('Standard error response schema.')
 
+export const updateCampaignV1CampaignsCampaignIdPatchStatus413Schema = errorResponseSchema.describe('Standard error response schema.')
+
 export const updateCampaignV1CampaignsCampaignIdPatchStatus415Schema = errorResponseSchema.describe('Standard error response schema.')
 
 export const updateCampaignV1CampaignsCampaignIdPatchStatus422Schema = HTTPValidationErrorSchema
@@ -38,7 +40,7 @@ export const updateCampaignV1CampaignsCampaignIdPatchStatus415HeadersSchema = z.
 
 export const updateCampaignV1CampaignsCampaignIdPatchResponseSchema = updateCampaignV1CampaignsCampaignIdPatchStatus200Schema
 
-export const updateCampaignV1CampaignsCampaignIdPatchErrorSchema = z.union([updateCampaignV1CampaignsCampaignIdPatchStatus403Schema, updateCampaignV1CampaignsCampaignIdPatchStatus404Schema, updateCampaignV1CampaignsCampaignIdPatchStatus412Schema, updateCampaignV1CampaignsCampaignIdPatchStatus415Schema, updateCampaignV1CampaignsCampaignIdPatchStatus422Schema])
+export const updateCampaignV1CampaignsCampaignIdPatchErrorSchema = z.union([updateCampaignV1CampaignsCampaignIdPatchStatus403Schema, updateCampaignV1CampaignsCampaignIdPatchStatus404Schema, updateCampaignV1CampaignsCampaignIdPatchStatus412Schema, updateCampaignV1CampaignsCampaignIdPatchStatus413Schema, updateCampaignV1CampaignsCampaignIdPatchStatus415Schema, updateCampaignV1CampaignsCampaignIdPatchStatus422Schema])
 
 export const updateCampaignV1CampaignsCampaignIdPatchBodySchema = campaignUpdateSchema.describe('A JSON Merge Patch for a campaign (RFC 7396).\n\nA member left out is unchanged. `description: null` clears the\ndescription. `name` cannot be removed, so `name: null` is a 422.\nA member a campaign does not have is a 422.')
 

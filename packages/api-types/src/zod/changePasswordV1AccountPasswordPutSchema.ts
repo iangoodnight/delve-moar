@@ -14,6 +14,8 @@ export const changePasswordV1AccountPasswordPutStatus401Schema = errorResponseSc
 
 export const changePasswordV1AccountPasswordPutStatus403Schema = errorResponseSchema.describe('Standard error response schema.')
 
+export const changePasswordV1AccountPasswordPutStatus413Schema = errorResponseSchema.describe('Standard error response schema.')
+
 export const changePasswordV1AccountPasswordPutStatus422Schema = HTTPValidationErrorSchema
 
 export const changePasswordV1AccountPasswordPutStatus401HeadersSchema = z.object({
@@ -22,6 +24,6 @@ export const changePasswordV1AccountPasswordPutStatus401HeadersSchema = z.object
 
 export const changePasswordV1AccountPasswordPutResponseSchema = changePasswordV1AccountPasswordPutStatus204Schema
 
-export const changePasswordV1AccountPasswordPutErrorSchema = z.union([changePasswordV1AccountPasswordPutStatus401Schema, changePasswordV1AccountPasswordPutStatus403Schema, changePasswordV1AccountPasswordPutStatus422Schema])
+export const changePasswordV1AccountPasswordPutErrorSchema = z.union([changePasswordV1AccountPasswordPutStatus401Schema, changePasswordV1AccountPasswordPutStatus403Schema, changePasswordV1AccountPasswordPutStatus413Schema, changePasswordV1AccountPasswordPutStatus422Schema])
 
 export const changePasswordV1AccountPasswordPutBodySchema = changePasswordRequestSchema.describe('Payload to change the signed-in user\'s password.\n\nThe current password re-authenticates the request, so a stolen session\nalone cannot rotate it. ``new_password`` follows the shared account\npassword rules.')

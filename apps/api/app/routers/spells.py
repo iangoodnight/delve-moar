@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from app.auth.dependencies import OptionalCurrentUser
 from app.authz import (
-    BookLink,
+    SPELL_LINK,
     assert_books_readable,
     attach_book_memberships,
     book_memberships_for,
@@ -96,9 +96,6 @@ class SpellListing(Listing):
     include: Include
 
 
-_BOOK_LINK = BookLink(model=BookSpell, key=BookSpell.spell_id)
-
-
 @router.get(
     "",
     summary="List spells",
@@ -149,7 +146,7 @@ async def list_spells(
     data = [SpellSummary.model_validate(row) for row in rows]
     if INCLUDE_BOOK_MEMBERSHIPS in listing.include and user is not None:
         await attach_book_memberships(
-            session, user, rows=rows, summaries=data, link=_BOOK_LINK
+            session, user, rows=rows, summaries=data, link=SPELL_LINK
         )
     return paginate(
         data=data,
@@ -186,7 +183,7 @@ async def get_spell(
     include: Include,
     namespace: SourceNamespace,
 ) -> SpellDetail:
-    """Get a single spell by slug, from an SRD edition or homebrew."""
+    """Get a single spell by slug, from one SRD edition."""
     result = await session.scalar(
         select(Spell).where(
             Spell.slug == slug,
@@ -199,7 +196,7 @@ async def get_spell(
     detail = SpellDetail.model_validate(spell)
     if INCLUDE_BOOK_MEMBERSHIPS in include and user is not None:
         memberships = await book_memberships_for(
-            session, user, [spell.id], link=_BOOK_LINK
+            session, user, [spell.id], link=SPELL_LINK
         )
         detail.book_memberships = memberships.get(spell.id, [])
     return detail

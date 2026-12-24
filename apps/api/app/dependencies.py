@@ -8,8 +8,13 @@ from fastapi import Depends, Query, Request, Response, status
 from sqlalchemy import case, or_
 from sqlalchemy.orm import InstrumentedAttribute
 
-from app.editions import DEFAULT_EDITION, EDITIONS, Edition
-from app.exceptions import AppError
+from app.editions import (
+    DEFAULT_EDITION,
+    EDITIONS,
+    Edition,
+    edition_for_namespace,
+)
+from app.exceptions import AppError, get_or_404
 
 
 @dataclass
@@ -131,16 +136,22 @@ def _source_namespace(
         str | None,
         Query(
             description=(
-                "Source namespace, for homebrew content: 'user:{user_id}'. "
-                "Use edition for SRD content; send one or the other, not both."
+                "SRD source namespace: 'srd-5.1' or 'srd-5.2'. Any other "
+                "answers 404. Prefer edition, which selects the same content; "
+                "send one or the other, not both."
             ),
         ),
     ] = None,
 ) -> str:
-    """Resolve a detail lookup's source namespace from edition or namespace.
+    """Resolve a detail lookup's SRD namespace from edition or namespace.
+
+    The detail routes check no one's access, since anyone may read the SRD,
+    so they must never be handed another namespace: a homebrew one would let
+    anyone who knows it read the entries in it (ADR 0019).
 
     Raises:
-        AppError: With status 422 if both are given.
+        AppError: With status 422 if both are given, or 404 for a namespace
+            that is not an SRD one.
     """
     if namespace is None:
         return EDITIONS[edition or DEFAULT_EDITION].namespace
@@ -149,11 +160,16 @@ def _source_namespace(
             status=status.HTTP_422_UNPROCESSABLE_CONTENT,
             error_code="VALIDATION_ERROR",
             developer_message=(
-                "Send either edition or namespace, not both: edition selects "
-                "SRD content, namespace selects homebrew."
+                "Send either edition or namespace, not both: each selects an "
+                "SRD edition."
             ),
             user_message="Invalid content source.",
         )
+    get_or_404(
+        edition_for_namespace(namespace),
+        resource="namespace",
+        identifier=namespace,
+    )
     return namespace
 
 

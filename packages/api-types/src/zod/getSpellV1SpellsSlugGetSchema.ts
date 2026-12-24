@@ -13,7 +13,7 @@ export const getSpellV1SpellsSlugGetQueryIncludeSchema = z.union([z.string(), z.
 
 export const getSpellV1SpellsSlugGetQueryEditionSchema = z.union([z.enum(['2014', '2024']), z.null().nullable()]).optional().describe('SRD edition: \'2014\' (SRD 5.1) or \'2024\' (SRD 5.2). Defaults to \'2014\'.')
 
-export const getSpellV1SpellsSlugGetQueryNamespaceSchema = z.union([z.string(), z.null().nullable()]).optional().describe('Source namespace, for homebrew content: \'user:{user_id}\'. Use edition for SRD content; send one or the other, not both.')
+export const getSpellV1SpellsSlugGetQueryNamespaceSchema = z.union([z.string(), z.null().nullable()]).optional().describe('SRD source namespace: \'srd-5.1\' or \'srd-5.2\'. Any other answers 404. Prefer edition, which selects the same content; send one or the other, not both.')
 
 export const getSpellV1SpellsSlugGetStatus200Schema = spellDetailSchema.describe('Full spell details, used in the detail endpoint.')
 

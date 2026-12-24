@@ -17,6 +17,8 @@ export const changeEmailV1AccountEmailPutStatus403Schema = errorResponseSchema.d
 
 export const changeEmailV1AccountEmailPutStatus409Schema = errorResponseSchema.describe('Standard error response schema.')
 
+export const changeEmailV1AccountEmailPutStatus413Schema = errorResponseSchema.describe('Standard error response schema.')
+
 export const changeEmailV1AccountEmailPutStatus422Schema = HTTPValidationErrorSchema
 
 export const changeEmailV1AccountEmailPutStatus429Schema = errorResponseSchema.describe('Standard error response schema.')
@@ -27,6 +29,6 @@ export const changeEmailV1AccountEmailPutStatus401HeadersSchema = z.object({
 
 export const changeEmailV1AccountEmailPutResponseSchema = changeEmailV1AccountEmailPutStatus200Schema
 
-export const changeEmailV1AccountEmailPutErrorSchema = z.union([changeEmailV1AccountEmailPutStatus401Schema, changeEmailV1AccountEmailPutStatus403Schema, changeEmailV1AccountEmailPutStatus409Schema, changeEmailV1AccountEmailPutStatus422Schema, changeEmailV1AccountEmailPutStatus429Schema])
+export const changeEmailV1AccountEmailPutErrorSchema = z.union([changeEmailV1AccountEmailPutStatus401Schema, changeEmailV1AccountEmailPutStatus403Schema, changeEmailV1AccountEmailPutStatus409Schema, changeEmailV1AccountEmailPutStatus413Schema, changeEmailV1AccountEmailPutStatus422Schema, changeEmailV1AccountEmailPutStatus429Schema])
 
 export const changeEmailV1AccountEmailPutBodySchema = changeEmailRequestSchema.describe('Payload to request an email change.\n\nThe new address is staged, not applied, until it is confirmed via the\nemailed link. The current password re-authenticates the request.')

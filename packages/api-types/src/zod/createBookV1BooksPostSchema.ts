@@ -7,8 +7,11 @@ import * as z from 'zod'
 import { HTTPValidationErrorSchema } from './HTTPValidationErrorSchema.ts'
 import { bookCreateSchema } from './bookCreateSchema.ts'
 import { bookDetailSchema } from './bookDetailSchema.ts'
+import { errorResponseSchema } from './errorResponseSchema.ts'
 
 export const createBookV1BooksPostStatus201Schema = bookDetailSchema.describe('A single book with the count of content it holds, by resource type.')
+
+export const createBookV1BooksPostStatus413Schema = errorResponseSchema.describe('Standard error response schema.')
 
 export const createBookV1BooksPostStatus422Schema = HTTPValidationErrorSchema
 
@@ -19,6 +22,6 @@ export const createBookV1BooksPostStatus201HeadersSchema = z.object({
 
 export const createBookV1BooksPostResponseSchema = createBookV1BooksPostStatus201Schema
 
-export const createBookV1BooksPostErrorSchema = createBookV1BooksPostStatus422Schema
+export const createBookV1BooksPostErrorSchema = z.union([createBookV1BooksPostStatus413Schema, createBookV1BooksPostStatus422Schema])
 
 export const createBookV1BooksPostBodySchema = bookCreateSchema.describe('Payload to create a book.')

@@ -15,6 +15,8 @@ export const joinCampaignV1CampaignsCampaignIdMembersPostStatus201Schema = campa
 
 export const joinCampaignV1CampaignsCampaignIdMembersPostStatus404Schema = errorResponseSchema.describe('Standard error response schema.')
 
+export const joinCampaignV1CampaignsCampaignIdMembersPostStatus413Schema = errorResponseSchema.describe('Standard error response schema.')
+
 export const joinCampaignV1CampaignsCampaignIdMembersPostStatus422Schema = HTTPValidationErrorSchema
 
 export const joinCampaignV1CampaignsCampaignIdMembersPostStatus201HeadersSchema = z.object({
@@ -24,7 +26,7 @@ export const joinCampaignV1CampaignsCampaignIdMembersPostStatus201HeadersSchema 
 
 export const joinCampaignV1CampaignsCampaignIdMembersPostResponseSchema = joinCampaignV1CampaignsCampaignIdMembersPostStatus201Schema
 
-export const joinCampaignV1CampaignsCampaignIdMembersPostErrorSchema = z.union([joinCampaignV1CampaignsCampaignIdMembersPostStatus404Schema, joinCampaignV1CampaignsCampaignIdMembersPostStatus422Schema])
+export const joinCampaignV1CampaignsCampaignIdMembersPostErrorSchema = z.union([joinCampaignV1CampaignsCampaignIdMembersPostStatus404Schema, joinCampaignV1CampaignsCampaignIdMembersPostStatus413Schema, joinCampaignV1CampaignsCampaignIdMembersPostStatus422Schema])
 
 export const joinCampaignV1CampaignsCampaignIdMembersPostBodySchema = campaignMemberCreateSchema.describe('Payload to join a campaign: the pending invite addressed to you.')
 
