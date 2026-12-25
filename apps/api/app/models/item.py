@@ -31,6 +31,12 @@ class Item(Base):
             "slug", "source_namespace", name="uq_items_slug_namespace"
         ),
         owner_namespace_check("items"),
+        sa.Index(
+            "ix_items_content_gin",
+            "content",
+            postgresql_using="gin",
+            postgresql_ops={"content": "jsonb_path_ops"},
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -46,8 +52,10 @@ class Item(Base):
         index=True,
     )
     name: Mapped[str] = mapped_column(sa.String(255))
-    item_category: Mapped[str | None] = mapped_column(sa.String(100))
-    rarity: Mapped[str | None] = mapped_column(sa.String(50))
+    item_category: Mapped[str | None] = mapped_column(
+        sa.String(100), index=True
+    )
+    rarity: Mapped[str | None] = mapped_column(sa.String(50), index=True)
     content: Mapped[dict[str, Any]] = mapped_column(JSONB)
     content_source: Mapped[dict[str, Any]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(
