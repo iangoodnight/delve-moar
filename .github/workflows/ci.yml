@@ -81,6 +81,17 @@ jobs:
       - name: mypy
         run: uv run --frozen mypy .
 
+      # Fails when autogenerate would find something to change: a model
+      # without its migration, or a migration its model does not match. The
+      # database the service creates is empty, and pytest uses another one, so
+      # the migrations can run on it.
+      - name: alembic check
+        run: |
+          uv run --frozen alembic upgrade head
+          uv run --frozen alembic check
+        env:
+          DATABASE_URL: postgresql+asyncpg://dm:dm_secret@localhost:5432/delve_moar
+
       - name: pytest
         run: uv run --frozen pytest
         env:

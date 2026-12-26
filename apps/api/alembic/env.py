@@ -51,7 +51,17 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        # Alembic's defaults, plus the plugin that compares CHECK constraints,
+        # which Alembic leaves off. It goes by name only: a constraint whose
+        # expression changed under the same name is not detected.
+        autogenerate_plugins=[
+            "alembic.autogenerate.*",
+            "alembic.ext.checkconstraint_byname",
+        ],
+    )
     with context.begin_transaction():
         context.run_migrations()
 

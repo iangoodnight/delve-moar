@@ -99,14 +99,21 @@ it. Autogenerate is good but not perfect; check that:
 
 - The `op.create_table` matches the model
 - Server defaults like `gen_random_uuid()` are present
-- Indexes you intended are there (or add `op.create_index` calls if
-  not)
+- Indexes you intended are there (if one is missing, declare it on the
+  model and generate the migration again)
 
-Apply it:
+Apply it, then check that the models and the migrations agree:
 
 ```sh
 task db:migrate
+uv run alembic check   # from apps/api
 ```
+
+The check should print `No new upgrade operations detected.` CI runs
+it on an empty database, so a model without its migration, or an index
+that only the migration creates, fails the API job. It compares only
+what autogenerate compares, so it will not notice a wrong server
+default: the list above still matters.
 
 Roll back is `task db:rollback` if you need to iterate.
 

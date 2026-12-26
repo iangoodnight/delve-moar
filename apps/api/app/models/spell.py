@@ -30,6 +30,12 @@ class Spell(Base):
             "slug", "source_namespace", name="uq_spells_slug_namespace"
         ),
         owner_namespace_check("spells"),
+        sa.Index(
+            "ix_spells_content_gin",
+            "content",
+            postgresql_using="gin",
+            postgresql_ops={"content": "jsonb_path_ops"},
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -45,8 +51,8 @@ class Spell(Base):
         index=True,
     )
     name: Mapped[str] = mapped_column(sa.String(255))
-    level: Mapped[int | None] = mapped_column(sa.SmallInteger())
-    school: Mapped[str | None] = mapped_column(sa.String(100))
+    level: Mapped[int | None] = mapped_column(sa.SmallInteger(), index=True)
+    school: Mapped[str | None] = mapped_column(sa.String(100), index=True)
     content: Mapped[dict[str, Any]] = mapped_column(JSONB)
     content_source: Mapped[dict[str, Any]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(

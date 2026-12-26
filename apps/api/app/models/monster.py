@@ -32,6 +32,12 @@ class Monster(Base):
             "slug", "source_namespace", name="uq_monsters_slug_namespace"
         ),
         owner_namespace_check("monsters"),
+        sa.Index(
+            "ix_monsters_content_gin",
+            "content",
+            postgresql_using="gin",
+            postgresql_ops={"content": "jsonb_path_ops"},
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -47,10 +53,12 @@ class Monster(Base):
         index=True,
     )
     name: Mapped[str] = mapped_column(sa.String(255))
-    monster_type: Mapped[str | None] = mapped_column(sa.String(100))
+    monster_type: Mapped[str | None] = mapped_column(sa.String(100), index=True)
     # Stored as NUMERIC: "1/4" → 0.250, "1/2" → 0.500, "30" → 30.000
     # Display formatting (0.25 → "1/4") is handled at the API layer.
-    challenge_rating: Mapped[Decimal | None] = mapped_column(sa.Numeric(6, 3))
+    challenge_rating: Mapped[Decimal | None] = mapped_column(
+        sa.Numeric(6, 3), index=True
+    )
     content: Mapped[dict[str, Any]] = mapped_column(JSONB)
     content_source: Mapped[dict[str, Any]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(
